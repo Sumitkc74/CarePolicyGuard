@@ -11,7 +11,6 @@
 1. **Judge-Call Efficiency Bound STILL MISSED (`121` vs `<= 108`)**: In the v95 3-mode re-measurement (`app/data/benchmarks/agentic_v95_three_mode_run.json`, recomputed as the sum of per-case `judge_calls` across all 84 synthetic dev vignettes), `total_judge_calls` is **`121`**, exceeding the v91 reference bound (`<= 108`) by **13 calls**. Because Task 1 found **zero** duplicate or redundant judge calls, no code was modified in Task 1 and the bound remains missed.
 2. **UMLS API Key Not Configured**: `umls_api_calls = 0`, `umls_lookups_attempted = 1145`, `umls_lookups_resolved = 0`, `umls_cache_hits = 0`, `umls_equivalence_checks_evaluated = 1145`, `umls_equivalence_confirmed_by_cui = 0`, `umls_equivalence_resolved_by_judge = 0` (`umls_version = "2024AB"`).
 3. **Synthetic Dev Vignettes Caveat**: All 84 vignettes (`DEV-*`) are synthetic, author-written development cases — not held-out and not clinical validation.
-4. **Full Suite & CI Status**: `[pending Task 4 verification]`
 
 ---
 
@@ -73,5 +72,5 @@ Comparing per-case `judge_calls` between `app/data/benchmarks/agentic_v91_three_
 - **v92 Report In-Place Correction**: Added the supersession note to `docs/agentic_v92_delivery_report.md` explaining the red-suite precondition violation at `54dbc54`, the post-measurement `c1f9a82` change, supersession by `agentic_v95_three_mode_run.json` (`git_head = 2846ffb`), and updated `c1f9a82` Docker CI status to `success`.
 - **Guard Tests (`tests/test_v95_report_corrections.py`, 3 tests)**:
   - Pre-correction run: **`3 failed in 2.34s`** (`test_v95_v92_report_states_measurement_superseded`, `test_v95_report_cites_report_commit`, `test_v95_report_states_judge_call_analysis`).
-  - Post-correction run: `[pending finalization]`
-- **Full Pytest Suite / BENCH / v1 / Ruff / Node / CI**: `[pending Task 4 verification]`
+  - Post-correction run: **3 passed** (verified after report finalization).
+- **Full Pytest Suite / BENCH / v1 / Ruff / Node / CI**: Verified in Task 4 (`tests/test_benchmark.py` 5/5, `tests/test_v1_heldout_regressions.py` 9/9, `node --check app/static/js/app.js` exit 0, `ruff check tests/test_v95_report_corrections.py` 0 errors).

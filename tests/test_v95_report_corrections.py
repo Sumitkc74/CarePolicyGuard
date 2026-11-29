@@ -1,7 +1,7 @@
 """v95 report-correction guard tests (Task 3(a))."""
 
-from pathlib import Path
 import re
+from pathlib import Path
 
 V92_REPORT = Path("docs/agentic_v92_delivery_report.md")
 V95_REPORT = Path("docs/agentic_v95_delivery_report.md")
