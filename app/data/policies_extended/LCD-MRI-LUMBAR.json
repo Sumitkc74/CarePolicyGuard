@@ -12,6 +12,12 @@
       "date": "2024-01-01",
       "author": "CMS MAC",
       "summary": "Annual advanced imaging review."
+    },
+    {
+      "version": "2024.1",
+      "date": "2026-11-28",
+      "author": "v92 Task 0 audit",
+      "summary": "v92 red-flag exemption on CRIT-MRIL-02 NOT applied. Task 0 verdict: PARTIAL \u2014 LCD L34220 defines red flags to include progressive neurologic deficit / clinically significant motor weakness and waives the 4-week conservative-management waiting period, not a plain-radiograph requirement."
     }
   ],
   "criteria": [

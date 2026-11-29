@@ -302,4 +302,24 @@ class HumanAssessmentRecord(Base):
     reviewer = relationship("User")
 
 
+class ConsentRecord(Base):
+    """Persisted user consent record for registration, Terms modal, and case submissions."""
+    __tablename__ = "consent_records"
 
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    username = Column(String(150), nullable=True, index=True)
+    consent_type = Column(String(50), nullable=False, index=True)
+    terms_version = Column(String(50), nullable=False, default="2026-11-26")
+    case_id = Column(String(100), nullable=True, index=True)
+    consented_at = Column(DateTime(timezone=True), default=utcnow, index=True, nullable=False)
+
+
+class UserProfileAuditLog(Base):
+    """Audit trail for user-initiated profile corrections."""
+    __tablename__ = "user_profile_audit_logs"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    changed_fields_json = Column(Text, nullable=False)
+    changed_at = Column(DateTime(timezone=True), default=utcnow, index=True, nullable=False)

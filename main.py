@@ -2,7 +2,7 @@ import os
 from contextlib import asynccontextmanager, contextmanager
 from fastapi import FastAPI, Depends, Request
 from fastapi.staticfiles import StaticFiles
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, HTMLResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 
@@ -201,7 +201,9 @@ async def add_security_headers(request: Request, call_next):
     return response
 
 # API Routes
+from app.api.legal_routes import legal_router
 app.include_router(api_router, prefix=settings.API_V1_PREFIX)
+app.include_router(legal_router, prefix=settings.API_V1_PREFIX, tags=["Legal & Compliance"])
 
 # Static Files & UI Dashboard
 static_dir = os.path.join(os.path.dirname(__file__), "app", "static")
@@ -215,6 +217,95 @@ def serve_dashboard():
     if os.path.exists(index_file):
         return FileResponse(index_file)
     return {"message": f"Welcome to {settings.PROJECT_NAME}. UI index.html not found."}
+
+
+def _legal_page_shell(title: str, body_html: str) -> HTMLResponse:
+    html_doc = f"""<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{title} — CarePolicyGuard</title>
+  <style>
+    body {{ font-family: system-ui, -apple-system, sans-serif; max-width: 820px; margin: 40px auto; padding: 0 20px; line-height: 1.6; color: #e2e8f0; background: #0f172a; }}
+    h1, h2 {{ color: #38bdf8; }}
+    a {{ color: #7dd3fc; }}
+    .card {{ background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 24px; margin-top: 20px; }}
+    nav {{ margin-bottom: 20px; font-size: 0.9rem; }}
+  </style>
+</head>
+<body>
+  <nav><a href="/">Dashboard</a> &bull; <a href="/privacy">Privacy Policy</a> &bull; <a href="/terms">Terms of Service</a> &bull; <a href="/cookies">Cookie Policy</a></nav>
+  <div class="card">
+    {body_html}
+  </div>
+</body>
+</html>"""
+    return HTMLResponse(content=html_doc, status_code=200)
+
+
+@app.get("/privacy", response_class=HTMLResponse, include_in_schema=False)
+def serve_privacy_policy():
+    """Standalone Privacy Policy page."""
+    return _legal_page_shell(
+        "Privacy Policy",
+        """
+        <h1>Privacy Policy</h1>
+        <p><strong>Research Prototype Notice:</strong> CarePolicyGuard is a research prototype for Medicare prior-authorization coverage decision support and is not for real patient use.</p>
+        <h2>What Data We Collect</h2>
+        <ul>
+          <li><strong>Registration Data:</strong> Email address, 10-digit NPI number, medical license number and state, primary specialty, and hospital/healthcare organization.</li>
+          <li><strong>Clinical Case Parameters:</strong> Clinical parameters and progress-note text pasted or submitted per case evaluation.</li>
+          <li><strong>Consent &amp; Audit Records:</strong> User ID, timestamp, and terms version when consent is recorded.</li>
+        </ul>
+        <h2>Why We Collect Each Piece of Data</h2>
+        <ul>
+          <li><strong>Email &amp; Credentials (NPI, Specialty, Organization):</strong> To authenticate clinical users, enforce role-based access, and support primary-source credentialing verification before sign-off authority is granted.</li>
+          <li><strong>Clinical Case Parameters:</strong> To evaluate alignment with published CMS NCD/LCD coverage criteria after HIPAA Safe Harbor de-identification removes direct identifiers.</li>
+        </ul>
+        <h2>Third-Party Services</h2>
+        <ul>
+          <li><strong>Google Fonts &amp; Google Sign-In:</strong> Google Fonts and the Google Sign-In client library load on every page. If you choose Google Sign-In, Google receives authentication telemetry and may set Google cookies.</li>
+          <li><strong>MFA QR Code Generation (api.qrserver.com):</strong> When setting up TOTP MFA, QR codes are generated via <code>api.qrserver.com</code>, which receives the TOTP provisioning URI (including your account identifier).</li>
+          <li><strong>Remote LLM Egress (Off by Default):</strong> Local Ollama inference is used by default. If an administrator enables <code>ENABLE_REMOTE_LLM_EGRESS=True</code> and supplies a remote API key, clinical text would be sent to Gemini or OpenAI.</li>
+        </ul>
+        """,
+    )
+
+
+@app.get("/terms", response_class=HTMLResponse, include_in_schema=False)
+def serve_terms_of_service():
+    """Standalone Terms of Service page."""
+    return _legal_page_shell(
+        "Terms of Service",
+        """
+        <h1>Terms of Service</h1>
+        <p><strong>Research Prototype — Not for Real Patient Use.</strong> CarePolicyGuard provides advisory clinical decision support only and does not provide medical diagnosis or treatment.</p>
+        <h2>Acceptable Use</h2>
+        <p>You may use CarePolicyGuard solely for authorized research, educational evaluation, and synthetic or properly de-identified prior-authorization workflow testing. Submitting unauthorized real Protected Health Information (PHI) is prohibited.</p>
+        <h2>Limitation of Liability</h2>
+        <p>THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND. IN NO EVENT SHALL THE AUTHORS OR CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES, OR CLINICAL/COVERAGE OUTCOMES ARISING FROM USE OF THIS SOFTWARE.</p>
+        <h2>Termination</h2>
+        <p>Access may be suspended or terminated at any time by system administrators for misuse, unverified credential claims, or violation of these terms.</p>
+        <h2>Governing Law</h2>
+        <p>These Terms are governed by and construed in accordance with the laws of the United States and the State of California, without regard to conflict-of-law principles.</p>
+        """,
+    )
+
+
+@app.get("/cookies", response_class=HTMLResponse, include_in_schema=False)
+def serve_cookie_policy():
+    """Standalone Cookie Policy page."""
+    return _legal_page_shell(
+        "Cookie Policy",
+        """
+        <h1>Cookie Policy</h1>
+        <h2>First-Party Cookies</h2>
+        <p><strong>CarePolicyGuard sets no cookies of its own.</strong> Session state and UI preferences are stored exclusively in browser <code>sessionStorage</code> (and bearer tokens transmitted via HTTP Authorization headers).</p>
+        <h2>Third-Party Cookies</h2>
+        <p>When you interact with Google Sign-In, Google may set its own authentication cookies in your browser subject to Google's Privacy Policy.</p>
+        """,
+    )
 
 @app.get("/diagrams", include_in_schema=False)
 def serve_diagrams():

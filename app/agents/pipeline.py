@@ -7,7 +7,7 @@ from typing import Any, Dict, List, Optional
 
 from sqlalchemy.orm import Session
 
-from app.agents.abstention_gate import CalibratedAbstentionGate
+from app.agents.abstention_gate import CalibratedAbstentionGate, evaluate_criteria_combination
 from app.agents.adversarial_verifier import AdversarialVerificationAgent
 from app.agents.criteria_evaluator import CriteriaEvaluationAgent
 from app.agents.critic_agent import CriticAgent
@@ -542,39 +542,40 @@ class MultiAgentVerificationPipeline:
                 for crit in ordered_criteria
             )
 
-            # Task 3(a): Deterministic Fast Path
-            # If all mandatory (non-exclusion) criteria are MET deterministically with exact character grounding,
-            # and no statutory exclusion is MET, the case is 100% completely verified with zero LLM calls.
-            mandatory_criteria = [crit for crit in ordered_criteria if not crit.get("is_exclusion", False)]
-            all_mandatory_met_deterministic = bool(mandatory_criteria) and all(
-                prelim_assessments[crit.get("criterion_code", "")].status == DeterminationStatus.MET
-                for crit in mandatory_criteria
-            )
+            # Task 3(a): Deterministic Fast Path (honoring OR-groups, exemptions, and technical roles via shared helper)
+            ordered_assessments = [prelim_assessments[crit.get("criterion_code", "")] for crit in ordered_criteria]
+            combo_prelim = evaluate_criteria_combination(ordered_assessments)
+            all_mandatory_met_deterministic = combo_prelim.all_mandatory_satisfied
 
             fast_path_activated = False
+            technical_flags_list: list[str] = list(combo_prelim.technical_flags)
             if all_mandatory_met_deterministic and not has_met_exclusion:
                 fast_path_activated = True
-                criteria_assessments = [prelim_assessments[c.get("criterion_code")] for c in ordered_criteria]
+                criteria_assessments = ordered_assessments
                 decision = AdjudicationDecision.APPROVED
                 abstention_status = False
                 raw_aggregate_conf = 0.95
                 calibrated_aggregate_conf = 0.95
                 abstention_reason = None
-                clinician_action_notes = "Fast-path: All mandatory statutory coverage criteria verified deterministically with exact character grounding."
+                tech_note = (
+                    f" [Technical flags (non-blocking): {', '.join(technical_flags_list)}]"
+                    if technical_flags_list
+                    else ""
+                )
+                clinician_action_notes = f"Fast-path: All mandatory statutory coverage criteria verified deterministically with exact character grounding.{tech_note}"
                 board.post(
                     agent="Agent 2: Clinical Evaluator",
                     message_type=BoardMessageType.DECISION,
                     content="Fast-path Determination: APPROVED. All mandatory statutory criteria verified deterministically with zero LLM calls.",
-                    metadata={"fast_path": True, "decision": "APPROVED", "llm_calls": 0}
+                    metadata={"fast_path": True, "decision": "APPROVED", "llm_calls": 0, "technical_flags": technical_flags_list}
                 )
 
             # Case is abstention-bound deterministically if:
             # 1. No exclusion is MET (not a statutory denial)
-            # 2. AND (at least one mandatory inclusion is INSUFFICIENT_EVIDENCE or any criterion is omission-bound)
-            is_abstention_bound = (not has_met_exclusion) and any(
-                (not c.get("is_exclusion", False) and prelim_assessments[c.get("criterion_code", "")].status == DeterminationStatus.INSUFFICIENT_EVIDENCE)
-                or omission_flags.get(c.get("criterion_code", ""), False)
-                for c in ordered_criteria
+            # 2. AND (at least one unexempted/ungrouped medical-necessity inclusion is INSUFFICIENT_EVIDENCE or any criterion is omission-bound)
+            is_abstention_bound = (not has_met_exclusion) and (
+                bool(combo_prelim.insufficient_codes)
+                or any(omission_flags.get(c.get("criterion_code", ""), False) for c in ordered_criteria)
             )
 
             settled_codes = []
@@ -595,7 +596,7 @@ class MultiAgentVerificationPipeline:
                     else:
                         settled_codes.append(ccode)
                 else:
-                    if ass.status == DeterminationStatus.MET:
+                    if ass.status == DeterminationStatus.MET or ccode in combo_prelim.satisfied_via_combination_codes:
                         settled_codes.append(ccode)
                     else:
                         # Task 1: Every unproven mandatory criterion must be routed to judging agents before deferral
@@ -1723,6 +1724,7 @@ class MultiAgentVerificationPipeline:
                         abstention_reason,
                         clinician_action_notes
                     ) = gate.evaluate(criteria_assessments, verification_audits)
+                    technical_flags_list = list(gate.last_technical_flags)
 
                     if abstention_status:
                         board.post(
@@ -2084,6 +2086,7 @@ class MultiAgentVerificationPipeline:
             execution_mode=execution_mode,
             state_transitions=state_transitions,
             retrieval_insights=retrieval_insights,
+            technical_flags=locals().get("technical_flags_list", []),
             score_type="sufficiency_score",
             sufficiency_score=calibrated_aggregate_conf,
             sufficiency_formula="criteria_sufficiency_weighted_sum / total_applicable_criteria",

@@ -1,0 +1,13 @@
+CarePolicyGuard Third-Party Data & Terminology Notices
+==========================================================
+
+1. Unified Medical Language System (UMLS) / National Library of Medicine (NLM)
+   Clinical terminology normalization and optional UMLS CUI equivalence lookups
+   use terminology resources maintained by the U.S. National Library of Medicine
+   (NLM), National Institutes of Health (NIH). UMLS Metathesaurus content is
+   subject to the NLM UMLS Metathesaurus License Agreement.
+
+2. Centers for Medicare & Medicaid Services (CMS)
+   National Coverage Determination (NCD) and Local Coverage Determination (LCD)
+   policy texts and identifiers referenced in this research prototype are sourced
+   from public CMS Medicare Coverage Database (MCD) publications.

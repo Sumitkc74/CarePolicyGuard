@@ -537,7 +537,10 @@ class DeclarativePolicyEngine:
             status=status,
             clinical_rationale=rationale,
             raw_confidence=raw_confidence,
-            verified_spans=spans
+            verified_spans=spans,
+            or_group=criterion.or_group,
+            exempt_when_criterion_met=criterion.exempt_when_criterion_met,
+            criterion_role=criterion.criterion_role,
         )
 
     @classmethod

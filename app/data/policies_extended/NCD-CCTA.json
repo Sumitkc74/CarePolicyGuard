@@ -5,25 +5,31 @@
   "effective_date": "2020-01-01",
   "category": "Cardiovascular Radiology",
   "description": "CMS National Coverage Determination for coronary computed tomography angiography (NCD 220.1). Requires stable chest pain syndrome with intermediate pre-test probability of CAD, able to achieve target resting heart rate < 65 bpm with oral/IV beta-blockers, and absence of extensive coronary calcification (Agatston score > 1000).",
-  "policy_version": "2024.1",
+  "policy_version": "2024.2",
   "change_log": [
     {
       "version": "2024.1",
       "date": "2024-01-01",
       "author": "CMS MCD",
       "summary": "Annual NCD 220.1 review."
+    },
+    {
+      "version": "2024.2",
+      "date": "2026-11-28",
+      "author": "v92 Task 1(c) (LCD L33947 verified)",
+      "summary": "Decoupled CRIT-CCTA-01 into medical necessity (CRIT-CCTA-01) and technical acquisition parameter (CRIT-CCTA-01-TECH, criterion_role=technical). Task 0 verdict: SUPPORTED.",
+      "task0_passage": "LCD L33947 separates medical-necessity Indications (\"CCTA can reliably rule out the presence of significant coronary artery disease (CAD) in patients with a low to intermediate probability of having CAD\") from technical acquisition (\"cardiac gating (often requiring beta blockers for ideal heart rate)\" / \"For the technical portion, a recommended level of competence is fulfilled when the image acquisition is obtained...\")."
     }
   ],
   "criteria": [
     {
       "criterion_code": "CRIT-CCTA-01",
-      "name": "Intermediate CAD Probability and Target Heart Rate (< 65 bpm)",
-      "description": "Documented intermediate pre-test probability of obstructive CAD, sinus rhythm, and target heart rate < 65 bpm achievable for high image quality.",
-      "clinical_intent": "Ensure clinical pre-test probability and technical diagnostic quality",
+      "name": "Intermediate Pre-Test Probability of Obstructive CAD",
+      "description": "Documented intermediate pre-test probability of obstructive CAD.",
+      "clinical_intent": "Ensure clinical pre-test probability medical necessity",
       "criterion_type": "FINDING_PRESENCE",
       "entity_names": [
         "intermediate pre-test probability of cad",
-        "sinus rhythm heart rate < 65",
         "stable anginal equivalent"
       ],
       "operator": null,
@@ -39,14 +45,48 @@
       "min_score": 0.85,
       "keywords": [
         "intermediate pre-test probability of cad",
-        "sinus rhythm heart rate < 65",
         "stable anginal equivalent"
       ],
       "cms_document": "LCD L33947 (MCD lcdid=33947)",
       "source_section": "Indications and Limitations of Coverage",
       "source_paragraph": "Paragraph 1: Pre-test Probability",
       "source_traceability_status": "VERIFIED_FROM_MCD",
-      "source_text_excerpt": "Current available body of evidence demonstrates that CCTA can reliably rule out the presence of significant coronary artery disease (CAD) in patients with a low to intermediate probability of having CAD and can reliably achieve a high degree of diagnostic accuracy and technical performance necessary to replace conventional angiography."
+      "source_text_excerpt": "Current available body of evidence demonstrates that CCTA can reliably rule out the presence of significant coronary artery disease (CAD) in patients with a low to intermediate probability of having CAD and can reliably achieve a high degree of diagnostic accuracy and technical performance necessary to replace conventional angiography.",
+      "criterion_role": "medical_necessity"
+    },
+    {
+      "criterion_code": "CRIT-CCTA-01-TECH",
+      "name": "Target Heart Rate (< 65 bpm) and Sinus Rhythm (Technical Acquisition)",
+      "description": "Sinus rhythm and target heart rate < 65 bpm achievable for high image quality.",
+      "clinical_intent": "Technical diagnostic image acquisition parameter",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "sinus rhythm heart rate < 65",
+        "target heart rate < 65 bpm",
+        "sinus rhythm"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current clinical encounter",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "sinus rhythm heart rate < 65",
+        "target heart rate < 65 bpm",
+        "sinus rhythm"
+      ],
+      "cms_document": "LCD L33947 (MCD lcdid=33947)",
+      "source_section": "Indications and Limitations of Coverage",
+      "source_paragraph": "Paragraph 1: Pre-test Probability",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": null,
+      "criterion_role": "technical"
     },
     {
       "criterion_code": "CRIT-CCTA-02",
