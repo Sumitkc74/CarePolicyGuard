@@ -1867,7 +1867,8 @@ class MultiAgentVerificationPipeline:
 
         # 5e. Deterministic Veto Safety Invariant:
         # Agents propose; the deterministic engine disposes. No agent may approve on its own.
-        has_unmet_inclusion = any(not a.is_exclusion and a.status != DeterminationStatus.MET for a in criteria_assessments)
+        combo_final = evaluate_criteria_combination(criteria_assessments)
+        has_unmet_inclusion = not combo_final.all_mandatory_satisfied
         has_met_exclusion = any(a.is_exclusion and a.status == DeterminationStatus.MET for a in criteria_assessments)
         if decision == AdjudicationDecision.APPROVED and (has_unmet_inclusion or has_met_exclusion):
             decision = AdjudicationDecision.DENIED
