@@ -57,6 +57,7 @@ Comparing per-case `judge_calls` between `app/data/benchmarks/agentic_v91_three_
 - **Per-Case Diff vs v92**:
   - `DEV-NCD-CATARACT-APP`: `DEFERRED_TO_HUMAN` (v92, `wall=77.99s`, `jc=5`, hit 60s ceiling during `CRIT-CAT-02`) → **`APPROVED`** (v95, `wall=32.56s`, `jc=4`, `CRIT-CAT-02=MET`).
   - `DEV-NCD-CCTA-APP` stayed `APPROVED`; `DEV-LCD-MRI-BRAIN-APP` and `DEV-LCD-MRI-LUMBAR-APP` stayed `DEFERRED_TO_HUMAN`.
+  - **v96 Repeat-Measurement Note**: The v95 `DEV-NCD-CATARACT-APP` result (`APPROVED`, wall `32.56 s`) was a timing flip; v96 repeat runs at `d0e5a5b` (`agentic_v96_three_mode_run.json`, `agentic_v96b_three_mode_run.json`) show the case as timing-sensitive (`DEFERRED_TO_HUMAN` in 2 of 2 repeats: `70.52 s` and `68.45 s`), so the settled agentic number is **`57/84`** (see `docs/agentic_v96_delivery_report.md`).
 - **Efficiency vs v91 Bounds (Agentic)**:
   - `total_judge_calls` (recomputed sum): **`121`** (`<= 108` **MISSED by 13**)
   - `mean_case_wall_time_seconds`: **`14.67 s`** (`<= 27.55 s` **MET**)
