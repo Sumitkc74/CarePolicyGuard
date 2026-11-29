@@ -8,6 +8,11 @@
 - `c1f9a82e3f9a60fe05c9781cafea99611aa37b59` (`c1f9a82`) — `fix(v92): add verbatim MCD source_text_excerpt for CRIT-CCTA-01-TECH` (fixes `test_criteria_source_traceability` provenance check)
 **Benchmark Commit**: `6c3328e8a461d91b4c79d59956db328e90bb1ac5` (`6c3328e`, measured at `54dbc54`; `c1f9a82` only changed metadata field `source_text_excerpt` on `CRIT-CCTA-01-TECH`, no adjudication logic or threshold changes)
 
+> **v95 Correction & Supersession Note**:
+> - The v92 measurement (`app/data/benchmarks/agentic_v92_three_mode_run.json`, `git_head` `54dbc54`) was taken while the suite was **RED** (`tests/test_policy_provenance_v66.py::test_criteria_source_traceability` failed on `CRIT-CCTA-01-TECH` at `54dbc54`) — a **precondition violation** of the v92 prompt's Task 3, which required the suite to be green before measuring.
+> - Code (`c1f9a82`) changed after the measurement without re-measuring, so `54dbc54` is not the final implementation commit.
+> - Therefore, the v92 measurement is **superseded** by the v95 re-measurement in `app/data/benchmarks/agentic_v95_three_mode_run.json` (`git_head` = `2846ffb4d2d21a27ad32abf9098bbaf9cb4fcbb9` / `2846ffb`; see `docs/agentic_v95_delivery_report.md`). The v92 table below stands unchanged as the historical record of the `54dbc54` run.
+
 ---
 
 ## 1. What Did NOT Hold / Was Not Applied (Stated First)
@@ -125,4 +130,4 @@ Measured at head `54dbc54` (`baselines_reused: False`, no `--reuse-baselines`):
   - Pre-existing + modified files combined (`11` files): `Found 127 errors.` (pre-existing style/lint warnings in `main.py`, `app/agents/pipeline.py`, `app/agents/abstention_gate.py`, etc.).
 - **CI Status (GitHub Actions)**:
   - `da515e2`, `54dbc54`, `6c3328e`: `Code Quality & Type Checking` = `success`; `Unit, Integration & Fuzz Test Suite` = `failure` (due to `test_criteria_source_traceability` on `CRIT-CCTA-01-TECH`, fixed in `c1f9a82`).
-  - `c1f9a82`: `Code Quality & Type Checking` = `success`; `Unit, Integration & Fuzz Test Suite` = `success`; `Docker Build & Health Verification` = `in_progress` at report creation.
+  - `c1f9a82`: `Code Quality & Type Checking` = `success`; `Unit, Integration & Fuzz Test Suite` = `success`; `Docker Build & Health Verification` = `success` (was `in_progress` at initial report creation; all three jobs completed `success` on `c1f9a82`, `9565562`, and `2846ffb`).
