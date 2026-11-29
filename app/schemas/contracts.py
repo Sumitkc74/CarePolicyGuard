@@ -47,6 +47,9 @@ class CriterionAssessment(BaseModel):
     temporal_window_met: bool | None = Field(default=None, description="Whether temporal prerequisite was satisfied")
     tool_selection: dict[str, Any] | None = Field(default=None, description="Agent 2 autonomous tool selection decisions (methods, order, rationale)")
     debate_rounds: list[dict[str, Any]] = Field(default_factory=list, description="Agent 3 multi-round adversarial verification debate audit trail")
+    or_group: str | None = Field(default=None, description="Optional disjunctive OR-group identifier")
+    exempt_when_criterion_met: str | None = Field(default=None, description="Criterion code whose MET status satisfies/exempts this criterion")
+    criterion_role: str = Field(default="medical_necessity", description="Criterion role: 'medical_necessity' or 'technical'")
 
 class VerificationAuditResult(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -140,6 +143,7 @@ class FinalAdjudication(BaseModel):
     execution_mode: str = Field(default="deterministic", description="Adjudication engine utilized: deterministic or state_machine")
     state_transitions: list[dict[str, Any]] | None = Field(default=None, description="State machine audit transitions if executed under state_machine mode")
     retrieval_insights: dict[str, Any] | None = Field(default=None, description="Hybrid retrieval candidate ranking if policy was auto-discovered")
+    technical_flags: list[str] = Field(default_factory=list, description="Technical criteria with INSUFFICIENT_EVIDENCE recorded for visibility")
 
     # Honest Scope & Sign-off Gate Architecture (Task 1 & Task 6)
     determination_stage: str = Field(

@@ -12,6 +12,12 @@
       "date": "2024-01-01",
       "author": "CMS MAC",
       "summary": "Annual review."
+    },
+    {
+      "version": "2024.1",
+      "date": "2026-11-28",
+      "author": "v92 Task 0 audit",
+      "summary": "v92 OR-group reading NOT applied. Task 0 verdict: NOT SUPPORTED \u2014 cached LCD L34425 indication text covers MRI of the orbit, face, and/or neck and does not support MRIB-01/MRIB-02 as alternative MRI brain indications."
     }
   ],
   "criteria": [

@@ -1,4 +1,5 @@
-from typing import List, Tuple, Optional, Any, Dict
+from dataclasses import dataclass, field
+from typing import List, Tuple, Optional, Any, Dict, Sequence
 from app.schemas.contracts import (
     DeterminationStatus,
     AdjudicationDecision,
@@ -6,6 +7,119 @@ from app.schemas.contracts import (
     VerificationAuditResult
 )
 from app.core.config import settings
+
+
+@dataclass
+class CombinationEvaluation:
+    """Single source of truth for combining criterion assessments with OR-groups, exemptions, and roles."""
+
+    all_mandatory_satisfied: bool
+    insufficient_codes: list[str] = field(default_factory=list)
+    unmet_codes: list[str] = field(default_factory=list)
+    technical_flags: list[str] = field(default_factory=list)
+    satisfied_via_combination_codes: set[str] = field(default_factory=set)
+    or_groups_satisfied: dict[str, bool] = field(default_factory=dict)
+
+
+def evaluate_criteria_combination(
+    items: Sequence[CriterionAssessment | dict[str, Any]],
+) -> CombinationEvaluation:
+    """
+    Evaluates how non-exclusion criteria combine using:
+    - or_group: disjunctive group satisfied when ANY member is MET; INSUFFICIENT only when ALL members are INSUFFICIENT_EVIDENCE.
+    - exempt_when_criterion_met: satisfied when referenced criterion in same policy is MET.
+    - criterion_role == 'technical': INSUFFICIENT_EVIDENCE does not block or trigger deferral; recorded in technical_flags.
+    """
+    normalized: list[dict[str, Any]] = []
+    status_by_code: dict[str, DeterminationStatus] = {}
+    for item in items:
+        if isinstance(item, dict):
+            code = str(item.get("criterion_code", ""))
+            is_excl = bool(item.get("is_exclusion", False))
+            raw_status = item.get("status", DeterminationStatus.INSUFFICIENT_EVIDENCE)
+            status = raw_status if isinstance(raw_status, DeterminationStatus) else DeterminationStatus(str(raw_status))
+            or_group = item.get("or_group")
+            exempt_ref = item.get("exempt_when_criterion_met")
+            role = str(item.get("criterion_role") or "medical_necessity")
+        else:
+            code = item.criterion_code
+            is_excl = item.is_exclusion
+            status = item.status
+            or_group = getattr(item, "or_group", None)
+            exempt_ref = getattr(item, "exempt_when_criterion_met", None)
+            role = str(getattr(item, "criterion_role", "medical_necessity") or "medical_necessity")
+        normalized.append(
+            {
+                "code": code,
+                "is_exclusion": is_excl,
+                "status": status,
+                "or_group": or_group,
+                "exempt_ref": exempt_ref,
+                "role": role,
+            }
+        )
+        if code:
+            status_by_code[code] = status
+
+    non_exclusions = [n for n in normalized if not n["is_exclusion"]]
+    or_groups: dict[str, list[dict[str, Any]]] = {}
+    for n in non_exclusions:
+        if n["or_group"]:
+            or_groups.setdefault(str(n["or_group"]), []).append(n)
+
+    or_groups_satisfied: dict[str, bool] = {
+        grp: any(m["status"] == DeterminationStatus.MET for m in members)
+        for grp, members in or_groups.items()
+    }
+
+    insufficient_codes: list[str] = []
+    unmet_codes: list[str] = []
+    technical_flags: list[str] = []
+    satisfied_via_combination_codes: set[str] = set()
+    all_satisfied = bool(non_exclusions)
+
+    for n in non_exclusions:
+        code = n["code"]
+        status = n["status"]
+        role = n["role"]
+        or_grp = n["or_group"]
+        exempt_ref = n["exempt_ref"]
+
+        if role == "technical":
+            if status == DeterminationStatus.INSUFFICIENT_EVIDENCE:
+                technical_flags.append(code)
+                satisfied_via_combination_codes.add(code)
+                continue
+            if status == DeterminationStatus.MET:
+                continue
+
+        if exempt_ref and status_by_code.get(str(exempt_ref)) == DeterminationStatus.MET:
+            if status != DeterminationStatus.MET:
+                satisfied_via_combination_codes.add(code)
+            continue
+
+        if or_grp and or_groups_satisfied.get(str(or_grp), False):
+            if status != DeterminationStatus.MET:
+                satisfied_via_combination_codes.add(code)
+            continue
+
+        if status == DeterminationStatus.MET:
+            continue
+
+        all_satisfied = False
+        if status == DeterminationStatus.INSUFFICIENT_EVIDENCE:
+            insufficient_codes.append(code)
+        elif status == DeterminationStatus.NOT_MET:
+            unmet_codes.append(code)
+
+    return CombinationEvaluation(
+        all_mandatory_satisfied=all_satisfied,
+        insufficient_codes=insufficient_codes,
+        unmet_codes=unmet_codes,
+        technical_flags=technical_flags,
+        satisfied_via_combination_codes=satisfied_via_combination_codes,
+        or_groups_satisfied=or_groups_satisfied,
+    )
 
 class CalibratedAbstentionGate:
     """
@@ -18,6 +132,7 @@ class CalibratedAbstentionGate:
     def __init__(self, tau: Optional[float] = None, tau_floor: float = 0.65):
         self.tau = tau if tau is not None else settings.ABSTENTION_THRESHOLD
         self.tau_floor = tau_floor
+        self.last_technical_flags: list[str] = []
 
     def evaluate(
         self,
@@ -41,9 +156,18 @@ class CalibratedAbstentionGate:
                 action_note
             )
 
-        # 1. Aggregate confidence calculation
-        raw_confs = [a.raw_confidence for a in criteria_assessments]
-        calibrated_confs = [audit.calibrated_confidence for audit in audit_results]
+        combo = evaluate_criteria_combination(criteria_assessments)
+        self.last_technical_flags = list(combo.technical_flags)
+
+        # 1. Aggregate confidence calculation (exclude non-blocking/satisfied-by-combination INSUFFICIENT criteria)
+        active_pairs = [
+            (crit, audit) for crit, audit in zip(criteria_assessments, audit_results)
+            if crit.criterion_code not in combo.satisfied_via_combination_codes
+        ]
+        if not active_pairs:
+            active_pairs = list(zip(criteria_assessments, audit_results))
+        raw_confs = [crit.raw_confidence for crit, _ in active_pairs]
+        calibrated_confs = [audit.calibrated_confidence for _, audit in active_pairs]
 
         raw_aggregate_conf = round(sum(raw_confs) / len(raw_confs), 4)
         calibrated_aggregate_conf = round(sum(calibrated_confs) / len(calibrated_confs), 4)
@@ -94,10 +218,13 @@ class CalibratedAbstentionGate:
             abstention_triggers.append(f"Potential unverified negative omission detected in [{codes}]: EHR mentions clinical criteria terms but marked non-qualifying.")
             action_items.append(f"Verify if patient chart actually fulfills requirements for [{codes}], as salient clinical keywords were found in the note.")
 
-        # Check for Insufficient Evidence in mandatory criteria
+        # Check for Insufficient Evidence in mandatory criteria (honoring OR-groups, exemptions, and technical roles)
         # Only defer for documentation gaps if patient has not already failed a confirmed NOT_MET requirement
-        has_proven_unmet = any(not a.is_exclusion and a.status == DeterminationStatus.NOT_MET for a in criteria_assessments)
-        insufficient_crit = [a for a in criteria_assessments if not a.is_exclusion and a.status == DeterminationStatus.INSUFFICIENT_EVIDENCE]
+        has_proven_unmet = bool(combo.unmet_codes)
+        insufficient_crit = [
+            a for a in criteria_assessments
+            if a.criterion_code in combo.insufficient_codes
+        ]
         if insufficient_crit and not has_proven_unmet:
             codes = ", ".join([a.criterion_code for a in insufficient_crit])
             abstention_triggers.append(f"Insufficient evidence for mandatory coverage criteria: [{codes}]. Supplementary documentation required.")
@@ -159,27 +286,38 @@ class CalibratedAbstentionGate:
 
         # If not abstaining, evaluate coverage logic:
         # - Exclusions: if ANY exclusion criterion is MET -> DENIED
-        # - Inclusions: ALL inclusion criteria must be MET -> APPROVED, else DENIED
+        # - Inclusions: ALL mandatory criteria must be satisfied (directly MET or via combination) -> APPROVED, else DENIED
         met_exclusions = [a for a in criteria_assessments if a.is_exclusion and a.status == DeterminationStatus.MET]
-        unmet_inclusions = [a for a in criteria_assessments if not a.is_exclusion and a.status != DeterminationStatus.MET]
+        unmet_inclusions = [
+            a for a in criteria_assessments
+            if not a.is_exclusion
+            and a.status != DeterminationStatus.MET
+            and a.criterion_code not in combo.satisfied_via_combination_codes
+        ]
+
+        tech_flag_suffix = (
+            f" [Technical flags (insufficient acquisition parameters, non-blocking): {', '.join(combo.technical_flags)}]"
+            if combo.technical_flags
+            else ""
+        )
 
         if met_exclusions:
             decision = AdjudicationDecision.DENIED
             abstention_status = False
             abstention_reason = None
             excl_names = ", ".join([e.name or e.criterion_code for e in met_exclusions])
-            clinician_action_notes = f"Autonomous Denial: Patient satisfies disqualifying exclusion criterion: {excl_names}."
+            clinician_action_notes = f"Autonomous Denial: Patient satisfies disqualifying exclusion criterion: {excl_names}.{tech_flag_suffix}"
         elif unmet_inclusions:
             decision = AdjudicationDecision.DENIED
             abstention_status = False
             abstention_reason = None
             unmet_names = ", ".join([u.name or u.criterion_code for u in unmet_inclusions])
-            clinician_action_notes = f"Autonomous Denial: Patient does not satisfy mandatory coverage criteria: {unmet_names}."
+            clinician_action_notes = f"Autonomous Denial: Patient does not satisfy mandatory coverage criteria: {unmet_names}.{tech_flag_suffix}"
         else:
             decision = AdjudicationDecision.APPROVED
             abstention_status = False
             abstention_reason = None
-            clinician_action_notes = "Autonomous Approval: All governing Medicare clinical criteria and temporal preconditions verified with high calibration."
+            clinician_action_notes = f"Autonomous Approval: All governing Medicare clinical criteria and temporal preconditions verified with high calibration.{tech_flag_suffix}"
 
         return (
             decision,

@@ -42,6 +42,9 @@ class DeclarativeCriterion(BaseModel):
     source_paragraph: str | None = Field(default=None, description="Specific CMS paragraph or clause")
     source_traceability_status: str = Field(default="CLAIMED_UNVERIFIED", description="CLAIMED_UNVERIFIED, UNVERIFIED, or VERIFIED_BY_INDEPENDENT_AUDIT")
     source_text_excerpt: str | None = Field(default=None, description="Verbatim citation excerpt from CMS policy text")
+    or_group: str | None = Field(default=None, description="Optional disjunctive OR-group identifier; satisfied if any member is MET")
+    exempt_when_criterion_met: str | None = Field(default=None, description="Criterion code in the same policy whose MET status satisfies/exempts this criterion")
+    criterion_role: str = Field(default="medical_necessity", description="Criterion role: 'medical_necessity' (coverage gate) or 'technical' (non-blocking flag)")
 
     @model_validator(mode="after")
     def sync_keywords_alias(self):
@@ -49,6 +52,14 @@ class DeclarativeCriterion(BaseModel):
             self.keywords = list(self.entity_names)
         elif not self.entity_names and self.keywords:
             self.entity_names = list(self.keywords)
+        if self.criterion_role not in {"medical_necessity", "technical"}:
+            raise ValueError(
+                f"Invalid criterion_role '{self.criterion_role}' for criterion '{self.criterion_code}'; must be 'medical_necessity' or 'technical'."
+            )
+        if self.is_exclusion and self.or_group is not None:
+            raise ValueError(
+                f"Exclusion criterion '{self.criterion_code}' cannot be placed in an or_group ('{self.or_group}')."
+            )
         return self
 
 class DeclarativePolicy(BaseModel):
@@ -70,4 +81,15 @@ class DeclarativePolicy(BaseModel):
     cms_reference: dict[str, Any] | None = Field(default=None, description="Official CMS identifier, MCD document citation, and URL")
     status: str = Field(default="ACTIVE", description="Lifecycle status: ACTIVE, DRAFT, RETIRED")
     concept_map: dict[str, list[str]] = Field(default_factory=dict, description="Synonym, subtype, paraphrase, and abbreviation mappings")
+
+    @model_validator(mode="after")
+    def validate_combination_references(self):
+        codes = {c.criterion_code for c in self.criteria}
+        for c in self.criteria:
+            if c.exempt_when_criterion_met is not None and c.exempt_when_criterion_met not in codes:
+                raise ValueError(
+                    f"Criterion '{c.criterion_code}' references nonexistent exempt_when_criterion_met "
+                    f"'{c.exempt_when_criterion_met}' in policy '{self.policy_id}'."
+                )
+        return self
 

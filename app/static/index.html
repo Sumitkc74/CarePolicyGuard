@@ -208,6 +208,10 @@
                             <input type="checkbox" id="reg-attestation-check" required>
                             <span>I solemnly attest under penalty of perjury that I am a licensed healthcare provider in active clinical standing with authority to generate clinical prior-authorization determinations.</span>
                         </label>
+                        <label class="attestation-label" style="margin-top: 8px;">
+                            <input type="checkbox" id="reg-privacy-consent-check" required>
+                            <span>I have read and agree to the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>, <a href="/terms" target="_blank" rel="noopener">Terms of Service</a>, and <a href="/cookies" target="_blank" rel="noopener">Cookie Policy</a>.</span>
+                        </label>
                     </div>
 
                     <div id="reg-error-box" class="reg-error-banner hidden"></div>
@@ -384,6 +388,14 @@
                     <input type="hidden" id="policy-select" value="">
                     <input type="hidden" id="tau-input" value="0.85">
 
+                    <!-- CASE SUBMISSION CONSENT -->
+                    <div class="attestation-checkbox-group" style="margin: 10px 0 6px 0;">
+                        <label class="attestation-label">
+                            <input type="checkbox" id="case-consent-check" checked>
+                            <span>I confirm this case contains synthetic or de-identified parameters and consent to processing under the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</span>
+                        </label>
+                    </div>
+
                     <!-- ACTION BUTTON -->
                     <div class="wizard-action-footer centered">
                         <button class="btn-primary btn-wizard-hero" id="btn-step1-continue" onclick="proceedToStep2()">
@@ -458,7 +470,7 @@
                     <div class="determination-scope-banner" id="determination-scope-banner" style="margin: 12px 0 16px 0; padding: 12px 16px; background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                             <div style="font-size: 0.85rem; color: #f8fafc; font-weight: 600;">
-                                <span>Lifecycle: <span id="determination-stage-badge" style="color: #f59e0b; font-weight: 700;">PROVISIONAL (ADVISORY - NOT RELEASABLE)</span></span> &bull; <span id="human-signoff-badge" style="color: #38bdf8;">PENDING CLINICAL SIGN-OFF</span>
+                                <span>Lifecycle: <span id="determination-stage-badge" style="color: #f59e0b; font-weight: 700;">PROVISIONAL (ADVISORY - NOT RELEASABLE)</span></span> &bull; <span id="human-signoff-badge" style="color: #38bdf8;">PENDING CLINICAL SIGN-OFF</span> &bull; <span id="research-prototype-badge" style="color: #f43f5e; font-weight: 700;">RESEARCH PROTOTYPE &mdash; NOT FOR REAL PATIENT USE</span>
                             </div>
                             <button id="btn-clinical-signoff" onclick="handleClinicalSignOff()" style="background: #0284c7; color: white; border: none; border-radius: 4px; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
                                 Sign Off &amp; Release
@@ -1201,7 +1213,7 @@
                     </div>
 
                     <div class="benchmark-narrative-box" id="benchmark-narrative">
-                        Empirical Benchmark Findings: Config D (CarePolicyGuard) eliminates hallucinated citations (100% character grounding) and achieves the lowest Expected Calibration Error (ECE <= 0.035). By activating the Calibrated Abstention Gate (tau=0.85), it safely abstains on 20.0% of edge cases requiring human review, preventing high-liability false approvals and denials.
+                        Empirical Benchmark Findings: Config D (CarePolicyGuard) eliminates hallucinated citations on the BENCH-01..10 synthetic benchmark (n=10, 100% character grounding) and achieves the lowest Expected Calibration Error (ECE <= 0.035). By activating the Calibrated Abstention Gate (tau=0.85), it safely abstains on 20.0% of edge cases requiring human review, preventing high-liability false approvals and denials.
                     </div>
                 </div>
 
@@ -1699,15 +1711,17 @@
     <!-- GLOBAL APP FOOTER (SLIM & MINIMAL) -->
     <footer class="app-footer-slim">
         <div class="footer-slim-inner">
-            <span class="footer-copy">&copy; 2026 CarePolicyGuard &bull; Coverage Decision Support</span>
+            <span class="footer-copy">&copy; 2026 CarePolicyGuard &bull; Research Prototype &bull; Terminology: UMLS/NLM (U.S. National Library of Medicine) &bull; Policy Text: CMS Medicare Coverage Database (NCD/LCD)</span>
             <div class="footer-links-inline">
+                <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a>
+                <span class="sep">&bull;</span>
+                <a href="/terms" target="_blank" rel="noopener">Terms of Service</a>
+                <span class="sep">&bull;</span>
+                <a href="/cookies" target="_blank" rel="noopener">Cookie Policy</a>
+                <span class="sep">&bull;</span>
                 <a href="javascript:void(0)" onclick="openTermsModal('terms-section-cds')">CDS Notice</a>
                 <span class="sep">&bull;</span>
                 <a href="javascript:void(0)" onclick="openTermsModal('terms-section-hipaa')">HIPAA Safe Harbor</a>
-                <span class="sep">&bull;</span>
-                <a href="javascript:void(0)" onclick="openTermsModal('terms-section-zero-retention')">Zero-Retention</a>
-                <span class="sep">&bull;</span>
-                <a href="javascript:void(0)" onclick="openTermsModal('terms-section-attestation')">Attestation</a>
             </div>
         </div>
     </footer>
@@ -2035,7 +2049,7 @@
 
             <div class="modal-actions space-between">
                 <button class="btn-secondary" onclick="purgeAllAuditRecords()">Purge All Cached Records</button>
-                <button class="btn-primary" onclick="closeTermsModal()">I Understand &amp; Agree</button>
+                <button class="btn-primary" onclick="acceptAndCloseTermsModal()">I Understand &amp; Agree</button>
             </div>
         </div>
     </div>
@@ -2075,7 +2089,7 @@
                         </span>
                     </div>
                     <div class="tile-body">
-                        <strong>Arthur Miller (Age 54) &bull; Sleep Apnea</strong>
+                        <strong>Synthetic Case B (Age 54) &bull; Sleep Apnea</strong>
                         <p>Continuous PAP Evaluation (AHI 34.2 events/hr)</p>
                         <span class="tile-tag tag-green">
                             <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"></path></svg></span>

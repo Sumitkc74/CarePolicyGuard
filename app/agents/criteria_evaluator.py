@@ -862,7 +862,10 @@ class CriteriaEvaluationAgent:
             verified_spans=spans,
             clinical_rationale=rationale,
             raw_confidence=raw_confidence,
-            temporal_window_met=temporal_window_met
+            temporal_window_met=temporal_window_met,
+            or_group=criterion.get("or_group"),
+            exempt_when_criterion_met=criterion.get("exempt_when_criterion_met"),
+            criterion_role=criterion.get("criterion_role", "medical_necessity") or "medical_necessity",
         )
 
     def evaluate_criterion_agentic(

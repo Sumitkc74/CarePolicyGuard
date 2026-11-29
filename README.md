@@ -620,3 +620,11 @@ The multi-agent architecture, evidence-grounded verification, uncertainty quanti
 ### Foundational Calibration & Selective Classification Methodology (Pre-2022)
 16. **Guo, C., Pleiss, G., Sun, Y., & Weinberger, K. Q.** (2017). *"On Calibration of Modern Neural Networks."* **International Conference on Machine Learning (ICML 2017)**, PMLR 70:1321–1330. *(Formulates Expected Calibration Error [ECE] and reliability diagrams).*
 17. **Geifman, Y., & El-Yaniv, R.** (2017). *"Selective Classification for Deep Neural Networks."* **Advances in Neural Information Processing Systems (NeurIPS 2017)**, 30. *(Formulates mathematical coverage-risk trade-offs and rejection functions).*
+
+---
+
+## License & Third-Party Data Attribution
+
+- **License**: Released under the MIT License (see [`LICENSE`](LICENSE) and [`NOTICE`](NOTICE)).
+- **Terminology Attribution (UMLS / NLM)**: Clinical terminology normalization and optional UMLS CUI equivalence lookups reference the Unified Medical Language System (UMLS), maintained by the U.S. National Library of Medicine (NLM).
+- **Policy Text Attribution (CMS)**: Medicare National Coverage Determination (NCD) and Local Coverage Determination (LCD) policy texts and identifiers are sourced from the Centers for Medicare & Medicaid Services (CMS) Medicare Coverage Database (MCD).

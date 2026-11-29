@@ -376,9 +376,15 @@ async function handleMedicalRegistration(event) {
     const organization = document.getElementById("reg-organization")?.value.trim() || "";
     const password = document.getElementById("reg-password")?.value || "";
     const attestation = document.getElementById("reg-attestation-check")?.checked;
+    const privacyConsent = document.getElementById("reg-privacy-consent-check")?.checked;
 
     if (!attestation) {
         showToast("Attestation required: please check the medical licensure certification box.", true);
+        return;
+    }
+
+    if (!privacyConsent) {
+        showToast("Privacy & Terms consent required: please accept the Privacy Policy and Terms of Service.", true);
         return;
     }
 
@@ -427,6 +433,14 @@ async function handleMedicalRegistration(event) {
             showToast(`Medical credentials verified! Logging in as ${fullname}...`);
             // Automatically log in
             await executeLogin(email, password);
+            fetch("/api/v1/legal/consent", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    ...(authToken ? { "Authorization": `Bearer ${authToken}` } : {})
+                },
+                body: JSON.stringify({ consent_type: "registration", terms_version: "2026-11-26" })
+            }).catch(() => {});
         } else {
             const errData = await res.json().catch(() => ({}));
             let errMsg = errData.detail?.message || errData.detail || "Medical professional registration failed.";
@@ -2117,6 +2131,21 @@ function closeTermsModal() {
     if (modal) modal.classList.add("hidden");
 }
 
+function acceptAndCloseTermsModal() {
+    try {
+        sessionStorage.setItem("cpg_terms_accepted", "2026-11-26");
+    } catch (_e) {}
+    fetch("/api/v1/legal/consent", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            ...(typeof authToken !== "undefined" && authToken ? { "Authorization": `Bearer ${authToken}` } : {})
+        },
+        body: JSON.stringify({ consent_type: "terms_modal", terms_version: "2026-11-26" })
+    }).catch(() => {});
+    closeTermsModal();
+}
+
 function selectModalSample(tileElem, presetId) {
     document.querySelectorAll(".modal-cases-grid .patient-tile").forEach(t => t.classList.remove("active"));
     if (tileElem) tileElem.classList.add("active");
@@ -2469,6 +2498,19 @@ function selectPatientTile(tileElem, presetId) {
 }
 
 function proceedToStep2() {
+    const caseConsentEl = document.getElementById("case-consent-check");
+    if (caseConsentEl && !caseConsentEl.checked) {
+        showToast("Consent required: please confirm synthetic/de-identified case consent before submitting.", true);
+        return;
+    }
+    fetch("/api/v1/legal/consent", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json",
+            ...(typeof authToken !== "undefined" && authToken ? { "Authorization": `Bearer ${authToken}` } : {})
+        },
+        body: JSON.stringify({ consent_type: "case_submission", terms_version: "2026-11-26" })
+    }).catch(() => {});
     const ehrText = document.getElementById("ehr-input").value.trim();
     if (!ehrText) {
         showToast("Please upload or paste a patient note first.", true);
