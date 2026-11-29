@@ -1,6 +1,6 @@
 # CarePolicyGuard v92 Delivery Report — Policy Modeling, LCD-Text Verification, and Legal/Compliance Baseline
 
-**Report Commit**: `[pending finalization]`
+**Report Commit**: `9565562c90f96af4d909868d194287ba9c3a266b` (`9565562`, finalized in follow-up commit)
 **Starting Head**: `aea2289ad2fdb54d0ba65ff51b36e7e479a825a5` (`aea2289`)
 **Implementation Commits**:
 - `da515e223f837a87a758b2b06982f14df0c92f05` (`da515e2`) — `feat(v92): add combination logic, CCTA decoupling, legal pages, and consent/attribution (Tasks 0-2A)`
