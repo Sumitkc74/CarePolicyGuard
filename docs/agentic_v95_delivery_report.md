@@ -1,6 +1,6 @@
 # CarePolicyGuard v95 Delivery Report — Re-Measurement at Head `2846ffb` and Judge-Call Analysis
 
-**Report Commit**: `[pending finalization]`
+**Report Commit**: `022fcb31be02a53bb927361aede009a36f8ba237` (`022fcb3`, finalized in follow-up commit)
 **Implementation Commit (Measured Head)**: `2846ffb4d2d21a27ad32abf9098bbaf9cb4fcbb9` (`2846ffb`)
 **v95 Benchmark Run JSON**: `app/data/benchmarks/agentic_v95_three_mode_run.json`
 
