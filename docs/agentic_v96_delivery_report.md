@@ -1,6 +1,6 @@
 # CarePolicyGuard v96 Delivery Report — Settle 57 vs 58 at Head `d0e5a5b`
 
-**Report Commit**: `0000000000000000000000000000000000000000`
+**Report Commit**: `60e3dd4dfbb932293c54f4bd79b28d0e70319c0f` (`60e3dd4`, finalized in follow-up commit)
 **Implementation Commit (Measured Head)**: `d0e5a5b94b8a8043a1331f17e5c5e47e4c14959a` (`d0e5a5b`)
 **Run JSONs**: `app/data/benchmarks/agentic_v96_three_mode_run.json`, `app/data/benchmarks/agentic_v96b_three_mode_run.json`
 
