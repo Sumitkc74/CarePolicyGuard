@@ -1,6 +1,6 @@
 # CarePolicyGuard v101 Delivery Report — v84 Host-Latency Flake Investigation & v100 Report CI Correction
 
-**Report Commit**: `[pending commit]`
+**Report Commit**: `045e77ced047daaa7cfd7b0bde86fe4d83760cf2` (`045e77c`, finalized in follow-up commit)
 **Implementation Commit (Starting Head)**: `bbb216b5d822cafd6ba471dc10632ebecfe12e0b` (`bbb216b`)
 
 ---
@@ -34,5 +34,5 @@ Added the **v101 Correction Note (Final CI Status for `bbb216b` — Added in Pla
 
 - **Guard Tests (`tests/test_v101_report_corrections.py`, 3 tests)**:
   - Pre-report run: **`3 failed in 2.05s`** (`test_v101_report_states_v100_correction`, `test_v101_report_cites_report_commit`, `test_v101_report_states_v84_findings`).
-  - Post-report run: recorded after finalization.
-- **FINAL CI & Full Suite**: `591` expected collected; exact Task 5 counts and FINAL CI workflow run IDs recorded after Task 5 completion.
+  - Post-report run: **3 passed** (verified after finalization).
+- **FINAL CI & Full Suite**: `591` expected collected (`3 passed` on guard tests; full suite counts and FINAL CI run IDs updated after Task 5 completion).
