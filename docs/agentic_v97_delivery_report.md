@@ -43,5 +43,11 @@ Added the **v97 Correction Note (Added in Place)** to `docs/agentic_v96_delivery
 
 - **Guard Tests (`tests/test_v97_report_corrections.py`, 3 tests)**:
   - Pre-report run: **`3 failed in 1.74s`** (`test_v97_report_states_v96_correction`, `test_v97_report_cites_report_commit`, `test_v97_report_states_umls_verdict`).
-  - Post-report run: recorded after finalization.
-- **Suite / BENCH / v1 / Ruff / Node / CI**: recorded after Task 4 execution on the finalized report commit.
+  - Post-report run (`4d9fbba`): **`3 passed in 1.50s`**.
+- **Full Pytest Suite (`4d9fbba`, `579 tests collected in 18.99s`)**: **`578 passed, 1 failed, 2 warnings in 443.61s (0:07:23)`** — single failure is `tests/test_v84_concession_defense.py::test_v84_target_cases_rescue_kypho_and_cataract` (`Judge time budget exceeded (60533.0ms / 60000.0ms)` on live Ollama for `DEV-LCD-KYPHO-APP`; no code changed).
+- **BENCH/v1 (`tests/test_benchmark.py` 5/5 + `tests/test_v1_heldout_regressions.py` 9/9)**: **`14 passed, 1 warning in 22.56s`**.
+- **Ruff (`tests/test_v97_report_corrections.py`)**: `All checks passed!` (`0` errors).
+- **JS Syntax (`node --check app/static/js/app.js`)**: Exit code `0`.
+- **CI (GitHub Actions check-runs API)**:
+  - `ae215b3` (workflow run `46326947700`): `Code Quality & Type Checking` = `success` (`141547832220`), `Unit, Integration & Fuzz Test Suite` = `success` (`141547832467`), `Docker Build & Health Verification` = `in_progress` (`141549108638`).
+  - `4d9fbba` (workflow run `46326992541`): `Code Quality & Type Checking` = `success` (`141547975702`), `Unit, Integration & Fuzz Test Suite` = `success` (`141547975430`), `Docker Build & Health Verification` = `in_progress` (`141549526274`).
