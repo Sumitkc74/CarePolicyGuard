@@ -33,12 +33,19 @@ def register_pdf_routes(api_router, get_coverage_packet_fn):
             packet = None
             if run_id:
                 run_rec = db.query(EvaluationRun).filter(EvaluationRun.case_id == case_id, EvaluationRun.run_id == run_id).first()
-                if run_rec and run_rec.full_packet_json:
-                    try:
-                        packet = CMSCoveragePacket.model_validate_json(run_rec.full_packet_json)
-                    except (ValueError, KeyError, TypeError):
-                        pass
-            if packet is None:
+                if not run_rec or not run_rec.full_packet_json:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail=f"Evaluation run '{run_id}' not found for case '{case_id}' or has no stored packet.",
+                    )
+                try:
+                    packet = CMSCoveragePacket.model_validate_json(run_rec.full_packet_json)
+                except (ValueError, KeyError, TypeError) as err:
+                    raise HTTPException(
+                        status_code=status.HTTP_404_NOT_FOUND,
+                        detail=f"Evaluation run '{run_id}' for case '{case_id}' has invalid stored packet.",
+                    ) from err
+            else:
                 packet = get_coverage_packet_fn(case_id, current_user, db)
 
             # If packet does not have human_assessment, look up HumanAssessmentRecord
@@ -61,8 +68,9 @@ def register_pdf_routes(api_router, get_coverage_packet_fn):
                 require_releasable_determination(packet)
             pdf_bytes = PDFPacketGeneratorService.generate_coverage_packet_pdf(packet)
 
+            filename = f"CMS_Coverage_Packet_{case_id}_{run_id}.pdf" if run_id else f"CMS_Coverage_Packet_{case_id}.pdf"
             headers = {
-                "Content-Disposition": f'attachment; filename="CMS_Coverage_Packet_{case_id}.pdf"'
+                "Content-Disposition": f'attachment; filename="{filename}"'
             }
             return Response(content=pdf_bytes, media_type="application/pdf", headers=headers)
         except HTTPException:

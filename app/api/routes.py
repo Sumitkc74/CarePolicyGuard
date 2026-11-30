@@ -180,7 +180,7 @@ def login(
     # Check if Multi-Factor Authentication is enforced for this account (Mandatory Policy)
     if user.mfa_enabled:
         from app.services.mfa_service import MFAService
-        
+
         # If client directly supplied the second-factor code with login request:
         if login_data and login_data.mfa_code:
             code_valid = False
@@ -201,7 +201,7 @@ def login(
                 data={"sub": user.username, "uid": user.id, "type": "mfa_challenge"},
                 expires_delta=timedelta(minutes=10)
             )
-            
+
             dest_masked = None
             dispatch = None
 
@@ -1039,7 +1039,7 @@ def extract_text_from_upload(filename: str, content: bytes) -> str:
                     logger.warning(f"RapidOCR failed for scanned PDF page {i+1}: {ocr_e}")
                 if ocr_lines:
                     page_str = "\n".join(ocr_lines).strip()
-            
+
             if page_str:
                 pages_text.append(f"--- [Page {i + 1}] ---\n{page_str}" if len(reader.pages) > 1 else page_str)
         return "\n\n".join(pages_text).strip()
@@ -1241,17 +1241,21 @@ def get_coverage_packet(
             expected_decision = log.decision
             expected_stage = log.determination_stage or "PROVISIONAL"
             if (expected_decision and packet.adjudication_decision != expected_decision) or packet.determination_stage != expected_stage:
-                adj = _EPHEMERAL_ADJUDICATIONS.get(case_id)
-                if not adj and log.full_adjudication_json:
+                adj = None
+                if log.full_adjudication_json:
                     try:
                         adj = FinalAdjudication.model_validate_json(log.full_adjudication_json)
                     except (ValueError, KeyError) as err:
                         logger.debug(f"Could not parse full_adjudication_json for {case_id}: {err}")
                 if adj is not None:
                     packet = rebuild_coverage_packet(adj, existing_packet=packet)
-                    _EPHEMERAL_PACKETS[case_id] = packet
-                    log.full_packet_json = packet.model_dump_json()
-                    db.commit()
+                    _EPHEMERAL_PACKETS[case_id] = packet.model_copy(deep=True)
+                elif log.full_packet_json:
+                    try:
+                        packet = CMSCoveragePacket.model_validate_json(log.full_packet_json)
+                        _EPHEMERAL_PACKETS[case_id] = packet.model_copy(deep=True)
+                    except Exception:
+                        pass
     elif log.full_packet_json:
         try:
             packet = CMSCoveragePacket.model_validate_json(log.full_packet_json)
@@ -2065,7 +2069,7 @@ def get_deferral_queue(
         ).all()
     }
     return [
-        item for item in items 
+        item for item in items
         if item.case_id in user_case_ids or getattr(item, "assigned_to_user_id", None) == current_user.id
     ]
 
@@ -2441,14 +2445,20 @@ def get_case_agent_trace(
 
     if run_id:
         run_rec = db.query(EvaluationRun).filter(EvaluationRun.case_id == case_id, EvaluationRun.run_id == run_id).first()
-        if run_rec and run_rec.full_adjudication_json:
-            try:
-                adj_dict = json.loads(run_rec.full_adjudication_json)
-                ehr_text = run_rec.sanitized_ehr_preview or ""
-            except (ValueError, KeyError, TypeError, json.JSONDecodeError):
-                pass
-
-    if adj_dict is None:
+        if not run_rec or not run_rec.full_adjudication_json:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Evaluation run '{run_id}' not found for case '{case_id}' or has no stored adjudication.",
+            )
+        try:
+            adj_dict = json.loads(run_rec.full_adjudication_json)
+            ehr_text = run_rec.sanitized_ehr_preview or ""
+        except (ValueError, KeyError, TypeError, json.JSONDecodeError) as err:
+            raise HTTPException(
+                status_code=404,
+                detail=f"Evaluation run '{run_id}' for case '{case_id}' has unreadable adjudication data.",
+            ) from err
+    else:
         adj = _EPHEMERAL_ADJUDICATIONS.get(case_id)
         if adj:
             adj_dict = adj.model_dump()
@@ -2569,6 +2579,13 @@ def get_case_evaluation_run(
         except (ValueError, KeyError, TypeError, json.JSONDecodeError):
             pass
 
+    adj_obj = None
+    if run_rec.full_adjudication_json:
+        try:
+            adj_obj = json.loads(run_rec.full_adjudication_json)
+        except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+            pass
+
     return {
         "run_id": run_rec.run_id,
         "case_id": run_rec.case_id,
@@ -2582,6 +2599,8 @@ def get_case_evaluation_run(
         "is_releasable": run_rec.is_releasable,
         "human_sign_off_status": run_rec.human_sign_off_status,
         "audit_hash": run_rec.audit_hash,
+        "sanitized_ehr_preview": run_rec.sanitized_ehr_preview,
+        "adjudication": adj_obj,
         "packet": packet_obj,
         "created_at": run_rec.created_at.isoformat() if run_rec.created_at else None
     }
