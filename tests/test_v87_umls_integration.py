@@ -263,7 +263,10 @@ def test_v87_judge_still_rejects_advocacy_in_gold_denied_case():
         }]
     }
 
-    with patch("httpx.Client.post", return_value=fake_resp):
+    unconfigured_umls = UMLSClient(api_key="", cache_path=None)
+
+    with patch("app.services.umls_client.get_umls_client", return_value=unconfigured_umls), \
+         patch("httpx.Client.post", return_value=fake_resp):
         eval_res = judge.judge_equivalence_sync(criterion=criterion, candidate_span_text=span_text)
         assert eval_res.verdict == EquivalenceVerdict.NOT_EQUIVALENT
         assert "failing the mandatory 6-week duration" in eval_res.rationale
