@@ -61,3 +61,9 @@ Added the **v98 Correction Note (Final CI Status — Added in Place)** to `docs/
 - **FINAL CI (GitHub Actions check-runs API)**:
   - `f605396` (workflow run `46330772477`): `Code Quality & Type Checking` = `success` (`141559817592`), `Unit, Integration & Fuzz Test Suite` = `failure` (`141559817260`, pre-finalization placeholder guard), `Docker Build & Health Verification` = `skipped` (`141561226517`).
   - `24778eb` (workflow run `46330823507`): `Code Quality & Type Checking` = `success` (`141559973993`), `Unit, Integration & Fuzz Test Suite` = `success` (`141559973790`), `Docker Build & Health Verification` = `success` (`141561445941`).
+
+> **v99 Correction Note (Final CI Status & Measurement-Order Facts — Added in Place)**:
+> - **Final CI Status for Last Two v98 Commits (API-verified)**:
+>   - `ea59e02` — workflow run `46339978829`: `Code Quality & Type Checking` = `success` (`141589087203`), `Unit, Integration & Fuzz Test Suite` = `failure` (`141589086907`, guard test catching the literal pending-commit placeholder string in prose), `Docker Build & Health Verification` = `skipped` (`141590614095`).
+>   - `eff1257` — workflow run `46340173428`: all 3 jobs `success` (`Code Quality & Type Checking` `141589716469`, `Unit, Integration & Fuzz Test Suite` `141589716273`, `Docker Build & Health Verification` `141591413610`). The final head is green.
+> - **Measurement-Order Facts & Mitigation**: The Task 1 UMLS measurement ran at `24778eb` (`git_head = 24778eb`, run timestamp `2026-11-30T02:15:51.600369+00:00`), NOT at the starting implementation head `01d439fa0af9180d46f0114a23ca9d949b5d5f06` (`01d439f`), because the report (`f605396`) and finalization (`24778eb`) commits were made before the UMLS key was added and the measurement ran afterward. The numbers stand because the adjudication code at `24778eb` is byte-identical to `01d439f` (`git diff 01d439f..24778eb -- app/ scripts/` is empty) and no code changed after the measurement.
