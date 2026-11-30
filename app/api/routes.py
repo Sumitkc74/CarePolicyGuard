@@ -612,6 +612,7 @@ async def adjudicate_record(
     packet = CoveragePacketGenerator.generate_packet(result)
     packet.patient_id = request.patient_id or result.patient_id_masked
     packet.patient_name = request.patient_name or "Not on file"
+    packet.user_id = current_user.id if current_user else None
     _EPHEMERAL_PACKETS[result.case_id] = packet
     _EPHEMERAL_EHR_TEXTS[result.case_id] = result.sanitized_ehr_text
     _EPHEMERAL_ADJUDICATIONS[result.case_id] = result
@@ -862,13 +863,23 @@ def delete_single_audit_log(
             detail="Access denied: CMS Regulatory Auditors have read-only audit inspection authority and cannot erase audit records."
         )
 
+    log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
+    verify_case_record_access(
+        case_id,
+        log or _EPHEMERAL_PACKETS.get(case_id),
+        current_user,
+        for_modification=True,
+        db=db,
+    )
+
     _EPHEMERAL_PACKETS.pop(case_id, None)
     _EPHEMERAL_EHR_TEXTS.pop(case_id, None)
     _EPHEMERAL_ADJUDICATIONS.pop(case_id, None)
-    log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
+    db.query(HumanAssessmentRecord).filter(HumanAssessmentRecord.case_id == case_id).delete(synchronize_session=False)
+    db.query(EvaluationRun).filter(EvaluationRun.case_id == case_id).delete(synchronize_session=False)
     if log:
         db.delete(log)
-        db.commit()
+    db.commit()
     return {
         "status": "success",
         "case_id": case_id,
@@ -1225,13 +1236,13 @@ def get_coverage_packet(
     Enforces HIPAA Minimum Necessary access control and Anti-Enumeration Oracle Defense.
     """
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
+    verify_case_record_access(case_id, log or _EPHEMERAL_PACKETS.get(case_id), current_user, db=db)
     if log is None and case_id in _EPHEMERAL_PACKETS:
         ephemeral = _EPHEMERAL_PACKETS[case_id].model_copy(deep=True)
         if current_user.role == UserRole.AUDITOR.value:
             ephemeral.patient_name = "[REDACTED (Auditor Mode)]"
             ephemeral.patient_id = ephemeral.patient_id_masked
         return ephemeral
-    verify_case_record_access(case_id, log, current_user)
 
     packet = None
     if case_id in _EPHEMERAL_PACKETS:
@@ -1254,8 +1265,8 @@ def get_coverage_packet(
                     try:
                         packet = CMSCoveragePacket.model_validate_json(log.full_packet_json)
                         _EPHEMERAL_PACKETS[case_id] = packet.model_copy(deep=True)
-                    except Exception:
-                        pass
+                    except (ValueError, KeyError, TypeError) as err:
+                        logger.debug(f"Could not parse full_packet_json for {case_id}: {err}")
     elif log.full_packet_json:
         try:
             packet = CMSCoveragePacket.model_validate_json(log.full_packet_json)
@@ -1669,13 +1680,13 @@ def get_determination_record(
     Reconstitutes from database on system restart.
     """
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
+    verify_case_record_access(case_id, log or _EPHEMERAL_PACKETS.get(case_id), current_user, db=db)
     if log is None and case_id in _EPHEMERAL_PACKETS:
         ephemeral = _EPHEMERAL_PACKETS[case_id].model_copy(deep=True)
         if current_user.role == UserRole.AUDITOR.value:
             ephemeral.patient_name = "[REDACTED (Auditor Mode)]"
             ephemeral.patient_id = ephemeral.patient_id_masked
         return ephemeral
-    verify_case_record_access(case_id, log, current_user)
 
     adj = _EPHEMERAL_ADJUDICATIONS.get(case_id)
     if adj:
@@ -1902,13 +1913,13 @@ async def append_clinical_addendum(
 
     # 1. Retrieve original clinical narrative & metadata
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
-    if log is None and case_id in _EPHEMERAL_PACKETS:
-        ephemeral = _EPHEMERAL_PACKETS[case_id].model_copy(deep=True)
-        if current_user.role == UserRole.AUDITOR.value:
-            ephemeral.patient_name = "[REDACTED (Auditor Mode)]"
-            ephemeral.patient_id = ephemeral.patient_id_masked
-        return ephemeral
-    verify_case_record_access(case_id, log, current_user)
+    verify_case_record_access(
+        case_id,
+        log or _EPHEMERAL_PACKETS.get(case_id),
+        current_user,
+        for_modification=True,
+        db=db,
+    )
 
     original_text = _EPHEMERAL_EHR_TEXTS.get(case_id)
     policy_id = None
@@ -1934,10 +1945,16 @@ async def append_clinical_addendum(
     if not original_text:
         original_text = "Clinical progress note."
 
-    # 2. Format legally compliant clinical addendum block
+    # 2. Format legally compliant clinical addendum block bound to the authenticated caller
+    caller_name = (
+        f"{current_user.username}, {current_user.credential_title}"
+        if current_user.credential_title
+        else current_user.username
+    )
+    caller_npi = current_user.npi_number or "Not on file"
     addendum_block = (
         f"\n\n--- CLINICAL ADDENDUM [{now.strftime('%Y-%m-%d %H:%M:%S UTC')}] ---\n"
-        f"Author: {request.clinician_name or 'Attending Physician'} (NPI: {request.clinician_npi})\n"
+        f"Author: {caller_name} (NPI: {caller_npi})\n"
         f"Target Criterion: {request.criterion_code or 'Coverage Verification & Medical Necessity'}\n"
         f"Attested Clinical Note: {request.addendum_text}\n"
         f"Certification: I hereby certify that the above clinical documentation reflects true patient observations.\n"
@@ -1958,7 +1975,8 @@ async def append_clinical_addendum(
     # 4. Update Ephemeral Stores (PHI minimized: stores sanitized text only)
     _EPHEMERAL_EHR_TEXTS[updated_adj.case_id] = updated_adj.sanitized_ehr_text
     _EPHEMERAL_ADJUDICATIONS[updated_adj.case_id] = updated_adj
-    new_packet = CoveragePacketGenerator.generate_packet(updated_adj, physician_name=request.clinician_name)
+    new_packet = CoveragePacketGenerator.generate_packet(updated_adj, physician_name=caller_name)
+    new_packet.user_id = log.user_id if log and log.user_id is not None else current_user.id
     _EPHEMERAL_PACKETS[updated_adj.case_id] = new_packet
 
     # 5. Record new EvaluationRun & update existing DB log if applicable (Task 3)
@@ -2084,13 +2102,13 @@ def get_deferral_queue_item(
     Enforces HIPAA Minimum Necessary access control and Anti-Enumeration Oracle Defense.
     """
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
+    verify_case_record_access(case_id, log or _EPHEMERAL_PACKETS.get(case_id), current_user, db=db)
     if log is None and case_id in _EPHEMERAL_PACKETS:
         ephemeral = _EPHEMERAL_PACKETS[case_id].model_copy(deep=True)
         if current_user.role == UserRole.AUDITOR.value:
             ephemeral.patient_name = "[REDACTED (Auditor Mode)]"
             ephemeral.patient_id = ephemeral.patient_id_masked
         return ephemeral
-    verify_case_record_access(case_id, log, current_user)
 
     item = DeferralWorkQueue.get_item(case_id, db=db)
     if not item:
@@ -2112,18 +2130,22 @@ def delete_determination_record(
     while retaining an immutable tombstone record for regulatory audit continuity.
     """
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
-    if log is None and case_id in _EPHEMERAL_PACKETS:
-        ephemeral = _EPHEMERAL_PACKETS[case_id].model_copy(deep=True)
-        if current_user.role == UserRole.AUDITOR.value:
-            ephemeral.patient_name = "[REDACTED (Auditor Mode)]"
-            ephemeral.patient_id = ephemeral.patient_id_masked
-        return ephemeral
-    verify_case_record_access(case_id, log, current_user)
+    verify_case_record_access(
+        case_id,
+        log or _EPHEMERAL_PACKETS.get(case_id),
+        current_user,
+        for_modification=True,
+        db=db,
+    )
 
     # Clear in-memory caches
     _EPHEMERAL_PACKETS.pop(case_id, None)
     _EPHEMERAL_EHR_TEXTS.pop(case_id, None)
     _EPHEMERAL_ADJUDICATIONS.pop(case_id, None)
+
+    # Delete historical runs and human assessments (retaining tombstone on AdjudicationLog only)
+    db.query(HumanAssessmentRecord).filter(HumanAssessmentRecord.case_id == case_id).delete(synchronize_session=False)
+    db.query(EvaluationRun).filter(EvaluationRun.case_id == case_id).delete(synchronize_session=False)
 
     if log:
         log.full_ehr_text = "[SCRUBBED - RIGHT TO ERASURE]"
@@ -2134,7 +2156,7 @@ def delete_determination_record(
         log.full_adjudication_json = None
         log.full_packet_json = None
         log.submission_status = "ERASED_TOMBSTONE"
-        db.commit()
+    db.commit()
 
     return {
         "status": "success",
@@ -2494,7 +2516,7 @@ def list_case_evaluation_runs(
     verify_case_record_access(case_id, log, current_user)
 
     runs = db.query(EvaluationRun).filter(EvaluationRun.case_id == case_id).order_by(EvaluationRun.run_number.asc()).all()
-    if not runs and log:
+    if not runs and log and log.submission_status != "ERASED_TOMBSTONE":
         # Fallback synthesized run for legacy records
         import hashlib
 
@@ -2621,7 +2643,13 @@ def create_human_assessment(
     - Stores overall agreement, per-criterion assessments, and clinical rationale
     """
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
-    verify_case_record_access(case_id, log, current_user)
+    verify_case_record_access(
+        case_id,
+        log or _EPHEMERAL_PACKETS.get(case_id),
+        current_user,
+        for_modification=True,
+        db=db,
+    )
 
     run_rec = db.query(EvaluationRun).filter(EvaluationRun.case_id == case_id, EvaluationRun.run_id == run_id).first()
     if not run_rec:
