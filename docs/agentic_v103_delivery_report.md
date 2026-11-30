@@ -33,5 +33,12 @@
 
 - **Guard Tests (`tests/test_v103_report_corrections.py`, 3 tests)**:
   - Pre-report run: **`3 failed in 2.05s`** (`test_v103_report_states_caching_change`, `test_v103_report_cites_report_commit`, `test_v103_report_states_suite_outcome`).
-  - Post-report run: **3 passed** (verified after finalization).
-- **FINAL CI & Full Suite**: `b582638` — workflow run `46378462586` (all 3 jobs `success`), `2a03186` — workflow run `46382689516`; `597` expected collected (`3 passed` on guard tests; exact Task 4 counts and final commit CI recorded after Task 4 run).
+  - Post-report run (`84e767f`): **`3 passed in 1.67s`**.
+- **Full Pytest Suite (`84e767f`, `597 tests collected in 19.75s`)**: **`596 passed, 1 failed, 2 warnings in 438.82s (0:07:18)`** — single failure is the known live-Ollama host-latency flake `tests/test_v84_concession_defense.py::test_v84_target_cases_rescue_kypho_and_cataract` (`Judge time budget exceeded (60866.9ms / 60000.0ms)` on `DEV-LCD-KYPHO-APP`).
+- **BENCH/v1 (`tests/test_benchmark.py` 5/5 + `tests/test_v1_heldout_regressions.py` 9/9)**: **`14 passed, 1 warning in 23.41s`**.
+- **Ruff (`tests/test_v103_report_corrections.py`)**: `All checks passed!` (`0` errors).
+- **JS Syntax (`node --check app/static/js/app.js`)**: Exit code `0`.
+- **FINAL CI (GitHub Actions check-runs & jobs API)**:
+  - `b582638` — workflow run `46378462586`: all 3 jobs `success` (`Code Quality & Type Checking` `141711542986` `14.0s`, `Unit, Integration & Fuzz Test Suite` `141711542591` `263.0s`, `Docker Build & Health Verification` `141713465937` `1446.0s` cold build + cache export).
+  - `2a03186` — workflow run `46382689516`: `Code Quality & Type Checking` = `success` (`141725323682`, `14.0s`), `Unit, Integration & Fuzz Test Suite` = `failure` (`141725323863`, `247.0s` — pre-finalization placeholder guard), `Docker Build & Health Verification` = `skipped` (`141727277697`).
+  - `84e767f` — workflow run `46382800622`: all 3 jobs `success` (`Code Quality & Type Checking` `141725699249` `23.0s`, `Unit, Integration & Fuzz Test Suite` `141725699771` `260.0s`, `Docker Build & Health Verification` `141727775049` `309.0s`).
