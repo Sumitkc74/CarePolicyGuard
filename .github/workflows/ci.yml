@@ -95,6 +95,8 @@ jobs:
           push: false
           tags: carepolicyguard:latest
           load: true
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
 
       # Multi-worker startup race audit & root cause documentation: see docs/ci_docker_health_audit.md
       # Verified Green Run: https://github.com/Sumitkc74/CarePolicyGuard/actions/runs/42437902651 (commit 6cdbec5)
