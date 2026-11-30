@@ -1408,11 +1408,30 @@ def main() -> None:
         action="store_true",
         help="Only re-run the retrieval sanity check and update retrieval margins in output JSON",
     )
+    parser.add_argument(
+        "--vignettes",
+        type=str,
+        default=str(ROOT_DIR / "app" / "data" / "policies_extended" / "dev_vignettes_extended.json"),
+        help="Path to vignettes JSON file (defaults to dev_vignettes_extended.json)",
+    )
     args = parser.parse_args()
 
-    vignettes_file = ROOT_DIR / "app" / "data" / "policies_extended" / "dev_vignettes_extended.json"
+    vignettes_file = Path(args.vignettes)
     with open(vignettes_file, "r", encoding="utf-8") as f:
         vignettes = json.load(f)
+    if isinstance(vignettes, dict) and "vignettes" in vignettes:
+        vignettes = vignettes["vignettes"]
+    vignettes = [
+        v if "vignette_id" in v else {
+            "vignette_id": v["id"],
+            "policy_id": v["policy_id"],
+            "ehr_narrative": v["ehr"],
+            "expected_decision": v["gold_decision"],
+            "title": v.get("name", v["id"]),
+            "vignette_type": v.get("case_type", "HELDOUT"),
+        }
+        for v in vignettes
+    ]
 
     if args.bench_only:
         from app.agents.benchmark_engine import BENCHMARK_VIGNETTES
