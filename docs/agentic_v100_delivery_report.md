@@ -28,5 +28,11 @@
 
 - **Guard Tests (`tests/test_v100_report_corrections.py`, 3 tests)**:
   - Pre-report run: **`3 failed in 1.86s`** (`test_v100_report_states_v87_fix`, `test_v100_report_cites_report_commit`, `test_v100_report_states_suite_outcome`).
-  - Post-report run: **3 passed** (verified after finalization).
-- **FINAL CI & Full Suite**: `11b347f` — workflow run `46361003455`; `588` expected collected (`3 passed` on guard tests; full suite counts and final head CI updated after Task 4 run).
+  - Post-report run (`f801879`): **`3 passed in 1.61s`**.
+- **Full Pytest Suite (`f801879`, `588 tests collected in 20.78s`)**: **`587 passed, 1 failed, 2 warnings in 482.35s (0:08:02)`** — all three UMLS-key-dependent tests (`v87`, `v89`, `v90`) **passed** with `UMLS_API_KEY` configured; the single failure is the known live-Ollama host-latency flake `tests/test_v84_concession_defense.py::test_v84_target_cases_rescue_kypho_and_cataract` (`Judge time budget exceeded (62687.6ms / 60000.0ms)` on `DEV-LCD-KYPHO-APP`).
+- **BENCH/v1 (`tests/test_benchmark.py` 5/5 + `tests/test_v1_heldout_regressions.py` 9/9)**: **`14 passed, 1 warning in 35.24s`**.
+- **Ruff (`tests/test_v87_umls_integration.py`, `tests/test_v100_report_corrections.py`)**: `All checks passed!` (`0` errors).
+- **JS Syntax (`node --check app/static/js/app.js`)**: Exit code `0`.
+- **FINAL CI (GitHub Actions check-runs API)**:
+  - `11b347f` — workflow run `46361003455`: `Code Quality & Type Checking` = `success` (`141655910940`), `Unit, Integration & Fuzz Test Suite` = `failure` (`141655910612`, pre-finalization placeholder guard), `Docker Build & Health Verification` = `skipped` (`141657189516`).
+  - `f801879` — workflow run `46361108397`: all 3 jobs `success` (`Docker Build & Health Verification` `141657988032`, `Code Quality & Type Checking` `141656239500`, `Unit, Integration & Fuzz Test Suite` `141656239116`).
