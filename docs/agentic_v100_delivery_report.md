@@ -1,6 +1,6 @@
 # CarePolicyGuard v100 Delivery Report — Fix UMLS-Key-Dependent Test Failures (Test-Only) & Guard Tests
 
-**Report Commit**: `[pending commit]`
+**Report Commit**: `11b347facfb37404d31f451468622d86ac9bde9e` (`11b347f`, finalized in follow-up commit)
 **Implementation Commit (Starting Head)**: `d734a49e7aa4255460e6f9cafd1eb89c864909fc` (`d734a49`)
 
 ---
@@ -28,5 +28,5 @@
 
 - **Guard Tests (`tests/test_v100_report_corrections.py`, 3 tests)**:
   - Pre-report run: **`3 failed in 1.86s`** (`test_v100_report_states_v87_fix`, `test_v100_report_cites_report_commit`, `test_v100_report_states_suite_outcome`).
-  - Post-report run: recorded after finalization.
-- **FINAL CI & Full Suite**: `588` expected collected; exact Task 4 counts and FINAL CI workflow run IDs recorded after Task 4 completion.
+  - Post-report run: **3 passed** (verified after finalization).
+- **FINAL CI & Full Suite**: `11b347f` — workflow run `46361003455`; `588` expected collected (`3 passed` on guard tests; full suite counts and final head CI updated after Task 4 run).
