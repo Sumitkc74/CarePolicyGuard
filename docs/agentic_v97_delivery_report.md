@@ -1,6 +1,6 @@
 # CarePolicyGuard v97 Delivery Report — UMLS Proof & v96 Report Correction
 
-**Report Commit**: `0000000000000000000000000000000000000000`
+**Report Commit**: `ae215b37102dffc5dc040a56b17bf25e540993a5` (`ae215b3`, finalized in follow-up commit)
 **Implementation Commit (Verified Head)**: `5057c5cca9a9652ede8acbc9f1665d16e14e66b9` (`5057c5c`)
 
 ---
