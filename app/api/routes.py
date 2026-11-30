@@ -1913,9 +1913,11 @@ async def append_clinical_addendum(
 
     # 1. Retrieve original clinical narrative & metadata
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
+    target = log or _EPHEMERAL_PACKETS.get(case_id)
+    verify_case_record_access(case_id, target, current_user, db=db)
     verify_case_record_access(
         case_id,
-        log or _EPHEMERAL_PACKETS.get(case_id),
+        target,
         current_user,
         for_modification=True,
         db=db,
@@ -2130,9 +2132,11 @@ def delete_determination_record(
     while retaining an immutable tombstone record for regulatory audit continuity.
     """
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
+    target = log or _EPHEMERAL_PACKETS.get(case_id)
+    verify_case_record_access(case_id, target, current_user, db=db)
     verify_case_record_access(
         case_id,
-        log or _EPHEMERAL_PACKETS.get(case_id),
+        target,
         current_user,
         for_modification=True,
         db=db,
@@ -2643,9 +2647,11 @@ def create_human_assessment(
     - Stores overall agreement, per-criterion assessments, and clinical rationale
     """
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
+    target = log or _EPHEMERAL_PACKETS.get(case_id)
+    verify_case_record_access(case_id, target, current_user, db=db)
     verify_case_record_access(
         case_id,
-        log or _EPHEMERAL_PACKETS.get(case_id),
+        target,
         current_user,
         for_modification=True,
         db=db,
