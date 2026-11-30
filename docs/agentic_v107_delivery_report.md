@@ -1,8 +1,8 @@
 # CarePolicyGuard v107 Delivery Report — Milestone Step 2: Close Access / Erasure Gaps
 
 - Starting head: `f78c6437130328172ae4ce4a83619ff4248ec5c9` (`f78c643`, baseline `611` collected after v104 landed; `02d82fb` was `608`)
-- Implementation head: `6de583ead437f7b34725062705735530c59931f9` (`6de583e`)
-- Report commit: `to-be-filled-in-finalization-commit`
+- Implementation head: `6de583ead437f7b34725062705735530c59931f9` (`6de583e`), updated at `2efc0e7aa6c254af676c1d5a87505e0fe3f8d003` (`2efc0e7`)
+- Report commit: `6196dada8c9150f9175aabef98c1e15220707c80` (`6196dad`)
 
 ---
 
@@ -22,7 +22,7 @@
   - Write sites (`append_clinical_addendum`, `delete_determination_record`) removed the early `return ephemeral` branch and call `verify_case_record_access(..., for_modification=True, db=db)`.
   - `verify_case_record_access` itself (`app/api/deps.py:191`) was NOT modified.
 - **Task 2 — Write check enforced at the three write sites**:
-  - `create_human_assessment`, `append_clinical_addendum`, and `delete_determination_record` all call `verify_case_record_access(case_id, log or _EPHEMERAL_PACKETS.get(case_id), current_user, for_modification=True, db=db)`. Read-only signers get `403`; owners and DB-assigned `DeferralQueueRecord` clinicians get `200`. Read sites were left on the read form.
+  - `create_human_assessment` runs `verify_case_record_access(case_id, target, current_user, db=db)` (returning `404` for unrelated clinicians under anti-enumeration, preserving `test_v80_human_assessment_stored_separately_and_permission_gated`) followed by `verify_case_record_access(case_id, target, current_user, for_modification=True, db=db)` (`403` for read-authorized non-owners). `append_clinical_addendum` and `delete_determination_record` also call `verify_case_record_access(..., for_modification=True, db=db)`. Owners and DB-assigned `DeferralQueueRecord` clinicians get `200`. Read sites were left on the read form.
 - **Task 3 — Addendum re-adjudication bound to authenticated caller** (`append_clinical_addendum`):
   - Chose always-attest-as-caller binding: payload `clinician_name`/`clinician_npi` are ignored for attestation; `Author:` and `physician_name` use `current_user`'s `username`, `credential_title`, and `npi_number`, and `pipeline.adjudicate(..., user_id=current_user.id)` records the caller.
 - **Task 4 — Erasure covers runs, assessments, and caches (Retention Rule)**:
@@ -51,4 +51,13 @@
 
 ## Task 10 — Full Suite, BENCH/v1, Ruff, JS & FINAL CI
 
-- Collection, full suite (`pytest tests/`), `BENCH/v1`, `ruff check`, `node --check`, and FINAL CI run IDs will be recorded in the finalization commit after Task 10 completes.
+- **Collection (`pytest tests/ --collect-only -q`)**: `620 tests collected in 21.24s` (`611` baseline at `f78c643` + `6` in `tests/test_v107_access_erasure.py` + `3` in `tests/test_v107_report_corrections.py`).
+- **Full suite at `2efc0e7` (`pytest tests/ -q -p no:cacheprovider`)**: `618 passed, 1 failed, 1 skipped` in `315.54s` (`0:05:15`) — the single failure was the expected pre-finalization guard test `test_v107_report_cites_report_commit`, and `1 skipped` was the live-Ollama test (`ollama serve` not running).
+- **BENCH/v1 (`pytest tests/test_benchmark.py tests/test_v1_heldout_regressions.py -q -p no:cacheprovider`)**: `14 passed` (`5/5` + `9/9`) in `29.25s` (and inside the full suite run).
+- **Ruff (`ruff check`)**: `app/api/routes.py` (`Found 145 errors.`, down from `147`), `app/api/pdf_routes.py` (`Found 4 errors.`, pre-existing `B008`), `app/schemas/contracts.py` (`All checks passed!`), `tests/test_v107_access_erasure.py` (`All checks passed!`), `tests/test_v107_report_corrections.py` (`All checks passed!`).
+- **JS syntax (`node --check app/static/js/app.js`)**: exit code `0`.
+- **FINAL CI Check-runs**:
+  - `f78c643` (starting head): `142242720836` (`Code Quality & Type Checking` `success`), `142242720349` (`Unit, Integration & Fuzz Test Suite` `in_progress` at v104 handoff).
+  - `6de583e` (pushed together with `6196dad`): no standalone check-runs.
+  - `6196dad` (`H_report`): `142250712125` (`Code Quality & Type Checking` `success`), `142250711583` (`Unit, Integration & Fuzz Test Suite` `failure`), `142253426277` (`Docker Build & Health Verification` `skipped`).
+  - `2efc0e7` (`H_impl2`): `142257599206` (`Code Quality & Type Checking` `success`), `142257599006` (`Unit, Integration & Fuzz Test Suite` `failure` — pre-finalization `test_v107_report_cites_report_commit`), `142260081108` (`Docker Build & Health Verification` `skipped`).
