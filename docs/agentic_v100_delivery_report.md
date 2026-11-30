@@ -36,3 +36,7 @@
 - **FINAL CI (GitHub Actions check-runs API)**:
   - `11b347f` — workflow run `46361003455`: `Code Quality & Type Checking` = `success` (`141655910940`), `Unit, Integration & Fuzz Test Suite` = `failure` (`141655910612`, pre-finalization placeholder guard), `Docker Build & Health Verification` = `skipped` (`141657189516`).
   - `f801879` — workflow run `46361108397`: all 3 jobs `success` (`Docker Build & Health Verification` `141657988032`, `Code Quality & Type Checking` `141656239500`, `Unit, Integration & Fuzz Test Suite` `141656239116`).
+
+> **v101 Correction Note (Final CI Status for `bbb216b` — Added in Place)**:
+> - `bbb216b` — workflow run `46362325189`, all 3 jobs `success` (`Docker Build & Health Verification` `141661758308`, `Unit, Integration & Fuzz Test Suite` `141660036144`, `Code Quality & Type Checking` `141660035877`).
+> - Why this note exists: the CI subsection above recorded FINAL CI for `11b347f` and `f801879` but had no entry for `bbb216b` because its CI was still in progress when the delivery was written (the Suite job completed after delivery, and Docker had no check run until then). The final status above supersedes that; nothing else in this report changes.
