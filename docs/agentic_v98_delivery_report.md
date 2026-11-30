@@ -1,6 +1,6 @@
 # CarePolicyGuard v98 Delivery Report — UMLS Proof Re-run, v97 CI Correction & Guard-Test Fix
 
-**Report Commit**: `[pending commit]`
+**Report Commit**: `f605396e46f4132c520bc9646216b4d702b8b3b7` (`f605396`, finalized in follow-up commit)
 **Implementation Commit (Verified Head)**: `01d439fa0af9180d46f0114a23ca9d949b5d5f06` (`01d439f`)
 
 ---
