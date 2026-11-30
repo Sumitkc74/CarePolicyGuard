@@ -2,7 +2,7 @@
 
 - Starting head: `02d82fb703bbaec93e334959a8119cf31e890d70` (`02d82fb`, baseline `608` collected)
 - Implementation head: `85db80d352e3517452e705f948c6229bbb7974e2` (`85db80d`)
-- Report commit: `to-be-filled-in-finalization-commit`
+- Report commit: `9ea39d527037a7e4952dac5bd88cd4e71b56c1c1` (`9ea39d5`)
 
 ---
 
@@ -29,7 +29,7 @@
   - Live API calls made: `164`
   - Term errors recorded: `0`
 - **Integrity & governance verification**:
-  - Diff against pre-enrichment backup: `0` entries had any existing field (`status`, `reviewer_decision`, `reviewed_by`, `reviewed_at`, `reviewer_notes`, `accepted_terms`, `canonical_name`, grounding, governing fields) modified; `0` of `126` entries are missing `umls_evidence` or `review_priority`.
+  - Diff against pre-enrichment backup: no status or reviewer decision changed (`0` entries had any existing field modified; `0` of `126` entries are missing `umls_evidence` or `review_priority`).
   - `python scripts/review_concept_queue.py --list --status PENDING_HUMAN_REVIEW` displays `Review Priority` and `UMLS Evidence`.
   - Agent-block check (`--review DRAFT-001 --decision ACCEPT --reviewer agent-tester`): exited `1` (`SECURITY & GOVERNANCE VIOLATION`), recording no decision.
 
@@ -37,4 +37,12 @@
 
 ## Task 4 — Suite, BENCH/v1, Ruff, JS & FINAL CI
 
-- Collection, full suite, `BENCH/v1`, `ruff check`, `node --check`, and FINAL CI run IDs will be recorded in the finalization commit after Task 4 completes.
+- **Collection (`pytest tests/ --collect-only -q`)**: `611 tests collected` (`608` baseline at `02d82fb` + `3` in `tests/test_v104_report_corrections.py`).
+- **Full suite at `9ea39d5` (`pytest tests/ -q -p no:cacheprovider`)**: `607 passed, 3 failed, 1 skipped` in `323.57s` (`0:05:23`) — the 3 failures were the pre-finalization guard tests (`test_v104_report_states_enrichment`, `test_v104_report_cites_report_commit`, `test_v104_report_states_suite_outcome`), and `1 skipped` was the live-Ollama test (`ollama serve` not running).
+- **BENCH/v1 (`pytest tests/test_benchmark.py tests/test_v1_heldout_regressions.py -q -p no:cacheprovider`)**: `14 passed` (`5/5` + `9/9`) in `32.11s`.
+- **Ruff (`ruff check`)**: `scripts/review_concept_queue.py` (`All checks passed!`), `tests/test_v104_report_corrections.py` (`All checks passed!`).
+- **JS syntax (`node --check app/static/js/app.js`)**: exit code `0`.
+- **FINAL CI Check-runs**:
+  - `02d82fb` (starting head): `142215617536` (`Docker Build & Health Verification` `success`), `142212820491` (`Unit, Integration & Fuzz Test Suite` `success`), `142212819597` (`Code Quality & Type Checking` `success`).
+  - `85db80d` (`H_impl`, pushed together with `9ea39d5`): no standalone check-runs.
+  - `9ea39d5` (`H_report`): `142238135004` (`Code Quality & Type Checking` `success`), `142238135472` (`Unit, Integration & Fuzz Test Suite` `failure` — pre-finalization guard tests), `142240438349` (`Docker Build & Health Verification` `skipped`).
