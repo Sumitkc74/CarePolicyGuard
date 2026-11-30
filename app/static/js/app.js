@@ -3146,7 +3146,7 @@ window.handleClinicalSignOff = async function() {
 // =============================================================================
 // RENDERING ADJUDICATION & SYNCHRONIZED EVIDENCE
 // =============================================================================
-function renderAdjudicationResults(data) {
+function renderAdjudicationResults(data, options = {}) {
     window._LAST_ADJUDICATION_DATA = data;
     const stepperLat = document.getElementById("stepper-latency");
     if (stepperLat) stepperLat.textContent = `Pipeline Latency: ${data.execution_time_ms} ms`;
@@ -3430,9 +3430,11 @@ function renderAdjudicationResults(data) {
     const runIdElem = document.getElementById("res-run-id");
     if (runIdElem) runIdElem.textContent = data.run_id || "RUN-01";
 
-    // Load evaluation runs & human assessment for this case
-    loadCaseEvaluationRuns(data.case_id);
-    loadCaseHumanAssessment(data.case_id, data.run_id || "RUN-01");
+    // Load evaluation runs & human assessment for this case (unless switching runs, which already fetched them)
+    if (!options.skipRemoteRefresh) {
+        loadCaseEvaluationRuns(data.case_id);
+        loadCaseHumanAssessment(data.case_id, data.run_id || "RUN-01");
+    }
 
     // 4b. CMS Billing & Medical Coding Verification Panel
     renderBillingCompliancePanel(data);
@@ -3447,7 +3449,9 @@ function renderAdjudicationResults(data) {
     renderCriteriaCards(data);
 
     // 7. Load & Activate Filled Coverage Packet for Review
-    loadAndShowCoveragePacket(data.case_id);
+    if (!options.skipRemoteRefresh) {
+        loadAndShowCoveragePacket(data.case_id);
+    }
 }
 
 async function loadAndShowCoveragePacket(caseId) {
@@ -7416,8 +7420,14 @@ function downloadPacketPdf(customCaseId) {
         return;
     }
 
+    const selectedRunId =
+        (currentCoveragePacket && currentCoveragePacket.run_id) ||
+        (lastAdjudicationResult && lastAdjudicationResult.run_id) ||
+        (window._LAST_ADJUDICATION_DATA && window._LAST_ADJUDICATION_DATA.run_id) ||
+        null;
     const token = currentToken || sessionStorage.getItem("carepolicyguard_token") || sessionStorage.getItem("access_token");
-    const downloadUrl = `/api/v1/packet/${encodeURIComponent(caseId)}/pdf`;
+    const runQuery = selectedRunId ? `?run_id=${encodeURIComponent(selectedRunId)}` : "";
+    const downloadUrl = `/api/v1/packet/${encodeURIComponent(caseId)}/pdf${runQuery}`;
 
     showToast("Synthesizing official CMS Coverage Packet PDF...", "info");
 
@@ -7449,7 +7459,9 @@ function downloadPacketPdf(customCaseId) {
         const a = document.createElement("a");
         a.style.display = "none";
         a.href = url;
-        a.download = `CMS_Coverage_Packet_${caseId}.pdf`;
+        a.download = selectedRunId
+            ? `CMS_Coverage_Packet_${caseId}_${selectedRunId}.pdf`
+            : `CMS_Coverage_Packet_${caseId}.pdf`;
         document.body.appendChild(a);
         a.click();
         window.URL.revokeObjectURL(url);
@@ -7980,29 +7992,91 @@ async function loadCaseEvaluationRuns(caseId) {
 async function switchEvaluationRun(caseId, runId) {
     try {
         const token = currentToken || sessionStorage.getItem("carepolicyguard_token");
-        const res = await fetch(`/api/v1/adjudication/${caseId}/runs/${runId}`, {
-            headers: token ? { "Authorization": `Bearer ${token}` } : {}
-        });
-        if (res.ok) {
-            const runData = await res.json();
-            if (runData.packet) {
-                currentCoveragePacket = runData.packet;
-                populatePacketDocument();
-            }
-            const runIdElem = document.getElementById("res-run-id");
-            if (runIdElem) runIdElem.textContent = runId;
-            loadCaseHumanAssessment(caseId, runId);
-            loadCaseEvaluationRuns(caseId);
+        const headers = token ? { "Authorization": `Bearer ${token}` } : {};
+        const encodedCase = encodeURIComponent(caseId);
+        const encodedRun = encodeURIComponent(runId);
+
+        const [runRes, traceRes, assessRes] = await Promise.all([
+            fetch(`/api/v1/adjudication/${encodedCase}/runs/${encodedRun}`, { headers }),
+            fetch(`/api/v1/adjudication/${encodedCase}/trace?run_id=${encodedRun}`, { headers }),
+            fetch(`/api/v1/adjudication/${encodedCase}/runs/${encodedRun}/assessment`, { headers })
+        ]);
+
+        const failures = [];
+        if (!runRes.ok) failures.push(`run record (HTTP ${runRes.status})`);
+        if (!traceRes.ok) failures.push(`agent trace (HTTP ${traceRes.status})`);
+        if (!assessRes.ok) failures.push(`human assessment (HTTP ${assessRes.status})`);
+        if (failures.length > 0) {
+            showToast(`Failed to switch to ${runId}: ${failures.join(", ")}. Keeping previous run.`, true);
+            return;
         }
+
+        const [runData, traceData, assessData] = await Promise.all([
+            runRes.json(),
+            traceRes.json(),
+            assessRes.json()
+        ]);
+
+        const baseAdj = (runData.adjudication && typeof runData.adjudication === "object")
+            ? { ...runData.adjudication }
+            : { ...(lastAdjudicationResult || {}) };
+
+        const nextAdj = {
+            ...baseAdj,
+            case_id: runData.case_id || caseId,
+            run_id: runData.run_id || runId,
+            policy_id: runData.policy_id || baseAdj.policy_id,
+            policy_version: runData.policy_version || baseAdj.policy_version || "2024.1",
+            engine_version: runData.engine_version || baseAdj.engine_version || "v80.0.0",
+            note_version: runData.note_version || baseAdj.note_version,
+            adjudication_decision: runData.decision || baseAdj.adjudication_decision,
+            determination_stage: runData.determination_stage || baseAdj.determination_stage || "PROVISIONAL",
+            is_releasable: runData.is_releasable != null ? runData.is_releasable : Boolean(baseAdj.is_releasable),
+            audit_hash: runData.audit_hash || baseAdj.audit_hash,
+            sanitized_ehr_text: baseAdj.sanitized_ehr_text || runData.sanitized_ehr_preview || "",
+            agent_trace: Array.isArray(traceData.traces) ? traceData.traces : []
+        };
+
+        lastAdjudicationResult = nextAdj;
+        window._LAST_ADJUDICATION_DATA = nextAdj;
+        if (runData.packet) {
+            currentCoveragePacket = runData.packet;
+        }
+
+        renderAdjudicationResults(lastAdjudicationResult, { skipRemoteRefresh: true });
+        if (currentCoveragePacket) {
+            populatePacketDocument();
+        }
+        _applyHumanAssessmentUI(assessData);
+        loadCaseEvaluationRuns(caseId);
+        showToast(`Switched to ${runId} (${nextAdj.adjudication_decision})`);
     } catch (e) {
         console.warn("Could not switch run:", e);
+        showToast(`Failed to switch to ${runId}: ${e.message || e}. Keeping previous run.`, true);
     }
 }
 
-async function loadCaseHumanAssessment(caseId, runId) {
+function _applyHumanAssessmentUI(ha) {
     const badge = document.getElementById("assessment-status-badge");
     const agreeSelect = document.getElementById("ha-overall-agreement");
     const notesText = document.getElementById("ha-clinical-rationale");
+    if (ha) {
+        if (badge) {
+            badge.className = "badge-status met";
+            badge.textContent = `Recorded: ${ha.overall_agreement}`;
+        }
+        if (agreeSelect) agreeSelect.value = ha.overall_agreement;
+        if (notesText) notesText.value = ha.clinical_rationale || "";
+        return;
+    }
+    if (badge) {
+        badge.className = "badge-status insufficient";
+        badge.textContent = "Not Recorded";
+    }
+    if (notesText) notesText.value = "";
+}
+
+async function loadCaseHumanAssessment(caseId, runId) {
     try {
         const token = currentToken || sessionStorage.getItem("carepolicyguard_token");
         const res = await fetch(`/api/v1/adjudication/${caseId}/runs/${runId}/assessment`, {
@@ -8010,23 +8084,13 @@ async function loadCaseHumanAssessment(caseId, runId) {
         });
         if (res.ok) {
             const ha = await res.json();
-            if (ha) {
-                if (badge) {
-                    badge.className = "badge-status met";
-                    badge.textContent = `Recorded: ${ha.overall_agreement}`;
-                }
-                if (agreeSelect) agreeSelect.value = ha.overall_agreement;
-                if (notesText) notesText.value = ha.clinical_rationale || "";
-                return;
-            }
+            _applyHumanAssessmentUI(ha);
+            return;
         }
     } catch (e) {
         console.warn("Could not load human assessment:", e);
     }
-    if (badge) {
-        badge.className = "badge-status insufficient";
-        badge.textContent = "Not Recorded";
-    }
+    _applyHumanAssessmentUI(null);
 }
 
 async function saveHumanAssessment() {
