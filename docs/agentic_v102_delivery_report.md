@@ -1,6 +1,6 @@
 # CarePolicyGuard v102 Delivery Report — Docker Deployment Investigation
 
-**Report Commit**: `[pending commit]`
+**Report Commit**: `1ff0807a5eab64b5f84b40b373a55f587a9389b6` (`1ff0807`, finalized in follow-up commit)
 **Implementation Commit (Starting Head)**: `6d217f9e31d5bfeb63e7d38155105388f4a3bbd3` (`6d217f9`)
 
 ---
@@ -31,5 +31,5 @@
 
 - **Guard Tests (`tests/test_v102_report_corrections.py`, 3 tests)**:
   - Pre-report run: **`3 failed in 2.67s`** (`test_v102_report_states_docker_findings`, `test_v102_report_cites_report_commit`, `test_v102_report_states_suite_outcome`).
-  - Post-report run: **`0 passed`** placeholder replaced after finalization & Task 4.
-- **FINAL CI & Full Suite**: `594` expected collected; exact Task 4 counts and FINAL CI workflow run IDs recorded after Task 4 completion.
+  - Post-report run: **3 passed** (verified after finalization).
+- **FINAL CI & Full Suite**: `1ff0807` — workflow run `46372985904`; `594` expected collected (`3 passed` on guard tests; exact Task 4 counts and final head CI recorded after Task 4 run).
