@@ -596,6 +596,7 @@ class CMSCoveragePacket(BaseModel):
     run_id: str | None = Field(default=None, description="Unique execution run identifier")
     evaluation_label: str = Field(default="Coverage Criteria Evaluation", description="Official report type label")
     human_assessment: dict[str, Any] | None = Field(default=None, description="Separate clinician assessment record attached to run")
+    user_id: int | None = Field(default=None, description="Submitting owner user ID for ephemeral access checks")
 
 class HumanAssessmentCreate(BaseModel):
     overall_agreement: str = Field(..., description="Overall reviewer agreement: AGREE, DISAGREE, PARTIALLY_AGREE, or NEEDS_CLARIFICATION")

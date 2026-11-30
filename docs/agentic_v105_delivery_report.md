@@ -59,3 +59,13 @@ Across all three runs, **1 case** (`DEV-LCD-IMRT-NEG`) had a pure `τ`-only defe
 - **Prior head `6ef94ee` CI**: `141733000470` (Docker `success`), `141730726051` (Unit/Integration/Fuzz `success`), `141730725619` (Code Quality & Type Checking `success`).
 - **Pushed batch `63a1a38` CI** (`0a25508` + `63a1a38` pushed together): `141762440439` (Code Quality & Type Checking `success`), `141762440999` (Unit/Integration/Fuzz `failure` — expected pre-finalization guard tests), `141764347794` (Docker `skipped`).
 - **Finalization commit (`H_final`)**: CI run IDs will be verified and recorded if needed, or checked after push.
+
+---
+
+## Corrections (Added in v107)
+
+- **Final CI for `88ce3f3` and `3516b10`**:
+  - `88ce3f3` (`docs(v105): finalize v105 report...`): `Unit, Integration & Fuzz Test Suite` **FAILED** (job `141767559920`) because the finalization commit bolded the `Report commit:` line (`**Report commit**:`), breaking the cite-test regex.
+  - `3516b10` (`docs(v105): fix Report commit formatting...`): 1-line unbolding fix restored green CI — all 3 checks `completed` / `success`: `Docker Build & Health Verification` (`141770437278`), `Unit, Integration & Fuzz Test Suite` (`141767921946`), and `Code Quality & Type Checking` (`141767921943`).
+- **`--vignettes` schema-normalization disclosure (`0a25508`)**:
+  - `0a25508`'s diff in `scripts/run_agentic_v59_three_mode_measurement.py` exceeded a flag addition alone: it added a 14-line schema-normalization block unwrapping `{"vignettes": [...]}` and mapping `id`/`ehr`/`gold_decision` → `vignette_id`/`ehr_narrative`/`expected_decision` because the held-out v2 file does not use the dev schema's key names (adapted in-session and disclosed in the delivery message, omitted from the initial v105 report).
