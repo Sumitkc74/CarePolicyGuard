@@ -27,5 +27,13 @@ Added the **v99 Correction Note (Final CI Status & Measurement-Order Facts — A
 
 - **Guard Tests (`tests/test_v99_report_corrections.py`, 3 tests)**:
   - Pre-report run: **`3 failed in 3.65s`** (`test_v99_report_states_v98_correction`, `test_v99_report_cites_report_commit`, `test_v99_report_states_v98_final_ci`).
-  - Post-report run: **3 passed** (verified after finalization).
-- **FINAL CI & Full Suite**: `ebc8168` — workflow run `46354614067` (`Code Quality & Type Checking` = `success`, `Unit, Integration & Fuzz Test Suite` = `failure` on pre-finalization placeholder). Final head & full suite counts updated after Task 4 completion.
+  - Post-report run (`445e857`): **`3 passed in 1.82s`**.
+- **Full Pytest Suite (`445e857`, `585 tests collected in 25.85s`)**: **`581 passed, 4 failed, 2 warnings in 466.89s (0:07:46)`**:
+  - `tests/test_v84_concession_defense.py::test_v84_target_cases_rescue_kypho_and_cataract` (live-Ollama 60 s budget timeout).
+  - `tests/test_v87_umls_integration.py::test_v87_judge_still_rejects_advocacy_in_gold_denied_case`, `tests/test_v89_report_corrections.py::test_v89_invariance_and_safety_checks_pass`, and `tests/test_v90_report_corrections.py::test_v90_prior_tests_and_invariants_pass` (failed on host because `UMLS_API_KEY` is now configured in `.env`, resolving `'physical therapy'` via live UMLS CUI before the mocked LLM fallback).
+- **BENCH/v1 (`tests/test_benchmark.py` 5/5 + `tests/test_v1_heldout_regressions.py` 9/9)**: **`14 passed, 1 warning in 27.91s`**.
+- **Ruff (`tests/test_v99_report_corrections.py`)**: `All checks passed!` (`0` errors).
+- **JS Syntax (`node --check app/static/js/app.js`)**: Exit code `0`.
+- **FINAL CI (GitHub Actions check-runs API)**:
+  - `ebc8168` — workflow run `46354614067`: `Code Quality & Type Checking` = `success` (`141635692531`), `Unit, Integration & Fuzz Test Suite` = `failure` (`141635692766`, pre-finalization placeholder guard), `Docker Build & Health Verification` = `skipped` (`141637239744`).
+  - `445e857` — workflow run `46354723279`: all 3 jobs `success` (`Code Quality & Type Checking` `141636044917`, `Unit, Integration & Fuzz Test Suite` `141636045349`, `Docker Build & Health Verification` `141637272122`).
