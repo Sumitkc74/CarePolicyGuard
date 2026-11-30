@@ -1,6 +1,6 @@
 # CarePolicyGuard v103 Delivery Report — Docker Layer Caching in CI
 
-**Report Commit**: `[pending commit]`
+**Report Commit**: `2a03186ea9cbaf5396e0f10b7f9d9547e8f2dbd1` (`2a03186`, finalized in follow-up commit)
 **Implementation Commit (Starting Head)**: `ed45c13e2d54c60abb2a3fac9fe1d0b70785af05` (`ed45c13`)
 **CI Caching Commit**: `b5826386064fc094718ff0be731ac46b7cf1b6dd` (`b582638`)
 
@@ -33,5 +33,5 @@
 
 - **Guard Tests (`tests/test_v103_report_corrections.py`, 3 tests)**:
   - Pre-report run: **`3 failed in 2.05s`** (`test_v103_report_states_caching_change`, `test_v103_report_cites_report_commit`, `test_v103_report_states_suite_outcome`).
-  - Post-report run: **`0 passed`** placeholder replaced after finalization & Task 4.
-- **FINAL CI & Full Suite**: `b582638` — workflow run `46378462586` (all 3 jobs `success`); `597` expected collected; exact Task 4 counts and final commit CI run IDs recorded after Task 4 completion.
+  - Post-report run: **3 passed** (verified after finalization).
+- **FINAL CI & Full Suite**: `b582638` — workflow run `46378462586` (all 3 jobs `success`), `2a03186` — workflow run `46382689516`; `597` expected collected (`3 passed` on guard tests; exact Task 4 counts and final commit CI recorded after Task 4 run).
