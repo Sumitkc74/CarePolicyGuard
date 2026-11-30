@@ -2,7 +2,7 @@
 
 - Starting head: `3516b105248d5f6f6c257c0a873baef19046010b` (`3516b10`, baseline `600` collected)
 - Implementation head: `4ed7b06f36fe397aa778aa5cbf2489130a7867ae` (`4ed7b06`)
-- Report commit: `to-be-filled-in-finalization-commit`
+- Report commit: `b11826c5916ac25223c8d484ff4210b257b97ebc` (`b11826c`)
 
 ---
 
@@ -49,4 +49,13 @@
 
 ## Task 7 — Verification, Focused Smoke Check & FINAL CI
 
-- Suite, BENCH/v1, focused browser smoke check, and FINAL CI run IDs will be recorded in the finalization commit after Task 7 completes.
+- **Collection (`pytest tests/ --collect-only -q`)**: `608 tests collected` (`600` baseline at `3516b10` + `5` in `tests/test_v106_run_authoritative.py` + `3` in `tests/test_v106_report_corrections.py`).
+- **Full suite at `b11826c` (`pytest tests/ -q -p no:cacheprovider`)**: `605 passed, 2 failed, 1 skipped` in `339.73s` (`0:05:39`) — the 2 failures were the expected pre-finalization guard tests (`test_v106_report_cites_report_commit`, `test_v106_report_states_suite_outcome`), and `1 skipped` was the live-Ollama test (`ollama serve` not running after server restart).
+- **BENCH/v1 (`pytest tests/test_benchmark.py tests/test_v1_heldout_regressions.py -q -p no:cacheprovider`)**: `14 passed` (`5/5` + `9/9`) in `36.44s`.
+- **Ruff (`ruff check`)**: `tests/test_v106_run_authoritative.py` (`All checks passed!`), `tests/test_v106_report_corrections.py` (`All checks passed!`), `app/api/pdf_routes.py` (`Found 4 errors.` — pre-existing `B008`), `app/api/routes.py` (`Found 147 errors.` — pre-existing).
+- **JS syntax (`node --check app/static/js/app.js`)**: exit code `0`.
+- **Focused browser smoke check**: Blocked — `browser` subagent reported `chrome_devtools` MCP server / browser tools unavailable in its toolset.
+- **FINAL CI Check-runs**:
+  - `3516b10` (starting head): `141770437278` (`Docker Build & Health Verification` `success`), `141767921946` (`Unit, Integration & Fuzz Test Suite` `success`), `141767921943` (`Code Quality & Type Checking` `success`).
+  - `4ed7b06` (pushed together with `b11826c`): no standalone check-runs.
+  - `b11826c` (`H_report`): `142207952962` (`Code Quality & Type Checking` `success`), `142207953478` (`Unit, Integration & Fuzz Test Suite` `failure` — expected pre-finalization guard tests), `142210829221` (`Docker Build & Health Verification` `skipped`).
