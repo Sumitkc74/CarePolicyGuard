@@ -10,7 +10,7 @@
 
 1. **Latency / Wall-Time / Budget-Halt Bounds Missed in v98 UMLS Run**: While `total_judge_calls` met `<= 108` (`108`), the v98 UMLS run missed three v91 reference bounds: `mean_case_wall_time_seconds = 28.84 s` (`<= 27.55 s` **MISSED**), `cases_exceeding_60s_wall = 29` (`<= 27` **MISSED**), and `total_budget_halts = 3` (`<= 1` **MISSED**).
 2. **One Live-Ollama Timing Failure in Full Pytest Suite (`581 passed, 1 failed`)**: At `24778eb`, `tests/test_v84_concession_defense.py::test_v84_target_cases_rescue_kypho_and_cataract` failed because live Ollama hit the 60 s budget (`Judge time budget exceeded (63755.9ms / 60000.0ms)` on `DEV-LCD-KYPHO-APP`). No adjudication code was changed.
-3. **Report Commit `f605396` Failed CI (As Designed)**: `f605396` failed `Unit, Integration & Fuzz Test Suite` because it carried `[pending commit]` prior to finalization in `24778eb` (where all 3 CI jobs completed `success`).
+3. **Report Commit `f605396` Failed CI (As Designed)**: `f605396` failed `Unit, Integration & Fuzz Test Suite` because it carried a pre-finalization placeholder prior to finalization in `24778eb` (where all 3 CI jobs completed `success`).
 4. **Synthetic Dev Vignettes Caveat**: All 84 vignettes (`DEV-*`) are synthetic, author-written development cases — not held-out and not clinical validation. The settled `57/84` (`56–58/84`) range comes from v96, not this UMLS run.
 
 ---
@@ -59,5 +59,5 @@ Added the **v98 Correction Note (Final CI Status — Added in Place)** to `docs/
 - **Ruff (`tests/test_v97_report_corrections.py`, `tests/test_v98_report_corrections.py`)**: `All checks passed!` (`0` errors).
 - **JS Syntax (`node --check app/static/js/app.js`)**: Exit code `0`.
 - **FINAL CI (GitHub Actions check-runs API)**:
-  - `f605396` (workflow run `46330772477`): `Code Quality & Type Checking` = `success` (`141559817592`), `Unit, Integration & Fuzz Test Suite` = `failure` (`141559817260`, `[pending commit]` guard), `Docker Build & Health Verification` = `skipped` (`141561226517`).
+  - `f605396` (workflow run `46330772477`): `Code Quality & Type Checking` = `success` (`141559817592`), `Unit, Integration & Fuzz Test Suite` = `failure` (`141559817260`, pre-finalization placeholder guard), `Docker Build & Health Verification` = `skipped` (`141561226517`).
   - `24778eb` (workflow run `46330823507`): `Code Quality & Type Checking` = `success` (`141559973993`), `Unit, Integration & Fuzz Test Suite` = `success` (`141559973790`), `Docker Build & Health Verification` = `success` (`141561445941`).
