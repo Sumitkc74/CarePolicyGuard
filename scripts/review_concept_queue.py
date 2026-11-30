@@ -8,10 +8,10 @@ Enforces strict separation:
 - Only human reviewers can record approvals. Automated agents are blocked from self-approving.
 """
 
-import sys
-import json
 import argparse
-from datetime import datetime, timezone
+import json
+import sys
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -50,6 +50,13 @@ def list_entries(policy_id=None, status_filter=None, show_flag=None):
         print(f" Canonical Name:    {item.get('canonical_name')}")
         print(f" Status:            {item.get('status')}")
         print(f" Governing Flag:    {item.get('governing_rule_check')}")
+        if item.get("review_priority"):
+            print(f" Review Priority:   {item.get('review_priority')}")
+        if isinstance(item.get("umls_evidence"), dict):
+            ev_sum = item["umls_evidence"].get("summary", {})
+            print(
+                f" UMLS Evidence:     {ev_sum.get('terms_confirmed', 0)}/{ev_sum.get('terms_checked', 0)} terms confirmed"
+            )
         print(f" Grounding Quote:   \"{item.get('grounding_quote')}\"")
         if item.get("attested_note_phrasing"):
             print(f" Attested Phrasing: \"{item.get('attested_note_phrasing')}\"")
@@ -85,7 +92,7 @@ def record_review(entry_id, decision, reviewer, notes):
             item["reviewer_decision"] = decision_clean
             item["reviewed_by"] = reviewer.strip()
             item["reviewer_notes"] = notes.strip()
-            item["reviewed_at"] = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+            item["reviewed_at"] = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
             print(f"\n[+] Successfully recorded {decision_clean} decision for {entry_id} by {reviewer}.")
             break
 
@@ -119,10 +126,130 @@ def print_summary():
     print(f"  - REJECTED_NO_GROUNDING:      {no_grounding}")
     print("=" * 60 + "\n")
 
+def _classify_review_priority(entry: dict, terms_checked: int, terms_confirmed: int) -> tuple[int, str]:
+    """
+    Deterministic review-order rule:
+    1. FIRST_QUICK_APPROVAL: ALL accepted terms UMLS-confirmed AND governing_rule_check == PASS_EQUIVALENCE.
+    2. SECOND_PARTIAL_CONFIRMATION: Partial UMLS confirmation (0 < confirmed < checked) and not NEEDS_HUMAN_JUDGMENT.
+    3. THIRD_CAREFUL_REVIEW: NO UMLS confirmation OR governing_rule_check == NEEDS_HUMAN_JUDGMENT.
+    """
+    gov = entry.get("governing_rule_check")
+    if gov == "NEEDS_HUMAN_JUDGMENT" or terms_confirmed == 0:
+        return 3, "THIRD_CAREFUL_REVIEW"
+    if terms_checked > 0 and terms_confirmed == terms_checked and gov == "PASS_EQUIVALENCE":
+        return 1, "FIRST_QUICK_APPROVAL"
+    return 2, "SECOND_PARTIAL_CONFIRMATION"
+
+
+def enrich_queue() -> None:
+    """
+    Enriches every PENDING_HUMAN_REVIEW draft entry with UMLS CUI evidence and a deterministic
+    review_priority group. Adds evidence fields only; never modifies status or reviewer decisions.
+    """
+    if str(ROOT_DIR) not in sys.path:
+        sys.path.insert(0, str(ROOT_DIR))
+    from app.services.umls_client import get_umls_client
+
+    client = get_umls_client()
+    if not client.is_configured:
+        print("ERROR: UMLS_API_KEY is not configured (UMLSClient.is_configured is False). Stopping without modifying queue.")
+        sys.exit(1)
+
+    items = load_queue()
+    terms_checked_total = 0
+    distinct_cuis: set[str] = set()
+    api_errors = 0
+    group_counts = {
+        "FIRST_QUICK_APPROVAL": 0,
+        "SECOND_PARTIAL_CONFIRMATION": 0,
+        "THIRD_CAREFUL_REVIEW": 0,
+    }
+
+    pending_with_rank: list[tuple[int, int, dict]] = []
+    non_pending: list[dict] = []
+
+    try:
+        for idx, item in enumerate(items):
+            if item.get("status") != "PENDING_HUMAN_REVIEW":
+                non_pending.append(item)
+                continue
+
+            canonical = str(item.get("canonical_name") or "")
+            accepted_terms = list(item.get("accepted_terms") or [])
+            per_term: list[dict] = []
+            confirmed_count = 0
+
+            for term in accepted_terms:
+                terms_checked_total += 1
+                try:
+                    eq, cui = client.are_equivalent(canonical, str(term))
+                    confirmed = bool(eq and cui is not None)
+                    if confirmed:
+                        confirmed_count += 1
+                        distinct_cuis.add(cui)
+                    per_term.append({
+                        "term": term,
+                        "confirmed": confirmed,
+                        "cui": cui if confirmed else None,
+                    })
+                except (OSError, ValueError, RuntimeError) as exc:
+                    api_errors += 1
+                    per_term.append({
+                        "term": term,
+                        "confirmed": False,
+                        "cui": None,
+                        "error": str(exc),
+                    })
+
+            checked_count = len(accepted_terms)
+            rank, priority_label = _classify_review_priority(item, checked_count, confirmed_count)
+            group_counts[priority_label] += 1
+
+            item["umls_evidence"] = {
+                "terms": per_term,
+                "summary": {
+                    "terms_checked": checked_count,
+                    "terms_confirmed": confirmed_count,
+                    "terms_unconfirmed": checked_count - confirmed_count,
+                },
+            }
+            item["review_priority"] = priority_label
+            pending_with_rank.append((rank, idx, item))
+    finally:
+        client.close()
+
+    # Stable sort within each priority group preserving existing queue order
+    pending_with_rank.sort(key=lambda t: t[0])
+    sorted_items = [t[2] for t in pending_with_rank] + non_pending
+    save_queue(sorted_items)
+
+    tel = client.telemetry
+    print("\n" + "=" * 72)
+    print("UMLS DRAFT QUEUE ENRICHMENT COMPLETE (EVIDENCE ONLY — NO DECISIONS SET)")
+    print("=" * 72)
+    print("Ordering rule:")
+    print("  1. FIRST_QUICK_APPROVAL: all accepted_terms UMLS-confirmed AND PASS_EQUIVALENCE")
+    print("  2. SECOND_PARTIAL_CONFIRMATION: partial UMLS confirmation (not NEEDS_HUMAN_JUDGMENT)")
+    print("  3. THIRD_CAREFUL_REVIEW: no UMLS confirmation OR NEEDS_HUMAN_JUDGMENT")
+    print("  (Stable sort within each group preserves existing queue order.)")
+    print(f"\nPending entries enriched:       {len(pending_with_rank)}")
+    print(f"  - FIRST_QUICK_APPROVAL:       {group_counts['FIRST_QUICK_APPROVAL']}")
+    print(f"  - SECOND_PARTIAL_CONFIRMATION:{group_counts['SECOND_PARTIAL_CONFIRMATION']}")
+    print(f"  - THIRD_CAREFUL_REVIEW:       {group_counts['THIRD_CAREFUL_REVIEW']}")
+    print("\nUMLS API usage:")
+    print(f"  - Terms checked:              {terms_checked_total}")
+    print(f"  - Distinct CUIs resolved:     {len(distinct_cuis)}")
+    print(f"  - Cache hits:                 {tel.get('cache_hits', 0)}")
+    print(f"  - Live API calls made:        {tel.get('api_calls', 0)}")
+    print(f"  - Term errors recorded:       {api_errors}")
+    print("=" * 72 + "\n")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Human Review Mechanism for ConceptMap Candidate Entries")
     parser.add_argument("--list", action="store_true", help="List entries in review queue")
     parser.add_argument("--summary", action="store_true", help="Print queue summary metrics")
+    parser.add_argument("--enrich", action="store_true", help="Enrich pending entries with UMLS CUI evidence and review_priority")
     parser.add_argument("--policy", type=str, help="Filter by Policy ID")
     parser.add_argument("--status", type=str, help="Filter by status (PENDING_HUMAN_REVIEW, ACCEPTED, REJECTED)")
     parser.add_argument("--flag", type=str, help="Filter by governing rule flag (PASS_EQUIVALENCE, NEEDS_HUMAN_JUDGMENT)")
@@ -133,7 +260,9 @@ def main():
 
     args = parser.parse_args()
 
-    if args.review:
+    if args.enrich:
+        enrich_queue()
+    elif args.review:
         if not args.decision or not args.reviewer:
             print("Error: --review requires both --decision and --reviewer")
             sys.exit(1)
