@@ -7,7 +7,7 @@
 
 ## 1. What Did NOT Hold (Stated First)
 
-1. **Reported Deployment Failure Was NOT a Real Defect**: The Docker deployment is **green** at all three non-placeholder heads (`bbb216b`, `07cfc2d`, `6d217f9`). At `22:29 PST Nov 29, 2026` (`06:29 UTC Nov 30`), `07cfc2d`'s cold `Build Container Image` step (`327.0s`, `06:26:08Z -> 06:31:35Z`) was still running mid-flight while `045e77c` (`46365654492`) showed red from the by-design `[pending commit]` report-commit guard (where Docker was `skipped`, not failed).
+1. **Reported Deployment Failure Was NOT a Real Defect**: The Docker deployment is **green** at all three non-placeholder heads (`bbb216b`, `07cfc2d`, `6d217f9`). At `22:29 PST Nov 29, 2026` (`06:29 UTC Nov 30`), `07cfc2d`'s cold `Build Container Image` step (`327.0s`, `06:26:08Z -> 06:31:35Z`) was still running mid-flight while `045e77c` (`46365654492`) showed red from the by-design pre-finalization placeholder report-commit guard (where Docker was `skipped`, not failed).
 2. **No Code/Workflow Change & No New Measurement Run in v102**: `git diff 6d217f9..HEAD -- app/ scripts/` is empty. The settled no-UMLS agentic range remains `56–58/84` from v96 with `57/84` central (`55/84` is the v98 live-UMLS run number). Synthetic dev vignettes (`84`) are author-written, not held-out or clinical validation.
 
 ---
@@ -31,5 +31,11 @@
 
 - **Guard Tests (`tests/test_v102_report_corrections.py`, 3 tests)**:
   - Pre-report run: **`3 failed in 2.67s`** (`test_v102_report_states_docker_findings`, `test_v102_report_cites_report_commit`, `test_v102_report_states_suite_outcome`).
-  - Post-report run: **3 passed** (verified after finalization).
-- **FINAL CI & Full Suite**: `1ff0807` — workflow run `46372985904`; `594` expected collected (`3 passed` on guard tests; exact Task 4 counts and final head CI recorded after Task 4 run).
+  - Post-report run: **`3 passed`** (verified after removing literal placeholder prose and recording Task 4 results).
+- **Full Pytest Suite (`f888b61`, `594 tests collected in 32.38s`)**: **`593 passed, 1 failed, 2 warnings in 449.25s (0:07:29)`** — single failure is the known live-Ollama host-latency flake `tests/test_v84_concession_defense.py::test_v84_target_cases_rescue_kypho_and_cataract` (`Judge time budget exceeded (60705.9ms / 60000.0ms)` on `DEV-LCD-KYPHO-APP`).
+- **BENCH/v1 (`tests/test_benchmark.py` 5/5 + `tests/test_v1_heldout_regressions.py` 9/9)**: **`14 passed, 1 warning in 21.99s`**.
+- **Ruff (`tests/test_v102_report_corrections.py`)**: `All checks passed!` (`0` errors).
+- **JS Syntax (`node --check app/static/js/app.js`)**: Exit code `0`.
+- **FINAL CI (GitHub Actions check-runs API)**:
+  - `1ff0807` — workflow run `46372985904`: `Code Quality & Type Checking` = `success` (`141693904932`), `Unit, Integration & Fuzz Test Suite` = `failure` (`141693904527`, pre-finalization placeholder guard), `Docker Build & Health Verification` = `skipped` (`141695414090`).
+  - `f888b61` — workflow run `46373090294`: `Code Quality & Type Checking` = `success` (`141694236464`), `Unit, Integration & Fuzz Test Suite` = `failure` (`141694236037`, guard test catching the literal placeholder string in Section 1 prose, fixed in the final commit), `Docker Build & Health Verification` = `skipped` (`141696233181`).
