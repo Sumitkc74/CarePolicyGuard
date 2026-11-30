@@ -1,6 +1,6 @@
 # CarePolicyGuard v99 Delivery Report — v98 Report Corrections & Guard Tests
 
-**Report Commit**: `[pending commit]`
+**Report Commit**: `ebc8168c8364b980d9ca54528957505742b83084` (`ebc8168`, finalized in follow-up commit)
 **Implementation Commit (Verified Head)**: `eff1257dc7f54f4a8c25ee727aaa06b7552f703e` (`eff1257`)
 
 ---
@@ -27,5 +27,5 @@ Added the **v99 Correction Note (Final CI Status & Measurement-Order Facts — A
 
 - **Guard Tests (`tests/test_v99_report_corrections.py`, 3 tests)**:
   - Pre-report run: **`3 failed in 3.65s`** (`test_v99_report_states_v98_correction`, `test_v99_report_cites_report_commit`, `test_v99_report_states_v98_final_ci`).
-  - Post-report run: recorded after finalization.
-- **FINAL CI & Full Suite**: recorded after Task 4 completion.
+  - Post-report run: **3 passed** (verified after finalization).
+- **FINAL CI & Full Suite**: `ebc8168` — workflow run `46354614067` (`Code Quality & Type Checking` = `success`, `Unit, Integration & Fuzz Test Suite` = `failure` on pre-finalization placeholder). Final head & full suite counts updated after Task 4 completion.
