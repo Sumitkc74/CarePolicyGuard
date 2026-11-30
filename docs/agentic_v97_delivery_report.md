@@ -51,3 +51,9 @@ Added the **v97 Correction Note (Added in Place)** to `docs/agentic_v96_delivery
 - **CI (GitHub Actions check-runs API)**:
   - `ae215b3` (workflow run `46326947700`): `Code Quality & Type Checking` = `success` (`141547832220`), `Unit, Integration & Fuzz Test Suite` = `success` (`141547832467`), `Docker Build & Health Verification` = `in_progress` (`141549108638`).
   - `4d9fbba` (workflow run `46326992541`): `Code Quality & Type Checking` = `success` (`141547975702`), `Unit, Integration & Fuzz Test Suite` = `success` (`141547975430`), `Docker Build & Health Verification` = `in_progress` (`141549526274`).
+
+> **v98 Correction Note (Final CI Status — Added in Place)**:
+> - The CI subsection above recorded a mid-flight snapshot (`ae215b3` and `4d9fbba` Docker `in_progress`, and no entry for `01d439f`) because it was written before those CI runs completed. The final API-verified status (all three commits green, all 3 jobs `success` on each) supersedes that snapshot; nothing else in this report changes:
+>   - `ae215b3` — workflow run `46326947700`, all 3 jobs `success` (`Docker Build & Health Verification` `141549108638`, `Unit, Integration & Fuzz Test Suite` `141547832467`, `Code Quality & Type Checking` `141547832220`).
+>   - `4d9fbba` — workflow run `46326992541`, all 3 jobs `success` (`Docker Build & Health Verification` `141549526274`, `Code Quality & Type Checking` `141547975702`, `Unit, Integration & Fuzz Test Suite` `141547975430`).
+>   - `01d439f` — workflow run `46327947038`, all 3 jobs `success` (`Docker Build & Health Verification` `141552106876`, `Unit, Integration & Fuzz Test Suite` `141550962359`, `Code Quality & Type Checking` `141550962072`).
