@@ -2,7 +2,7 @@
 
 - **Starting head**: `6ef94eee8018cc8c044fb336029e8538cd02e7fb` (`6ef94ee`)
 - **Implementation head (`--vignettes` flag)**: `0a25508f85bf733e96ebeb37136a6a50a1251c5d` (`0a25508`)
-- **Report commit**: `to-be-filled-in-finalization-commit`
+- **Report commit**: `63a1a3834ba3dfe45aa6d488f8cea7d45d64986f` (`63a1a38`)
 - **Verdict**: Candidate `τ = 0.75` fitted on 84 dev cases → **REJECTED** on held-out v2 (`FA = 3 > 0`). `ABSTENTION_THRESHOLD` remains **`0.85`**.
 
 ---
@@ -52,5 +52,10 @@ Across all three runs, **1 case** (`DEV-LCD-IMRT-NEG`) had a pure `τ`-only defe
 
 ## Task 6 — Suite, Lint, BENCH/v1 & CI Verification
 
-- `pytest tests/` and `BENCH/v1` outcomes will be recorded in the finalization commit after running the full suite.
-- **Prior head `6ef94ee` CI**: `141733000470` (Docker), `141730726051` (Unit/Integration/Fuzz), `141730725619` (Code Quality & Type Checking) — all `completed` / `success`.
+- **Pytest collection (`pytest tests/ --collect-only -q`)**: `600 tests collected`
+- **Full suite at `63a1a38` (`pytest tests/ -q -p no:cacheprovider`)**: `597 passed, 3 failed` (2 expected pre-finalization guard tests `test_v105_report_cites_report_commit` and `test_v105_report_states_suite_outcome`, plus 1 known host-only Ollama latency flake `test_v84_target_cases_rescue_kypho_and_cataract` at `61041.8ms / 60000.0ms`).
+- **BENCH/v1 (`pytest tests/test_benchmark.py tests/test_v1_heldout_regressions.py -q -p no:cacheprovider`)**: `14 passed` (`5/5` + `9/9`).
+- **Lint & JS syntax**: `ruff check scripts/run_agentic_v59_three_mode_measurement.py tests/test_v105_report_corrections.py` (`All checks passed!`), `node --check app/static/js/app.js` (exit `0`).
+- **Prior head `6ef94ee` CI**: `141733000470` (Docker `success`), `141730726051` (Unit/Integration/Fuzz `success`), `141730725619` (Code Quality & Type Checking `success`).
+- **Pushed batch `63a1a38` CI** (`0a25508` + `63a1a38` pushed together): `141762440439` (Code Quality & Type Checking `success`), `141762440999` (Unit/Integration/Fuzz `failure` — expected pre-finalization guard tests), `141764347794` (Docker `skipped`).
+- **Finalization commit (`H_final`)**: CI run IDs will be verified and recorded if needed, or checked after push.
