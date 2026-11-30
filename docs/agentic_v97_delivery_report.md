@@ -1,0 +1,47 @@
+# CarePolicyGuard v97 Delivery Report — UMLS Proof & v96 Report Correction
+
+**Report Commit**: `0000000000000000000000000000000000000000`
+**Implementation Commit (Verified Head)**: `5057c5cca9a9652ede8acbc9f1665d16e14e66b9` (`5057c5c`)
+
+---
+
+## 1. What Did NOT Hold (Stated First)
+
+1. **UMLS Proof Is `BLOCKED` on `UMLS_API_KEY` (`NOT SET`)**: On the Windows host at `5057c5c`, `UMLS_API_KEY` is **`NOT SET`** in the environment or `app.core.config.settings`. Per Task 1, no extra measurement was run, UMLS is marked **BLOCKED** on the key, and the proof can run in a later prompt once the user sets `UMLS_API_KEY` on the host (from UTS My Profile → API-KEY).
+2. **Judge-Call / Latency Bounds (Carried from v95/v96, Unchanged)**: No new benchmark ran in v97 (`UMLS_API_KEY` not set). The prior v95 run missed `total_judge_calls <= 108` (`121` vs `<= 108`), and the v96/v96b runs missed `mean_case_wall_time_seconds <= 27.55 s` (`28.57 s` / `27.97 s`), `cases_exceeding_60s_wall <= 27` (`30` / `29`), and `total_budget_halts <= 1` (`3` / `3`).
+3. **Synthetic Dev Vignettes Caveat**: All 84 vignettes (`DEV-*`) are synthetic, author-written development cases — not held-out and not clinical validation.
+
+---
+
+## 2. Task 1 — UMLS Proof (`UMLS_API_KEY`: `NOT SET`)
+
+- **Host Key Check**: `UMLS_API_KEY: NOT SET` (checked via `os.getenv("UMLS_API_KEY")` and `app.core.config.settings.UMLS_API_KEY`; no key value, prefix, length, or hash logged).
+- **Verdict**: UMLS is **BLOCKED** on the key (`UMLS_API_KEY` is `NOT SET` on the host), so no extra measurement was run.
+- **Most Recent v96 Telemetry (`app/data/benchmarks/agentic_v96_three_mode_run.json`, `d0e5a5b`)**:
+  - `umls_version`: `"2024AB"`
+  - `umls_lookups_attempted`: `1022`
+  - `umls_lookups_resolved`: `0`
+  - `umls_cache_hits`: `0`
+  - `umls_api_calls`: `0`
+  - `umls_equivalence_checks_evaluated`: `1022`
+  - `umls_equivalence_confirmed_by_cui`: `0`
+  - `umls_equivalence_resolved_by_judge`: `0`
+- **Action Required to Unblock**: User sets `UMLS_API_KEY` on the host (from UTS My Profile → API-KEY), then the UMLS proof measurement can run in a subsequent prompt.
+
+---
+
+## 3. Task 2 — v96 Report Correction (`docs/agentic_v96_delivery_report.md`)
+
+Added the **v97 Correction Note (Added in Place)** to `docs/agentic_v96_delivery_report.md` (verified via `git grep`, without modifying any v96 table numbers or deleting existing disclosures):
+- **Host Suite Result (`5057c5c`)**: `576` collected, **`575 passed, 1 failed`** — `tests/test_v84_concession_defense.py::test_v84_target_cases_rescue_kypho_and_cataract` hit the live Ollama 60 s budget (`Judge time budget exceeded (76460.9ms / 60000.0ms)` on `DEV-NCD-CATARACT-APP`, `CRIT-CAT-02`). Reviewer-ran: `573 passed, 1 skipped (Ollama), 2 failed` (the 2 ruff-not-on-PATH VM artifacts; the v84 test passed on the review VM, confirming timing rather than code). `tests/test_benchmark.py` `5/5`, `tests/test_v1_heldout_regressions.py` `9/9`.
+- **CI Run IDs & Conclusions**: `60e3dd4` — workflow run `46317030683`, all 3 jobs `success` (Docker `141517376799`, Code Quality `141516161795`, Suite `141516161474`). `5057c5c` — workflow run `46317073111`, all 3 jobs `success` (Docker `141517660382`, Code Quality `141516298896`, Suite `141516298651`).
+- **Settled Range**: The settled agentic number is timing-sensitive across **`56–58/84`**, with **`57/84`** as the central value (the v92 configuration: CATARACT deferred, KYPHO approved). Neither v96 run measured `57/84` (both measured `56/84`). `58/84` is dead — CATARACT and KYPHO both deferred 2 of 2.
+
+---
+
+## 4. Task 3 & Task 4 — Guard Tests, Suite, and CI
+
+- **Guard Tests (`tests/test_v97_report_corrections.py`, 3 tests)**:
+  - Pre-report run: **`3 failed in 1.74s`** (`test_v97_report_states_v96_correction`, `test_v97_report_cites_report_commit`, `test_v97_report_states_umls_verdict`).
+  - Post-report run: recorded after finalization.
+- **Suite / BENCH / v1 / Ruff / Node / CI**: recorded after Task 4 execution on the finalized report commit.

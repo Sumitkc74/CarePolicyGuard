@@ -59,3 +59,8 @@ Because `scripts/run_agentic_v59_three_mode_measurement.py` does not support a s
   - Pre-report run: **`3 failed in 1.83s`**.
   - Post-report run: Verified `3 passed` after finalization.
 - **Verification**: Full suite (`576` expected), `tests/test_benchmark.py` (`5/5`), `tests/test_v1_heldout_regressions.py` (`9/9`), `ruff check`, `node --check app/static/js/app.js`, and GitHub Actions check-runs verified in Task 4.
+
+> **v97 Correction Note (Added in Place)**:
+> - **Host Suite Result (`5057c5c`)**: `576` collected, **`575 passed, 1 failed`** — `tests/test_v84_concession_defense.py::test_v84_target_cases_rescue_kypho_and_cataract` failed because live Ollama hit the 60 s budget (`Judge time budget exceeded (76460.9ms / 60000.0ms)` on `DEV-NCD-CATARACT-APP`, `CRIT-CAT-02`). No code was changed (measurement-only prompt). Reviewer-ran: `573 passed, 1 skipped (Ollama), 2 failed` (the 2 known ruff-not-on-PATH VM artifacts; the v84 test passed on the review VM, confirming the host failure is timing, not code). `tests/test_benchmark.py` `5/5`, `tests/test_v1_heldout_regressions.py` `9/9`.
+> - **CI Run IDs & Conclusions**: `60e3dd4` — workflow run `46317030683`, all 3 jobs `success` (Docker `141517376799`, Code Quality `141516161795`, Suite `141516161474`). `5057c5c` — workflow run `46317073111`, all 3 jobs `success` (Docker `141517660382`, Code Quality `141516298896`, Suite `141516298651`). The first fully-green pair.
+> - **Settled Range**: The settled agentic number is timing-sensitive across **`56–58/84`**; **`57/84`** is the central value (the v92 configuration: CATARACT deferred, KYPHO approved). Neither v96 run measured `57/84` (both measured `56/84`). `58/84` is dead — CATARACT and KYPHO both deferred 2 of 2.
