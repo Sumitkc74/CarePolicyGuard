@@ -34,5 +34,11 @@ Added the **v101 Correction Note (Final CI Status for `bbb216b` — Added in Pla
 
 - **Guard Tests (`tests/test_v101_report_corrections.py`, 3 tests)**:
   - Pre-report run: **`3 failed in 2.05s`** (`test_v101_report_states_v100_correction`, `test_v101_report_cites_report_commit`, `test_v101_report_states_v84_findings`).
-  - Post-report run: **3 passed** (verified after finalization).
-- **FINAL CI & Full Suite**: `591` expected collected (`3 passed` on guard tests; full suite counts and FINAL CI run IDs updated after Task 5 completion).
+  - Post-report run (`07cfc2d`): **`3 passed in 1.51s`**.
+- **Full Pytest Suite (`07cfc2d`, `591 tests collected in 14.16s`)**: **`590 passed, 1 failed, 2 warnings in 521.01s (0:08:41)`** — single failure is the known live-Ollama host-latency flake `tests/test_v84_concession_defense.py::test_v84_target_cases_rescue_kypho_and_cataract` (`Judge time budget exceeded (68096.5ms / 60000.0ms)` on `DEV-NCD-CATARACT-APP`).
+- **BENCH/v1 (`tests/test_benchmark.py` 5/5 + `tests/test_v1_heldout_regressions.py` 9/9)**: **`14 passed, 1 warning in 28.09s`**.
+- **Ruff (`tests/test_v101_report_corrections.py`)**: `All checks passed!` (`0` errors).
+- **JS Syntax (`node --check app/static/js/app.js`)**: Exit code `0`.
+- **FINAL CI (GitHub Actions check-runs API)**:
+  - `045e77c` — workflow run `46365654492`: `Code Quality & Type Checking` = `success` (`141670627051`), `Unit, Integration & Fuzz Test Suite` = `failure` (`141670626794`, pre-finalization placeholder guard), `Docker Build & Health Verification` = `skipped` (`141671978205`).
+  - `07cfc2d` — workflow run `46365737245`: all 3 jobs `success` (`Docker Build & Health Verification` `141672599770`, `Code Quality & Type Checking` `141670889795`, `Unit, Integration & Fuzz Test Suite` `141670889523`).
