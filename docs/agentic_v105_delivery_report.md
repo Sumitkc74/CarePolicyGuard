@@ -2,7 +2,7 @@
 
 - **Starting head**: `6ef94eee8018cc8c044fb336029e8538cd02e7fb` (`6ef94ee`)
 - **Implementation head (`--vignettes` flag)**: `0a25508f85bf733e96ebeb37136a6a50a1251c5d` (`0a25508`)
-- **Report commit**: `63a1a3834ba3dfe45aa6d488f8cea7d45d64986f` (`63a1a38`)
+- Report commit: `63a1a3834ba3dfe45aa6d488f8cea7d45d64986f` (`63a1a38`)
 - **Verdict**: Candidate `τ = 0.75` fitted on 84 dev cases → **REJECTED** on held-out v2 (`FA = 3 > 0`). `ABSTENTION_THRESHOLD` remains **`0.85`**.
 
 ---
