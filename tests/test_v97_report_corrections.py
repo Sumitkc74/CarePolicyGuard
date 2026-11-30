@@ -1,6 +1,7 @@
 """v97 report-correction guard tests (Task 3(a))."""
 
 import re
+import subprocess
 from pathlib import Path
 
 V97_REPORT = Path("docs/agentic_v97_delivery_report.md")
@@ -29,12 +30,19 @@ def test_v97_report_states_v96_correction() -> None:
 
 
 def test_v97_report_cites_report_commit() -> None:
-    """v97 delivery report must cite its report commit with a full 40-character SHA-1 hash."""
+    """v97 delivery report must cite its report commit with a real 40-char non-zero SHA-1 hash."""
     assert V97_REPORT.exists(), "docs/agentic_v97_delivery_report.md must exist"
     text = V97_REPORT.read_text(encoding="utf-8")
     assert "[pending" not in text.lower(), "v97 report must not contain pending commit placeholders"
     match = re.search(r"\*\*Report Commit\*\*:\s*`([0-9a-f]{40})`", text)
     assert match is not None, "v97 report must cite **Report Commit**: `<40-char-sha1>`"
+    commit_hash = match.group(1)
+    assert commit_hash != "0" * 40, "v97 report must not cite a 40-zero placeholder hash"
+    obj_type = subprocess.check_output(
+        ["git", "cat-file", "-t", commit_hash],
+        text=True,
+    ).strip()
+    assert obj_type == "commit", f"Expected git object type 'commit' for {commit_hash}, got {obj_type}"
 
 
 def test_v97_report_states_umls_verdict() -> None:
