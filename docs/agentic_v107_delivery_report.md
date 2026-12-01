@@ -46,6 +46,7 @@
   - Pass-after (after final `routes.py` fix): `6 passed in 5.42s`.
 - **Task 8 (`tests/test_v107_report_corrections.py`)**:
   - Fail-first (before report): `3 failed in 2.49s`.
+  - Pass-after (at `e02dc11` after finalization): `3 passed in 1.62s`.
 
 ---
 
@@ -57,7 +58,7 @@
 - **Ruff (`ruff check`)**: `app/api/routes.py` (`Found 145 errors.`, down from `147`), `app/api/pdf_routes.py` (`Found 4 errors.`, pre-existing `B008`), `app/schemas/contracts.py` (`All checks passed!`), `tests/test_v107_access_erasure.py` (`All checks passed!`), `tests/test_v107_report_corrections.py` (`All checks passed!`).
 - **JS syntax (`node --check app/static/js/app.js`)**: exit code `0`.
 - **FINAL CI Check-runs**:
-  - `f78c643` (starting head): `142242720836` (`Code Quality & Type Checking` `success`), `142242720349` (`Unit, Integration & Fuzz Test Suite` `in_progress` at v104 handoff).
+  - `f78c643` (starting head): `142244827525` (`Docker Build & Health Verification` `success`), `142242720349` (`Unit, Integration & Fuzz Test Suite` `success`), `142242720836` (`Code Quality & Type Checking` `success`).
   - `6de583e` (pushed together with `6196dad`): no standalone check-runs.
   - `6196dad` (`H_report`): `142250712125` (`Code Quality & Type Checking` `success`), `142250711583` (`Unit, Integration & Fuzz Test Suite` `failure`), `142253426277` (`Docker Build & Health Verification` `skipped`).
   - `2efc0e7` (`H_impl2`): `142257599206` (`Code Quality & Type Checking` `success`), `142257599006` (`Unit, Integration & Fuzz Test Suite` `failure` — pre-finalization `test_v107_report_cites_report_commit`), `142260081108` (`Docker Build & Health Verification` `skipped`).

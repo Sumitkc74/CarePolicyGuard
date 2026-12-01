@@ -475,6 +475,10 @@ class CriterionOut(BaseModel):
     required_temporal_window: str
     keywords: str
     min_score: float
+    source_text_excerpt: str | None = None
+    source_section: str | None = None
+    source_traceability_status: str | None = None
+    criterion_role: str | None = "medical_necessity"
 
 class PolicyOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -486,6 +490,7 @@ class PolicyOut(BaseModel):
     effective_date: str
     description: str
     category: str
+    policy_version: str | None = "2024.1"
     criteria: list[CriterionOut]
 
 class AuditLogOut(BaseModel):

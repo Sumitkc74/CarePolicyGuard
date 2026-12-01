@@ -3536,10 +3536,109 @@ function renderSynchronizedEHRViewer(data) {
     container.innerHTML = html;
 }
 
+const _policyClauseCache = {};
+
+async function fetchPolicyClauses(policyId, policyVersion) {
+    if (!policyId) return {};
+    const cacheKey = `${policyId}@${policyVersion || "default"}`;
+    if (_policyClauseCache[cacheKey]) return _policyClauseCache[cacheKey];
+    try {
+        const res = await fetch(`/api/v1/policies/${encodeURIComponent(policyId)}`);
+        if (!res.ok) return {};
+        const pol = await res.json();
+        if (policyVersion && pol.policy_version && pol.policy_version !== policyVersion) {
+            return {};
+        }
+        const byCode = {};
+        (pol.criteria || []).forEach(c => {
+            byCode[c.criterion_code] = c;
+        });
+        _policyClauseCache[cacheKey] = byCode;
+        return byCode;
+    } catch (e) {
+        console.warn("Could not load policy clauses:", e);
+        return {};
+    }
+}
+
+function renderPolicyClauseHtml(clause, crit) {
+    const excerpt = (clause && clause.source_text_excerpt) || (crit && crit.source_text_excerpt) || null;
+    const section = (clause && clause.source_section) || (crit && crit.source_section) || "Policy Criteria";
+    const traceStatus = (clause && clause.source_traceability_status) || (crit && crit.source_traceability_status) || null;
+    const isVerified = traceStatus === "VERIFIED_FROM_MCD";
+    const statusBadge = isVerified
+        ? `<span style="color: #34d399; font-weight: 600;">VERIFIED_FROM_MCD</span>`
+        : `<span style="color: #fbbf24; font-weight: 600;">Clause not independently verified${traceStatus ? ` (${escapeHtml(traceStatus)})` : ""}</span>`;
+    const excerptHtml = excerpt
+        ? `&ldquo;${escapeHtml(excerpt)}&rdquo;`
+        : `<span style="color: #94a3b8;">No verbatim policy excerpt available.</span>`;
+    return `
+        <div class="policy-clause-box" style="margin-top: 8px; padding: 8px 10px; background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 6px; font-size: 0.78rem; line-height: 1.4;">
+            <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
+                <strong style="color: #93c5fd;">Policy Clause (${escapeHtml(section)}):</strong>
+                <span>${statusBadge}</span>
+            </div>
+            <div style="color: #e2e8f0;">${excerptHtml}</div>
+        </div>
+    `;
+}
+
+function renderCriterionTraceHtml(tr, fallbackStatus) {
+    if (!tr) return "";
+    const ep = tr.evaluator_proposal || {};
+    const vf = tr.verifier_finding || {};
+    const res = tr.resolution || {};
+    const coords = Array.isArray(ep.span_coordinates) && ep.span_coordinates.length > 0
+        ? ep.span_coordinates.map(sc => Array.isArray(sc) ? `${sc[0]}\u2013${sc[1]}` : `${sc.start_char}\u2013${sc.end_char}`).join(", ")
+        : "None";
+    const quoteText = ep.proposed_evidence_quote || "No supporting evidence documented in EHR narrative.";
+    const concededBadge = res.resolution_type === "CONCEDED"
+        ? `<span style="color: #f43f5e; margin-left: 6px;">[Conceded: ${escapeHtml(tr.criterion_code || "")}]</span>`
+        : "";
+    return `
+        <div class="agent-trace-box" style="margin-top: 10px; padding: 10px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 6px; font-size: 0.78rem;">
+            <details style="cursor: pointer;">
+                <summary style="font-weight: 600; color: #38bdf8; outline: none;">
+                    Agent Trace &bull; Evaluator &rarr; Verifier &rarr; Resolution
+                </summary>
+                <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px; line-height: 1.4;">
+                    <div>
+                        <strong style="color: #6ee7b7;">1. Evaluator Proposal:</strong>
+                        <span style="color: #cbd5e1;">Quote: &ldquo;${escapeHtml(quoteText)}&rdquo;</span>
+                        <span style="color: #94a3b8; font-size: 0.72rem;">(Chars ${escapeHtml(coords)} &bull; Gate A: ${escapeHtml(ep.gate_a_status || "NOT_CHECKED")})</span>
+                    </div>
+                    <div>
+                        <strong style="color: #f59e0b;">2. Verifier Audit:</strong>
+                        <span style="color: #cbd5e1;">Action: ${escapeHtml(vf.action || "NONE")} &bull; Objection: ${escapeHtml(vf.objection_type || "NONE")}</span>
+                        ${vf.counter_evidence_quote ? `<div style="color: #cbd5e1;">Counter: &ldquo;${escapeHtml(vf.counter_evidence_quote)}&rdquo;</div>` : ""}
+                        <span style="color: #94a3b8; font-size: 0.72rem;">(Gate C: ${escapeHtml(vf.gate_c_concept_scope || "NOT_CHECKED")} &bull; Judge Verdict: ${escapeHtml(vf.judge_in_loop_verdict || "SKIPPED")})</span>
+                    </div>
+                    <div>
+                        <strong style="color: #38bdf8;">3. Resolution:</strong>
+                        <span style="color: #cbd5e1;">Final: ${escapeHtml(res.final_status || fallbackStatus || "")} (${escapeHtml(res.resolution_type || "UNCONTESTED")})</span>
+                        ${concededBadge}
+                        ${res.defense_quote ? `<div style="color: #cbd5e1;">Defense: &ldquo;${escapeHtml(res.defense_quote)}&rdquo;</div>` : ""}
+                    </div>
+                </div>
+            </details>
+        </div>
+    `;
+}
+
 function renderCriteriaCards(data) {
     const container = document.getElementById("criteria-cards-list");
     if (!container) return;
     container.innerHTML = "";
+
+    const cacheKey = `${data.policy_id || ""}@${data.policy_version || "default"}`;
+    const clauseByCode = _policyClauseCache[cacheKey] || {};
+    if (data.policy_id && !_policyClauseCache[cacheKey]) {
+        fetchPolicyClauses(data.policy_id, data.policy_version).then(loaded => {
+            if (Object.keys(loaded).length > 0 && lastAdjudicationResult && lastAdjudicationResult.run_id === data.run_id) {
+                renderCriteriaCards(lastAdjudicationResult);
+            }
+        });
+    }
 
     data.criterion_assessments.forEach((crit, idx) => {
         const card = document.createElement("div");
@@ -3593,26 +3692,35 @@ function renderCriteriaCards(data) {
         card.className = `criterion-card compact status-${statusClass}`;
         card.id = `crit-card-${idx}`;
 
+        const isTechnical = crit.criterion_role === "technical";
         const displayName = crit.name ? `${idx + 1}. ${crit.name}` : `${idx + 1}. ${crit.criterion_code}`;
+        const techBadge = (isTechnical && crit.status !== "MET")
+            ? `<span class="badge-status" style="background: rgba(56, 189, 248, 0.15); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.35); margin-left: 6px; font-size: 0.7rem;">Technical Parameter (Non-Blocking)</span>`
+            : "";
 
-        let summaryEvidence = "";
-        let verifiedQuotesList = "";
+        let passageHtml = "";
         if (crit.verified_spans && crit.verified_spans.length > 0) {
-            summaryEvidence = `<span class="crit-evidence-quote">“${escapeHtml(crit.verified_spans[0].source_text)}”</span>`;
-            verifiedQuotesList = crit.verified_spans.map(s => `
-                <div class="evidence-quote-box">
-                    <div class="quote-text">“${escapeHtml(s.source_text)}”</div>
-                    <div class="quote-meta">Section: <strong>${escapeHtml(s.clinical_section || 'Clinical Note')}</strong> (Characters ${s.start_char}&ndash;${s.end_char})</div>
+            const firstSpan = crit.verified_spans[0];
+            passageHtml = `
+                <div class="evidence-quote-box" style="margin-top: 8px; font-size: 0.78rem;">
+                    <div class="quote-text"><strong>Note Passage:</strong> &ldquo;${escapeHtml(firstSpan.source_text)}&rdquo;</div>
+                    <div class="quote-meta">Section: <strong>${escapeHtml(firstSpan.clinical_section || "Clinical Note")}</strong> (Characters ${firstSpan.start_char}&ndash;${firstSpan.end_char})</div>
                 </div>
-            `).join("");
+            `;
         } else {
-            summaryEvidence = `<span class="crit-evidence-missing">Not documented in note</span>`;
-            verifiedQuotesList = `
-                <div class="missing-alert-box">
-                    <strong>Missing Documentation:</strong> No supporting statement or diagnostic finding was identified for this requirement in the patient's note.
+            passageHtml = `
+                <div class="crit-evidence-missing" style="margin-top: 8px; font-size: 0.78rem; color: #94a3b8;">
+                    <strong>Note Passage:</strong> Not documented in note
                 </div>
             `;
         }
+
+        const clauseHtml = renderPolicyClauseHtml(clauseByCode[crit.criterion_code], crit);
+        const rationaleHtml = `
+            <div class="crit-rationale-box" style="margin-top: 6px; font-size: 0.78rem; color: #cbd5e1; line-height: 1.4;">
+                <strong>Reason:</strong> ${escapeHtml(crit.clinical_rationale || statusHint)}
+            </div>
+        `;
 
         // If not met or insufficient, explain what is needed or missing
         let missingNotice = "";
@@ -3626,7 +3734,7 @@ function renderCriteriaCards(data) {
                             </span>
                             <strong>Disqualification Warning:</strong>
                         </div>
-                        <p>${escapeHtml(crit.description || 'This is a disqualifying exclusion criterion.')}</p>
+                        <p>${escapeHtml(crit.description || "This is a disqualifying exclusion criterion.")}</p>
                     </div>
                 `;
             } else if (crit.status === "NOT_MET") {
@@ -3638,20 +3746,25 @@ function renderCriteriaCards(data) {
                             </span>
                             <strong>Exclusion Condition Absent:</strong>
                         </div>
-                        <p style="color: var(--text-secondary);">Patient has no documented terminal illness or active cardiogenic shock. This absence qualifies the patient under Medicare guidelines.</p>
+                        <p style="color: var(--text-secondary);">No disqualifying exclusion condition was documented in the note.</p>
                     </div>
                 `;
             }
         } else if (crit.status !== "MET") {
+            const searchedFor = crit.description || "Clinical criteria matching policy terms.";
+            const whatSatisfies = crit.clinical_intent
+                ? `${crit.clinical_intent} (${searchedFor})`
+                : searchedFor;
             missingNotice = `
                 <div class="missing-guidance-box">
                     <div class="missing-guidance-header">
                         <span class="med-icon icon-xs icon-amber">
                             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                         </span>
-                        <strong>What is needed for approval:</strong>
+                        <strong>${isTechnical ? "Technical Acquisition Parameter (Non-Blocking):" : "Missing Mandatory Evidence:"}</strong>
                     </div>
-                    <p>${escapeHtml(crit.description || 'Detailed clinical justification matching policy terms.')}</p>
+                    <p><strong>Searched for:</strong> ${escapeHtml(searchedFor)}</p>
+                    <p><strong>What would satisfy:</strong> ${escapeHtml(whatSatisfies)}</p>
                 </div>
             `;
         }
@@ -3670,56 +3783,25 @@ function renderCriteriaCards(data) {
         }
         if (statusClass !== "met" && !crit.is_exclusion) {
             actionButtonsHtml += `
-                <button type="button" class="btn-crit-pill btn-resolve-pill" title="Supply missing clinical fact to satisfy this criterion" onclick="event.stopPropagation(); openAddendumModalForCriterion('${escapeHtml(crit.criterion_code)}', '${escapeHtml(crit.name || crit.criterion_code)}', '${escapeHtml(crit.description || '')}')">
+                <button type="button" class="btn-crit-pill btn-resolve-pill" title="Supply missing clinical fact to satisfy this criterion" onclick="event.stopPropagation(); openAddendumModalForCriterion('${escapeHtml(crit.criterion_code)}', '${escapeHtml(crit.name || crit.criterion_code)}', '${escapeHtml(crit.description || "")}')">
                     <span class="med-icon icon-xxs"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
                     Resolve
                 </button>
             `;
         }
 
-        // v80 Agent Trace Accordion per criterion
+        // v80/v108 Agent Trace Accordion per criterion (canonical trace contract)
         let traceSectionHtml = "";
         if (data.agent_trace && Array.isArray(data.agent_trace)) {
             const tr = data.agent_trace.find(t => t.criterion_code === crit.criterion_code);
-            if (tr) {
-                const ep = tr.evaluator_proposal || {};
-                const vf = tr.verifier_finding || {};
-                const res = tr.resolution || {};
-                traceSectionHtml = `
-                    <div class="agent-trace-box" style="margin-top: 10px; padding: 10px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 6px; font-size: 0.78rem;">
-                        <details style="cursor: pointer;">
-                            <summary style="font-weight: 600; color: #38bdf8; outline: none;">
-                                Agent Trace &bull; Evaluator &rarr; Verifier &rarr; Resolution
-                            </summary>
-                            <div style="margin-top: 8px; display: flex; flex-direction: column; gap: 6px; line-height: 1.4;">
-                                <div>
-                                    <strong style="color: #6ee7b7;">1. Evaluator Proposal:</strong>
-                                    <span style="color: #cbd5e1;">Quote: &ldquo;${escapeHtml(ep.candidate_quote || 'None')}&rdquo;</span>
-                                    <span style="color: #94a3b8; font-size: 0.72rem;">(Chars ${ep.start_char}&ndash;${ep.end_char} &bull; Gate A: ${ep.gate_a_verbatim_status || 'NOT_CHECKED'})</span>
-                                </div>
-                                <div>
-                                    <strong style="color: #f59e0b;">2. Verifier Audit:</strong>
-                                    <span style="color: #cbd5e1;">Action: ${escapeHtml(vf.action || 'NONE')} &bull; Objection: ${escapeHtml(vf.objection_type || 'NONE')}</span>
-                                    ${vf.counter_quote ? `<div style="color: #cbd5e1;">Counter: &ldquo;${escapeHtml(vf.counter_quote)}&rdquo;</div>` : ''}
-                                    <span style="color: #94a3b8; font-size: 0.72rem;">(Gate C: ${vf.gate_c_concept_status || 'NOT_CHECKED'} &bull; Judge Verdict: ${vf.judge_verdict || 'NONE'})</span>
-                                </div>
-                                <div>
-                                    <strong style="color: #38bdf8;">3. Resolution:</strong>
-                                    <span style="color: #cbd5e1;">Final: ${escapeHtml(res.final_criterion_status || crit.status)}</span>
-                                    ${res.concession_made ? `<span style="color: #f43f5e; margin-left: 6px;">[Conceded: ${escapeHtml(res.concession_criterion_code || '')}]</span>` : ''}
-                                    ${res.defense_quote ? `<div style="color: #cbd5e1;">Defense: &ldquo;${escapeHtml(res.defense_quote)}&rdquo;</div>` : ''}
-                                </div>
-                            </div>
-                        </details>
-                    </div>
-                `;
-            }
+            traceSectionHtml = renderCriterionTraceHtml(tr, crit.status);
         }
 
         card.innerHTML = `
             <div class="criterion-header-compact">
                 <div class="criterion-title-wrap">
                     <span class="${statusBadgeClass}">${statusText}</span>
+                    ${techBadge}
                     <span class="criterion-name-text">${escapeHtml(displayName)}</span>
                 </div>
                 <div class="criterion-header-right">
@@ -3730,6 +3812,10 @@ function renderCriteriaCards(data) {
                     </span>
                 </div>
             </div>
+            ${clauseHtml}
+            ${passageHtml}
+            ${rationaleHtml}
+            ${missingNotice}
             ${traceSectionHtml}
         `;
         container.appendChild(card);
@@ -3867,6 +3953,13 @@ function openCriterionModal(idx) {
                     <strong>No Documentation Found in Record:</strong> No matching diagnostic measurements, medications, or clinical statements were found in the patient's note for this criterion.
                 </div>
             `;
+        }
+        const cacheKey = `${lastAdjudicationResult.policy_id || ""}@${lastAdjudicationResult.policy_version || "default"}`;
+        const clauseByCode = _policyClauseCache[cacheKey] || {};
+        evidenceElem.innerHTML += renderPolicyClauseHtml(clauseByCode[crit.criterion_code], crit);
+        if (Array.isArray(lastAdjudicationResult.agent_trace)) {
+            const tr = lastAdjudicationResult.agent_trace.find(t => t.criterion_code === crit.criterion_code);
+            evidenceElem.innerHTML += renderCriterionTraceHtml(tr, crit.status);
         }
     }
 

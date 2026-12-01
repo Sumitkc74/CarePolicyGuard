@@ -401,6 +401,25 @@ def get_current_user_profile(
 # MEDICARE POLICIES (NCD & LCD)
 # =============================================================================
 
+def _enrich_policy_out(policy: MedicarePolicy) -> PolicyOut:
+    """Attaches declarative policy_version and per-criterion clause/traceability metadata without upgrading unverified statuses."""
+    from app.services.declarative_engine import DeclarativePolicyEngine
+
+    out = PolicyOut.model_validate(policy)
+    decl = DeclarativePolicyEngine.load_policy(policy.policy_id)
+    if decl is not None:
+        out.policy_version = getattr(decl, "policy_version", None) or out.policy_version
+        decl_by_code = {c.criterion_code: c for c in (decl.criteria or [])}
+        for c_out in out.criteria:
+            dc = decl_by_code.get(c_out.criterion_code)
+            if dc is not None:
+                c_out.source_text_excerpt = dc.source_text_excerpt
+                c_out.source_section = dc.source_section
+                c_out.source_traceability_status = dc.source_traceability_status
+                c_out.criterion_role = getattr(dc, "criterion_role", None) or "medical_necessity"
+    return out
+
+
 @api_router.get("/policies", response_model=List[PolicyOut], summary="List Medicare Policies & Criteria")
 def list_policies(db: Session = Depends(get_db)):
     """
@@ -408,7 +427,7 @@ def list_policies(db: Session = Depends(get_db)):
     and Local Coverage Determinations (LCDs) with their criteria definitions.
     """
     policies = db.query(MedicarePolicy).all()
-    return policies
+    return [_enrich_policy_out(p) for p in policies]
 
 @api_router.post("/policies/sync-cms", summary="Automated CMS Policy Sync (Method 2)")
 def trigger_cms_sync(
@@ -452,7 +471,7 @@ def get_policy(policy_id: str, db: Session = Depends(get_db)):
             status_code=status.HTTP_404_NOT_FOUND,
             detail=f"Medicare policy '{policy_id}' not found."
         )
-    return policy
+    return _enrich_policy_out(policy)
 
 # =============================================================================
 # MEDICARE POLICY SHORTLIST & PRE-SELECTION (Task 1, 2, 3, 5)
