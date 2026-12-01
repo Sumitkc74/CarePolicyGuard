@@ -2,7 +2,7 @@
 
 - Starting head: `e02dc115deae3c4297febf43f8691ab09b6d7210` (`e02dc11`, baseline `620` collected)
 - Implementation head: `54ac6c116dc90e9c99860f025ccdabb084a6103e` (`54ac6c1`)
-- Report commit: `to-be-filled-in-finalization-commit`
+- Report commit: `7e9cfb89bfa18888d251b960b4ebaa89645959c1` (`7e9cfb8`)
 
 ---
 
@@ -48,4 +48,12 @@
 
 ## Task 10 — Full Suite, BENCH/v1, Ruff, JS & FINAL CI
 
-- Collection, full suite (`pytest tests/`), `BENCH/v1`, `ruff check`, `node --check`, and FINAL CI run IDs will be recorded in the finalization commit after Task 10 completes.
+- **Collection (`pytest tests/ --collect-only -q`)**: `629 tests collected in 21.42s` (`620` baseline at `e02dc11` + `6` in `tests/test_v108_evidence_chain.py` + `3` in `tests/test_v108_report_corrections.py`).
+- **Full suite at `7e9cfb8` (`pytest tests/ -q -p no:cacheprovider`)**: `627 passed, 1 failed, 1 skipped` in `328.29s` (`0:05:28`) — the single failure was the expected pre-finalization guard test `test_v108_report_cites_report_commit`, and `1 skipped` was the live-Ollama test (`ollama serve` not running).
+- **BENCH/v1 (`pytest tests/test_benchmark.py tests/test_v1_heldout_regressions.py -q -p no:cacheprovider`)**: `14 passed` (`5/5` + `9/9`) in `29.32s` (and inside the full suite run).
+- **Ruff (`ruff check`)**: `app/api/routes.py` (`Found 145 errors.`, unchanged from v107), `app/schemas/contracts.py` (`All checks passed!`), `tests/test_v108_evidence_chain.py` (`All checks passed!`), `tests/test_v108_report_corrections.py` (`All checks passed!`).
+- **JS syntax (`node --check app/static/js/app.js`)**: exit code `0`.
+- **FINAL CI Check-runs (re-checked at run level)**:
+  - `e02dc11` (starting head): `142263732026` (`Docker Build & Health Verification` `success`), `142261180565` (`Code Quality & Type Checking` `success`), `142261180223` (`Unit, Integration & Fuzz Test Suite` `success`).
+  - `54ac6c1` (`H_impl`, pushed together with `7e9cfb8`): no standalone check-runs.
+  - `7e9cfb8` (`H_report`): `142291199694` (`Code Quality & Type Checking` `success`), `142291200062` (`Unit, Integration & Fuzz Test Suite` `failure` — expected pre-finalization `test_v108_report_cites_report_commit`), `142293521622` (`Docker Build & Health Verification` `skipped`).
