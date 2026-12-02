@@ -322,6 +322,7 @@ class EmpiricalResearchHarness:
 
         # Deterministic zero-shot baseline fallback if no active endpoint
         if not call_success or not parsed_json:
+            call_success = False
             sim_dec = vignette.get("config_a", "APPROVED")
             sim_conf = 0.910
             # Simulated partial/ungrounded citation
@@ -427,7 +428,9 @@ class EmpiricalResearchHarness:
             "ece": ece,
             "abstention_rate": sum(1 for d in decisions if d == "DEFERRED_TO_HUMAN") / len(decisions),
             "mean_latency_ms": round(sum(latencies) / len(latencies), 1),
-            "faithfulness": round(sum(faithfulness_scores) / len(faithfulness_scores), 3)
+            "faithfulness": round(sum(faithfulness_scores) / len(faithfulness_scores), 3),
+            "simulated_cases": sum(r["endpoint_used"] == "none (offline simulation)" for r in raw_run_records),
+            "local_model": bool(self._target_llm_url and self._target_llm_url.startswith("http://localhost:"))
         }
 
     def run_full_benchmark(self, vignettes: List[Dict[str, Any]]) -> BenchmarkResponse:
@@ -459,20 +462,32 @@ class EmpiricalResearchHarness:
                 status_match=(cfg_d == gold)
             ))
 
+        simulated = res_a["simulated_cases"]
+        live = len(vignettes) - simulated
+        live_label = "live local model" if res_a["local_model"] else "live configured model"
+        sources = []
+        if live:
+            sources.append(f"{live} {live_label} cases")
+        if simulated:
+            sources.append(f"{simulated} simulated fallback cases with fixed decisions and confidence")
+        provenance_a = " + ".join(sources)
+
         metrics_a = BenchmarkConfigMetrics(
             config_name="Config A",
-            label="Zero-Shot Baseline (Simulated)",
+            label="Zero-Shot Baseline",
+            metric_provenance=provenance_a,
             description="Single-prompt unverified baseline without criteria decomposition or grounding checks",
             accuracy=round(res_a["accuracy"], 3),
             evidence_faithfulness=res_a["faithfulness"],
             expected_calibration_error=res_a["ece"],
-            abstention_rate=0.000,
+            abstention_rate=round(res_a["abstention_rate"], 3),
             latency_ms=res_a["mean_latency_ms"],
             clinical_safety_score=round(res_a["accuracy"] * res_a["faithfulness"] * (1 - res_a["ece"]), 3)
         )
 
         metrics_b = BenchmarkConfigMetrics(
             config_name="Config B",
+            metric_provenance="Faithfulness is a fixed constant of 0.680.",
             label="Single-Pass RAG (Ablation)",
             description="Policy criteria retrieval without adversarial offset verification or statutory temporal checks",
             accuracy=round(res_b["accuracy"], 3),
@@ -485,6 +500,7 @@ class EmpiricalResearchHarness:
 
         metrics_c = BenchmarkConfigMetrics(
             config_name="Config C",
+            metric_provenance="Faithfulness is a fixed constant of 0.875.",
             label="Multi-Agent Extraction (No Gate)",
             description="Multi-agent criteria mapping without calibrated abstention gating (forces binary decisions)",
             accuracy=round(res_c["accuracy"], 3),
@@ -497,6 +513,7 @@ class EmpiricalResearchHarness:
 
         metrics_d = BenchmarkConfigMetrics(
             config_name="Config D",
+            metric_provenance="Faithfulness uses a 1.000/0.950 step value.",
             label="CarePolicyGuard (Proposed)",
             description="Full 4-Agent Pipeline with Adversarial Verification & Calibrated Abstention Gate (tau=0.85)",
             accuracy=round(res_d["accuracy"], 3),
@@ -508,12 +525,11 @@ class EmpiricalResearchHarness:
         )
 
         analysis = (
-            f"Empirical Benchmark Findings across {len(vignettes)} Medicare clinical vignettes: "
-            f"Config D (CarePolicyGuard) eliminates hallucinated citations (100% character grounding) and achieves "
-            f"Expected Calibration Error (ECE = {res_d['ece']:.3f}) with an average latency of {res_d['mean_latency_ms']:.1f}ms. "
-            f"By activating the Calibrated Abstention Gate (tau=0.85), it safely defers {res_d['abstention_rate']:.1%} of "
-            f"ambiguous edge cases to human clinical review, completely eliminating false approvals "
-            f"on non-qualifying prior authorizations under False Claims Act scrutiny."
+            f"Legacy diagnostic on {len(vignettes)} synthetic BENCH cases. "
+            f"Config D had accuracy {res_d['accuracy']:.1%}, ECE {res_d['ece']:.3f}, "
+            f"mean latency {res_d['mean_latency_ms']:.1f} ms, and deferral rate "
+            f"{res_d['abstention_rate']:.1%}. Config A used {provenance_a}. "
+            f"{metrics_b.metric_provenance} {metrics_c.metric_provenance} {metrics_d.metric_provenance}"
         )
 
         return BenchmarkResponse(

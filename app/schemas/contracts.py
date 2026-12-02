@@ -519,6 +519,59 @@ class AuditLogOut(BaseModel):
     payer_transaction_id: str | None = None
     created_at: datetime
 
+
+class LatestBenchmarkArmMetrics(BaseModel):
+    key: str
+    label: str
+    concept_map: str
+    total_cases: int
+    concordant_decisions: int
+    concordance_pct: float
+    false_approvals: int
+    false_denials: int
+    deferrals: int
+    elapsed_seconds: float
+    mean_case_wall_time_seconds: float
+    cases_over_60s: int
+    judge_calls: int | None = None
+    mean_judge_latency_ms: float | None = None
+    budget_halts: int | None = None
+
+
+class LatestBenchmarkCaseResult(BaseModel):
+    vignette_id: str
+    policy_id: str
+    expected_decision: str
+    deterministic_decision: str
+    declarative_committed_decision: str
+    declarative_merged_decision: str
+    agentic_decision: str
+    agentic_wall_time_seconds: float
+    agentic_judge_calls: int
+
+
+class LatestBenchmarkReportResponse(BaseModel):
+    artifact_filename: str
+    execution_timestamp: datetime
+    measured_git_head: str
+    measured_git_head_full: str
+    dataset_label: str
+    model: str
+    budget: str
+    baselines_reused: bool
+    catalog_size: str
+    umls_version: str | None
+    umls_api_calls: int | None
+    umls_confirmed_by_cui: int | None
+    umls_resolved_by_judge: int | None
+    retrieval_top1_count: int | None
+    retrieval_top3_count: int | None
+    retrieval_total_cases: int | None
+    arms: list[LatestBenchmarkArmMetrics]
+    cases: list[LatestBenchmarkCaseResult]
+    comparative_analysis: str
+
+
 class BenchmarkConfigMetrics(BaseModel):
     config_name: str
     label: str
@@ -529,6 +582,7 @@ class BenchmarkConfigMetrics(BaseModel):
     abstention_rate: float
     latency_ms: float
     clinical_safety_score: float
+    metric_provenance: str = ""
 
 class VignetteEvaluationResult(BaseModel):
     vignette_id: str

@@ -156,7 +156,7 @@ def test_adjudicate_endpoint_qualifying_scenario():
     assert len(data["verification_audits"]) >= 4
 
 def test_benchmark_endpoint():
-    res = client.post("/api/v1/benchmark/run")
+    res = client.post("/api/v1/benchmark/run", headers=_get_admin_headers())
     assert res.status_code == 200
     data = res.json()
     assert "configs" in data
