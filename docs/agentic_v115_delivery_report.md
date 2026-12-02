@@ -2,7 +2,7 @@
 
 - Baseline head: `1979ee4b116c2cf2f0e3ea8baa1760259444e848`
 - Implementation commit: `b06f158528fd53f9065668dc86307c4e205ed136`
-- Report commit: To be recorded at finalization
+- Report commit: `404eac766b96bb1ae125b10091dd265ae5ed0d0f`
 
 ## Anything That Did Not Hold
 
@@ -90,10 +90,14 @@ python -m pytest tests/ -v --tb=line --show-capture=no -p no:cacheprovider --bas
 - FAILED tests/test_v115_report_corrections.py::test_v115_report_cites_report_commit
 - FAILED tests/test_v115_report_corrections.py::test_v115_report_states_suite_and_ci_outcome
 
+### Guard pass-after
+
+All three v115 report guards passed after recording the report citation and final CI lookup.
+
 ## Final CI
 
 The pushed v114 implementation and report commits had no individual runs in the same push. Run-level lookups for v115 are listed below.
 
 - Baseline `1979ee4b116c2cf2f0e3ea8baa1760259444e848` Run 46857127021 CarePolicyGuard Enterprise CI/CD completed failure
 - Implementation `b06f158528fd53f9065668dc86307c4e205ed136` No runs.
-- Report CI lookup to be recorded at finalization.
+- Report `404eac766b96bb1ae125b10091dd265ae5ed0d0f` No runs.
