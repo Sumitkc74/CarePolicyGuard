@@ -2,7 +2,7 @@
 
 - Baseline head: `1979ee4b116c2cf2f0e3ea8baa1760259444e848`
 - Implementation commit: `4d84cc11cbb3f5a2619150fe321c9c02a383842c` (superseding `b06f158528fd53f9065668dc86307c4e205ed136` with the live reviewer prompt fix)
-- Report commit: `404eac766b96bb1ae125b10091dd265ae5ed0d0f`
+- Report commit: `b427c52bcaf9be192163f933ac3ea0ba3d7440d8`
 
 ## Anything That Did Not Hold
 
@@ -94,8 +94,8 @@ All three v115 report guards in `tests/test_v115_report_corrections.py` passed a
 
 ## Final CI
 
-The pushed v114 implementation and report commits had no individual runs in the same push. Run-level lookups for v115 are listed below.
+Run-level lookups for v115 on `origin/main` are listed below (initial local commits `b06f158528fd53f9065668dc86307c4e205ed136`, `404eac766b96bb1ae125b10091dd265ae5ed0d0f`, `9db9a18`, and `4d84cc11cbb3f5a2619150fe321c9c02a383842c` were pushed together in the `b427c52bcaf9be192163f933ac3ea0ba3d7440d8` push):
 
 - Baseline `1979ee4b116c2cf2f0e3ea8baa1760259444e848` Run 46857127021 CarePolicyGuard Enterprise CI/CD completed failure
-- Implementation `b06f158528fd53f9065668dc86307c4e205ed136` No runs.
-- Report `404eac766b96bb1ae125b10091dd265ae5ed0d0f` No runs.
+- Implementation `4d84cc11cbb3f5a2619150fe321c9c02a383842c` No runs.
+- Report `b427c52bcaf9be192163f933ac3ea0ba3d7440d8` Run 46995463139 CarePolicyGuard Enterprise CI/CD completed success (Unit, Integration & Fuzz Test Suite `143873514638` success; Code Quality & Type Checking `143873515397` success; Docker Build & Health Verification `143876333663` success)
