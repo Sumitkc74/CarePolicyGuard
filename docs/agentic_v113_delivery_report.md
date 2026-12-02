@@ -1,8 +1,8 @@
-﻿# CarePolicyGuard v113 Delivery Report — Benchmark Lab
+# CarePolicyGuard v113 Delivery Report — Benchmark Lab
 
 - Baseline head: `4d899840958f2a2e5256ae06e7ee2510b4abbecf`
 - Implementation commit: `e77ba33ab8e366cd3eb12f7a82e72c62823498ee`
-- Report commit: To be recorded by finalization
+- Report commit: `fd926bb1450f7c60685617d7c9480020122d31ab`
 
 ## Anything That Did Not Hold
 
@@ -75,9 +75,12 @@ python -m pytest tests/ -q -rA --tb=line --show-capture=no -p no:cacheprovider -
 - FAILED tests/test_v113_report_corrections.py::test_v113_report_cites_report_commit
 - FAILED tests/test_v113_report_corrections.py::test_v113_report_states_final_ci
 
+### Guard pass-after
+
+All three v113 report guards passed after the report citation and CI lookup were recorded.
+
 ## Final CI
 
 - Baseline `4d899840958f2a2e5256ae06e7ee2510b4abbecf` Run 46780350043 CarePolicyGuard Enterprise CI/CD completed success
 - Implementation `e77ba33ab8e366cd3eb12f7a82e72c62823498ee` No runs.
-- Report CI lookup to be recorded by finalization.
-
+- Report `fd926bb1450f7c60685617d7c9480020122d31ab` No runs.
