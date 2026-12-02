@@ -1,7 +1,7 @@
 {
   "metadata": {
     "baseline_head": "1979ee4b116c2cf2f0e3ea8baa1760259444e848",
-    "generated_at": "2026-12-02T10:17:15.796638+00:00",
+    "generated_at": "2026-12-02T23:21:20.469145+00:00",
     "schema_version": 2,
     "model": "qwen2.5:3b",
     "tool": "Deterministic local evidence checks and optional local Ollama smoke",
@@ -121,8 +121,8 @@
     }
   },
   "progress": {
-    "generated": 4,
-    "reused": 305,
+    "generated": 0,
+    "reused": 309,
     "failed": 0,
     "missing": [],
     "failures": []
@@ -25380,7 +25380,7 @@
   "live_smoke": {
     "model": "qwen2.5:3b",
     "subset": [
-      "policy:CRIT-CTCH-02",
+      "policy:CRIT-ESI-01",
       "concept:DRAFT-CONCEPT-ESI-ESI-01",
       "concept:DRAFT-CONCEPT-CARDIAC-REHAB-CREH-02",
       "concept:DRAFT-CONCEPT-SGD-SGD-01",
@@ -25390,13 +25390,13 @@
     "packets": [
       {
         "queue": "policy",
-        "item_id": "CRIT-CTCH-02",
-        "policy_id": "LCD-CT-CHEST",
-        "criterion_code": "CRIT-CTCH-02",
+        "item_id": "CRIT-ESI-01",
+        "policy_id": "LCD-ESI",
+        "criterion_code": "CRIT-ESI-01",
         "references": {
           "queue": "policy_verification_records.json",
-          "policy_criterion": "policies_extended/LCD-CT-CHEST.json",
-          "mcd_cache": "policies_extended/mcd_cache/LCD-CT-CHEST.json"
+          "policy_criterion": "policies_extended/LCD-ESI.json",
+          "mcd_cache": "policies_extended/mcd_cache/LCD-ESI.json"
         },
         "checks": {
           "verbatim": {
@@ -25416,7 +25416,7 @@
             "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
           },
           "threshold_window_combination": {
-            "result": "fail",
+            "result": "pass",
             "reason": "Explicit numeric, temporal or combination judgments require human review"
           },
           "v114_reconciliation": {
@@ -25442,27 +25442,35 @@
         },
         "evidence_summary": {},
         "source": {
-          "document_id": "33459",
-          "version": 46,
-          "effective_date": "06/11/2026",
-          "reference": "policies_extended/mcd_cache/LCD-CT-CHEST.json",
+          "document_id": "36920",
+          "version": 107,
+          "effective_date": "04/09/2026",
+          "reference": "policies_extended/mcd_cache/LCD-ESI.json",
           "matches_citation": true
         },
         "reconciliation": null,
         "recommendation": "UNRESOLVED",
-        "risk": "HIGH",
+        "risk": "MEDIUM",
         "rationale": "Agent evidence or deterministic risk requires human review.",
         "reviewer": {
-          "status": "failed",
-          "reason": "Invalid structured output or missing evidence references"
+          "status": "completed",
+          "recommendation": "REJECT_CANDIDATE",
+          "risk": "LOW",
+          "rationale": "The policy status is 'PENDING_HUMAN_REVIEW' and the reviewer decision is 'null', indicating that the decision has not been made yet. The policy is still in the queue and requires human review to determine if the policy meets the specified criteria and if the findings are accurate and relevant.",
+          "evidence_references": [
+            "queue",
+            "policy_criterion",
+            "mcd_cache"
+          ],
+          "uncertainty_flags": []
         },
         "challenge": {
           "status": "completed",
           "material_conflict": true,
-          "rationale": "The policy criterion description mentions 'interstitial lung disease' and 'pulmonary fibrosis evaluation', but the source text excerpt specifies 'characterizing and follow-up evaluation of interstitial and alveolar lung disease'. This discrepancy suggests that the policy may be overly inclusive, as it covers interstitial lung disease without specifying alveolar involvement, which could lead to unnecessary evaluations for patients with only alveolar lung disease. Additionally, the policy does not specify a temporal window, which could result in evaluations being performed outside the current clinical encounter, potentially leading to overutilization."
+          "rationale": "The policy status is 'PENDING_HUMAN_REVIEW' and the reviewer decision is 'null', indicating that the decision has not been made yet. This suggests that the policy may not have been reviewed or approved, which could lead to inconsistencies or inaccuracies in the policy's criteria and findings. The recommendation to 'REJECT_CANDIDATE' implies that the current state of the policy may not meet the specified criteria, further highlighting the need for human review to ensure accuracy and relevance."
         },
-        "input_hash": "ea883bec1faa9f6ef7b34f1e1d2f29d56fe5631133ba56d50f2a8117832a74e2",
-        "generated_at": "2026-12-02T10:10:58.049225+00:00",
+        "input_hash": "af8bb3497ee145b4883f704b13ab8c3bcc61232aecac5b3ece35258ac902ea3f",
+        "generated_at": "2026-12-02T23:17:01.516053+00:00",
         "provenance": {
           "tool": "local Ollama",
           "model": "qwen2.5:3b"
@@ -25550,16 +25558,24 @@
         "risk": "MEDIUM",
         "rationale": "Agent evidence or deterministic risk requires human review.",
         "reviewer": {
+          "status": "completed",
+          "recommendation": "REJECT_CANDIDATE",
+          "risk": "MEDIUM",
+          "rationale": "The UMLS evidence for the accepted terms is missing or not confirmed, which is a critical failure for the MEDIUM risk criterion. The UMLS evidence is required for each accepted term to ensure the concept's accuracy and reliability.",
+          "evidence_references": [
+            "queue",
+            "umls_evidence"
+          ],
+          "uncertainty_flags": [
+            "umls_confirmation"
+          ]
+        },
+        "challenge": {
           "status": "failed",
           "reason": "Invalid structured output or missing evidence references"
         },
-        "challenge": {
-          "status": "completed",
-          "material_conflict": true,
-          "rationale": "The UMLS evidence shows that out of 8 accepted terms, only 1 (Lumbar Radicular Pain) has been confirmed with a CUI (C4552557). The other 7 terms have not been confirmed, which is a conflict with the requirement that each accepted term must have recorded confirmation for LOW risk. This discrepancy requires further review to ensure consistency and accuracy in the concept's grounding and validation."
-        },
         "input_hash": "9c1b2d65d719a3ae5aa41b768c94586a6ed16bb38ca920f8eeb09d0750ebf87b",
-        "generated_at": "2026-12-02T10:11:42.393824+00:00",
+        "generated_at": "2026-12-02T23:17:48.280605+00:00",
         "provenance": {
           "tool": "local Ollama",
           "model": "qwen2.5:3b"
@@ -25653,16 +25669,24 @@
         "risk": "HIGH",
         "rationale": "Agent evidence or deterministic risk requires human review.",
         "reviewer": {
+          "status": "completed",
+          "recommendation": "REJECT_CANDIDATE",
+          "risk": "HIGH",
+          "rationale": "The UMLS confirmation check result is 'fail' with the reason 'Each accepted term requires recorded confirmation for LOW risk'. This indicates that the terms 'Individualized Exercise Plan', 'Physician-Prescribed Exercise Plan', 'Cardiac Rehabilitation Plan', 'Exercise Prescription', 'individualized treatment plan', 'cardiac rehab prescription', 'physician-directed exercise plan', 'individualized aerobic exercise plan', 'prescribed individualized aerobic exercise plan', and 'cardiologist prescribed individualized aerobic exercise plan' have not been confirmed with a CUI, which is required for LOW risk. Since the risk is HIGH, the candidate should be rejected.",
+          "evidence_references": [
+            "queue",
+            "umls_evidence"
+          ],
+          "uncertainty_flags": [
+            "umls_confirmation"
+          ]
+        },
+        "challenge": {
           "status": "failed",
           "reason": "Invalid structured output or missing evidence references"
         },
-        "challenge": {
-          "status": "completed",
-          "material_conflict": false,
-          "rationale": "The provided evidence does not contain a material conflict. The UMLS evidence shows that only one term (Individualized Exercise Plan) is confirmed, and the terms are distinct. The check for conflicting confirmation or distinct CUIs is marked as 'pass', indicating no material conflict exists."
-        },
         "input_hash": "9737861a3d845ed9780021dc77de4d18748203333eb107f6a34ba463652827d3",
-        "generated_at": "2026-12-02T10:12:28.794290+00:00",
+        "generated_at": "2026-12-02T23:18:44.011096+00:00",
         "provenance": {
           "tool": "local Ollama",
           "model": "qwen2.5:3b"
@@ -25750,16 +25774,25 @@
         "risk": "MEDIUM",
         "rationale": "Agent evidence or deterministic risk requires human review.",
         "reviewer": {
-          "status": "failed",
-          "reason": "Invalid structured output or missing evidence references"
+          "status": "completed",
+          "recommendation": "REJECT_CANDIDATE",
+          "risk": "MEDIUM",
+          "rationale": "The candidate concept 'Severe Speech Impairment' has 8 distinct nonblank accepted terms, which requires duplicates to be resolved. This is a failure in the 'accepted_terms' check, resulting in a medium risk recommendation.",
+          "evidence_references": [
+            "queue",
+            "umls_evidence"
+          ],
+          "uncertainty_flags": [
+            "accepted_terms"
+          ]
         },
         "challenge": {
           "status": "completed",
-          "material_conflict": true,
-          "rationale": "The UMLS evidence shows that only one term (Severe Speech Impairment) is confirmed, while the other nine terms are unconfirmed. This indicates a conflict as terms should be either confirmed or unconfirmed, not both. Additionally, the 'accepted_terms' check fails because there are 8 distinct nonblank accepted terms, but duplicates must be resolved. The 'umls_conflict' check result is 'pass' but the UMLS evidence does not align with the accepted terms, indicating a potential conflict."
+          "material_conflict": false,
+          "rationale": "The provided evidence and recommendation do not identify a material conflict. The main issue highlighted is the presence of 8 distinct nonblank accepted terms, which requires duplicates to be resolved. This is flagged as a failure in the 'accepted_terms' check, resulting in a medium risk recommendation. There is no evidence of a direct material conflict that would necessitate a rejection of the concept."
         },
         "input_hash": "873f66a22942f50fef6bb9dc52ac8260fc420114cd31785c0cf255994e334e56",
-        "generated_at": "2026-12-02T10:13:18.865643+00:00",
+        "generated_at": "2026-12-02T23:19:36.230616+00:00",
         "provenance": {
           "tool": "local Ollama",
           "model": "qwen2.5:3b"
@@ -25831,16 +25864,26 @@
         "risk": "HIGH",
         "rationale": "Agent evidence or deterministic risk requires human review.",
         "reviewer": {
-          "status": "failed",
-          "reason": "Invalid structured output or missing evidence references"
+          "status": "completed",
+          "recommendation": "REJECT_CANDIDATE",
+          "risk": "HIGH",
+          "rationale": "The policy is in PENDING_HUMAN_REVIEW status, indicating that the decision has not been made yet. However, the deterministic risk is HIGH, suggesting that the decision requires human review due to the complexity or ambiguity of the policy or criterion.",
+          "evidence_references": [
+            "queue",
+            "policy_criterion",
+            "mcd_cache"
+          ],
+          "uncertainty_flags": [
+            "source_conflict"
+          ]
         },
         "challenge": {
           "status": "completed",
           "material_conflict": true,
-          "rationale": "The policy criterion specifies that MRI or CT myelogram must demonstrate cervical disc protrusion, spondylotic ridge, or neuroforaminal stenosis correlating with clinical symptoms. However, the source text excerpt provided does not explicitly mention MRI or CT myelogram, only exceptions to conservative therapy for cervical nerve root impingement. This omission could lead to a misinterpretation of the policy's requirement for imaging, potentially allowing coverage for conditions not necessarily supported by imaging evidence. The lack of a clear statement about the necessity of imaging in the policy's description could create a conflict with the requirement for imaging in the criterion description."
+          "rationale": "The policy is currently in PENDING_HUMAN_REVIEW status, which indicates that the decision has not been made yet. However, the deterministic risk is HIGH, suggesting that the decision requires human review due to the complexity or ambiguity of the policy or criterion. This high risk is compounded by the presence of an unresolved 'source_conflict' flag, which requires human review to address any discrepancies between the source document and the policy. Given these conditions, there is a material conflict that necessitates human intervention to ensure the policy is correctly implemented and does not contain any contradictions or ambiguities."
         },
         "input_hash": "8b7701ee3b7f456d74fc07d9161de544eb513a02cbc3f0f74322948bdee3fdff",
-        "generated_at": "2026-12-02T10:14:08.963125+00:00",
+        "generated_at": "2026-12-02T23:20:29.184196+00:00",
         "provenance": {
           "tool": "local Ollama",
           "model": "qwen2.5:3b"
@@ -25912,16 +25955,27 @@
         "risk": "HIGH",
         "rationale": "Agent evidence or deterministic risk requires human review.",
         "reviewer": {
-          "status": "failed",
-          "reason": "Invalid structured output or missing evidence references"
+          "status": "completed",
+          "recommendation": "REJECT_CANDIDATE",
+          "risk": "HIGH",
+          "rationale": "The policy status is ACTIVE and the criterion is marked as NOT an exclusion (is_exclusion: false), but the deterministic risk is HIGH. This suggests that the policy and criterion require human review due to the active status and the high risk level.",
+          "evidence_references": [
+            "queue",
+            "policy_criterion",
+            "mcd_cache"
+          ],
+          "uncertainty_flags": [
+            "approval_gate",
+            "threshold_window_combination"
+          ]
         },
         "challenge": {
           "status": "completed",
           "material_conflict": true,
-          "rationale": "The policy criterion specifies a 6-12 week trial of conservative therapy for non-surgical management, but the source text and CMS document indicate a 6-12 week trial, which is consistent. However, the policy status is 'PENDING_HUMAN_REVIEW' and the reviewer decision is 'null', suggesting that the human reviewer has not yet evaluated the evidence. The conflict arises from the fact that the policy is currently under review and no human decision has been made, which could lead to potential discrepancies or misinterpretations. The human reviewer should carefully assess the evidence to ensure that the policy is correctly implemented according to the described criteria."
+          "rationale": "The policy status is ACTIVE, which means it is currently in effect and not under review. However, the criterion is marked as NOT an exclusion (is_exclusion: false), indicating that it is a valid criterion for the policy. The high deterministic risk (HIGH) suggests that there is a material conflict between the active status of the policy and the nature of the criterion. Given that the criterion is not an exclusion, it should not be in an active status unless it is under review or has been updated to reflect a change in its status. This inconsistency requires human review to resolve."
         },
         "input_hash": "e738f88cbe4973ea7995f083550675fd724119b70105bd9d603611e36c2a91e0",
-        "generated_at": "2026-12-02T10:14:56.585749+00:00",
+        "generated_at": "2026-12-02T23:21:20.468621+00:00",
         "provenance": {
           "tool": "local Ollama",
           "model": "qwen2.5:3b"
@@ -25932,91 +25986,81 @@
     "calls": [
       {
         "stage": "reviewer",
-        "item": "policy:CRIT-CTCH-02",
-        "status": "failed",
-        "latency_ms": 24216.31
+        "item": "policy:CRIT-ESI-01",
+        "status": "completed",
+        "latency_ms": 27419.31
       },
       {
         "stage": "challenger",
-        "item": "policy:CRIT-CTCH-02",
+        "item": "policy:CRIT-ESI-01",
         "status": "completed",
-        "latency_ms": 24645.92
+        "latency_ms": 27880.69
       },
       {
         "stage": "reviewer",
         "item": "concept:DRAFT-CONCEPT-ESI-ESI-01",
-        "status": "failed",
-        "latency_ms": 22434.72
+        "status": "completed",
+        "latency_ms": 23228.69
       },
       {
         "stage": "challenger",
         "item": "concept:DRAFT-CONCEPT-ESI-ESI-01",
-        "status": "completed",
-        "latency_ms": 21909.02
+        "status": "failed",
+        "latency_ms": 23535.45
       },
       {
         "stage": "reviewer",
         "item": "concept:DRAFT-CONCEPT-CARDIAC-REHAB-CREH-02",
-        "status": "failed",
-        "latency_ms": 23587.03
+        "status": "completed",
+        "latency_ms": 27021.18
       },
       {
         "stage": "challenger",
         "item": "concept:DRAFT-CONCEPT-CARDIAC-REHAB-CREH-02",
-        "status": "completed",
-        "latency_ms": 22813.24
+        "status": "failed",
+        "latency_ms": 28709.24
       },
       {
         "stage": "reviewer",
         "item": "concept:DRAFT-CONCEPT-SGD-SGD-01",
-        "status": "failed",
-        "latency_ms": 25424.11
+        "status": "completed",
+        "latency_ms": 25413.0
       },
       {
         "stage": "challenger",
         "item": "concept:DRAFT-CONCEPT-SGD-SGD-01",
         "status": "completed",
-        "latency_ms": 24647.29
+        "latency_ms": 26806.23
       },
       {
         "stage": "reviewer",
         "item": "policy:CRIT-ACDF-01",
-        "status": "failed",
-        "latency_ms": 25006.74
+        "status": "completed",
+        "latency_ms": 25941.77
       },
       {
         "stage": "challenger",
         "item": "policy:CRIT-ACDF-01",
         "status": "completed",
-        "latency_ms": 25090.09
+        "latency_ms": 27011.92
       },
       {
         "stage": "reviewer",
         "item": "policy:CRIT-ACDF-02",
-        "status": "failed",
-        "latency_ms": 23789.55
+        "status": "completed",
+        "latency_ms": 24335.04
       },
       {
         "stage": "challenger",
         "item": "policy:CRIT-ACDF-02",
         "status": "completed",
-        "latency_ms": 23833.14
+        "latency_ms": 26949.1
       }
     ],
     "warm": true,
-    "warmup_ms": 5458.75,
+    "warmup_ms": 972.9,
     "status": "completed",
     "call_count": 12,
-    "failed_calls": 6,
-    "selection_schema_version": 1,
-    "selection_risks": {
-      "policy:CRIT-CTCH-02": "LOW",
-      "concept:DRAFT-CONCEPT-ESI-ESI-01": "MEDIUM",
-      "concept:DRAFT-CONCEPT-CARDIAC-REHAB-CREH-02": "HIGH",
-      "concept:DRAFT-CONCEPT-SGD-SGD-01": "MEDIUM",
-      "policy:CRIT-ACDF-01": "HIGH",
-      "policy:CRIT-ACDF-02": "HIGH"
-    },
-    "deterministic_recheck": "The comparator and source-conflict checks were tightened after selection. The same evidence and captured agent responses were rechecked without additional model calls."
+    "failed_calls": 2
   }
 }
