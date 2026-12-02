@@ -11,3 +11,7 @@ htmlcov/
 *.coverage.*
 app/data/umls_cui_cache.json
 *umls_cui_cache.json
+
+# Local human review audit and batch lock
+/app/data/agent_review_batch_audit.json
+/app/data/.agent_review_batch.lock

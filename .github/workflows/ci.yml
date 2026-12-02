@@ -30,6 +30,7 @@ jobs:
       - name: Run Ruff Lint Check
         run: |
           ruff check app/core app/schemas --ignore E501
+          ruff check app/services/agent_review.py scripts/agent_review_queue.py tests/test_v115_agent_review.py tests/test_v115_report_corrections.py
 
       - name: Validate Frontend JavaScript Syntax Gate
         run: |
@@ -74,7 +75,7 @@ jobs:
           DATABASE_URL: "sqlite:///./test_ci.db"
           ABSTENTION_THRESHOLD: "0.85"
         run: |
-          pytest -v --cov=app --cov-report=term --durations=10
+          pytest -v --cov=app --cov-report=term --cov-fail-under=77 --durations=10
 
   docker-build-and-health:
     name: Docker Build & Health Verification
