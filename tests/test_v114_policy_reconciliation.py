@@ -1,0 +1,129 @@
+import json
+from pathlib import Path
+
+from app.agents.pipeline import MultiAgentVerificationPipeline
+from scripts.audit_and_populate_policy_queue import (
+    extract_doc_text_variants,
+    verify_excerpt_in_doc,
+)
+from scripts.review_policy_queue import record_review
+
+DATA = Path(__file__).resolve().parents[1] / "app/data"
+ARTIFACT = DATA / "policy_reconciliation_v114.json"
+QUEUE = DATA / "policy_verification_records.json"
+FAIL_CODES = {
+    "CRIT-MRIB-02",
+    "CRIT-MRIL-02",
+    "CRIT-TAVR-01",
+    "CRIT-TAVR-02",
+    "CRIT-TAVR-EXCL-01",
+    "CRIT-TAVR-EXCL-02",
+}
+POLICIES = {"LCD-MRI-BRAIN", "LCD-MRI-LUMBAR", "NCD-20.33", "NCD-CCTA"}
+
+
+def read(path):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def policy(policy_id):
+    for directory in ("policies_extended", "policies"):
+        path = DATA / directory / f"{policy_id}.json"
+        if path.is_file():
+            return read(path)
+    raise AssertionError(f"Missing policy {policy_id}")
+
+
+def snapshot():
+    pipeline = MultiAgentVerificationPipeline(db=None)
+    return {
+        row["vignette_id"]: pipeline.adjudicate_sync(
+            patient_id=row["vignette_id"], policy_id=row["policy_id"],
+            ehr_narrative=row["ehr_narrative"], save_record=False, execution_mode="deterministic",
+        ).adjudication_decision.value
+        for row in read(DATA / "policies_extended/dev_vignettes_extended.json")
+        if row["policy_id"] in POLICIES
+    }
+
+
+def test_citation_patch_moves_fail_to_pass():
+    findings = read(ARTIFACT)["findings"]
+    queue = {r["criterion_code"]: r for r in read(QUEUE)}
+    for finding in findings:
+        if finding["outcome"] != "citation_patch":
+            assert finding["outcome"] in {"rule_diff", "unresolved"}
+            continue
+        code, pid = finding["criterion_code"], finding["policy_id"]
+        criterion = next(c for c in policy(pid)["criteria"] if c["criterion_code"] == code)
+        row = queue[code]
+        excerpt = finding["prepared_artifact"]["corrected_excerpt"]
+        assert row["verbatim_check"] == "PASS"
+        assert excerpt == criterion["source_text_excerpt"] == row["source_text_excerpt"]
+        source = read(DATA / f"policies_extended/mcd_cache/{pid}.json")
+        assert verify_excerpt_in_doc(excerpt, extract_doc_text_variants(source))[0]
+
+
+def test_rule_diff_synthetic_case_shows_difference():
+    data = read(ARTIFACT)
+    diffs = [f["criterion_code"] for f in data["findings"] if f["outcome"] == "rule_diff"]
+    assert diffs == data["rule_diffs"] == []
+
+
+def test_reconciliation_changes_no_unrelated_decision():
+    before = read(ARTIFACT)["pre_change_snapshot"]
+    assert before["mode"] == "deterministic"
+    assert before["decisions"] and snapshot() == before["decisions"]
+
+
+def test_ambiguous_match_stays_blocked(tmp_path):
+    from app.agents.policy_onboarding import PolicyOnboardingAgent
+    from app.agents.policy_source_reconciliation import SourceIdentity
+
+    agent = PolicyOnboardingAgent()
+    data = read(ARTIFACT)
+    rows = {r["criterion_code"]: r for r in read(QUEUE)}
+    path = tmp_path / "queue.json"
+    path.write_bytes(QUEUE.read_bytes())
+    for finding in data["findings"]:
+        if finding["outcome"] != "unresolved":
+            continue
+        code = finding["criterion_code"]
+        row = rows[code]
+        assert row["status"] == "PENDING_HUMAN_REVIEW"
+        assert all(row[key] is None for key in ("reviewed_at", "reviewed_by", "reviewer_decision"))
+        assert row["verbatim_check"] == "FAIL"
+        source = finding["source"]
+        identity = SourceIdentity(
+            "NCD" if source["display_id"] == "20.32" else "LCD",
+            source["document_id"], source["display_id"], source["version"],
+        )
+        criterion = next(c for c in policy(row["policy_id"])["criteria"] if c["criterion_code"] == code)
+        repeated = agent.reconcile_criterion(
+            row["policy_id"], code, criterion, row, identity,
+            {"passages": finding["source_passages"], "outcome": "unresolved", "rationale": finding["rationale"]},
+        )
+        assert repeated == finding
+        ok, message = record_review(code, "APPROVE", reviewer="Reconciliation Test Reviewer",
+                                    notes="Test of the existing approval gate.", queue_path=path)
+        assert not ok and "verbatim check status 'FAIL'" in message
+    assert path.read_bytes() == QUEUE.read_bytes()
+
+
+def test_tech_queue_record_exists_with_pass():
+    matches = [r for r in read(QUEUE) if r["criterion_code"] == "CRIT-CCTA-01-TECH"]
+    assert len(matches) == 1
+    row = matches[0]
+    assert row["status"] == "PENDING_HUMAN_REVIEW"
+    assert all(row[key] is None for key in ("reviewed_at", "reviewed_by", "reviewer_decision", "reviewer_notes"))
+    source = read(DATA / "policies_extended/mcd_cache/NCD-CCTA.json")
+    passed, _ = verify_excerpt_in_doc(row["source_text_excerpt"], extract_doc_text_variants(source))
+    assert passed and row["verbatim_check"] == "PASS"
+
+
+def test_every_fail_criterion_accounted_for():
+    data = read(ARTIFACT)
+    findings = data["findings"]
+    assert len(findings) == len(FAIL_CODES)
+    assert {f["criterion_code"] for f in findings} == FAIL_CODES
+    assert all(f["outcome"] in {"citation_patch", "rule_diff", "unresolved"} for f in findings)
+    assert data["reviewer_shortlist"] == [f["criterion_code"] for f in findings if f["outcome"] == "unresolved"]

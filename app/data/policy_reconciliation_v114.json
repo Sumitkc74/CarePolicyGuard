@@ -1,0 +1,310 @@
+{
+  "pre_change_snapshot": {
+    "mode": "deterministic",
+    "dataset": "Synthetic dev vignettes for the four affected policies",
+    "measured_git_head": "e156f0c738f5a73933bd61c64041cf8f594baaa2",
+    "decisions": {
+      "DEV-LCD-MRI-BRAIN-APP": "DEFERRED_TO_HUMAN",
+      "DEV-LCD-MRI-BRAIN-NEG": "DEFERRED_TO_HUMAN",
+      "DEV-LCD-MRI-LUMBAR-APP": "DEFERRED_TO_HUMAN",
+      "DEV-LCD-MRI-LUMBAR-NEG": "DEFERRED_TO_HUMAN",
+      "DEV-NCD-CCTA-APP": "DEFERRED_TO_HUMAN",
+      "DEV-NCD-CCTA-NEG": "DEFERRED_TO_HUMAN"
+    }
+  },
+  "findings": [
+    {
+      "policy_id": "LCD-MRI-BRAIN",
+      "criterion_code": "CRIT-MRIB-02",
+      "source": {
+        "document_id": "34425",
+        "display_id": "L34425",
+        "version": "46",
+        "effective_date": "11/19/2026",
+        "provenance": "cache",
+        "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=34425&ver=46"
+      },
+      "source_passages": [
+        "In many instances, ordering an MRI of the brain, in addition to an MRI of the orbit, face and/or neck, may be medically necessary on the same day."
+      ],
+      "source_unavailable": null,
+      "queue_source": "LCD L34425 (MCD lcdid=34425)",
+      "encoded_rule": {
+        "description": "Headache with progressive severity, nocturnal awakening, papilledema on fundoscopy, or worsening with Valsalva maneuver.",
+        "clinical_intent": "Establish red-flag headache criteria",
+        "criterion_type": "FINDING_PRESENCE",
+        "entity_names": [
+          "headache with papilledema",
+          "valsalva worsening headache",
+          "progressive severe headache",
+          "headache with focal signs"
+        ],
+        "keywords": [
+          "headache with papilledema",
+          "valsalva worsening headache",
+          "progressive severe headache",
+          "headache with focal signs"
+        ],
+        "threshold": null,
+        "operator": null,
+        "target_unit": null,
+        "min_score": 0.8,
+        "is_exclusion": false,
+        "required_temporal_window": "Current presentation",
+        "negation_sensitive": true,
+        "min_duration_days": null,
+        "ordinal_allowed": null,
+        "icd10_preconditions": [],
+        "cpt_preconditions": []
+      },
+      "outcome": "unresolved",
+      "rationale": "The cited sinus-MRI indications do not substantiate the red-flag headache alternatives or keyword matches. The cached LCD discusses same-day imaging documentation without establishing the encoded clinical indications or a minimum score of 0.80.",
+      "prepared_artifact": {
+        "unresolved_reason": "The cited sinus-MRI indications do not substantiate the red-flag headache alternatives or keyword matches. The cached LCD discusses same-day imaging documentation without establishing the encoded clinical indications or a minimum score of 0.80."
+      }
+    },
+    {
+      "policy_id": "LCD-MRI-LUMBAR",
+      "criterion_code": "CRIT-MRIL-02",
+      "source": {
+        "document_id": "34220",
+        "display_id": "L34220",
+        "version": "40",
+        "effective_date": "10/23/2025",
+        "provenance": "cache",
+        "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=34220&ver=40"
+      },
+      "source_passages": [
+        "Typically, this will be the MRI interpretation and report that is performed simultaneously with the evaluation and management of the patient."
+      ],
+      "source_unavailable": null,
+      "queue_source": "LCD L34220 (MCD lcdid=34220)",
+      "encoded_rule": {
+        "description": "Recent plain radiographs of the lumbar spine performed prior to or in conjunction with advanced imaging request (unless red flag).",
+        "clinical_intent": "Verify baseline bony radiographic screening",
+        "criterion_type": "FINDING_PRESENCE",
+        "entity_names": [
+          "plain lumbar radiographs performed",
+          "lumbar x-ray completed",
+          "preceding x-ray"
+        ],
+        "keywords": [
+          "plain lumbar radiographs performed",
+          "lumbar x-ray completed",
+          "preceding x-ray"
+        ],
+        "threshold": null,
+        "operator": null,
+        "target_unit": null,
+        "min_score": 0.75,
+        "is_exclusion": false,
+        "required_temporal_window": "Within past 12 months",
+        "negation_sensitive": true,
+        "min_duration_days": null,
+        "ordinal_allowed": null,
+        "icd10_preconditions": [],
+        "cpt_preconditions": []
+      },
+      "outcome": "unresolved",
+      "rationale": "The passage addresses billing for MRI interpretation and reporting. It supplies neither a preceding radiograph prerequisite, a 12-month timing rule, nor a red-flag exception. No replacement rule with equivalent coverage semantics is established.",
+      "prepared_artifact": {
+        "unresolved_reason": "The passage addresses billing for MRI interpretation and reporting. It supplies neither a preceding radiograph prerequisite, a 12-month timing rule, nor a red-flag exception. No replacement rule with equivalent coverage semantics is established."
+      }
+    },
+    {
+      "policy_id": "NCD-20.33",
+      "criterion_code": "CRIT-TAVR-01",
+      "source": {
+        "document_id": "355",
+        "display_id": "20.32",
+        "version": "3",
+        "effective_date": "09/10/2026",
+        "provenance": "cache",
+        "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=355&ncdver=3"
+      },
+      "source_passages": [
+        "Asymptomatic severe AS under coverage with evidence development (CED)"
+      ],
+      "source_unavailable": null,
+      "queue_source": "NCD 20.32 (MCD ncdid=355)",
+      "encoded_rule": {
+        "description": "Aortic valve area (AVA) <= 1.0 cm2 or mean aortic gradient >= 40 mmHg or peak velocity >= 4.0 m/s on echocardiography.",
+        "clinical_intent": "Confirm statutory hemodynamic threshold for severe AS",
+        "criterion_type": "NUMERIC_THRESHOLD",
+        "entity_names": [
+          "aortic valve area",
+          "AVA",
+          "mean gradient",
+          "peak velocity"
+        ],
+        "threshold": 1.0,
+        "operator": "<=",
+        "target_unit": "cm2",
+        "min_score": 0.85,
+        "is_exclusion": false,
+        "required_temporal_window": "Within past 6 months",
+        "negation_sensitive": true
+      },
+      "outcome": "unresolved",
+      "rationale": "NCD 20.32 v3 distinguishes symptomatic severe AS from asymptomatic severe AS under CED. It does not establish the encoded AVA/gradient/velocity OR thresholds or six-month window. Replacing numbers alone would not implement the source's broader branching.",
+      "prepared_artifact": {
+        "unresolved_reason": "NCD 20.32 v3 distinguishes symptomatic severe AS from asymptomatic severe AS under CED. It does not establish the encoded AVA/gradient/velocity OR thresholds or six-month window. Replacing numbers alone would not implement the source's broader branching."
+      }
+    },
+    {
+      "policy_id": "NCD-20.33",
+      "criterion_code": "CRIT-TAVR-02",
+      "source": {
+        "document_id": "355",
+        "display_id": "20.32",
+        "version": "3",
+        "effective_date": "09/10/2026",
+        "provenance": "cache",
+        "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=355&ncdver=3"
+      },
+      "source_passages": [
+        "An independent, in person evaluation by a heart team TAVR operator. This cannot be satisfied through a virtual encounter.",
+        "Joint participation of two TAVR operators in a TAVR procedure is not required but may occur if determined appropriate by the heart team."
+      ],
+      "source_unavailable": null,
+      "queue_source": "NCD 20.32 (MCD ncdid=355)",
+      "encoded_rule": {
+        "description": "Documented formal multidisciplinary Heart Team collaborative consultation involving cardiac surgeon and interventional cardiologist.",
+        "clinical_intent": "Mandatory multidisciplinary decision-making",
+        "criterion_type": "FINDING_PRESENCE",
+        "entity_names": [
+          "Heart Team",
+          "multidisciplinary",
+          "cardiac surgeon",
+          "interventional cardiologist"
+        ],
+        "min_score": 0.8,
+        "is_exclusion": false,
+        "required_temporal_window": "Prior to procedure",
+        "negation_sensitive": true
+      },
+      "outcome": "unresolved",
+      "rationale": "The heart team must include a surgeon and interventional cardiologist, and the source separately requires an initial team evaluation and independent in-person operator evaluation. The encoded generic collaboration and keywords cannot prove both events. The cached source does not retain the old mandatory joint procedural participation language.",
+      "prepared_artifact": {
+        "unresolved_reason": "The heart team must include a surgeon and interventional cardiologist, and the source separately requires an initial team evaluation and independent in-person operator evaluation. The encoded generic collaboration and keywords cannot prove both events. The cached source does not retain the old mandatory joint procedural participation language."
+      }
+    },
+    {
+      "policy_id": "NCD-20.33",
+      "criterion_code": "CRIT-TAVR-EXCL-01",
+      "source": {
+        "document_id": "355",
+        "display_id": "20.32",
+        "version": "3",
+        "effective_date": "09/10/2026",
+        "provenance": "cache",
+        "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=355&ncdver=3"
+      },
+      "source_passages": [
+        "palliative care must be evaluated based on individual clinical, anatomical, and procedural characteristics, lifetime management considerations, and estimated patient life expectancy."
+      ],
+      "source_unavailable": null,
+      "queue_source": "NCD 20.32 (MCD ncdid=355)",
+      "encoded_rule": {
+        "description": "TAVR is excluded when intervention is futile due to active infective endocarditis, metastatic malignancy, hospice care, or severe non-cardiac comorbidity with life expectancy < 1 year.",
+        "clinical_intent": "Exclude non-beneficial device placement under futile clinical conditions",
+        "criterion_type": "EXCLUSION_SYMPTOM",
+        "entity_names": [
+          "infective endocarditis",
+          "active endocarditis",
+          "endocarditis",
+          "terminal illness",
+          "metastatic cancer",
+          "hospice",
+          "life expectancy < 1 year",
+          "life expectancy less than 1 year",
+          "procedural futility"
+        ],
+        "min_score": 0.9,
+        "is_exclusion": true,
+        "required_temporal_window": "Current pre-procedure evaluation",
+        "negation_sensitive": true
+      },
+      "outcome": "unresolved",
+      "rationale": "Life expectancy and alternatives are elements of suitability evaluation. The source does not establish the encoded categorical infection, malignancy, hospice, or less-than-one-year exclusions or their keyword/minimum-score behavior.",
+      "prepared_artifact": {
+        "unresolved_reason": "Life expectancy and alternatives are elements of suitability evaluation. The source does not establish the encoded categorical infection, malignancy, hospice, or less-than-one-year exclusions or their keyword/minimum-score behavior."
+      }
+    },
+    {
+      "policy_id": "NCD-20.33",
+      "criterion_code": "CRIT-TAVR-EXCL-02",
+      "source": {
+        "document_id": "355",
+        "display_id": "20.32",
+        "version": "3",
+        "effective_date": "09/10/2026",
+        "provenance": "cache",
+        "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=355&ncdver=3"
+      },
+      "source_passages": [
+        "palliative care must be evaluated based on individual clinical, anatomical, and procedural characteristics, lifetime management considerations, and estimated patient life expectancy."
+      ],
+      "source_unavailable": null,
+      "queue_source": "NCD 20.32 (MCD ncdid=355)",
+      "encoded_rule": {
+        "description": "TAVR is excluded when the patient has prohibitive anatomical barriers or prohibitive procedural contraindications (e.g. prohibitive aortic root anatomy, active uncontrolled sepsis/bacteremia, or severe uncorrectable bleeding diathesis).",
+        "clinical_intent": "Exclude patients with prohibitive anatomical or procedural contraindications",
+        "criterion_type": "EXCLUSION_SYMPTOM",
+        "entity_names": [
+          "prohibitive aortic root",
+          "prohibitive anatomy",
+          "anatomical contraindication",
+          "prohibitive surgical contraindication",
+          "active bacteremia"
+        ],
+        "min_score": 0.85,
+        "is_exclusion": true,
+        "required_temporal_window": "Current pre-procedure evaluation",
+        "negation_sensitive": true
+      },
+      "outcome": "unresolved",
+      "rationale": "Assessment of anatomical and procedural suitability does not establish a categorical exclusion for the encoded anatomy, sepsis or bleeding terms. The v3 nationally non-covered section contains no such list. A replacement rule would require a supported mapping of these conditions.",
+      "prepared_artifact": {
+        "unresolved_reason": "Assessment of anatomical and procedural suitability does not establish a categorical exclusion for the encoded anatomy, sepsis or bleeding terms. The v3 nationally non-covered section contains no such list. A replacement rule would require a supported mapping of these conditions."
+      }
+    }
+  ],
+  "citation_patches": [],
+  "rule_diffs": [],
+  "reviewer_shortlist": [
+    "CRIT-MRIB-02",
+    "CRIT-MRIL-02",
+    "CRIT-TAVR-01",
+    "CRIT-TAVR-02",
+    "CRIT-TAVR-EXCL-01",
+    "CRIT-TAVR-EXCL-02"
+  ],
+  "tech_queue_record": {
+    "criterion_code": "CRIT-CCTA-01-TECH",
+    "source": {
+      "document_id": "33947",
+      "display_id": "L33947",
+      "version": "26",
+      "effective_date": "10/08/2026",
+      "provenance": "cache",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33947&ver=26"
+    },
+    "source_passage": "For the technical portion , a recommended level of competence is fulfilled when the image acquisition is obtained under all of the following conditions: The service is performed by a radiology technologist who is credentialed by a nationally recognized credentialing body (American Registry of Radiologic Technologists or equivalent) and meets state licensure requirements where applicable.",
+    "encoded_rule": "Sinus rhythm and target heart rate < 65 bpm achievable for high image quality.",
+    "excerpt": "For the technical portion, a recommended level of competence is fulfilled when the image acquisition is obtained under all of the following conditions: The service is performed by a radiology technologist who is credentialed by a nationally recognized credentialing body (American Registry of Radiologic Technologists or equivalent)",
+    "verbatim_check": "FAIL",
+    "checker_result": [
+      false,
+      null
+    ],
+    "status": "PENDING_HUMAN_REVIEW",
+    "unresolved_reason": "The cached passage has a space before the comma after technical portion. The unchanged checker rejected the policy excerpt. The passage describes technologist credentials and does not establish a heart-rate threshold or sinus rhythm criterion."
+  },
+  "queue_counts": {
+    "total": 183,
+    "PASS": 146,
+    "NO_DOCUMENT": 30,
+    "FAIL": 7
+  }
+}

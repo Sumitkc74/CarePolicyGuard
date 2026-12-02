@@ -3638,5 +3638,25 @@
     "mcd_passage": " protrude from the skin of the lower extremities. Spider veins (telangiectases) are dilated capillary veins that are most often treated for cosmetic purposes. Treatment of telangiectases CPT code 36468) is no",
     "policy_status": "ACTIVE",
     "created_at": "2026-11-26T09:45:09.572030+00:00"
+  },
+  {
+    "policy_id": "NCD-CCTA",
+    "criterion_code": "CRIT-CCTA-01-TECH",
+    "criterion_name": "Target Heart Rate (< 65 bpm) and Sinus Rhythm (Technical Acquisition)",
+    "is_exclusion": false,
+    "criterion_description": "Sinus rhythm and target heart rate < 65 bpm achievable for high image quality.",
+    "source_text_excerpt": "For the technical portion, a recommended level of competence is fulfilled when the image acquisition is obtained under all of the following conditions: The service is performed by a radiology technologist who is credentialed by a nationally recognized credentialing body (American Registry of Radiologic Technologists or equivalent)",
+    "cms_document": "LCD L33947 (MCD lcdid=33947)",
+    "source_section": "Indications and Limitations of Coverage",
+    "source_paragraph": "Paragraph 1: Pre-test Probability",
+    "status": "PENDING_HUMAN_REVIEW",
+    "reviewer_decision": null,
+    "reviewed_by": null,
+    "reviewed_at": null,
+    "reviewer_notes": null,
+    "verbatim_check": "FAIL",
+    "mcd_passage": "FAIL: Source excerpt not found verbatim in CMS MCD document for NCD-CCTA.",
+    "policy_status": "ACTIVE",
+    "created_at": "2026-12-02T09:03:35.666505+00:00"
   }
 ]
