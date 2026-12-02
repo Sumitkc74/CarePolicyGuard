@@ -183,7 +183,7 @@ function switchMainTab(tabName) {
         }
         document.getElementById("tab-benchmark-btn").classList.add("active");
         document.getElementById("benchmark-view").classList.add("active");
-        runLiveBenchmark();
+        loadLatestBenchmarkReport();
     } else if (tabName === "crd") {
         if (currentRole !== "Admin") {
             showToast("EHR Coverage Check simulation is restricted to IT Administrators and Health Informatics.", "warning");
@@ -4477,17 +4477,123 @@ function copySpecificHash(hash) {
 // =============================================================================
 // 4-CONFIGURATION RESEARCH BENCHMARK LAB
 // =============================================================================
+let latestBenchmarkCases = [];
+
+async function loadLatestBenchmarkReport() {
+    const element = id => document.getElementById("latest-benchmark-" + id);
+    const refresh = document.getElementById("refresh-latest-benchmark-btn");
+    if (refresh.disabled) return;
+    refresh.disabled = true;
+    element("heading").textContent = "Latest committed benchmark";
+    element("status").textContent = "Loading committed report?";
+    for (const id of ["provenance", "cards", "analysis", "cases-body"]) {
+        element(id).replaceChildren();
+    }
+    latestBenchmarkCases = [];
+    element("filter").disabled = true;
+    element("filter").value = "all";
+    try {
+        const token = currentToken || sessionStorage.getItem("carepolicyguard_token");
+        const response = await fetch("/api/v1/benchmark/latest-report", {
+            headers: token ? { Authorization: "Bearer " + token } : {}
+        });
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const report = await response.json();
+        renderLatestBenchmarkReport(report);
+    } catch {
+        element("heading").textContent = "Latest committed benchmark";
+        element("status").textContent = "Latest benchmark report unavailable.";
+        for (const id of ["provenance", "cards", "analysis", "cases-body"]) {
+            element(id).replaceChildren();
+        }
+        latestBenchmarkCases = [];
+    } finally {
+        refresh.disabled = false;
+    }
+}
+
+function renderLatestBenchmarkReport(report) {
+    const element = id => document.getElementById("latest-benchmark-" + id);
+    const value = item => item ?? "Unavailable";
+    element("heading").textContent = "Latest committed benchmark ? " + report.cases.length + " synthetic dev cases";
+    element("provenance").textContent = [
+        report.artifact_filename,
+        "Executed " + report.execution_timestamp,
+        "Measured head " + report.measured_git_head_full,
+        report.dataset_label,
+        report.model,
+        report.budget,
+        report.catalog_size,
+        "Baseline reuse " + (report.baselines_reused ? "yes" : "no"),
+        "Artifact-reported UMLS " + value(report.umls_version) + " ? " + value(report.umls_api_calls) +
+            " API calls ? " + value(report.umls_confirmed_by_cui) + " confirmed by CUI ? " +
+            value(report.umls_resolved_by_judge) + " resolved by judge",
+        "Artifact-reported retrieval top-1 " + value(report.retrieval_top1_count) + "/" +
+            value(report.retrieval_total_cases) + " ? top-3 " + value(report.retrieval_top3_count) +
+            "/" + value(report.retrieval_total_cases)
+    ].join(" | ");
+
+    const headers = ["Arm", "Concept map", "Concordant", "False approvals", "False denials", "Deferrals",
+        "Elapsed (s)", "Mean wall (s)", "Over 60 s", "Judge calls", "Mean judge latency (ms), artifact-reported",
+        "Budget halts, artifact-reported"];
+    const rows = report.arms.map(a => [
+        a.label, a.concept_map, a.concordant_decisions + "/" + a.total_cases + " (" + a.concordance_pct + "%)",
+        a.false_approvals, a.false_denials, a.deferrals, a.elapsed_seconds.toFixed(2),
+        a.mean_case_wall_time_seconds.toFixed(3), a.cases_over_60s, a.judge_calls, a.mean_judge_latency_ms, a.budget_halts
+    ]);
+    const cells = (row, tag) => row.map(item => "<" + tag + ">" + escapeHtml(String(item ?? "?")) +
+        "</" + tag + ">").join("");
+    element("cards").innerHTML = '<table class="audit-table"><thead><tr>' + cells(headers, "th") +
+        '</tr></thead><tbody>' + rows.map(row => "<tr>" + cells(row, "td") + "</tr>").join("") +
+        "</tbody></table>";
+    element("analysis").textContent = report.comparative_analysis;
+    latestBenchmarkCases = report.cases;
+    renderLatestBenchmarkCases();
+    element("filter").disabled = false;
+}
+
+function renderLatestBenchmarkCases() {
+    const filter = document.getElementById("latest-benchmark-filter").value;
+    const decisions = c => [c.deterministic_decision, c.declarative_committed_decision,
+        c.declarative_merged_decision, c.agentic_decision];
+    const cases = latestBenchmarkCases.filter(c => {
+        const actual = decisions(c);
+        switch (filter) {
+            case "discordant": return actual.some(d => d !== c.expected_decision);
+            case "deferral": return actual.includes("DEFERRED_TO_HUMAN");
+            case "false-denial": return c.expected_decision === "APPROVED" && actual.includes("DENIED");
+            default: return true;
+        }
+    });
+    const badge = {
+        APPROVED: '<span class="badge-status met">Approved</span>',
+        DENIED: '<span class="badge-status not-met">Denied</span>',
+        DEFERRED_TO_HUMAN: '<span class="badge-status insufficient">Deferred</span>'
+    };
+    const cell = v => "<td>" + escapeHtml(String(v)) + "</td>";
+    document.getElementById("latest-benchmark-cases-body").innerHTML = cases.map(c =>
+        "<tr>" + cell(c.vignette_id) + cell(c.policy_id) +
+        [c.expected_decision, ...decisions(c)].map(d => "<td>" + (badge[d] || "?") + "</td>").join("") +
+        cell(c.agentic_wall_time_seconds.toFixed(3)) + cell(c.agentic_judge_calls) + "</tr>"
+    ).join("");
+    document.getElementById("latest-benchmark-status").textContent =
+        "Showing " + cases.length + " of " + latestBenchmarkCases.length + " cases.";
+}
+
 async function runLiveBenchmark() {
     const btn = document.getElementById("run-bench-btn");
     btn.disabled = true;
-    btn.innerHTML = `<span class="btn-icon">&#8987;</span> Running 4-Config Benchmark Suite...`;
+    btn.innerHTML = `<span class="btn-icon">&#8987;</span> Running legacy diagnostic?`;
 
     try {
-        const res = await fetch("/api/v1/benchmark/run", { method: "POST" });
+        const token = currentToken || sessionStorage.getItem("carepolicyguard_token");
+        const res = await fetch("/api/v1/benchmark/run", {
+            method: "POST", headers: token ? { Authorization: "Bearer " + token } : {}
+        });
         if (res.ok) {
             const data = await res.json();
             updateBenchmarkMetrics(data);
-            showToast("Benchmark suite executed successfully across 4 configurations.");
+            showToast("Legacy diagnostic completed.");
         } else {
             showToast("Benchmark execution failed", true);
         }
@@ -4495,54 +4601,31 @@ async function runLiveBenchmark() {
         showToast("Error running benchmark: " + e.message, true);
     } finally {
         btn.disabled = false;
-        btn.innerHTML = `<span class="btn-icon">&#9881;</span> Run Benchmark Suite`;
+        btn.innerHTML = `<span class="btn-icon">&#9881;</span> Run legacy diagnostic`;
     }
 }
 
 function updateBenchmarkMetrics(data) {
-    const cfgs = data.configs;
-    const a = cfgs.find(c => c.config_name === "Config A") || {};
-    const b = cfgs.find(c => c.config_name === "Config B") || {};
-    const c = cfgs.find(c => c.config_name === "Config C") || {};
-    const d = cfgs.find(c => c.config_name === "Config D") || {};
-
-    if (a.accuracy !== undefined) {
-        const elAcc = document.getElementById("ba-acc");
-        const elFaith = document.getElementById("ba-faith");
-        const elEce = document.getElementById("ba-ece");
-        if (elAcc) elAcc.textContent = `${(a.accuracy * 100).toFixed(1)}%`;
-        if (elFaith) elFaith.textContent = `${(a.evidence_faithfulness * 100).toFixed(1)}%`;
-        if (elEce) elEce.textContent = a.expected_calibration_error.toFixed(3);
+    const percent = n => (n * 100).toFixed(1) + "%";
+    for (const config of data.configs) {
+        const letter = config.config_name.slice(-1).toLowerCase();
+        const element = suffix => document.getElementById("b" + letter + "-" + suffix);
+        element("acc").textContent = percent(config.accuracy);
+        element("faith").textContent = percent(config.evidence_faithfulness);
+        element("ece").textContent = config.expected_calibration_error.toFixed(3);
+        element("abst").textContent = percent(config.abstention_rate);
+        element("safety").textContent = config.clinical_safety_score.toFixed(3);
+        element("provenance").textContent = config.metric_provenance;
+        for (const [metric, width, text] of [
+            ["faith", config.evidence_faithfulness, percent(config.evidence_faithfulness)],
+            ["ece", config.expected_calibration_error, config.expected_calibration_error.toFixed(3)]
+        ]) {
+            const bar = element(metric + "-bar");
+            bar.style.width = percent(Math.max(0, Math.min(1, width)));
+            bar.textContent = text;
+        }
     }
-    if (b.accuracy !== undefined) {
-        const elAcc = document.getElementById("bb-acc");
-        const elFaith = document.getElementById("bb-faith");
-        const elEce = document.getElementById("bb-ece");
-        if (elAcc) elAcc.textContent = `${(b.accuracy * 100).toFixed(1)}%`;
-        if (elFaith) elFaith.textContent = `${(b.evidence_faithfulness * 100).toFixed(1)}%`;
-        if (elEce) elEce.textContent = b.expected_calibration_error.toFixed(3);
-    }
-    if (c.accuracy !== undefined) {
-        const elAcc = document.getElementById("bc-acc");
-        const elFaith = document.getElementById("bc-faith");
-        const elEce = document.getElementById("bc-ece");
-        if (elAcc) elAcc.textContent = `${(c.accuracy * 100).toFixed(1)}%`;
-        if (elFaith) elFaith.textContent = `${(c.evidence_faithfulness * 100).toFixed(1)}%`;
-        if (elEce) elEce.textContent = c.expected_calibration_error.toFixed(3);
-    }
-    if (d.accuracy !== undefined) {
-        const elAcc = document.getElementById("bd-acc");
-        const elFaith = document.getElementById("bd-faith");
-        const elEce = document.getElementById("bd-ece");
-        if (elAcc) elAcc.textContent = `${(d.accuracy * 100).toFixed(1)}%`;
-        if (elFaith) elFaith.textContent = `${(d.evidence_faithfulness * 100).toFixed(1)}%`;
-        if (elEce) elEce.textContent = d.expected_calibration_error.toFixed(3);
-    }
-
-    if (data.comparative_analysis) {
-        const narr = document.getElementById("benchmark-narrative");
-        if (narr) narr.textContent = data.comparative_analysis;
-    }
+    document.getElementById("benchmark-narrative").textContent = data.comparative_analysis;
 
     // Populate the 10-Vignette Breakdown Table
     const tableBody = document.getElementById("benchmark-vignettes-body");

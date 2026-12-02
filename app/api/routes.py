@@ -39,6 +39,7 @@ from app.core.security import (
 )
 from app.db.session import get_db
 from app.db.models import User, MedicarePolicy, AdjudicationLog, EvaluationRun, HumanAssessmentRecord
+from app.services.latest_benchmark_report import LatestBenchmarkReportError, load_latest_benchmark_report
 from app.services.trace_service import build_criterion_agent_trace
 from app.schemas.contracts import HumanAssessmentCreate, HumanAssessmentOut, EvaluationRunOut
 from app.schemas.contracts import (
@@ -57,6 +58,7 @@ from app.schemas.contracts import (
     PolicyShortlistResponse,
     AuditLogOut,
     BenchmarkResponse,
+    LatestBenchmarkReportResponse,
     CMSCoveragePacket,
     SubmitPacketRequest,
     SubmissionReceipt,
@@ -78,6 +80,7 @@ from app.schemas.contracts import (
 from app.api.deps import (
     get_current_user,
     get_optional_current_user,
+    require_role,
     get_verified_clinician_user,
     verify_case_record_access
 )
@@ -1028,7 +1031,19 @@ Electronically signed by Dr. Elena Rostova, MD on 02/15/2026."""
         ]
     }
 
-@api_router.post("/benchmark/run", response_model=BenchmarkResponse, summary="Execute 4-Configuration Research Benchmark")
+
+benchmark_access = Depends(require_role([UserRole.ADMIN.value, UserRole.AUDITOR.value]))
+
+
+@api_router.get("/benchmark/latest-report", response_model=LatestBenchmarkReportResponse, dependencies=[benchmark_access])
+def latest_benchmark_report():
+    try:
+        return load_latest_benchmark_report()
+    except LatestBenchmarkReportError:
+        raise HTTPException(status_code=503, detail="Latest benchmark report unavailable") from None
+
+
+@api_router.post("/benchmark/run", response_model=BenchmarkResponse, dependencies=[benchmark_access], summary="Execute 4-Configuration Research Benchmark")
 def run_benchmark():
     """
     Executes the 4-Configuration Research Benchmark Lab comparing:
