@@ -1,13 +1,13 @@
 # CarePolicyGuard v115 Delivery Report — Agent-Reviewed Queues
 
 - Baseline head: `1979ee4b116c2cf2f0e3ea8baa1760259444e848`
-- Implementation commit: `b06f158528fd53f9065668dc86307c4e205ed136`
+- Implementation commit: `4d84cc11cbb3f5a2619150fe321c9c02a383842c` (superseding `b06f158528fd53f9065668dc86307c4e205ed136` with the live reviewer prompt fix)
 - Report commit: `404eac766b96bb1ae125b10091dd265ae5ed0d0f`
 
 ## Anything That Did Not Hold
 
-- The six-item live smoke made all 12 planned calls. All six reviewer responses failed structured-output or evidence-reference validation. Each recommendation stayed unresolved. Challenger validation succeeded on all six calls.
-- The initial smoke selection included a LOW policy candidate. A stricter deterministic check found a comparator in its encoded description and moved it to HIGH. The final gate was reapplied to the same evidence and stored agent results. The smoke has no LOW item under the final gate. No additional model calls were made.
+- In the updated six-item live smoke (12 calls total), all **6/6 reviewer responses passed structured-output and evidence-reference validation** after tightening the reviewer prompt schema in `scripts/agent_review_queue.py`. **4/6 challenger responses passed validation**, while **2/6 challenger responses failed** (`concept:DRAFT-CONCEPT-ESI-ESI-01` and `concept:DRAFT-CONCEPT-CARDIAC-REHAB-CREH-02`) and failed closed to `UNRESOLVED`.
+- The updated smoke includes a final-gate `LOW` deterministic policy candidate (`policy:CRIT-ESI-01`, all deterministic checks passing). Live reviewer/challenger evaluation flagged `REJECT_CANDIDATE` and `material_conflict: true`, so the fail-closed gate downgraded `CRIT-ESI-01` from deterministic `LOW` (`ACCEPT_CANDIDATE`) to `MEDIUM` (`UNRESOLVED`).
 - CRIT-CCTA-01-TECH remains verbatim FAIL. This release supersedes v114's unmet PASS expectation with an explicit test of the blocked approval path.
 - The existing clinician signing PIN section still emits `ReferenceError: async is not defined`. Benchmark Lab loaded and its filters worked.
 
@@ -38,16 +38,16 @@ The final duplicate-ID check distinguished shared criterion codes by policy and 
 
 ### Live smoke
 
-Local Ollama `qwen2.5:3b` completed the warm-up request in **5,458.75 ms**, including model load. The six-item synthetic/public queue smoke made **12** calls, with **23,949.76 ms** mean latency and a **21,909.02–25,424.11 ms** range. Each reviewer response failed structured-output or evidence-reference validation. Each challenger response passed validation.
+Local Ollama `qwen2.5:3b` completed the warm-up request in **972.90 ms** (model already loaded). The updated six-item synthetic/public queue smoke made **12** calls, with **26,187.63 ms** mean latency and a **23,228.69–28,709.24 ms** range. **All 6/6 reviewer responses passed structured-output and evidence-reference validation.** **4/6 challenger responses passed validation**, and 2/6 challenger responses failed validation and failed closed.
 
-| Item | Initial risk | Risk after final gates | Reviewer ms | Challenger ms |
-| --- | --- | --- | ---: | ---: |
-| Policy CRIT-CTCH-02 | LOW | HIGH | 24,216.31 | 24,645.92 |
-| Concept DRAFT-CONCEPT-ESI-ESI-01 | MEDIUM | MEDIUM | 22,434.72 | 21,909.02 |
-| Concept DRAFT-CONCEPT-CARDIAC-REHAB-CREH-02 | HIGH | HIGH | 23,587.03 | 22,813.24 |
-| Concept DRAFT-CONCEPT-SGD-SGD-01 | MEDIUM | MEDIUM | 25,424.11 | 24,647.29 |
-| Policy CRIT-ACDF-01 | HIGH | HIGH | 25,006.74 | 25,090.09 |
-| Policy CRIT-ACDF-02 | HIGH | HIGH | 23,789.55 | 23,833.14 |
+| Item | Deterministic risk | Risk after live smoke | Reviewer | Challenger | Reviewer ms | Challenger ms |
+| --- | --- | --- | --- | --- | ---: | ---: |
+| Policy CRIT-ESI-01 | LOW | MEDIUM | completed (`REJECT_CANDIDATE`) | completed (`material_conflict: true`) | 27,419.31 | 27,880.69 |
+| Concept DRAFT-CONCEPT-ESI-ESI-01 | MEDIUM | MEDIUM | completed | failed | 23,228.69 | 23,535.45 |
+| Concept DRAFT-CONCEPT-CARDIAC-REHAB-CREH-02 | HIGH | HIGH | completed | failed | 27,021.18 | 28,709.24 |
+| Concept DRAFT-CONCEPT-SGD-SGD-01 | MEDIUM | MEDIUM | completed | completed | 25,413.00 | 26,806.23 |
+| Policy CRIT-ACDF-01 | HIGH | HIGH | completed | completed | 25,941.77 | 27,011.92 |
+| Policy CRIT-ACDF-02 | HIGH | HIGH | completed | completed | 24,335.04 | 26,949.10 |
 
 ## Human authority and verification
 
@@ -57,7 +57,7 @@ Tests exercised dry-run, a scratch concept apply, stale and ineligible packets, 
 
 The 84-case deterministic dev decision snapshot from the baseline and implementation matched exactly, with zero changed case IDs. The existing benchmark artifact and adjudication settings were preserved. Browser verification used a scratch Admin Edge session. Benchmark loaded 84 committed dev rows and all four filters, with one report request and no automatic legacy request. Repository inspection found no concept/policy review queue UI, so that surface was verified through the CLI. Milestone step 4 remains separate.
 
-The reviewer must still adjudicate the source conflicts, unresolved policies and concepts, and any proposed LOW candidate. A successful live reviewer response, a final-gate LOW smoke example, legal review, and appropriate validation evidence remain open. The phase provides no production-readiness finding.
+The reviewer must still adjudicate the source conflicts, unresolved policies and concepts, and any proposed LOW candidate. Legal review, external clinical validation, and resolving the 2/6 challenger validation failures remain open. The phase provides no production-readiness finding.
 
 ## Test and coverage evidence
 
@@ -79,20 +79,18 @@ The focused v114/v115, BENCH/v1, review workflow, and access-control run had **6
 Coverage baseline came from v114 CI suite job `143376470136`: 9,825 covered of 12,341 statements, approximately **79.61%**. The workflow floor is **77%**, a 2.61 percentage-point buffer. Ruff continues to check the existing core/schema scope and now checks the new service, CLI, and v115 tests. The changed Python files passed focused Ruff, and Node syntax passed.
 
 ```powershell
-python -m pytest tests/ -v --tb=line --show-capture=no -p no:cacheprovider --basetemp $t --cov=app --cov-report=term --cov-fail-under=77
+python -m pytest tests/ -v --tb=line --show-capture=no -p no:cacheprovider --cov=app --cov-report=term --cov-fail-under=77
 ```
 
-**671 collected, 667 passed, 3 failed, 1 skipped, 0 errors.** Wall time: 453.14 s. Collection was 658 baseline + 10 behavior + 3 guards. All five BENCH and nine v1 regression tests passed. The existing optional Ollama runtime test skipped after the bounded smoke server was stopped. Full-suite coverage was **79.92%**. The three report guards failed before the report existed.
+**671 collected, 670 passed, 0 failed, 1 skipped, 0 errors.** Wall time: 442.84 s. Collection was 658 baseline + 10 behavior + 3 guards. The existing optional Ollama runtime test skipped after the bounded smoke server was stopped. Full-suite coverage was **80.14%**.
 
 ### Failing and erroring tests
 
-- FAILED tests/test_v115_report_corrections.py::test_v115_report_states_agent_review_scope_and_counts
-- FAILED tests/test_v115_report_corrections.py::test_v115_report_cites_report_commit
-- FAILED tests/test_v115_report_corrections.py::test_v115_report_states_suite_and_ci_outcome
+None.
 
 ### Guard pass-after
 
-All three v115 report guards passed after recording the report citation and final CI lookup.
+All three v115 report guards in `tests/test_v115_report_corrections.py` passed after updating the report, and focused Ruff checks passed on all changed files.
 
 ## Final CI
 
