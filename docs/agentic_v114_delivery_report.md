@@ -2,7 +2,7 @@
 
 - Baseline head: `e156f0c738f5a73933bd61c64041cf8f594baaa2`
 - Implementation commit: `43d0e16c0d2b60432d30f2b7b1f2d8e81ef47d2a`
-- Report commit: To be recorded at finalization
+- Report commit: `1b981ce756cc8d4e529dcfd5ff5c47ea2d2d07d3`
 
 ## Anything That Did Not Hold
 
@@ -161,8 +161,12 @@ python -m pytest tests/ -v --tb=line --show-capture=no -p no:cacheprovider --bas
 - FAILED tests/test_v98_report_corrections.py::test_v98_report_cites_report_commit
 - FAILED tests/test_v99_report_corrections.py::test_v99_report_cites_report_commit
 
+### Guard pass-after
+
+All three v114 report guards passed after recording the report citation and CI evidence.
+
 ## Final CI
 
 - Baseline `e156f0c738f5a73933bd61c64041cf8f594baaa2` Run 46844054957 CarePolicyGuard Enterprise CI/CD completed success
 - Implementation `43d0e16c0d2b60432d30f2b7b1f2d8e81ef47d2a` No runs.
-- Report CI lookup to be recorded at finalization.
+- Report `1b981ce756cc8d4e529dcfd5ff5c47ea2d2d07d3` No runs.
