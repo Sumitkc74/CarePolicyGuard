@@ -109,7 +109,7 @@ def test_ambiguous_match_stays_blocked(tmp_path):
     assert path.read_bytes() == QUEUE.read_bytes()
 
 
-def test_tech_queue_record_exists_with_pass():
+def test_tech_queue_record_exists_and_approval_remains_blocked(tmp_path):
     matches = [r for r in read(QUEUE) if r["criterion_code"] == "CRIT-CCTA-01-TECH"]
     assert len(matches) == 1
     row = matches[0]
@@ -117,7 +117,15 @@ def test_tech_queue_record_exists_with_pass():
     assert all(row[key] is None for key in ("reviewed_at", "reviewed_by", "reviewer_decision", "reviewer_notes"))
     source = read(DATA / "policies_extended/mcd_cache/NCD-CCTA.json")
     passed, _ = verify_excerpt_in_doc(row["source_text_excerpt"], extract_doc_text_variants(source))
-    assert passed and row["verbatim_check"] == "PASS"
+    assert not passed and row["verbatim_check"] == "FAIL"
+    scratch = tmp_path / "queue.json"
+    scratch.write_bytes(QUEUE.read_bytes())
+    allowed, reason = record_review(
+        "CRIT-CCTA-01-TECH", "APPROVE", reviewer="Reconciliation Test Reviewer",
+        notes="Test of the existing approval gate.", queue_path=scratch,
+    )
+    assert not allowed and "verbatim check status 'FAIL'" in reason
+    assert scratch.read_bytes() == QUEUE.read_bytes()
 
 
 def test_every_fail_criterion_accounted_for():
