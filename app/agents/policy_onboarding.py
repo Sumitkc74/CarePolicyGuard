@@ -225,7 +225,15 @@ class PolicyOnboardingAgent:
         self.staging_dir = staging_dir or (Path(__file__).resolve().parent.parent / "data" / "policies_extended" / "drafts")
         self.queue_path = queue_path
 
-    def fetch_mcd_document(self, cms_id: str, clinical_subject: str) -> dict[str, Any] | None:
+    def reconcile_criterion(self, policy_id, criterion_code, encoded, queue, source, comparison):
+        """Record source evidence for an existing criterion without changing its review state."""
+        from app.agents.policy_source_reconciliation import reconcile_criterion
+
+        return reconcile_criterion(self, policy_id, criterion_code, encoded, queue, source, comparison)
+
+    def fetch_mcd_document(
+        self, cms_id: str, clinical_subject: str, *, source=None,
+    ) -> dict[str, Any] | None:
         """
         Step 1: Fetches the live MCD document.
         Returns document metadata dict, or None if the identifier does not resolve.
@@ -253,12 +261,14 @@ class PolicyOnboardingAgent:
 
         # Check offline fixture dictionary first for reliable test execution
         for fid, doc in MCD_VERIFIED_FIXTURES.items():
-            if clean_id.upper() in (fid.upper(), f"LCD-{fid}".upper(), doc["mcd_id"].upper()):
+            if source is None and clean_id.upper() in (fid.upper(), f"LCD-{fid}".upper(), doc["mcd_id"].upper()):
                 return doc
 
         # Live CMS MCD network lookup attempt
         try:
-            url = f"https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid={clean_id.replace('LCD-', '')}"
+            url = source.url if source is not None else (
+                f"https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid={clean_id.replace('LCD-', '')}"
+            )
             resp = self.mcd_client.get(url, follow_redirects=True)
             if resp.status_code == 200 and "Invalid LCD Version" not in resp.text and "0 search results" not in resp.text:
                 return {
@@ -267,7 +277,7 @@ class PolicyOnboardingAgent:
                     "jurisdiction": "Medicare Administrative Contractor (MAC)",
                     "authority": "MAC Local Coverage Determination",
                     "url": url,
-                    "text": resp.text[:15000],
+                    "text": resp.text if source is not None else resp.text[:15000],
                     "indications": []
                 }
         except Exception as e:  # noqa: BLE001
