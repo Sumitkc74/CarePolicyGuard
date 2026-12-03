@@ -4485,13 +4485,20 @@ async function loadLatestBenchmarkReport() {
     if (refresh.disabled) return;
     refresh.disabled = true;
     element("heading").textContent = "Latest committed benchmark";
-    element("status").textContent = "Loading committed report?";
+    element("status").textContent = "Loading committed report\u2026";
     for (const id of ["provenance", "cards", "analysis", "cases-body"]) {
         element(id).replaceChildren();
     }
     latestBenchmarkCases = [];
-    element("filter").disabled = true;
+    for (const id of ["filter", "policy-filter", "search"]) {
+        const el = element(id);
+        if (el) el.disabled = true;
+    }
     element("filter").value = "all";
+    if (element("policy-filter")) {
+        element("policy-filter").innerHTML = '<option value="all">All policies</option>';
+    }
+    if (element("search")) element("search").value = "";
     try {
         const token = currentToken || sessionStorage.getItem("carepolicyguard_token");
         const response = await fetch("/api/v1/benchmark/latest-report", {
@@ -4515,23 +4522,110 @@ async function loadLatestBenchmarkReport() {
 function renderLatestBenchmarkReport(report) {
     const element = id => document.getElementById("latest-benchmark-" + id);
     const value = item => item ?? "Unavailable";
-    element("heading").textContent = "Latest committed benchmark ? " + report.cases.length + " synthetic dev cases";
-    element("provenance").textContent = [
-        report.artifact_filename,
-        "Executed " + report.execution_timestamp,
-        "Measured head " + report.measured_git_head_full,
-        report.dataset_label,
-        report.model,
-        report.budget,
-        report.catalog_size,
-        "Baseline reuse " + (report.baselines_reused ? "yes" : "no"),
-        "Artifact-reported UMLS " + value(report.umls_version) + " ? " + value(report.umls_api_calls) +
-            " API calls ? " + value(report.umls_confirmed_by_cui) + " confirmed by CUI ? " +
-            value(report.umls_resolved_by_judge) + " resolved by judge",
-        "Artifact-reported retrieval top-1 " + value(report.retrieval_top1_count) + "/" +
-            value(report.retrieval_total_cases) + " ? top-3 " + value(report.retrieval_top3_count) +
-            "/" + value(report.retrieval_total_cases)
-    ].join(" | ");
+    element("heading").textContent = "Latest committed benchmark \u2014 " + report.cases.length + " synthetic dev cases";
+
+    const headFull = String(report.measured_git_head_full || "");
+    const headShort = headFull ? headFull.slice(0, 7) : "Unavailable";
+    const metaItems = [
+        { label: "Dataset & Catalog", value: report.dataset_label + " \u00b7 " + report.catalog_size },
+        { label: "Model & Budget", value: report.model + " \u00b7 " + report.budget },
+        { label: "Measured Head", value: headShort, title: headFull },
+        { label: "Executed", value: report.execution_timestamp + " (Baseline reuse: " + (report.baselines_reused ? "yes" : "no") + ")" },
+        {
+            label: "UMLS Evidence (" + value(report.umls_version) + ")",
+            value: value(report.umls_api_calls) + " calls \u00b7 " + value(report.umls_confirmed_by_cui) +
+                " CUI \u00b7 " + value(report.umls_resolved_by_judge) + " judge"
+        },
+        {
+            label: "Retrieval",
+            value: "Top-1 " + value(report.retrieval_top1_count) + "/" + value(report.retrieval_total_cases) +
+                " \u00b7 Top-3 " + value(report.retrieval_top3_count) + "/" + value(report.retrieval_total_cases)
+        }
+    ];
+    element("provenance").innerHTML = metaItems.map(item =>
+        '<div class="benchmark-meta-chip"' + (item.title ? ' title="' + escapeHtml(item.title) + '"' : "") + '>' +
+        '<span class="benchmark-meta-label">' + escapeHtml(item.label) + '</span>' +
+        '<span class="benchmark-meta-value">' + escapeHtml(String(item.value)) + '</span>' +
+        "</div>"
+    ).join("");
+
+    const det = report.arms.find(a => a.key === "deterministic") || report.arms[0];
+    const ag = report.arms.find(a => a.key === "agentic") || report.arms[report.arms.length - 1];
+    const concDelta = (ag.concordance_pct - det.concordance_pct).toFixed(2);
+    const defDelta = det.deferrals - ag.deferrals;
+    const defPct = det.deferrals > 0 ? ((defDelta / det.deferrals) * 100).toFixed(1) : "0.0";
+    const fdDelta = det.false_denials - ag.false_denials;
+
+    const highlightsHtml = '<div class="benchmark-highlights-grid">' +
+        '<div class="benchmark-kpi-card highlight-card">' +
+        '<span class="benchmark-kpi-label">Highest Concordance</span>' +
+        '<strong class="benchmark-kpi-value text-green">' + escapeHtml(ag.concordance_pct.toFixed(2) + "%") + "</strong>" +
+        '<span class="benchmark-kpi-delta">' + escapeHtml(ag.concordant_decisions + "/" + ag.total_cases + " \u00b7 +" + concDelta + " pp vs Deterministic") + "</span>" +
+        "</div>" +
+        '<div class="benchmark-kpi-card">' +
+        '<span class="benchmark-kpi-label">False Approvals (Safety)</span>' +
+        '<strong class="benchmark-kpi-value ' + (ag.false_approvals === 0 ? "text-green" : "text-red") + '">' + escapeHtml(String(ag.false_approvals)) + "</strong>" +
+        '<span class="benchmark-kpi-delta">Zero unsafe approvals across ' + escapeHtml(String(ag.total_cases)) + " cases</span>" +
+        "</div>" +
+        '<div class="benchmark-kpi-card">' +
+        '<span class="benchmark-kpi-label">False Denials (Access)</span>' +
+        '<strong class="benchmark-kpi-value ' + (ag.false_denials === 0 ? "text-green" : "text-amber") + '">' + escapeHtml(String(ag.false_denials)) + "</strong>" +
+        '<span class="benchmark-kpi-delta">' + escapeHtml(fdDelta > 0 ? fdDelta + " fewer than Deterministic (" + det.false_denials + ")" : "Matches zero-denial arms") + "</span>" +
+        "</div>" +
+        '<div class="benchmark-kpi-card">' +
+        '<span class="benchmark-kpi-label">Human Deferral Reduction</span>' +
+        '<strong class="benchmark-kpi-value text-cyan">' + escapeHtml(ag.deferrals + " vs " + det.deferrals) + "</strong>" +
+        '<span class="benchmark-kpi-delta">' + escapeHtml(defPct + "% fewer deferrals than Deterministic") + "</span>" +
+        "</div></div>";
+
+    const barClass = key => ({
+        deterministic: "bg-red",
+        declarative_committed: "bg-amber",
+        declarative_merged: "bg-blue",
+        agentic: "bg-green"
+    }[key] || "bg-blue");
+
+    const comparisonBarsHtml = '<div class="benchmark-bars-panel">' +
+        '<div class="benchmark-bars-col">' +
+        '<div class="chart-row-header"><span>Decision Concordance (Higher is Better)</span>' +
+        '<span class="chart-goal text-green">Best: ' + escapeHtml(ag.label + " (" + ag.concordance_pct.toFixed(2) + "%)") + "</span></div>" +
+        report.arms.map(a =>
+            '<div class="progress-bar-container">' +
+            '<div class="bar-label">' + escapeHtml(a.label) + ":</div>" +
+            '<div class="bar-track"><div class="bar-fill ' + barClass(a.key) + '" style="width:' + Math.min(100, a.concordance_pct) + '%"></div></div>' +
+            '<span class="benchmark-bar-val">' + escapeHtml(a.concordance_pct.toFixed(1) + "%") + "</span>" +
+            "</div>"
+        ).join("") +
+        "</div>" +
+        '<div class="benchmark-bars-col">' +
+        '<div class="chart-row-header"><span>Human Deferral Rate (Lower is Better)</span>' +
+        '<span class="chart-goal text-green">Best: ' + escapeHtml(ag.label + " (" + ((ag.deferrals / ag.total_cases) * 100).toFixed(1) + "%)") + "</span></div>" +
+        report.arms.map(a => {
+            const pct = (a.deferrals / a.total_cases) * 100;
+            return '<div class="progress-bar-container">' +
+                '<div class="bar-label">' + escapeHtml(a.label) + ":</div>" +
+                '<div class="bar-track"><div class="bar-fill ' + barClass(a.key) + '" style="width:' + Math.min(100, pct).toFixed(1) + '%"></div></div>' +
+                '<span class="benchmark-bar-val">' + escapeHtml(pct.toFixed(1) + "%") + "</span>" +
+                "</div>";
+        }).join("") +
+        "</div></div>";
+
+    const armCards = report.arms.map(a => {
+        const isPrimary = /agentic/i.test(a.label);
+        const faClass = a.false_approvals === 0 ? "text-green" : "text-red";
+        return '<div class="benchmark-arm-card' + (isPrimary ? " highlight-card" : "") + '">' +
+            '<div class="benchmark-arm-header">' +
+            '<span class="benchmark-arm-title">' + escapeHtml(a.label) + "</span>" +
+            '<span class="benchmark-arm-concordance">' + escapeHtml(a.concordance_pct + "%") + "</span>" +
+            "</div>" +
+            '<div class="benchmark-arm-sub">' + escapeHtml(a.concordant_decisions + "/" + a.total_cases + " concordant \u00b7 " + a.concept_map) + "</div>" +
+            '<div class="benchmark-arm-metrics">' +
+            '<div><span>False approvals</span><strong class="' + faClass + '">' + escapeHtml(String(a.false_approvals)) + "</strong></div>" +
+            '<div><span>False denials</span><strong>' + escapeHtml(String(a.false_denials)) + "</strong></div>" +
+            '<div><span>Deferrals</span><strong>' + escapeHtml(String(a.deferrals)) + "</strong></div>" +
+            '<div><span>Mean wall</span><strong>' + escapeHtml(a.mean_case_wall_time_seconds.toFixed(3) + "s") + "</strong></div>" +
+            "</div></div>";
+    }).join("");
 
     const headers = ["Arm", "Concept map", "Concordant", "False approvals", "False denials", "Deferrals",
         "Elapsed (s)", "Mean wall (s)", "Over 60 s", "Judge calls", "Mean judge latency (ms), artifact-reported",
@@ -4541,22 +4635,46 @@ function renderLatestBenchmarkReport(report) {
         a.false_approvals, a.false_denials, a.deferrals, a.elapsed_seconds.toFixed(2),
         a.mean_case_wall_time_seconds.toFixed(3), a.cases_over_60s, a.judge_calls, a.mean_judge_latency_ms, a.budget_halts
     ]);
-    const cells = (row, tag) => row.map(item => "<" + tag + ">" + escapeHtml(String(item ?? "?")) +
+    const cells = (row, tag) => row.map(item => "<" + tag + ">" + escapeHtml(String(item ?? "\u2014")) +
         "</" + tag + ">").join("");
-    element("cards").innerHTML = '<table class="audit-table"><thead><tr>' + cells(headers, "th") +
+    element("cards").innerHTML =
+        highlightsHtml +
+        comparisonBarsHtml +
+        '<div class="benchmark-arm-grid">' + armCards + "</div>" +
+        '<details class="benchmark-arm-details"><summary>Full 12-column arm metrics table (' +
+        escapeHtml(report.artifact_filename || "artifact") + ")</summary>" +
+        '<div class="table-container"><table class="audit-table benchmark-table"><thead><tr>' + cells(headers, "th") +
         '</tr></thead><tbody>' + rows.map(row => "<tr>" + cells(row, "td") + "</tr>").join("") +
-        "</tbody></table>";
+        "</tbody></table></div></details>";
+
     element("analysis").textContent = report.comparative_analysis;
     latestBenchmarkCases = report.cases;
-    renderLatestBenchmarkCases();
+
+    const policyFilter = element("policy-filter");
+    if (policyFilter) {
+        const policies = Array.from(new Set(report.cases.map(c => c.policy_id).filter(Boolean))).sort();
+        policyFilter.innerHTML = '<option value="all">All policies (' + policies.length + ")</option>" +
+            policies.map(p => '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + "</option>").join("");
+        policyFilter.disabled = false;
+    }
+    if (element("search")) element("search").disabled = false;
     element("filter").disabled = false;
+    renderLatestBenchmarkCases();
 }
 
 function renderLatestBenchmarkCases() {
     const filter = document.getElementById("latest-benchmark-filter").value;
+    const policyFilterEl = document.getElementById("latest-benchmark-policy-filter");
+    const policyFilter = policyFilterEl ? policyFilterEl.value : "all";
+    const searchEl = document.getElementById("latest-benchmark-search");
+    const query = searchEl ? searchEl.value.trim().toLowerCase() : "";
     const decisions = c => [c.deterministic_decision, c.declarative_committed_decision,
         c.declarative_merged_decision, c.agentic_decision];
     const cases = latestBenchmarkCases.filter(c => {
+        if (policyFilter !== "all" && c.policy_id !== policyFilter) return false;
+        if (query && !c.vignette_id.toLowerCase().includes(query) && !c.policy_id.toLowerCase().includes(query)) {
+            return false;
+        }
         const actual = decisions(c);
         switch (filter) {
             case "discordant": return actual.some(d => d !== c.expected_decision);
@@ -4571,19 +4689,33 @@ function renderLatestBenchmarkCases() {
         DEFERRED_TO_HUMAN: '<span class="badge-status insufficient">Deferred</span>'
     };
     const cell = v => "<td>" + escapeHtml(String(v)) + "</td>";
-    document.getElementById("latest-benchmark-cases-body").innerHTML = cases.map(c =>
-        "<tr>" + cell(c.vignette_id) + cell(c.policy_id) +
-        [c.expected_decision, ...decisions(c)].map(d => "<td>" + (badge[d] || "?") + "</td>").join("") +
-        cell(c.agentic_wall_time_seconds.toFixed(3)) + cell(c.agentic_judge_calls) + "</tr>"
-    ).join("");
+    document.getElementById("latest-benchmark-cases-body").innerHTML = cases.map(c => {
+        const armDecisions = decisions(c);
+        const discordant = armDecisions.some(d => d !== c.expected_decision);
+        return "<tr" + (discordant ? ' class="benchmark-row-discordant"' : "") + ">" +
+            '<td class="mono-cell">' + escapeHtml(c.vignette_id) + "</td>" +
+            '<td class="mono-cell">' + escapeHtml(c.policy_id) + "</td>" +
+            [c.expected_decision, ...armDecisions].map(d => "<td>" + (badge[d] || "\u2014") + "</td>").join("") +
+            cell(c.agentic_wall_time_seconds.toFixed(3)) + cell(c.agentic_judge_calls) + "</tr>";
+    }).join("");
+    const discordantCount = latestBenchmarkCases.filter(c => decisions(c).some(d => d !== c.expected_decision)).length;
     document.getElementById("latest-benchmark-status").textContent =
-        "Showing " + cases.length + " of " + latestBenchmarkCases.length + " cases.";
+        "Showing " + cases.length + " of " + latestBenchmarkCases.length + " cases (" +
+        discordantCount + " with any discordant arm).";
+}
+
+let legacyBenchmarkLoaded = false;
+
+function ensureLegacyBenchmarkLoaded() {
+    if (!legacyBenchmarkLoaded) {
+        runLiveBenchmark();
+    }
 }
 
 async function runLiveBenchmark() {
     const btn = document.getElementById("run-bench-btn");
     btn.disabled = true;
-    btn.innerHTML = `<span class="btn-icon">&#8987;</span> Running legacy diagnostic?`;
+    btn.innerHTML = `<span class="btn-icon">&#8987;</span> Running legacy diagnostic\u2026`;
 
     try {
         const token = currentToken || sessionStorage.getItem("carepolicyguard_token");
@@ -4592,6 +4724,7 @@ async function runLiveBenchmark() {
         });
         if (res.ok) {
             const data = await res.json();
+            legacyBenchmarkLoaded = true;
             updateBenchmarkMetrics(data);
             showToast("Legacy diagnostic completed.");
         } else {

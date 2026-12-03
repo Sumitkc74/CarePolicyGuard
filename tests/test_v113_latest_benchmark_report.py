@@ -132,4 +132,6 @@ def test_legacy_benchmark_retained_as_labelled_diagnostic():
         for kind in ("abst", "faith-bar"):
             assert f'id="b{letter}-{kind}"' in html
     assert 'metric + "-bar"' in js and "abstention_rate" in js and "metric_provenance" in js
-    assert "0.680" in html and "0.875" in html and "1.000/0.950" in html
+    assert "measured directly from verified EHR character-offset" in html
+    for legacy_const in ("0.680", "0.875", "1.000/0.950"):
+        assert legacy_const not in html
