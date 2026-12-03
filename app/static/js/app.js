@@ -1855,25 +1855,62 @@ async function handleDisableMfa() {
 async function loadPolicies() {
     try {
         const res = await fetch("/api/v1/policies");
-        if (res.ok) {
-            const policies = await res.json();
-            cachedPoliciesList = policies;
-            const select = document.getElementById("policy-select");
-            const previousVal = select.value;
-            select.innerHTML = "";
-            policies.forEach(p => {
+        const raw = res.ok ? await res.json().catch(() => null) : null;
+        const policies = Array.isArray(raw) ? raw : (raw && Array.isArray(raw.policies) ? raw.policies : null);
+        const select = document.getElementById("policy-select");
+        const isSelect = Boolean(select && select.tagName === "SELECT");
+
+        if (!res.ok || !Array.isArray(policies)) {
+            cachedPoliciesList = [];
+            if (isSelect) {
+                select.innerHTML = "";
                 const opt = document.createElement("option");
-                opt.value = p.policy_id;
-                opt.textContent = `${p.policy_id} - ${p.title} (${p.category})`;
+                opt.value = "";
+                opt.textContent = "Policies unavailable";
+                opt.disabled = true;
                 select.appendChild(opt);
-            });
-            if (previousVal && Array.from(select.options).some(o => o.value === previousVal)) {
-                select.value = previousVal;
+            } else if (select) {
+                select.value = "";
+            }
+            const statusElem = document.getElementById("cms-sync-status-text");
+            if (statusElem) {
+                statusElem.textContent = "CMS Live Feed: Policy list unavailable";
+            }
+            await checkCmsSyncStatus();
+            return;
+        }
+
+        cachedPoliciesList = policies;
+        if (select) {
+            const previousVal = select.value;
+            if (isSelect) {
+                select.innerHTML = "";
+                if (policies.length === 0) {
+                    const opt = document.createElement("option");
+                    opt.value = "";
+                    opt.textContent = "No policies available";
+                    opt.disabled = true;
+                    select.appendChild(opt);
+                } else {
+                    policies.forEach(p => {
+                        if (!p || !p.policy_id) return;
+                        const opt = document.createElement("option");
+                        opt.value = p.policy_id;
+                        opt.textContent = `${p.policy_id} - ${p.title || ""} (${p.category || ""})`;
+                        select.appendChild(opt);
+                    });
+                }
+                if (previousVal && select.options && Array.from(select.options).some(o => o.value === previousVal)) {
+                    select.value = previousVal;
+                }
+            } else if (previousVal && !policies.some(p => p && p.policy_id === previousVal)) {
+                select.value = "";
             }
         }
         await checkCmsSyncStatus();
     } catch (e) {
-        console.error("Failed to load policies:", e);
+        cachedPoliciesList = [];
+        console.warn("Policy list load degraded:", e);
     }
 }
 
