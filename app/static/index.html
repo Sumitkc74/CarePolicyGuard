@@ -1032,24 +1032,44 @@
         <!-- ========================================== -->
         <section id="benchmark-view" class="view-panel">
             <div class="benchmark-container">
-                <section class="benchmark-vignettes-card" aria-labelledby="latest-benchmark-heading">
+                <section class="benchmark-vignettes-card benchmark-primary-card" aria-labelledby="latest-benchmark-heading">
                     <div class="benchmark-header-row">
-                        <h2 id="latest-benchmark-heading">Latest committed benchmark</h2>
+                        <div>
+                            <h2 id="latest-benchmark-heading">Latest committed benchmark</h2>
+                            <p class="section-subtitle">Committed 4-arm evaluation across synthetic dev vignettes, provenance, and per-case decisions.</p>
+                        </div>
                         <button type="button" class="btn-secondary" id="refresh-latest-benchmark-btn" onclick="loadLatestBenchmarkReport()">Refresh committed report</button>
                     </div>
-                    <p id="latest-benchmark-status" role="status">Open Benchmark to load the committed report.</p>
-                    <p id="latest-benchmark-provenance"></p>
-                    <div class="table-container" id="latest-benchmark-cards"></div>
-                    <p id="latest-benchmark-analysis"></p>
-                    <label for="latest-benchmark-filter">Filter cases</label>
-                    <select id="latest-benchmark-filter" onchange="renderLatestBenchmarkCases()" disabled>
-                        <option value="all">All cases</option>
-                        <option value="discordant">Any discordant arm</option>
-                        <option value="deferral">Any deferral</option>
-                        <option value="false-denial">Any false denial</option>
-                    </select>
-                    <div class="table-container">
-                        <table class="audit-table">
+
+                    <p id="latest-benchmark-status" class="benchmark-status-pill" role="status">Open Benchmark to load the committed report.</p>
+                    <div id="latest-benchmark-provenance" class="benchmark-provenance-grid"></div>
+                    <div id="latest-benchmark-cards" class="benchmark-arms-wrap"></div>
+                    <p id="latest-benchmark-analysis" class="benchmark-analysis-callout"></p>
+
+                    <div class="benchmark-toolbar">
+                        <div class="benchmark-toolbar-group">
+                            <label for="latest-benchmark-filter">Outcome filter</label>
+                            <select id="latest-benchmark-filter" onchange="renderLatestBenchmarkCases()" disabled>
+                                <option value="all">All cases</option>
+                                <option value="discordant">Any discordant arm</option>
+                                <option value="deferral">Any deferral</option>
+                                <option value="false-denial">Any false denial</option>
+                            </select>
+                        </div>
+                        <div class="benchmark-toolbar-group">
+                            <label for="latest-benchmark-policy-filter">Policy</label>
+                            <select id="latest-benchmark-policy-filter" onchange="renderLatestBenchmarkCases()" disabled>
+                                <option value="all">All policies</option>
+                            </select>
+                        </div>
+                        <div class="benchmark-toolbar-group benchmark-search-group">
+                            <label for="latest-benchmark-search">Search</label>
+                            <input type="search" id="latest-benchmark-search" placeholder="Filter by vignette or policy ID…" oninput="renderLatestBenchmarkCases()" disabled>
+                        </div>
+                    </div>
+
+                    <div class="table-container benchmark-cases-scroll">
+                        <table class="audit-table benchmark-table">
                             <thead><tr><th>Vignette</th><th>Policy</th><th>Gold decision</th><th>Deterministic</th>
                                 <th>Declarative, committed</th><th>Declarative, merged</th><th>Agentic</th>
                                 <th>Agentic wall (s)</th><th>Agentic judge calls</th></tr></thead>
@@ -1058,19 +1078,24 @@
                     </div>
                 </section>
 
-                <div class="benchmark-header-row">
-                    <div>
-                        <h2>Legacy 10-case diagnostic</h2>
-                        <p class="section-subtitle">
-                            Manual Config A?D evaluation on synthetic BENCH cases, not the latest benchmark.
-                        </p>
-                    </div>
-                    <button class="btn-primary" id="run-bench-btn" onclick="runLiveBenchmark()">
-                        <span class="btn-icon">&#9881;</span> Run legacy diagnostic
-                    </button>
-                </div>
+                <details class="benchmark-legacy-disclosure" id="legacy-benchmark-disclosure" ontoggle="if (this.open) ensureLegacyBenchmarkLoaded()">
+                    <summary class="benchmark-legacy-summary">
+                        <div class="benchmark-legacy-summary-text">
+                            <h2>Legacy 10-case diagnostic</h2>
+                            <p class="section-subtitle">
+                                Manual Config A&#8211;D evaluation on synthetic BENCH cases, not the latest benchmark.
+                            </p>
+                        </div>
+                        <span class="benchmark-legacy-toggle-hint">Show / hide diagnostic</span>
+                    </summary>
 
-                <p class="section-subtitle">Config A uses the available model or simulated fallback with fixed decisions and confidence. Config B faithfulness is fixed at 0.680, Config C at 0.875, and Config D uses a 1.000/0.950 step value.</p>
+                    <div class="benchmark-legacy-body">
+                        <div class="benchmark-header-row">
+                            <p class="section-subtitle">Config A uses the available model or offline fallback when no LLM is active. Config B, C, and D faithfulness are measured directly from verified EHR character-offset span and criterion audit grounding.</p>
+                            <button class="btn-primary" id="run-bench-btn" onclick="runLiveBenchmark()">
+                                <span class="btn-icon">&#9881;</span> Run legacy diagnostic
+                            </button>
+                        </div>
                 <!-- 4 ARCHITECTURE COMPARISON CARDS -->
                 <div class="benchmark-cards-grid" id="benchmark-cards-grid">
                     <!-- Config A Card -->
@@ -1276,6 +1301,8 @@
                         </table>
                     </div>
                 </div>
+                    </div>
+                </details>
             </div>
         </section>
 

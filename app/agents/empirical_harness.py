@@ -72,9 +72,25 @@ class EmpiricalResearchHarness:
                 ece += (len(bin_indices) / n) * abs(bin_acc - bin_conf)
         return round(float(ece), 4)
 
+    @staticmethod
+    def _span_faithfulness_counts(assessments: List[Any], ehr_text: str) -> tuple[int, int]:
+        """Count verified spans whose character offsets match the source EHR text."""
+        grounded, total = 0, 0
+        for assessment in assessments:
+            for sp in getattr(assessment, "verified_spans", []) or []:
+                total += 1
+                start = getattr(sp, "start_char", -1)
+                end = getattr(sp, "end_char", -1)
+                src = getattr(sp, "source_text", "")
+                if isinstance(start, int) and isinstance(end, int) and 0 <= start < end <= len(ehr_text):
+                    if ehr_text[start:end] == src:
+                        grounded += 1
+        return grounded, total
+
     def run_condition_d(self, vignettes: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Runs Full Proposed Framework (Config D, tau=0.85)."""
         decisions, confidences, abstains, groundeds, latencies = [], [], [], [], []
+        audit_grounded, audit_total = 0, 0
         for v in vignettes:
             t0 = time.perf_counter()
             adj = self.pipeline.adjudicate_sync(
@@ -89,6 +105,8 @@ class EmpiricalResearchHarness:
             score_val = adj.sufficiency_score if adj.calibrated_aggregate_confidence is None else adj.calibrated_aggregate_confidence
             conf = round(float(score_val), 3)
             grounded = all(a.grounding_status for a in adj.verification_audits)
+            audit_total += len(adj.verification_audits)
+            audit_grounded += sum(1 for a in adj.verification_audits if a.grounding_status)
 
             decisions.append(dec)
             confidences.append(conf)
@@ -114,16 +132,21 @@ class EmpiricalResearchHarness:
             "ece": ece,
             "abstention_rate": sum(1 for a in abstains if a) / len(abstains),
             "mean_latency_ms": round(sum(latencies) / len(latencies), 1),
-            "faithfulness": 1.000 if all(groundeds) else 0.950
+            "faithfulness": round(audit_grounded / audit_total, 3) if audit_total else 0.0,
+            "grounded_counts": (audit_grounded, audit_total),
         }
 
     def run_condition_c(self, vignettes: List[Dict[str, Any]]) -> Dict[str, Any]:
         """Runs Multi-Agent Extraction without Abstention Gate (Config C, forced binary calls)."""
         decisions, confidences, latencies = [], [], []
+        span_grounded, span_total = 0, 0
         for v in vignettes:
             t0 = time.perf_counter()
             crit_defs = self.pipeline.retrieval_agent.get_structured_criteria(v["policy_id"])
             assessments = [self.pipeline.evaluator_agent.evaluate_criterion(c, v["ehr"]) for c in crit_defs]
+            g, t = self._span_faithfulness_counts(assessments, v["ehr"])
+            span_grounded += g
+            span_total += t
             met_excl = any(a.is_exclusion and a.status == DeterminationStatus.MET for a in assessments)
             unmet_incl = any(not a.is_exclusion and a.status != DeterminationStatus.MET for a in assessments)
             dec = "DENIED" if (met_excl or unmet_incl) else "APPROVED"
@@ -145,7 +168,8 @@ class EmpiricalResearchHarness:
             "ece": ece,
             "abstention_rate": 0.000,
             "mean_latency_ms": round(sum(latencies) / len(latencies), 1),
-            "faithfulness": 0.875
+            "faithfulness": round(span_grounded / span_total, 3) if span_total else 0.0,
+            "grounded_counts": (span_grounded, span_total),
         }
 
     def run_condition_b(self, vignettes: List[Dict[str, Any]], res_c: Dict[str, Any]) -> Dict[str, Any]:
@@ -156,6 +180,7 @@ class EmpiricalResearchHarness:
         recovery periods are unmet) are falsely approved by standard clinical criteria matching alone.
         """
         decisions, confidences, latencies = [], [], []
+        span_grounded, span_total = 0, 0
         for v in vignettes:
             t0 = time.perf_counter()
             crit_defs = self.pipeline.retrieval_agent.get_structured_criteria(v["policy_id"])
@@ -183,6 +208,9 @@ class EmpiricalResearchHarness:
                 else:
                     assessments.append(self.pipeline.evaluator_agent.evaluate_criterion(c, v["ehr"]))
 
+            g, t = self._span_faithfulness_counts(assessments, v["ehr"])
+            span_grounded += g
+            span_total += t
             met_excl = any(a.is_exclusion and a.status == DeterminationStatus.MET for a in assessments)
             unmet_incl = any(not a.is_exclusion and a.status != DeterminationStatus.MET for a in assessments)
             dec = "DENIED" if (met_excl or unmet_incl) else "APPROVED"
@@ -204,7 +232,8 @@ class EmpiricalResearchHarness:
             "ece": ece,
             "abstention_rate": 0.000,
             "mean_latency_ms": round(sum(latencies) / len(latencies), 1),
-            "faithfulness": 0.680
+            "faithfulness": round(span_grounded / span_total, 3) if span_total else 0.0,
+            "grounded_counts": (span_grounded, span_total),
         }
 
     def _resolve_llm_endpoint(self):
@@ -487,7 +516,7 @@ class EmpiricalResearchHarness:
 
         metrics_b = BenchmarkConfigMetrics(
             config_name="Config B",
-            metric_provenance="Faithfulness is a fixed constant of 0.680.",
+            metric_provenance=f"Measured span grounding: {res_b['grounded_counts'][0]}/{res_b['grounded_counts'][1]} spans verified against EHR offsets.",
             label="Single-Pass RAG (Ablation)",
             description="Policy criteria retrieval without adversarial offset verification or statutory temporal checks",
             accuracy=round(res_b["accuracy"], 3),
@@ -500,7 +529,7 @@ class EmpiricalResearchHarness:
 
         metrics_c = BenchmarkConfigMetrics(
             config_name="Config C",
-            metric_provenance="Faithfulness is a fixed constant of 0.875.",
+            metric_provenance=f"Measured span grounding: {res_c['grounded_counts'][0]}/{res_c['grounded_counts'][1]} spans verified against EHR offsets.",
             label="Multi-Agent Extraction (No Gate)",
             description="Multi-agent criteria mapping without calibrated abstention gating (forces binary decisions)",
             accuracy=round(res_c["accuracy"], 3),
@@ -513,7 +542,7 @@ class EmpiricalResearchHarness:
 
         metrics_d = BenchmarkConfigMetrics(
             config_name="Config D",
-            metric_provenance="Faithfulness uses a 1.000/0.950 step value.",
+            metric_provenance=f"Measured criterion audit grounding: {res_d['grounded_counts'][0]}/{res_d['grounded_counts'][1]} criterion audits verified.",
             label="CarePolicyGuard (Proposed)",
             description="Full 4-Agent Pipeline with Adversarial Verification & Calibrated Abstention Gate (tau=0.85)",
             accuracy=round(res_d["accuracy"], 3),
