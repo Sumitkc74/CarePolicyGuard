@@ -2,7 +2,7 @@
 
 - Baseline head: `045d7c018aed0e3825522eba046ce8e26803ceeb`
 - Implementation commits: `06638c0d3bba4ae00a4a5cfd09c9d9d3fe2562e4` (Benchmark Lab UI & legacy grounding), `aaf4b629b6eb653ab85cc3fcc5daa19499be26b2` (stray `async` PIN fix & v116 verification/report guards)
-- Report commit: `045d7c018aed0e3825522eba046ce8e26803ceeb`
+- Report commit: `81bfe74e3e90738c20ff1f9f6d171ab20b65c0db`
 
 ## Anything That Did Not Hold / Open Limits
 
@@ -49,4 +49,4 @@ All three v116 report guards in `tests/test_v116_report_corrections.py` passed a
 
 - Baseline `045d7c018aed0e3825522eba046ce8e26803ceeb` Run 46997263231 CarePolicyGuard Enterprise CI/CD completed success
 - Implementation `aaf4b629b6eb653ab85cc3fcc5daa19499be26b2` No runs.
-- Report `045d7c018aed0e3825522eba046ce8e26803ceeb` No runs.
+- Report `81bfe74e3e90738c20ff1f9f6d171ab20b65c0db` Run 47012007875 CarePolicyGuard Enterprise CI/CD completed success (Code Quality & Type Checking `143931986263` success; Unit, Integration & Fuzz Test Suite `143931985799` success; Docker Build & Health Verification `143934655185` success)
