@@ -8,7 +8,7 @@
 [![HIPAA Compliance](https://img.shields.io/badge/HIPAA-Safe%20Harbor%20%26%20Minimum%20Necessary-success.svg)](#security-privacy--hipaa-minimum-necessary)
 [![Audit Grounding](https://img.shields.io/badge/Evidence%20Faithfulness-100%25%20Character--Anchored-informational.svg)](#4-agent-pipeline-specification)
 
-**CarePolicyGuard** is an open-source clinical verification and audit research system designed to automate, audit, and mathematically verify electronic health record (EHR) evaluations against **Centers for Medicare & Medicaid Services (CMS)** National Coverage Determinations (NCDs) and Local Coverage Determinations (LCDs). *(Current benchmarks are on synthetic/author-labelled dev sets only; not held-out, clinically validated, or production-ready.)*
+**CarePolicyGuard** is an open-source clinical verification and audit research system designed to automate, audit, and verify electronic health record (EHR) evaluations against **Centers for Medicare & Medicaid Services (CMS)** National Coverage Determinations (NCDs) and Local Coverage Determinations (LCDs). *(Current benchmarks are on synthetic/author-labelled dev sets only; not held-out, clinically validated, or production-ready.)*
 
 By replacing monolithic, hallucination-prone Large Language Models with a **verifiable 4-stage multi-agent pipeline**, byte-for-byte character grounding, and **calibrated abstention gates ($\tau = 0.85$)**, CarePolicyGuard eliminates dangerous false approvals and ungrounded claim denials while routing contentious medical edge cases to human clinical auditors.
 
@@ -173,17 +173,17 @@ To maintain strict scientific integrity, CarePolicyGuard's documentation adheres
 ### Execution Engines & Operational Modes
 
 CarePolicyGuard supports three execution modes via `execution_mode`:
-* **`deterministic` (Default / Production)**: High-performance procedural clinical rules pipeline executing deterministic regex patterns, unit-anchored cutoffs, and longitudinal timeline analysis. Recommended for production clinical prior authorization workflows.
-* **`declarative` (Production Policy-as-Data)**: Zero-code schema-driven policy execution engine ([app/services/declarative_engine.py](file:///e:/Class/GitHub/CarePolicyGuard/app/services/declarative_engine.py)). Ingests typed criterion definitions (`NUMERIC_THRESHOLD`, `TEMPORAL_DURATION`, `EXCLUSION_SYMPTOM`, `FINDING_PRESENCE`) directly from versioned JSON files without requiring Python code changes.
-* **`state_machine` [EXPERIMENTAL]**: Multi-pass candidate extractor with explicit state transitions ([app/agents/state_machine.py](file:///e:/Class/GitHub/CarePolicyGuard/app/agents/state_machine.py)).
+* **`deterministic` (Default)**: High-performance procedural clinical rules pipeline executing deterministic regex patterns, unit-anchored cutoffs, and longitudinal timeline analysis for synthetic/dev evaluation.
+* **`declarative` (Policy-as-Data)**: Zero-code schema-driven policy execution engine ([app/services/declarative_engine.py](app/services/declarative_engine.py)). Ingests typed criterion definitions (`NUMERIC_THRESHOLD`, `TEMPORAL_DURATION`, `EXCLUSION_SYMPTOM`, `FINDING_PRESENCE`) directly from versioned JSON files without requiring Python code changes.
+* **`state_machine` [EXPERIMENTAL]**: Multi-pass candidate extractor with explicit state transitions ([app/agents/state_machine.py](app/agents/state_machine.py)).
   > [!WARNING]
-  > **Experimental Mode Notice**: State-machine mode is explicitly labeled **EXPERIMENTAL**. Evaluation on unconstrained held-out clinical phrasing demonstrated lower precision and safety vulnerabilities compared to the declarative and deterministic engines. It should not be used in production prior authorization or presented as equivalent to the primary production engines.
+  > **Experimental Mode Notice**: State-machine mode is explicitly labeled **EXPERIMENTAL**. Evaluation on unconstrained clinical phrasing demonstrated lower precision and safety vulnerabilities compared to the declarative and deterministic engines. It should not be presented as equivalent to the primary deterministic and declarative engines.
 
 ---
 
 ## 4-Configuration Empirical Research Benchmark
 
-The benchmark framework evaluates CarePolicyGuard against three conventional clinical AI architectures across 40 discrete evaluations on curated synthetic Medicare coverage vignettes ($n=10$). For full technical proofs and mathematical formulas, see [BENCHMARKS.md](file:///e:/Class/GitHub/CarePolicyGuard/BENCHMARKS.md).
+The benchmark framework evaluates CarePolicyGuard against three conventional clinical AI architectures across 40 discrete evaluations on curated synthetic Medicare coverage vignettes ($n=10$). For full technical details and formulas, see [BENCHMARKS.md](BENCHMARKS.md).
 
 > [!IMPORTANT]
 > **Dataset & Scope Notice**:
@@ -203,7 +203,7 @@ The benchmark framework evaluates CarePolicyGuard against three conventional cli
 
 > [!NOTE]
 > **Ablation Provenance & Calibration Clarification:**
-> - **Execution**: The benchmark configurations are executed via [app/agents/empirical_harness.py](file:///e:/Class/GitHub/CarePolicyGuard/app/agents/empirical_harness.py). Config A is executed live against a local open model (`qwen2.5:3b` via Ollama at `http://localhost:11434/v1/chat/completions`, temperature 0.0, zero cloud egress) with raw runs persisted to [app/data/benchmarks/baseline_llm_raw_runs.json](file:///e:/Class/GitHub/CarePolicyGuard/app/data/benchmarks/baseline_llm_raw_runs.json). Config B ablates `TimelineAnalyzerService` by bypassing statutory waiting periods (e.g., post-MI 40d, GDMT 90d). Config C ablates adversarial verification and forces binary decisions ($\tau = 0.0$). Config D is the full proposed neuro-symbolic framework ($\tau = 0.85$).
+> - **Execution**: The benchmark configurations are executed via [app/agents/empirical_harness.py](app/agents/empirical_harness.py). Config A is executed live against a local open model (`qwen2.5:3b` via Ollama at `http://localhost:11434/v1/chat/completions`, temperature 0.0, zero cloud egress) with raw runs persisted to [app/data/benchmarks/baseline_llm_raw_runs.json](app/data/benchmarks/baseline_llm_raw_runs.json). Config B ablates `TimelineAnalyzerService` by bypassing statutory waiting periods (e.g., post-MI 40d, GDMT 90d). Config C ablates adversarial verification and forces binary decisions ($\tau = 0.0$). Config D is the full proposed neuro-symbolic framework ($\tau = 0.85$).
 > - **Confidence Scores**: Evaluator confidences are deterministic sufficiency weights assigned by rules and regex matchers, not empirical Bayesian posterior probabilities.
 > - **Abstention Gate $\tau = 0.85$**: A deterministic heuristic safety threshold for selective abstention, not a statistically calibrated Bayes-optimal boundary.
 > - **ECE Scope**: ECE is measured over the covered adjudication subset ($n=8$) in accordance with selective classification literature (*Geifman & El-Yaniv, NeurIPS 2017*). An ECE of 0.065 on $n=8$ synthetic cases reflects consistent rule behavior on this benchmark, but does not represent solved medical calibration across open-domain hospital EHRs.
@@ -275,7 +275,7 @@ In strict accordance with the **HIPAA Privacy Rule (45 CFR § 164.502(b))**, the
 
 ## Architectural Decisions & Technology Stack Justifications
 
-CarePolicyGuard’s architecture was designed to satisfy stringent federal prior authorization standards (**CMS-0057-F**) and prevent medical malpractice risks associated with probabilistic AI hallucinations. Every core component was chosen over conventional alternatives based on peer-reviewed literature and empirical clinical validation:
+CarePolicyGuard’s architecture was designed to align with federal prior authorization auditability goals (**CMS-0057-F**) and reduce ungrounded AI outputs in research evaluation. Core components were selected based on peer-reviewed literature and synthetic dev benchmarks (not clinical validation):
 
 ```mermaid
 flowchart TD
@@ -517,7 +517,7 @@ uvicorn main:app --host 127.0.0.1 --port 8000 --reload
 
 ### 5. Containerized Deployment & Smoke Testing
 
-For detailed verification protocol and CI/CD workflow details, see [docs/DOCKER_SMOKE_TEST.md](file:///e:/Class/GitHub/CarePolicyGuard/docs/DOCKER_SMOKE_TEST.md).
+For detailed verification protocol and CI/CD workflow details, see [docs/DOCKER_SMOKE_TEST.md](docs/DOCKER_SMOKE_TEST.md).
 
 #### Turnkey Smoke Test (Automated)
 On any host with a running Docker daemon:
