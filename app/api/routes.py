@@ -2005,15 +2005,16 @@ async def append_clinical_addendum(
         policy_id=policy_id,
         ehr_narrative=updated_narrative,
         user_id=current_user.id,
-        save_record=(log is not None)
+        save_record=False
     )
+    updated_adj.case_id = case_id
 
-    # 4. Update Ephemeral Stores (PHI minimized: stores sanitized text only)
-    _EPHEMERAL_EHR_TEXTS[updated_adj.case_id] = updated_adj.sanitized_ehr_text
-    _EPHEMERAL_ADJUDICATIONS[updated_adj.case_id] = updated_adj
+    # 4. Update Ephemeral Stores under the original case_id (PHI minimized: sanitized text only)
+    _EPHEMERAL_EHR_TEXTS[case_id] = updated_adj.sanitized_ehr_text
+    _EPHEMERAL_ADJUDICATIONS[case_id] = updated_adj
     new_packet = CoveragePacketGenerator.generate_packet(updated_adj, physician_name=caller_name)
     new_packet.user_id = log.user_id if log and log.user_id is not None else current_user.id
-    _EPHEMERAL_PACKETS[updated_adj.case_id] = new_packet
+    _EPHEMERAL_PACKETS[case_id] = new_packet
 
     # 5. Record new EvaluationRun & update existing DB log if applicable (Task 3)
     if db:

@@ -6377,8 +6377,11 @@ async function submitClinicalAddendum() {
         closeCriterionModal();
 
         // Update the active adjudication result with the newly returned one!
+        currentCoveragePacket = null;
         lastAdjudicationResult = respData.updated_adjudication;
-        populateStep3(lastAdjudicationResult);
+        window._LAST_ADJUDICATION_DATA = lastAdjudicationResult;
+        renderAdjudicationResults(lastAdjudicationResult);
+        loadCaseEvaluationRuns(lastAdjudicationResult.case_id);
 
         showToast(respData.message, "success");
     } catch (e) {
@@ -8348,9 +8351,7 @@ async function switchEvaluationRun(caseId, runId) {
 
         lastAdjudicationResult = nextAdj;
         window._LAST_ADJUDICATION_DATA = nextAdj;
-        if (runData.packet) {
-            currentCoveragePacket = runData.packet;
-        }
+        currentCoveragePacket = runData.packet || null;
 
         renderAdjudicationResults(lastAdjudicationResult, { skipRemoteRefresh: true });
         if (currentCoveragePacket) {
