@@ -3,7 +3,7 @@ import logging
 from fastapi import Depends, HTTPException, Response, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user, verify_case_record_access
 from app.api.release import require_releasable_determination
 from app.db.models import User
 from app.db.session import get_db
@@ -13,10 +13,13 @@ from app.services.pdf_generator import PDFPacketGeneratorService
 logger = logging.getLogger(__name__)
 
 
-def _load_run_packet(db: Session, case_id: str, run_id: str):
-    """Loads and validates a persisted CMSCoveragePacket for a specific EvaluationRun, or raises 404."""
-    from app.db.models import EvaluationRun
+def _load_run_packet(db: Session, case_id: str, run_id: str, current_user: User):
+    """Verify case access and load a persisted CMSCoveragePacket for an EvaluationRun, or raise 403/404."""
+    from app.db.models import AdjudicationLog, EvaluationRun
     from app.schemas.contracts import CMSCoveragePacket
+
+    log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).order_by(AdjudicationLog.created_at.desc()).first()
+    verify_case_record_access(case_id, log, current_user, db=db)
 
     run_rec = db.query(EvaluationRun).filter(
         EvaluationRun.case_id == case_id,
@@ -52,7 +55,7 @@ def register_pdf_routes(api_router, get_coverage_packet_fn):
         """
         try:
             if run_id:
-                packet = _load_run_packet(db, case_id, run_id)
+                packet = _load_run_packet(db, case_id, run_id, current_user)
             else:
                 packet = get_coverage_packet_fn(case_id, current_user, db)
 
@@ -104,7 +107,7 @@ def register_pdf_routes(api_router, get_coverage_packet_fn):
         """
         try:
             if run_id:
-                packet = _load_run_packet(db, case_id, run_id)
+                packet = _load_run_packet(db, case_id, run_id, current_user)
             else:
                 packet = get_coverage_packet_fn(case_id, current_user, db)
             if require_final:

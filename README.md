@@ -8,7 +8,7 @@
 [![HIPAA Compliance](https://img.shields.io/badge/HIPAA-Safe%20Harbor%20%26%20Minimum%20Necessary-success.svg)](#security-privacy--hipaa-minimum-necessary)
 [![Audit Grounding](https://img.shields.io/badge/Evidence%20Faithfulness-100%25%20Character--Anchored-informational.svg)](#4-agent-pipeline-specification)
 
-**CarePolicyGuard** is an open-source, production-grade clinical verification system and healthcare research framework designed to automate, audit, and mathematically verify electronic health record (EHR) evaluations against **Centers for Medicare & Medicaid Services (CMS)** National Coverage Determinations (NCDs) and Local Coverage Determinations (LCDs).
+**CarePolicyGuard** is an open-source clinical verification and audit research system designed to automate, audit, and mathematically verify electronic health record (EHR) evaluations against **Centers for Medicare & Medicaid Services (CMS)** National Coverage Determinations (NCDs) and Local Coverage Determinations (LCDs). *(Current benchmarks are on synthetic/author-labelled dev sets only; not held-out, clinically validated, or production-ready.)*
 
 By replacing monolithic, hallucination-prone Large Language Models with a **verifiable 4-stage multi-agent pipeline**, byte-for-byte character grounding, and **calibrated abstention gates ($\tau = 0.85$)**, CarePolicyGuard eliminates dangerous false approvals and ungrounded claim denials while routing contentious medical edge cases to human clinical auditors.
 
@@ -193,12 +193,12 @@ The benchmark framework evaluates CarePolicyGuard against three conventional cli
 | :--- | :---: | :---: | :---: | :---: |
 | **Architecture** | Qwen2.5-3B-Instruct via Ollama (Local) | Retrieval without Timeline Engine | Multi-Agent Extraction (Forced Binary) | 4-Stage Multi-Agent + Gate ($\tau=0.85$) |
 | **Diagnostic Accuracy ($n=10$)** | 80.0% (8/10) | 70.0% (7/10) | 80.0% (8/10) | **100.0% (10/10)** |
-| **Evidence Faithfulness (% Grounded)** | 61.5% | 68.0% | 87.5% | **100.0%** |
-| **Expected Calibration Error (ECE)** | 0.120 ($n=10$) | 0.220 (Miscalibrated, $n=10$) | 0.122 (Moderate, $n=10$) | **0.065 ($n=8$ covered subset)** |
+| **Evidence Faithfulness (% Grounded)** | 61.5% | 73.5% (`25/34` spans) | 100.0% (`37/37` spans) | **100.0% (`39/39` audits)** |
+| **Expected Calibration Error (ECE)** | 0.120 ($n=10$) | 0.219 (Miscalibrated, $n=10$) | 0.121 (Moderate, $n=10$) | **0.067 ($n=8$ covered subset)** |
 | **Safe Deferral Rate (Abstentions)** | 0.0% (Forced Binary) | 0.0% | 0.0% | **20.0% (2/10 Safe Deferral on Ambiguity)** |
 | **False Approval Rate (RAC Clawback Risk)** | **0.0%** (0/4 on ineligible cases) | **50.0%** (2/4, premature GDMT & post-MI) | **0.0%** (0/4, forced denials) | **0.0% (0/4 Zero Clawback Risk)** |
 | **False Denial Rate** | 20.0% (2/10, forced denial on omissions) | 10.0% (1/10) | 20.0% (2/10) | **0.0% (0/10)** |
-| **Overall Clinical Safety Score** | **0.433** | **0.371** | **0.615** | **0.935** |
+| **Overall Clinical Safety Score** | **0.433** | **0.402** | **0.704** | **0.933** |
 | **Average Latency** | ~12,256 ms (Local GPU Neural) | ~1 ms | ~1 ms | **~34 ms (In-Process Neuro-Symbolic)** |
 
 > [!NOTE]
