@@ -2,7 +2,8 @@
 
 - Baseline head: `dbe24c66966c4f40a19a3fffd9159a9e2a8539b6`
 - Implementation commit: `dcba8212db8ac2f5a9947607062aba40b2399a71`
-- Report commit: `dbe24c66966c4f40a19a3fffd9159a9e2a8539b6`
+- Report commit: `2144d7d09474fb10eadb9c1b62a9fd1e6e8e44ec`
+- Dependency-pin fix commit: `cd41bbb77c45b191408e40910ce862d444a08531` (`alembic==1.20.0` in `requirements.txt`)
 
 ## Defects, Blocks, and Open Limits
 
@@ -17,6 +18,9 @@
   - *Missing tools*: `gitleaks`, `ggshield`, `trivy`, and `detect-secrets` are not installed on this host.
   - *CI alternative checked*: `.github/workflows/ci.yml` has no secret-scanning job.
   - *Local partial check*: Read-only `git ls-files .env* *.pem *.key *.p12 *.pfx` returned only `.env.example`, and a read-only high-signal prefix scan across `583` tracked files returned `0` hits (zero secret values printed or logged). No secrets were rotated/purged and no git history was rewritten.
+- **Dependency Pin Fix (`requirements.txt`, `cd41bbb`)**:
+  - *Gap*: CI Run `47419677745` on `2144d7d` failed in `Unit, Integration & Fuzz Test Suite` because `alembic` was missing from `requirements.txt`.
+  - *Fix*: Pinned `alembic==1.20.0` in `requirements.txt`; verified with `python -m pip check` (`No broken requirements found.`), `5/5` v122 tests (`12.22 s`), and green CI Run `47421093922`.
 - **Synthetic / Dev Scope & Pending Queues**: All 84-case benchmark (`56/84 = 66.67%` Agentic vs `37/84 = 44.05%` Deterministic; `qwen2.5:3b (local Ollama)`) and 10-case legacy diagnostic results are synthetic/author-labelled dev cases — **not held-out or clinical validation**. `126` concept records + `183` policy records (`309` packets in `app/data/agent_review_v115.json`, zero human decisions), `CRIT-CCTA-01-TECH` (`FAIL`), six v114 criteria, legal review, Route B validation, real-notes validation, and secret rotation decisions remain open. **There is no production-readiness finding.**
 
 ## Migration & Scan Evidence
@@ -58,4 +62,5 @@ All three v122 report guards in `tests/test_v122_report_corrections.py` passed a
 
 - Baseline `dbe24c66966c4f40a19a3fffd9159a9e2a8539b6` Run 47408276500 CarePolicyGuard Enterprise CI/CD completed success
 - Implementation `dcba8212db8ac2f5a9947607062aba40b2399a71` No runs.
-- Report `dbe24c66966c4f40a19a3fffd9159a9e2a8539b6` No runs.
+- Report `2144d7d09474fb10eadb9c1b62a9fd1e6e8e44ec` Run 47419677745 CarePolicyGuard Enterprise CI/CD completed failure (job 145344600284 failed: `alembic` missing from `requirements.txt`)
+- Dependency-Pin Fix `cd41bbb77c45b191408e40910ce862d444a08531` Run 47421093922 CarePolicyGuard Enterprise CI/CD completed success (jobs: 145349505112 Code Quality & Type Checking completed success; 145349505475 Unit, Integration & Fuzz Test Suite completed success; 145351973090 Docker Build & Health Verification completed success)
