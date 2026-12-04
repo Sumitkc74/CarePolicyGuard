@@ -1,8 +1,44 @@
+import logging
 import os
+from pathlib import Path
 from typing import Any
 
+from dotenv import dotenv_values
 from pydantic import field_validator
 from pydantic_settings import BaseSettings
+
+_config_logger = logging.getLogger(__name__)
+
+
+def resolve_umls_api_key(env_path: Path | str = ".env") -> tuple[str, str]:
+    """
+    Resolve UMLS_API_KEY without exposing secret values.
+    Precedence:
+    1. Explicit test override when PYTEST_CURRENT_TEST is active and UMLS_API_KEY is in os.environ.
+    2. Non-empty UMLS_API_KEY in .env (warns if a differing inherited os.environ key is also present).
+    3. Inherited os.environ UMLS_API_KEY.
+    4. Empty string ("none") -> fail closed.
+    """
+    env_val = os.environ.get("UMLS_API_KEY")
+    if os.environ.get("PYTEST_CURRENT_TEST") and env_val is not None:
+        cleaned = env_val.strip()
+        return cleaned, ("environment" if cleaned else "none")
+
+    dotenv_val = ""
+    path = Path(env_path)
+    if path.is_file():
+        dotenv_val = (dotenv_values(path).get("UMLS_API_KEY") or "").strip()
+
+    if dotenv_val:
+        if env_val is not None and env_val.strip() != dotenv_val:
+            _config_logger.warning(
+                "UMLS_API_KEY is set in both .env and inherited environment; preferring .env configuration."
+            )
+        return dotenv_val, ".env"
+
+    if env_val and env_val.strip():
+        return env_val.strip(), "environment"
+    return "", "none"
 
 INSECURE_SECRET_PLACEHOLDERS: set[str] = {
     "",
@@ -45,7 +81,8 @@ class Settings(BaseSettings):
     # HIPAA & Privacy Guardrail: Hard default-off for network egress of clinical text
     ENABLE_REMOTE_LLM_EGRESS: bool = os.getenv("ENABLE_REMOTE_LLM_EGRESS", "false").lower() in ("true", "1", "yes")
     LLM_API_KEY: str = os.getenv("LLM_API_KEY", "")
-    UMLS_API_KEY: str = os.getenv("UMLS_API_KEY", "")
+    UMLS_API_KEY: str = ""
+    UMLS_KEY_SOURCE: str = "none"
     UMLS_VERSION: str = os.getenv("UMLS_VERSION", "2024AB")
     LLM_BASE_URL: str = os.getenv("LLM_BASE_URL", "https://generativelanguage.googleapis.com/v1beta/openai/")
     LLM_MODEL: str = os.getenv("LLM_MODEL", "gemini-1.5-flash")
@@ -151,6 +188,12 @@ class Settings(BaseSettings):
                 "Set the SECRET_KEY environment variable (e.g. generate via: python -c 'import secrets; print(secrets.token_urlsafe(48))')."
             )
         return key
+
+    def model_post_init(self, context: Any, /) -> None:
+        env_file = self.model_config.get("env_file", ".env")
+        key, source = resolve_umls_api_key(env_file)
+        self.UMLS_API_KEY = key
+        self.UMLS_KEY_SOURCE = source
 
     model_config = {
         "env_file": ".env",

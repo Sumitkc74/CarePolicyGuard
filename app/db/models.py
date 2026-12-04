@@ -323,3 +323,13 @@ class UserProfileAuditLog(Base):
     user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
     changed_fields_json = Column(Text, nullable=False)
     changed_at = Column(DateTime(timezone=True), default=utcnow, index=True, nullable=False)
+
+
+class LoginThrottleRecord(Base):
+    """DB-persisted failed-login counter & temporary lockout (multi-worker safe)."""
+    __tablename__ = "login_throttle_records"
+
+    throttle_key = Column(String(255), primary_key=True)
+    failed_attempts = Column(Integer, default=0, nullable=False)
+    window_started_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+    locked_until = Column(DateTime(timezone=True), nullable=True)
