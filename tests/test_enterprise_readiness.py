@@ -9,10 +9,10 @@ client = TestClient(app)
 def test_rate_limiter_throttling_and_bypass():
     limiter.reset_all()
 
-    # Make 20 rapid requests (threshold is 20 in routes.py)
-    for _ in range(20):
+    # Make 20 rapid requests across distinct usernames (IP threshold is 20 in routes.py)
+    for i in range(20):
         res = client.post("/api/v1/auth/login", json={
-            "username": "clinician@hospital.org",
+            "username": f"clinician_rate_{i}@hospital.org",
             "password": "WrongPassword123"
         })
         assert res.status_code == 401
