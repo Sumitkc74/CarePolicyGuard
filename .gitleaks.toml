@@ -1,0 +1,18 @@
+title = "CarePolicyGuard Gitleaks Config"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Documented synthetic/CI/test-only SECRET_KEY placeholders (no production credentials)"
+paths = [
+  '''^\.github/workflows/ci\.yml$''',
+  '''^app/core/config\.py$''',
+  '''^tests/''',
+]
+regexes = [
+  '''carepolicyguard-deterministic-clinical-secret-key-3849104812''',
+  '''ci-pipeline-deterministic-testing-key-84910284''',
+  '''ci-healthcheck-secret-key-3918401928''',
+  '''v1\d{2}-[a-z-]+-test-secret-[0-9a-f]+''',
+]
