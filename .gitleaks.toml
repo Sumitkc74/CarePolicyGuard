@@ -16,3 +16,9 @@ regexes = [
   '''ci-healthcheck-secret-key-3918401928''',
   '''v1\d{2}-[a-z-]+-test-secret-[0-9a-f]+''',
 ]
+
+[[allowlists]]
+description = "Synthetic clinical benchmark transcript JSONs (false-positive generic-api-key matches on clinical prose/metadata)"
+paths = [
+  '''^app/data/benchmarks/.*\.json$''',
+]
