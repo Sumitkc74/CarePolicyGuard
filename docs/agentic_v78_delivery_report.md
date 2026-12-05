@@ -16,7 +16,7 @@ Prompt v78 resolved the judge-in-the-loop span verification defect, eliminated r
 - **Judge Call Bound**: Total judge calls decreased from **129** in v77 to **123** in v78, satisfying the strict prompt bound of **≤123**.
 - **Rescued Cases**: 2 additional gold-APPROVED target cases rescued:
   - `DEV-LCD-SBRT-APP` (`CRIT-SBRT-01` normalized via SapBERT 0.65 threshold to note sentence; promoted to APPROVED).
-  - `DEV-NCD-PET-ONC-APP` (`CRIT-PTONC-01` verified against requirement as written: biopsy-proven malignancy of breast; promoted to APPROVED).
+  - `DEV-NCD-PET-ONC-APP` (`CRIT-PTONC-01` verified against requirement as written: biopsy-proven invasive esophageal adenocarcinoma — *[v124 Correction: original v78 report text stated "malignancy of breast"; primary artifact `agentic_v78_three_mode_run.json` `advocacy.rescued_criteria[2]` records `"Biopsy pathology confirms moderately differentiated invasive esophageal adenocarcinoma."`]*; promoted to APPROVED).
 - **Cumulative Target Case Rescues**: 7 of 12 target cases are now rescued and APPROVED (`PAD-ATHERO`, `PACEMAKER`, `SCS`, `SGD`, `SI-FUSION`, `SBRT`, `PET-ONC`).
 - **Advocacy Promotions**: 3 spans promoted via judge verification (up from 0 in v77).
 - **Wall Time & Latency**: Mean case wall time improved to **21.20 s** (down from 22.12 s in v77 and 26.64 s in v73); cases exceeding 60s dropped to **9** (down from 11 in v77 and 17 in v73); total elapsed measurement time was **1780.66 s** (down from 1857.8 s in v77).
@@ -39,7 +39,7 @@ Prompt v78 resolved the judge-in-the-loop span verification defect, eliminated r
 | **Total Elapsed Run Time** | 2237.8 s | 2472.9 s | 1857.8 s | **1780.7 s** | Faster |
 | **Cases Wall Time > 60 s** | 17 | 30 | 11 | **9** | ≤ 11 |
 | **Advocacy Promotions** | 0 | 0 | 0 | **3** | > 0 |
-| **Guard Blocks (Status-MET / Concession)** | 7 (3 / 4) | 8 (3 / 5) | 3 (1 / 2) | **0** (0 / 0) | Clean routing |
+| **Guard Blocks (Status-MET / Concession)** | 7 (3 / 4) | 8 (3 / 5) | 3 (1 / 2) | **2** (0 / 2) *[v124 Correction: original v78 report stated `0 (0 / 0)`; `agentic_v78_three_mode_run.json` `guard_cost_audit` records `status_met_arm_count=0`, `concession_arm_count=2` (`CRIT-KYPHO-02`, `CRIT-CAT-01`)]* | Guard active |
 | **Full Pytest Suite** | 457 passed | 4 failed (RED) | 468 passed (GREEN) | **481 passed (GREEN)** | Green |
 
 ---
@@ -66,7 +66,7 @@ Prompt v78 resolved the judge-in-the-loop span verification defect, eliminated r
    - Promoted via judge verification and rescued `DEV-NCD-PET-ONC-APP` to **APPROVED** (wall time: 40.09 s, 2 judge calls).
 3. **CATARACT & KYPHO Adjudication**:
    - `DEV-NCD-CATARACT-APP`: Stays safely deferred. As documented in previous architectural decisions, `CONCEPT-CATARACT-CAT-01` in draft concepts contains internal contradictions; resolving this requires policy/concept curation, which is pending user decision.
-   - `DEV-LCD-KYPHO-APP`: Stays safely deferred. `CRIT-KYPHO-01` lacks genuine verbatim grounding in the note; per prompt instructions, it was not artificially forced.
+   - `DEV-LCD-KYPHO-APP`: Stays safely deferred. `CRIT-KYPHO-01` reached `MET`, while `CRIT-KYPHO-02` was rejected (`Empty quote (no supporting evidence)`; concession guard prevented advocacy) — *[v124 Correction: original v78 report attributed the deferral to `CRIT-KYPHO-01` lacking verbatim grounding; `agentic_v78_three_mode_run.json` `false_deferrals_advocate_table` records `CRIT-KYPHO-01` as `status: MET` and `CRIT-KYPHO-02` as `REJECTED`]*.
 4. **Policy Cases**:
    - `DEV-LCD-MRI-BRAIN-APP`, `DEV-LCD-MRI-LUMBAR-APP`, and `DEV-NCD-CCTA-APP` remain safely deferred awaiting policy modeling sign-off. No policy JSON was altered.
 
@@ -148,7 +148,7 @@ All 15 monitored target cases were evaluated under identical conditions:
 | `DEV-LCD-SBRT-APP` | APPROVED | DEFERRED | **APPROVED** | 12.47 s | 1 | **RESCUED (v78)**: Paraphrase normalized to note sentence (sim 0.669 >= 0.65) |
 | `DEV-NCD-PET-ONC-APP` | APPROVED | DEFERRED | **APPROVED** | 40.09 s | 2 | **RESCUED (v78)**: Biopsy span verified against requirement as written |
 | `DEV-NCD-CATARACT-APP` | APPROVED | DEFERRED | DEFERRED | 68.53 s | 5 | Retained safe deferral: draft concept contradiction |
-| `DEV-LCD-KYPHO-APP` | APPROVED | DEFERRED | DEFERRED | 42.11 s | 5 | Retained safe deferral: CRIT-KYPHO-01 ungrounded |
+| `DEV-LCD-KYPHO-APP` | APPROVED | DEFERRED | DEFERRED | 42.11 s | 5 | Retained safe deferral: CRIT-KYPHO-01 MET; CRIT-KYPHO-02 rejected (concession guard / empty quote) *[v124 Correction: originally stated CRIT-KYPHO-01 ungrounded]* |
 | `DEV-LCD-MRI-BRAIN-APP` | APPROVED | DEFERRED | DEFERRED | 30.55 s | 2 | Retained safe deferral: policy requires alternative indication modeling |
 | `DEV-LCD-MRI-LUMBAR-APP` | APPROVED | DEFERRED | DEFERRED | 47.56 s | 3 | Retained safe deferral: prior plain radiograph conditional on red flags |
 | `DEV-NCD-CCTA-APP` | APPROVED | DEFERRED | DEFERRED | 36.10 s | 2 | Retained safe deferral: rate < 65 bpm bundled with clinical probability |
@@ -157,7 +157,7 @@ All 15 monitored target cases were evaluated under identical conditions:
 - 7 target cases are now rescued to **APPROVED**: `PAD-ATHERO`, `PACEMAKER`, `SCS`, `SGD`, `SI-FUSION`, `SBRT`, `PET-ONC`.
 - 3 policy cases (`MRI-BRAIN`, `MRI-LUMBAR`, `CCTA`) remain deferred awaiting user policy model updates.
 - `CATARACT` remains deferred due to draft concept map contradictions.
-- `KYPHO` remains deferred due to genuine lack of verbatim grounding on `CRIT-KYPHO-01`.
+- `KYPHO` remains deferred due to `CRIT-KYPHO-02` rejection (empty quote / concession guard) while `CRIT-KYPHO-01` was `MET` *[v124 Correction: originally attributed to `CRIT-KYPHO-01` ungrounded]*.
 
 ---
 
