@@ -4,7 +4,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com)
-[![Tests Passing](https://img.shields.io/badge/Tests-192%2F192%20Passing-brightgreen.svg)](tests/)
+[![Tests Passing](https://img.shields.io/badge/Tests-717%2B%20Suite-brightgreen.svg)](tests/)
 [![HIPAA Compliance](https://img.shields.io/badge/HIPAA-Safe%20Harbor%20%26%20Minimum%20Necessary-success.svg)](#security-privacy--hipaa-minimum-necessary)
 [![Audit Grounding](https://img.shields.io/badge/Evidence%20Faithfulness-100%25%20Character--Anchored-informational.svg)](#4-agent-pipeline-specification)
 
@@ -488,15 +488,15 @@ export SECRET_KEY=$(python -c "import secrets; print(secrets.token_urlsafe(48))"
 export POSTGRES_PASSWORD=$(python -c "import secrets; print(secrets.token_urlsafe(32))")
 
 # On Windows PowerShell:
-$env:SECRET_KEY = python -c "import secrets; print(secrets.token_urlsafe(48))"
-$env:POSTGRES_PASSWORD = python -c "import secrets; print(secrets.token_urlsafe(32))"
+$env:SECRET_KEY = $(python -c "import secrets; print(secrets.token_urlsafe(48))")
+$env:POSTGRES_PASSWORD = $(python -c "import secrets; print(secrets.token_urlsafe(32))")
 
 # Or configure via .env (never commit your .env to version control):
 cp .env.example .env
 # Populate SECRET_KEY in .env
 ```
 
-### 3. Run Comprehensive Test Suite (201+ Tests & Coverage)
+### 3. Run Comprehensive Test Suite (717+ Tests & Coverage)
 ```bash
 # Run unit, integration, cross-mode agreement, property/fuzz, and security tests
 pytest tests/ -v --cov=app --cov-report=term
@@ -547,6 +547,20 @@ curl -X POST http://localhost:8000/api/v1/adjudicate \
     "policy_id": "NCD-20.4",
     "ehr_narrative": "67yo male with ischemic cardiomyopathy s/p CABG 14 months ago. NYHA Class II symptoms on GDMT for 6 months. TTE confirms LVEF 28%."
   }'
+```
+
+### 6. Database Migrations, Backup & Restore
+```bash
+# Apply Alembic migrations (current head: 5f695efff56e)
+alembic upgrade head
+
+# SQLite backup / restore (stop server first for consistent snapshot)
+cp carepolicyguard.db carepolicyguard.db.bak
+cp carepolicyguard.db.bak carepolicyguard.db
+
+# PostgreSQL (docker-compose) backup / restore
+docker compose exec db pg_dump -U "${POSTGRES_USER:-careguard}" "${POSTGRES_DB:-carepolicyguard}" > backup.sql
+docker compose exec -T db psql -U "${POSTGRES_USER:-careguard}" "${POSTGRES_DB:-carepolicyguard}" < backup.sql
 ```
 
 Open your browser to:
