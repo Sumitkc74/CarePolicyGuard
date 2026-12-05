@@ -145,9 +145,12 @@ def validate_and_sanitize_upload(filename: str, content: bytes) -> str:
 # AUTHENTICATION ENDPOINTS
 # =============================================================================
 
+import threading
+
 LOGIN_LOCKOUT_THRESHOLD = 5
 LOGIN_LOCKOUT_WINDOW_SECONDS = 300
 LOGIN_LOCKOUT_DURATION_SECONDS = 300
+_LOGIN_THROTTLE_LOCK = threading.Lock()
 
 
 def _login_throttle_key(request: Request, username: str) -> str:
@@ -177,6 +180,7 @@ def login(
     Supports both JSON body and standard form-data login workflows.
     """
     from datetime import UTC
+    from sqlalchemy.exc import IntegrityError
     from app.db.models import LoginThrottleRecord
 
     username = login_data.username if login_data else (form_data.username if form_data else None)
@@ -191,37 +195,47 @@ def login(
     LoginThrottleRecord.__table__.create(bind=db.get_bind(), checkfirst=True)
     t_key = _login_throttle_key(request, username)
     now = datetime.now(UTC)
-    throttle = db.query(LoginThrottleRecord).filter(LoginThrottleRecord.throttle_key == t_key).first()
-    locked_until = _ensure_aware_utc(throttle.locked_until) if throttle else None
-    if locked_until and locked_until > now:
-        retry_after = max(1, int((locked_until - now).total_seconds()))
-        raise HTTPException(
-            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
-            detail="Too many failed login attempts. Please try again later.",
-            headers={"Retry-After": str(retry_after)},
-        )
+    with _LOGIN_THROTTLE_LOCK:
+        throttle = db.query(LoginThrottleRecord).filter(LoginThrottleRecord.throttle_key == t_key).first()
+        locked_until = _ensure_aware_utc(throttle.locked_until) if throttle else None
+        if locked_until and locked_until > now:
+            retry_after = max(1, int((locked_until - now).total_seconds()))
+            raise HTTPException(
+                status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+                detail="Too many failed login attempts. Please try again later.",
+                headers={"Retry-After": str(retry_after)},
+            )
 
-    user = db.query(User).filter(User.username == username).first()
-    if not user or not verify_password(password, user.hashed_password):
-        if throttle is None:
-            throttle = LoginThrottleRecord(throttle_key=t_key, failed_attempts=1, window_started_at=now)
-            db.add(throttle)
-        else:
-            win_start = _ensure_aware_utc(throttle.window_started_at) or now
-            if (now - win_start).total_seconds() > LOGIN_LOCKOUT_WINDOW_SECONDS or (locked_until and locked_until <= now):
-                throttle.failed_attempts = 1
-                throttle.window_started_at = now
-                throttle.locked_until = None
+        user = db.query(User).filter(User.username == username).first()
+        if not user or not verify_password(password, user.hashed_password):
+            if throttle is None:
+                throttle = LoginThrottleRecord(throttle_key=t_key, failed_attempts=1, window_started_at=now)
+                db.add(throttle)
             else:
-                throttle.failed_attempts += 1
-            if throttle.failed_attempts >= LOGIN_LOCKOUT_THRESHOLD:
-                throttle.locked_until = now + timedelta(seconds=LOGIN_LOCKOUT_DURATION_SECONDS)
-        db.commit()
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Invalid username or password.",
-            headers={"WWW-Authenticate": "Bearer"},
-        )
+                win_start = _ensure_aware_utc(throttle.window_started_at) or now
+                if (now - win_start).total_seconds() > LOGIN_LOCKOUT_WINDOW_SECONDS or (locked_until and locked_until <= now):
+                    throttle.failed_attempts = 1
+                    throttle.window_started_at = now
+                    throttle.locked_until = None
+                else:
+                    throttle.failed_attempts += 1
+                if throttle.failed_attempts >= LOGIN_LOCKOUT_THRESHOLD:
+                    throttle.locked_until = now + timedelta(seconds=LOGIN_LOCKOUT_DURATION_SECONDS)
+            try:
+                db.commit()
+            except IntegrityError:
+                db.rollback()
+                throttle = db.query(LoginThrottleRecord).filter(LoginThrottleRecord.throttle_key == t_key).first()
+                if throttle is not None:
+                    throttle.failed_attempts += 1
+                    if throttle.failed_attempts >= LOGIN_LOCKOUT_THRESHOLD:
+                        throttle.locked_until = now + timedelta(seconds=LOGIN_LOCKOUT_DURATION_SECONDS)
+                    db.commit()
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Invalid username or password.",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
 
     if throttle is not None:
         db.delete(throttle)

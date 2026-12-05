@@ -18,7 +18,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
@@ -54,9 +56,23 @@ def load_queue(queue_path: Path | None = None) -> list[dict[str, Any]]:
 
 def save_queue(items: list[dict[str, Any]], queue_path: Path | None = None) -> None:
     path = queue_path or DEFAULT_QUEUE_FILE
+    payload = json.dumps(items, indent=2)
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
-        json.dump(items, f, indent=2)
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=path.parent, delete=False,
+            prefix=f".{path.name}.", suffix=".tmp",
+        ) as f:
+            tmp_path = Path(f.name)
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        if tmp_path is not None and tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+        raise
 
 
 def add_or_update_queue_records(records: list[dict[str, Any]], queue_path: Path | None = None) -> int:

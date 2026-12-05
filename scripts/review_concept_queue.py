@@ -10,7 +10,9 @@ Enforces strict separation:
 
 import argparse
 import json
+import os
 import sys
+import tempfile
 from datetime import UTC, datetime
 from pathlib import Path
 
@@ -33,8 +35,23 @@ def load_queue():
     return data
 
 def save_queue(items):
-    with open(QUEUE_FILE, "w", encoding="utf-8") as f:
-        json.dump(items, f, indent=2)
+    payload = json.dumps(items, indent=2)
+    QUEUE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w", encoding="utf-8", dir=QUEUE_FILE.parent, delete=False,
+            prefix=f".{QUEUE_FILE.name}.", suffix=".tmp",
+        ) as f:
+            tmp_path = Path(f.name)
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, QUEUE_FILE)
+    except Exception:
+        if tmp_path is not None and tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+        raise
 
 def list_entries(policy_id=None, status_filter=None, show_flag=None):
     items = load_queue()
