@@ -98,16 +98,22 @@ def _validated_edits(root, packets, queue, ids, reviewer, notes):
         key = packet["item_id"]
         saved[key] = None if key in saved else packet
     rows = json.loads(original)
-    target_key = "entry_id" if queue == "concept" else "criterion_code"
-    targets = {row[target_key]: row for row in rows}
+    targets = {}
+    for row in rows:
+        tkey = row["entry_id"] if queue == "concept" else (row.get("policy_id"), row.get("criterion_code"))
+        targets[tkey] = None if tkey in targets else row
     when = _timestamp()
     hashes = {}
     before = dict(Counter(r["status"] for r in rows))
+    selected_rows = []
     for key in ids:
         entry, packet = current.get(key), saved.get(key)
         if entry is None or packet is None or entry["duplicates"]:
             raise BatchRefused("Missing, duplicate or non-pending item")
-        row = targets[key]
+        tkey = key if queue == "concept" else (entry["item"].get("policy_id"), entry["item"].get("criterion_code"))
+        row = targets.get(tkey)
+        if row is None:
+            raise BatchRefused("Missing or ambiguous target item")
         if any(row.get(field) is not None for field in ("reviewer_decision", "reviewed_by", "reviewed_at", "reviewer_notes")):
             raise BatchRefused("Item already has human review information")
         actual = input_hash(entry)
@@ -120,9 +126,10 @@ def _validated_edits(root, packets, queue, ids, reviewer, notes):
             ):
                 raise BatchRefused("Packet or current evidence fails the LOW candidate gate")
         hashes[key] = actual
-    for key in ids:
-        targets[key].update(status="ACCEPTED", reviewer_decision="ACCEPT" if queue == "concept" else "APPROVE",
-                            reviewed_by=reviewer, reviewed_at=when, reviewer_notes=notes)
+        selected_rows.append(row)
+    for row in selected_rows:
+        row.update(status="ACCEPTED", reviewer_decision="ACCEPT" if queue == "concept" else "APPROVE",
+                   reviewed_by=reviewer, reviewed_at=when, reviewer_notes=notes)
     after = dict(Counter(r["status"] for r in rows))
     return path, original, rows, {
         "timestamp": when, "queue": queue, "reviewer": reviewer, "notes": notes, "item_ids": ids,
