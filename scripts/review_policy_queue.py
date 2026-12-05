@@ -109,12 +109,43 @@ def list_entries(
     print_summary(queue_path)
 
 
-def show_criterion(criterion_code: str, queue_path: Path | None = None) -> None:
-    items = load_queue(queue_path)
+def _resolve_criterion_match(
+    items: list[dict[str, Any]],
+    criterion_code: str,
+    policy_id: str | None = None,
+) -> tuple[dict[str, Any] | None, str | None]:
+    """Resolve a single policy criterion by (policy_id, criterion_code) or fail closed on ambiguity."""
     clean_code = criterion_code.strip()
-    match = next((x for x in items if x.get("criterion_code") == clean_code), None)
-    if not match:
-        print(f"Error: Criterion '{criterion_code}' not found in verification queue.")
+    effective_policy = policy_id.strip() if policy_id else None
+    if "/" in clean_code and not effective_policy:
+        effective_policy, clean_code = [part.strip() for part in clean_code.split("/", 1)]
+
+    matches = [
+        x for x in items
+        if x.get("criterion_code") == clean_code
+        and (not effective_policy or x.get("policy_id") == effective_policy)
+    ]
+    if not matches:
+        target = f"{effective_policy}/{clean_code}" if effective_policy else criterion_code
+        return None, f"Error: Criterion '{target}' not found in verification queue."
+    if len(matches) > 1:
+        policies = ", ".join(sorted({str(x.get("policy_id", "")) for x in matches}))
+        return (
+            None,
+            f"Error: Ambiguous criterion '{clean_code}' matches multiple policies ({policies}); pass --policy or POLICY_ID/CRIT_CODE.",
+        )
+    return matches[0], None
+
+
+def show_criterion(
+    criterion_code: str,
+    queue_path: Path | None = None,
+    policy_id: str | None = None,
+) -> None:
+    items = load_queue(queue_path)
+    match, err = _resolve_criterion_match(items, criterion_code, policy_id=policy_id)
+    if err or not match:
+        print(err or f"Error: Criterion '{criterion_code}' not found in verification queue.")
         sys.exit(1)
 
     print("\n" + "=" * 90)
@@ -152,6 +183,7 @@ def record_review(
     queue_file: Path | None = None,
     reviewer_name: str | None = None,
     exit_on_error: bool = False,
+    policy_id: str | None = None,
 ) -> tuple[bool, str]:
     effective_path = queue_file or queue_path or QUEUE_FILE
     effective_reviewer = (reviewer_name or reviewer).strip()
@@ -187,9 +219,10 @@ def record_review(
         return fail("Error: Reviewer notes are required; an empty note is refused. Reviewer notes are mandatory.")
 
     items = load_queue(effective_path)
-    match = next((x for x in items if x.get("criterion_code") == clean_code), None)
-    if not match:
-        return fail(f"Error: Criterion '{criterion_code}' not found in verification queue.")
+    match, err = _resolve_criterion_match(items, clean_code, policy_id=policy_id)
+    if err or not match:
+        return fail(err or f"Error: Criterion '{criterion_code}' not found in verification queue.")
+    clean_code = f"{match.get('policy_id')}/{match.get('criterion_code')}" if policy_id or "/" in criterion_code else clean_code
 
     # Check overwrite rule
     already_reviewed = match.get("status") in ["ACCEPTED", "REJECTED"] or match.get("reviewer_decision") is not None
@@ -371,11 +404,12 @@ def main() -> None:
             overwrite=args.overwrite,
             queue_path=q_path,
             exit_on_error=True,
+            policy_id=args.policy,
         )
     elif args.activate_policy:
         activate_policy(args.activate_policy, queue_path=q_path, exit_on_error=True)
     elif args.show:
-        show_criterion(args.show, queue_path=q_path)
+        show_criterion(args.show, queue_path=q_path, policy_id=args.policy)
     elif args.list:
         list_entries(policy_id=args.policy, status_filter=args.status, queue_path=q_path)
     elif args.summary:
