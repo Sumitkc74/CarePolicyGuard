@@ -23,8 +23,14 @@ def load_queue():
     if not QUEUE_FILE.exists():
         print(f"Queue file {QUEUE_FILE} does not exist.")
         return []
-    with open(QUEUE_FILE, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(QUEUE_FILE, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except json.JSONDecodeError as err:
+        raise ValueError(f"Malformed concept queue JSON in {QUEUE_FILE}") from err
+    if not isinstance(data, list):
+        raise TypeError(f"Malformed concept queue JSON in {QUEUE_FILE}: expected list")
+    return data
 
 def save_queue(items):
     with open(QUEUE_FILE, "w", encoding="utf-8") as f:
@@ -68,10 +74,14 @@ def list_entries(policy_id=None, status_filter=None, show_flag=None):
             print(f" Reviewer Notes:    {item.get('reviewer_notes')}")
         print("-" * 80)
 
-def record_review(entry_id, decision, reviewer, notes):
+def record_review(entry_id, decision, reviewer, notes, overwrite=False):
     decision_clean = decision.strip().upper()
     if decision_clean not in ["ACCEPT", "REJECT"]:
         print(f"Error: Decision must be 'ACCEPT' or 'REJECT', got '{decision}'")
+        sys.exit(1)
+
+    if not notes or not notes.strip():
+        print("Error: Reviewer notes are required; an empty note is refused.")
         sys.exit(1)
 
     reviewer_clean = reviewer.strip().lower()
@@ -88,6 +98,13 @@ def record_review(entry_id, decision, reviewer, notes):
     for item in items:
         if item.get("entry_id") == entry_id:
             found = True
+            already_reviewed = item.get("status") in ("ACCEPTED", "REJECTED") or item.get("reviewer_decision") is not None
+            if already_reviewed and not overwrite:
+                print(
+                    f"Error: Entry '{entry_id}' already has review status '{item.get('status')}'. "
+                    "Overwriting an existing decision requires --overwrite."
+                )
+                sys.exit(1)
             item["status"] = "ACCEPTED" if decision_clean == "ACCEPT" else "REJECTED"
             item["reviewer_decision"] = decision_clean
             item["reviewed_by"] = reviewer.strip()
@@ -257,6 +274,7 @@ def main():
     parser.add_argument("--decision", type=str, choices=["ACCEPT", "REJECT", "accept", "reject"], help="Decision: ACCEPT or REJECT")
     parser.add_argument("--reviewer", type=str, help="Name or clinician ID of human reviewer (agents forbidden)")
     parser.add_argument("--notes", type=str, default="", help="Auditable clinical rationale for decision")
+    parser.add_argument("--overwrite", action="store_true", help="Allow updating an existing review decision")
 
     args = parser.parse_args()
 
@@ -266,7 +284,7 @@ def main():
         if not args.decision or not args.reviewer:
             print("Error: --review requires both --decision and --reviewer")
             sys.exit(1)
-        record_review(args.review, args.decision, args.reviewer, args.notes)
+        record_review(args.review, args.decision, args.reviewer, args.notes, overwrite=args.overwrite)
     elif args.list:
         list_entries(policy_id=args.policy, status_filter=args.status, show_flag=args.flag)
     elif args.summary:
