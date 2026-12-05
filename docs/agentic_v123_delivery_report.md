@@ -2,7 +2,7 @@
 
 - Baseline head: `1f4272c2db1bcded7f09489896bde49af9a5efa5`
 - Implementation commit: `9ff5f35d1086ece84d435800c185814fc9fd8b63`
-- Report commit: `9ff5f35d1086ece84d435800c185814fc9fd8b63`
+- Report commit: `d110e2ffff89bbc95a502681a62c232276c3fda4`
 
 ## Defects, Scan Findings, Fixes, and Open Limits
 
@@ -55,4 +55,4 @@ All three v123 report guards in `tests/test_v123_report_corrections.py` passed a
 - Implementation `78e094b3e78e60350811c0837f926a5e6f0b3151` Run 47447705443 CarePolicyGuard Enterprise CI/CD completed failure (initial `dependency-audit` and `secret-scan` caught pre-fix findings; `test-and-coverage` failed on pre-report `v123` guards)
 - Implementation `ab679af3d5f205a0413ff8823c29c951916f1088` Run 47448023293 CarePolicyGuard Enterprise CI/CD completed failure (`dependency-audit` completed success; `secret-scan` failed on benchmark JSON false positives)
 - Implementation `9ff5f35d1086ece84d435800c185814fc9fd8b63` Run 47448335872 CarePolicyGuard Enterprise CI/CD completed failure (`Code Quality & Type Checking` completed success; `Secret Scan` completed success; `Dependency Vulnerability Audit` completed success; `test-and-coverage` failed on pre-report `v123` guards)
-- Report `9ff5f35d1086ece84d435800c185814fc9fd8b63` No runs.
+- Report `d110e2ffff89bbc95a502681a62c232276c3fda4` Run 47449520162 CarePolicyGuard Enterprise CI/CD completed success (jobs: 145447428101 Code Quality & Type Checking completed success; 145447428263 Unit, Integration & Fuzz Test Suite completed success; 145447428269 Secret Scan (Tracked Files & Git History) completed success; 145447428360 Dependency Vulnerability Audit completed success; 145449708878 Docker Build & Health Verification completed success)
