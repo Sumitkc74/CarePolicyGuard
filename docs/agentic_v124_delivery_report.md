@@ -2,7 +2,7 @@
 
 - Baseline head: `35d7b8214299b94ef65321eef3fbfe14303b07b1`
 - Implementation commit: `491c681c7cc90b9826901a8f6735225c5b0c1d55`
-- Report commit: `35d7b8214299b94ef65321eef3fbfe14303b07b1`
+- Report commit: `384e093eb59b4921e2c65b3261da9fc87bd89ffa`
 
 ## Defects, v78 Report Corrections, Queue Readiness, and Open Limits
 
@@ -48,4 +48,4 @@ All three v124 report guards in `tests/test_v124_report_corrections.py` passed a
 
 - Baseline `35d7b8214299b94ef65321eef3fbfe14303b07b1` Run 47453254293 CarePolicyGuard Enterprise CI/CD completed success (jobs: `145460147960` Dependency Vulnerability Audit, `145460148005` Code Quality & Type Checking, `145460148064` Secret Scan, `145460148126` Unit, Integration & Fuzz Test Suite, `145462506035` Docker Build & Health Verification all completed success)
 - Implementation `491c681c7cc90b9826901a8f6735225c5b0c1d55` No runs.
-- Report `35d7b8214299b94ef65321eef3fbfe14303b07b1` No runs.
+- Report `384e093eb59b4921e2c65b3261da9fc87bd89ffa` Run 47457078102 CarePolicyGuard Enterprise CI/CD completed success (jobs: 145473123706 Unit, Integration & Fuzz Test Suite completed success; 145473124024 Secret Scan (Tracked Files & Git History) completed success; 145473124089 Code Quality & Type Checking completed success; 145473124124 Dependency Vulnerability Audit completed success; 145475231655 Docker Build & Health Verification completed success)
