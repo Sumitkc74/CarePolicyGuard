@@ -83,7 +83,11 @@ def _validated_edits(root, packets, queue, ids, reviewer, notes):
     path = root / QUEUE_PATHS[queue]
     original = path.read_bytes()
     current = {}
-    for entry in collect_inputs(root):
+    try:
+        collected = collect_inputs(root)
+    except (json.JSONDecodeError, TypeError, KeyError, AttributeError, OSError) as err:
+        raise BatchRefused(f"Malformed queue or evidence JSON: {err}") from err
+    for entry in collected:
         if entry["queue"] != queue:
             continue
         key = item_id(entry)
@@ -97,7 +101,12 @@ def _validated_edits(root, packets, queue, ids, reviewer, notes):
             continue
         key = packet["item_id"]
         saved[key] = None if key in saved else packet
-    rows = json.loads(original)
+    try:
+        rows = json.loads(original)
+    except json.JSONDecodeError as err:
+        raise BatchRefused(f"Malformed {queue} queue JSON") from err
+    if not isinstance(rows, list):
+        raise BatchRefused(f"Malformed {queue} queue JSON: expected list")
     targets = {}
     for row in rows:
         tkey = row["entry_id"] if queue == "concept" else (row.get("policy_id"), row.get("criterion_code"))
@@ -342,12 +351,12 @@ def main():
                 parser.error("Sample count exceeds available candidates")
             result = {"seed": args.seed, "count": args.count, "items": random.Random(args.seed).sample(candidates, args.count)}
         else:
-            ids = args.items if args.items is not None else read_json(args.manifest)
             try:
+                ids = args.items if args.items is not None else read_json(args.manifest)
                 if not isinstance(ids, list) or not all(isinstance(i, str) for i in ids):
                     raise BatchRefused("Manifest must be a JSON array of IDs")
                 result = batch_approve(root, packets, args.queue, ids, args.reviewer, args.notes, apply=args.apply)
-            except BatchRefused as exc:
+            except (BatchRefused, json.JSONDecodeError, OSError) as exc:
                 print(json.dumps({"event": "batch_approve", "queue": args.queue, "applied": 0,
                                   "refused": 1, "reason": str(exc)}))
                 return 1

@@ -42,8 +42,14 @@ def load_queue(queue_path: Path | None = None) -> list[dict[str, Any]]:
     path = queue_path or DEFAULT_QUEUE_FILE
     if not path.exists():
         return []
-    with open(path, "r", encoding="utf-8") as f:
-        return json.load(f)
+    try:
+        with open(path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except json.JSONDecodeError as err:
+        raise ValueError(f"Malformed policy queue JSON in {path}") from err
+    if not isinstance(data, list):
+        raise TypeError(f"Malformed policy queue JSON in {path}: expected list")
+    return data
 
 
 def save_queue(items: list[dict[str, Any]], queue_path: Path | None = None) -> None:
