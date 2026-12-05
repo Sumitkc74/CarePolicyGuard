@@ -2,7 +2,7 @@
 
 - Baseline head: `e8e2a2f57861ec8db4bf3f0bbca57dc0ca1c70d0`
 - Implementation commit: `05421a0e030364a3d54ab069949c1fbdf0a6f747`
-- Report commit: `e8e2a2f57861ec8db4bf3f0bbca57dc0ca1c70d0`
+- Report commit: `404ec32aed1f095545fbce6a0cedc748556a810e`
 
 ## Defects, Parity Fixes, and Open Limits
 
@@ -57,4 +57,4 @@ All three v129 report guards in `tests/test_v129_report_corrections.py` passed a
 
 - Baseline `e8e2a2f57861ec8db4bf3f0bbca57dc0ca1c70d0` Run 47494528967 CarePolicyGuard Enterprise CI/CD completed success (jobs: `145594526514`, `145594526748`, `145594526788`, `145594526841`, `145595595721` all completed success)
 - Implementation `05421a0e030364a3d54ab069949c1fbdf0a6f747` No runs.
-- Report `e8e2a2f57861ec8db4bf3f0bbca57dc0ca1c70d0` No runs.
+- Report `404ec32aed1f095545fbce6a0cedc748556a810e` Run 47503089799 CarePolicyGuard Enterprise CI/CD completed success (jobs: 145621271862 Code Quality & Type Checking completed success; 145621272021 Unit, Integration & Fuzz Test Suite completed success; 145621272048 Dependency Vulnerability Audit completed success; 145621272056 Secret Scan (Tracked Files & Git History) completed success; 145622758815 Docker Build & Health Verification completed success)
