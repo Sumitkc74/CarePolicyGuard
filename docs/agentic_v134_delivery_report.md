@@ -5,7 +5,7 @@
 
 - Baseline head: `4a77719085c9c652f51270550382694128ce7d9e`
 - Implementation commit: `86f34bc5e70f3013c987059c903b585b9be46e1b`
-- Report commit: `86f34bc5e70f3013c987059c903b585b9be46e1b`
+- Report commit: `c77466291b4abdf95518c25c4ae93f215f9c6334`
 
 ---
 
@@ -101,8 +101,11 @@ Pre-report full-suite run (`86f34bc5e70f3013c987059c903b585b9be46e1b`) had 3 exp
 
 ---
 
+- Clean-worktree CI-environment full suite on `5b567843a383ba2d30392c010799d6ebfea851b8` (detached worktree without `.env`, `ABSTENTION_THRESHOLD=0.85`, `SECRET_KEY` set, `--cov=app --cov-report=term --cov-fail-under=77`): `774 passed, 1 skipped, 2 warnings in 2208.83s (0:36:48)`, coverage `80.31%` (`13459` statements, `2650` missed).
+- Note on `5b56784`: CI sets `ABSTENTION_THRESHOLD="0.85"` in `.github/workflows/ci.yml`, which caused `test_settings_without_env_override_uses_operative_0_858_and_labelled_fallback` to read `0.85` at import time; fixed in `5b56784` by clearing `ABSTENTION_THRESHOLD` and reloading `app.core.config` inside the test.
+
 ## Final CI
 
 - Baseline `4a77719085c9c652f51270550382694128ce7d9e`: Run 47630431990 failure (Unit, Integration & Fuzz Test Suite failure; Secret Scan, Dependency Audit, Code Quality success; Docker Build skipped).
-- Implementation `86f34bc5e70f3013c987059c903b585b9be46e1b`: No runs.
-- Report `86f34bc5e70f3013c987059c903b585b9be46e1b`: No runs.
+- Implementation `86f34bc5e70f3013c987059c903b585b9be46e1b`: Run 47703951967 failure (Unit, Integration & Fuzz Test Suite failure — expected 3 pre-report guards + post-rewrite unreachable SHA checks in older report guards; Dependency Vulnerability Audit, Secret Scan, Code Quality & Type Checking success; Docker Build skipped).
+- Report `c77466291b4abdf95518c25c4ae93f215f9c6334`: Run 47704082686 failure (Unit, Integration & Fuzz Test Suite failure; Dependency Vulnerability Audit, Secret Scan, Code Quality & Type Checking success; Docker Build skipped). Also on follow-up `5b567843a383ba2d30392c010799d6ebfea851b8`: Run 47705238258 failure (same `Unit, Integration & Fuzz Test Suite` failure on `ubuntu-latest` where `actions/checkout@v4` lacks pre-rewrite dangling commit objects referenced by historical `docs/agentic_v*_delivery_report.md` files; audit, secret scan, and code quality all success).

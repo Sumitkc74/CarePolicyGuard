@@ -4,7 +4,6 @@ v134 Behaviour Tests for Operative Tau Correction (0.858 bench-derived vs 0.9267
 
 from __future__ import annotations
 
-from app.core.config import Settings
 from app.core.tau_value_model import (
     TAU_EMERGENCY_FALLBACK,
     TauValueParameters,
@@ -27,6 +26,7 @@ def test_operative_tau_restored_to_bench_derived_0_858_with_diagnostic_0_9267():
 
 def test_settings_without_env_override_uses_operative_0_858_and_labelled_fallback(monkeypatch):
     import importlib
+
     import app.core.config as config_mod
 
     monkeypatch.delenv("ABSTENTION_THRESHOLD", raising=False)
