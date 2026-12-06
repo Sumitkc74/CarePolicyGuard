@@ -2,7 +2,7 @@
 
 - Baseline head: `f3b58fb7609d6de4acb105372ce4c74c0cc65291`
 - Implementation commit: `d82a481b3272ceb6914fdf8e20a62294960e2172`
-- Report commit: `f3b58fb7609d6de4acb105372ce4c74c0cc65291`
+- Report commit: `cb81c7044033e8354b7ac60902d3794d507be75f`
 
 ## Defects, Blocks, and Open Limits
 
@@ -91,4 +91,4 @@ All three v133 report guards in `tests/test_v133_report_corrections.py` passed a
 
 - Baseline `f3b58fb7609d6de4acb105372ce4c74c0cc65291` Run 47604214729 CarePolicyGuard Enterprise CI/CD completed success (jobs: `145939026891`, `145939027056`, `145939027092`, `145939027115`, `145940839420` all completed success)
 - Implementation `d82a481b3272ceb6914fdf8e20a62294960e2172` No runs.
-- Report `f3b58fb7609d6de4acb105372ce4c74c0cc65291` No runs.
+- Report `cb81c7044033e8354b7ac60902d3794d507be75f` Run 47623587745 CarePolicyGuard Enterprise CI/CD completed success (jobs: `145999915419`, `145999915560`, `145999915566`, `145999915576`, `146002291799` all completed success)
