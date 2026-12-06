@@ -192,7 +192,9 @@ def test_shortlist_rrf_authority_does_not_regress_on_neg_vignettes():
 
 
 def test_tau_hardened_expanded_dev_calibration_and_bootstrap_cis():
-    res = derive_tau_from_value_model(TauValueParameters())
+    from app.core.tau_value_model import build_expanded_dev_scores
+
+    res = derive_tau_from_value_model(TauValueParameters(), dev_dataset=build_expanded_dev_scores())
     assert res["v2_used"] is False
     assert res["dev_sample_count"] == 102
     assert res["dev_evaluation"]["false_approvals"] == 0

@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 TAU_EMERGENCY_FALLBACK: float = 0.85
-TAU_ARTIFACT_VERSION: str = "v132-value-tau-1.1"
+TAU_ARTIFACT_VERSION: str = "v134-value-tau-1.2"
 DEFAULT_ARTIFACT_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "tau_value_model_v131.json"
 VIGNETTES_DEV_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "policies_extended" / "dev_vignettes_extended.json"
 
@@ -274,7 +274,8 @@ def derive_tau_from_value_model(
     enforcing the hard zero-false-approval constraint on dev data.
     """
     p = params or TauValueParameters()
-    data = dev_dataset or build_expanded_dev_scores()
+    data = dev_dataset or DEFAULT_DEV_SCORES
+    is_operative_default = dev_dataset is None
     scores = [float(d["score"]) for d in data]
     labels = [int(d["correct"]) for d in data]
 
@@ -343,13 +344,27 @@ def derive_tau_from_value_model(
             })
 
     bootstrap = _bootstrap_ci(operative_tau, data, oof_probs=oof_probs, n_bootstrap=n_bootstrap, seed=seed)
+    diagnostic_mixed: dict[str, Any] | None = None
+    if is_operative_default:
+        expanded = build_expanded_dev_scores()
+        if len(expanded) > len(data):
+            diag = derive_tau_from_value_model(params=p, dev_dataset=expanded, n_bootstrap=n_bootstrap, seed=seed)
+            diagnostic_mixed = {
+                "note": "Diagnostic mixed-source (n=102) calibration ONLY; NOT operative (v133 showed 0.9267 over-defers 7 agentic cases at 0.923).",
+                "dev_sample_count": diag["dev_sample_count"],
+                "diagnostic_tau": diag["derived_tau"],
+                "calibrated_oof_ece": diag["platt_calibration"]["calibrated_oof_ece"],
+                "calibrated_oof_ece_ci95": diag["bootstrap_ci95"].get("calibrated_oof_ece_ci95"),
+            }
     core_payload = {
         "version": TAU_ARTIFACT_VERSION,
         "validation_status": "dev-derived, not independently validated",
         "v2_used": False,
         "dev_sample_count": len(data),
         "dev_provenance": (
-            "18 BENCH/v1 dev scores + 84 synthetic dev vignettes (dev_vignettes_extended.json); no held-out v2"
+            "18 BENCH/v1 dev scores (operative bench-derived tau=0.858; no held-out v2)"
+            if is_operative_default
+            else "Expanded dev dataset (BENCH/v1 + 84 synthetic dev vignettes; no held-out v2)"
         ),
         "parameters": asdict(p),
         "formula": "p* = (C_FA - C_defer) / (B_correct + C_FA)",
@@ -372,6 +387,7 @@ def derive_tau_from_value_model(
         "dev_evaluation": dev_eval,
         "bootstrap_ci95": bootstrap,
         "sensitivity": sensitivity,
+        "diagnostic_mixed_source": diagnostic_mixed,
     }
     artifact_hash = hashlib.sha256(json.dumps(core_payload, sort_keys=True).encode("utf-8")).hexdigest()
     core_payload["artifact_hash"] = artifact_hash
