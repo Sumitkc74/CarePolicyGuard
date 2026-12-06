@@ -5,11 +5,19 @@ from datetime import UTC, datetime
 from typing import List, Optional
 
 from fastapi import APIRouter, Depends, HTTPException, Query, status
+from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, require_role
 from app.core.security import compute_audit_hash, get_password_hash, UserRole
 from app.db.models import CredentialingAuditLog, User, UserSession
+from app.services.human_review_service import (
+    batch_approve_low_risk,
+    get_review_detail,
+    list_review_items,
+    record_human_decision,
+)
+from scripts.agent_review_queue import BatchRefused
 from app.schemas.contracts import (
     AdminCreateAdminRequest,
     AdminInviteClinicianRequest,
@@ -322,4 +330,164 @@ def register_admin_routes(api_router: APIRouter):
             "is_active": target_user.is_active,
             "message": f"User account has been {action_name.lower()}."
         }
+
+    class HumanReviewDecisionRequest(BaseModel):
+        tab: str = Field(..., description="concept or policy")
+        item_id: str = Field(..., description="entry_id or criterion_code")
+        policy_id: Optional[str] = Field(default=None, description="Required to disambiguate duplicate criterion_code")
+        decision: str = Field(..., description="ACCEPT/APPROVE or REJECT")
+        notes: str = Field(..., description="Mandatory reviewer notes")
+        confirm_overwrite: bool = Field(default=False)
+        overwrite_rationale: str = Field(default="")
+
+    class HumanReviewBatchRequest(BaseModel):
+        queue: str = Field(..., description="concept or policy")
+        ids: List[str] = Field(..., description="Explicit unique item IDs")
+        notes: str = Field(..., description="Mandatory reviewer notes")
+        dry_run: bool = Field(default=True)
+
+    @api_router.get(
+        "/admin/review/queues",
+        summary="List Human-Review Queues (Admin/Auditor)"
+    )
+    def admin_review_list_queues(
+        tab: str = Query("concept", description="concept, policy, or agent_packets"),
+        status_filter: Optional[str] = Query(None, alias="status"),
+        risk: Optional[str] = Query(None),
+        recommendation: Optional[str] = Query(None),
+        policy_id: Optional[str] = Query(None),
+        flag: Optional[str] = Query(None),
+        search: Optional[str] = Query(None),
+        current_user: User = Depends(require_role([UserRole.ADMIN.value, UserRole.AUDITOR.value])),
+    ):
+        try:
+            return list_review_items(
+                tab=tab,
+                status=status_filter,
+                risk=risk,
+                recommendation=recommendation,
+                policy_id=policy_id,
+                flag=flag,
+                search=search,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+    @api_router.get(
+        "/admin/review/detail",
+        summary="Inspect Human-Review Item Detail (Admin/Auditor)"
+    )
+    def admin_review_detail(
+        tab: str = Query(...),
+        item_id: str = Query(...),
+        policy_id: Optional[str] = Query(None),
+        current_user: User = Depends(require_role([UserRole.ADMIN.value, UserRole.AUDITOR.value])),
+    ):
+        try:
+            detail = get_review_detail(tab=tab, item_id=item_id, policy_id=policy_id)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+        if detail is None:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Review item not found.")
+        if "error" in detail:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT, detail=detail["error"])
+        return detail
+
+    @api_router.post(
+        "/admin/review/decide",
+        summary="Record Human-Review Decision (Admin/Auditor)"
+    )
+    def admin_review_decide(
+        req: HumanReviewDecisionRequest,
+        current_user: User = Depends(require_role([UserRole.ADMIN.value, UserRole.AUDITOR.value])),
+        db: Session = Depends(get_db),
+    ):
+        ok, msg = record_human_decision(
+            tab=req.tab,
+            item_id=req.item_id,
+            decision=req.decision,
+            reviewer_username=current_user.username,
+            notes=req.notes,
+            policy_id=req.policy_id,
+            confirm_overwrite=req.confirm_overwrite,
+            overwrite_rationale=req.overwrite_rationale,
+        )
+        if not ok:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=msg)
+
+        audit_event = CredentialingAuditLog(
+            event_id=f"REV-{uuid.uuid4().hex[:12].upper()}",
+            clinician_id=current_user.id,
+            clinician_email=current_user.email,
+            actor_id=current_user.id,
+            actor_username=current_user.username,
+            actor_role=current_user.role,
+            action=f"HUMAN_REVIEW_{req.decision.strip().upper()}",
+            verification_method="WEB_HUMAN_REVIEW_UI",
+            evidence_reference=f"{req.tab}:{req.policy_id or ''}:{req.item_id}",
+            previous_state="PENDING_OR_PRIOR",
+            new_state=req.decision.strip().upper(),
+            notes=req.notes.strip(),
+            audit_hash=compute_audit_hash(
+                patient_id_masked="HUMAN_REVIEW_QUEUE",
+                policy_id=req.policy_id or req.tab,
+                decision=req.decision.strip().upper(),
+                calibrated_confidence=1.0,
+                criterion_assessments=[],
+                evidence_spans=[],
+                timestamp=datetime.now(UTC),
+            ),
+        )
+        db.add(audit_event)
+        db.commit()
+        return {"status": "SUCCESS", "message": msg, "reviewer": current_user.username}
+
+    @api_router.post(
+        "/admin/review/batch-approve",
+        summary="Dry-Run or Apply LOW ACCEPT_CANDIDATE Batch Approval (Admin/Auditor)"
+    )
+    def admin_review_batch_approve(
+        req: HumanReviewBatchRequest,
+        current_user: User = Depends(require_role([UserRole.ADMIN.value, UserRole.AUDITOR.value])),
+        db: Session = Depends(get_db),
+    ):
+        try:
+            res = batch_approve_low_risk(
+                queue=req.queue,
+                ids=req.ids,
+                reviewer_username=current_user.username,
+                notes=req.notes,
+                dry_run=req.dry_run,
+            )
+        except BatchRefused as exc:
+            raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
+
+        if not req.dry_run and res.get("applied", 0) > 0:
+            audit_event = CredentialingAuditLog(
+                event_id=f"BREV-{uuid.uuid4().hex[:12].upper()}",
+                clinician_id=current_user.id,
+                clinician_email=current_user.email,
+                actor_id=current_user.id,
+                actor_username=current_user.username,
+                actor_role=current_user.role,
+                action="HUMAN_REVIEW_BATCH_APPROVE",
+                verification_method="WEB_HUMAN_REVIEW_BATCH",
+                evidence_reference=f"{req.queue}:{len(req.ids)}",
+                previous_state="PENDING_HUMAN_REVIEW",
+                new_state="ACCEPTED",
+                notes=f"Batch approved {res.get('applied')} items: {req.notes.strip()}",
+                audit_hash=compute_audit_hash(
+                    patient_id_masked="HUMAN_REVIEW_QUEUE",
+                    policy_id=req.queue,
+                    decision="BATCH_APPROVE",
+                    calibrated_confidence=1.0,
+                    criterion_assessments=[],
+                    evidence_spans=[],
+                    timestamp=datetime.now(UTC),
+                ),
+            )
+            db.add(audit_event)
+            db.commit()
+
+        return res
 

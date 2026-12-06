@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from app.core.config import settings
 from app.core.clinical_core import ClinicalGroundingVerifier, ClinicalScopeAnalyzer
 from app.schemas.contracts import ClinicalEvidenceSpan, DeterminationStatus, CriterionAssessment
+from app.services.grounded_rag import format_retrieved_chunks_for_prompt, validate_grounded_citations
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +24,7 @@ class LLMProposedSpan(BaseModel):
     numeric_unit: Optional[str] = None
     rationale: str = ""
     claimed_equivalence: str = ""
+    cited_chunk_ids: List[str] = Field(default_factory=list)
 
     def __init__(self, **data):
         if "quote" in data and "claimed_text" not in data:
@@ -252,7 +254,8 @@ class LLMProposalAgent:
         cdesc: str,
         ctype: str,
         is_excl: bool,
-        prompt_version: str = "v2_verbatim_worked_example"
+        prompt_version: str = "v2_verbatim_worked_example",
+        retrieved_chunks: Optional[List[Dict[str, Any]]] = None,
     ) -> str:
         """
         Builds extraction prompt for local LLM proposer.
@@ -290,6 +293,19 @@ class LLMProposalAgent:
                 f"}}"
             )
 
+        chunks_block = format_retrieved_chunks_for_prompt(retrieved_chunks or [])
+        chunks_section = f"{chunks_block}\n\n" if chunks_block else ""
+        citation_field = (
+            '      "cited_chunk_ids": ["<chunk_id from RETRIEVED POLICY CHUNKS>"],\n'
+            if chunks_block
+            else ""
+        )
+        citation_rule = (
+            "You MUST cite at least one exact chunk_id from RETRIEVED POLICY CHUNKS in cited_chunk_ids for any policy claim.\n"
+            if chunks_block
+            else ""
+        )
+
         # Default: v2_verbatim_worked_example
         return (
             f"You are a clinical evidence extraction assistant for Medicare coverage evaluation.\n"
@@ -300,9 +316,11 @@ class LLMProposalAgent:
             f"- Description: {cdesc}\n"
             f"- Type: {ctype}\n"
             f"- Is Exclusion: {is_excl}\n\n"
+            f"{chunks_section}"
             f"TASK:\n"
             f"Find any verbatim substring in the clinical note that provides evidence expressing the SAME CLINICAL CONCEPT as this criterion.\n"
-            f"CRITICAL INSTRUCTION: You must quote the note exactly. Do NOT rephrase, do NOT summarize, do NOT correct spelling. claimed_text MUST be a character-for-character exact quote from the clinical note above.\n\n"
+            f"CRITICAL INSTRUCTION: You must quote the note exactly. Do NOT rephrase, do NOT summarize, do NOT correct spelling. claimed_text MUST be a character-for-character exact quote from the clinical note above.\n"
+            f"{citation_rule}\n"
             f"WORKED EXAMPLE:\n"
             f'Note snippet: "Patient with severe dyspnea on minimal exertion, NYHA class III functional status."\n'
             f'Criterion: "NYHA Class III or IV heart failure symptoms"\n'
@@ -316,6 +334,7 @@ class LLMProposalAgent:
             f'      "proposed_status": "MET" or "NOT_MET",\n'
             f'      "claimed_text": "<exact verbatim quote from note>",\n'
             f'      "claimed_equivalence": "<canonical clinical concept from criterion>",\n'
+            f'{citation_field}'
             f'      "numeric_value": null or number,\n'
             f'      "numeric_unit": null or string,\n'
             f'      "rationale": "<brief explanation>"\n'
@@ -332,7 +351,8 @@ class LLMProposalAgent:
         criterion: Optional[Dict[str, Any]] = None,
         narrative: Optional[str] = None,
         criterion_def: Optional[Dict[str, Any]] = None,
-        policy_id: Optional[str] = None
+        policy_id: Optional[str] = None,
+        retrieved_chunks: Optional[List[Dict[str, Any]]] = None,
     ) -> ProposalResult:
         """
         Synchronously requests candidate spans from local Ollama LLM.
@@ -365,7 +385,10 @@ class LLMProposalAgent:
         ctype = crit.get("criterion_type", "FINDING_PRESENCE")
         is_excl = crit.get("is_exclusion", False)
 
-        prompt = self.build_prompt(ehr_text, ccode, cname, cdesc, ctype, is_excl)
+        prompt = self.build_prompt(
+            ehr_text, ccode, cname, cdesc, ctype, is_excl,
+            retrieved_chunks=retrieved_chunks,
+        )
 
         payload = {
             "model": self.model_name,
@@ -468,6 +491,7 @@ class LLMProposalAgent:
         criterion_def: Optional[Dict[str, Any]] = None,
         judge_verified_met: bool = False,
         conceded: bool = False,
+        allowed_chunk_ids: Optional[List[str] | set[str]] = None,
     ) -> GateEvaluationResult:
         """
         Passes a proposed span through the 3 mandatory gates in strict sequential order:
@@ -479,6 +503,19 @@ class LLMProposalAgent:
         crit = criterion if criterion is not None else (criterion_def or {})
 
         claimed = proposal.claimed_text
+
+        if allowed_chunk_ids is not None:
+            cite_check = validate_grounded_citations(
+                cited_chunk_ids=proposal.cited_chunk_ids,
+                allowed_chunk_ids=allowed_chunk_ids,
+            )
+            if not cite_check.valid:
+                return GateEvaluationResult(
+                    proposal=proposal,
+                    passed=False,
+                    failing_gate="GATE_RAG_CITATION",
+                    rejection_reason=cite_check.reason,
+                )
 
         # Gate (a): Verify verbatim quote existence in narrative (with deterministic case/punctuation repair)
         s = proposal.char_start
@@ -501,6 +538,19 @@ class LLMProposalAgent:
             proposal.char_end = e
             proposal.claimed_text = text[s:e]
             claimed = proposal.claimed_text
+
+        if allowed_chunk_ids is not None:
+            cite_check = validate_grounded_citations(
+                cited_chunk_ids=proposal.cited_chunk_ids,
+                allowed_chunk_ids=allowed_chunk_ids,
+            )
+            if not cite_check.valid:
+                return GateEvaluationResult(
+                    proposal=proposal,
+                    passed=False,
+                    failing_gate="GATE_RAG_CITATION",
+                    rejection_reason=cite_check.reason,
+                )
 
         actual_slice = text[s:e]
         if actual_slice != claimed:

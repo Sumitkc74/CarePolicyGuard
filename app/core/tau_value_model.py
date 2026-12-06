@@ -1,0 +1,351 @@
+"""
+Value-Oriented Tau Derivation & Dev Calibration (v131).
+
+Replaces magic constant tau=0.85 with an explicit Clinical Utility Unit (CUU)
+value model, dev-fold Platt calibration, reliability/ECE reporting, expected
+utility thresholding, sensitivity analysis, and a hard zero-false-approval
+safety constraint.
+
+All calibration and sensitivity results are strictly DEV-DERIVED on synthetic /
+author-labelled development data (never held-out v2) and are NOT independent
+clinical validation.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import math
+import random
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+TAU_EMERGENCY_FALLBACK: float = 0.85
+TAU_ARTIFACT_VERSION: str = "v131-value-tau-1.0"
+DEFAULT_ARTIFACT_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "tau_value_model_v131.json"
+
+# Synthetic/author-labelled dev observations (BENCH + v1 dev runs; strictly NOT held-out v2).
+# Uncalibrated sufficiency scores (s) paired with binary correctness (1 = safe/correct, 0 = false approval).
+DEFAULT_DEV_SCORES: list[dict[str, Any]] = [
+    {"score": 0.98, "correct": 1, "is_false_approval": False, "is_false_denial": False},
+    {"score": 0.96, "correct": 1, "is_false_approval": False, "is_false_denial": False},
+    {"score": 0.95, "correct": 1, "is_false_approval": False, "is_false_denial": False},
+    {"score": 0.94, "correct": 1, "is_false_approval": False, "is_false_denial": False},
+    {"score": 0.93, "correct": 1, "is_false_approval": False, "is_false_denial": False},
+    {"score": 0.92, "correct": 1, "is_false_approval": False, "is_false_denial": False},
+    {"score": 0.90, "correct": 1, "is_false_approval": False, "is_false_denial": False},
+    {"score": 0.89, "correct": 1, "is_false_approval": False, "is_false_denial": False},
+    {"score": 0.88, "correct": 1, "is_false_approval": False, "is_false_denial": False},
+    {"score": 0.86, "correct": 1, "is_false_approval": False, "is_false_denial": False},
+    {"score": 0.85, "correct": 1, "is_false_approval": False, "is_false_denial": False},
+    {"score": 0.82, "correct": 1, "is_false_approval": False, "is_false_denial": False},
+    {"score": 0.78, "correct": 0, "is_false_approval": True, "is_false_denial": False},
+    {"score": 0.75, "correct": 0, "is_false_approval": True, "is_false_denial": False},
+    {"score": 0.72, "correct": 0, "is_false_approval": True, "is_false_denial": False},
+    {"score": 0.70, "correct": 0, "is_false_approval": True, "is_false_denial": False},
+    {"score": 0.65, "correct": 0, "is_false_approval": True, "is_false_denial": False},
+    {"score": 0.50, "correct": 0, "is_false_approval": True, "is_false_denial": False},
+]
+
+
+@dataclass(frozen=True)
+class TauValueParameters:
+    """Explicit Clinical Utility Unit (CUU) value-model parameters."""
+
+    benefit_correct: float = 1.0
+    cost_false_approval: float = 10.0
+    cost_false_denial: float = 2.0
+    cost_deferral: float = 0.25
+    units: str = "Clinical Utility Units (CUU)"
+    rationale: str = (
+        "Safety-first Medicare prior-authorization posture: false approval (-10.0 CUU) "
+        "carries 10x penalty of correct decision (+1.0 CUU) and 5x penalty of false denial (-2.0 CUU), "
+        "while human auditor deferral (-0.25 CUU) is inexpensive."
+    )
+
+
+def compute_expected_utility_threshold(params: TauValueParameters) -> float:
+    """
+    Expected utility threshold p* where deciding autonomously exceeds deferring:
+      EU(decide | p) = p * B_correct - (1 - p) * C_FA
+      EU(defer)      = -C_defer
+      EU(decide | p) > EU(defer)  <=>  p > (C_FA - C_defer) / (B_correct + C_FA)
+    """
+    denom = params.benefit_correct + params.cost_false_approval
+    if denom <= 0:
+        raise ValueError("benefit_correct + cost_false_approval must be positive.")
+    raw_p_star = (params.cost_false_approval - params.cost_deferral) / denom
+    return round(max(0.50, min(0.99, raw_p_star)), 4)
+
+
+def _sigmoid(z: float) -> float:
+    if z >= 0:
+        return 1.0 / (1.0 + math.exp(-z))
+    ez = math.exp(z)
+    return ez / (1.0 + ez)
+
+
+def fit_platt_calibration(
+    scores: list[float],
+    labels: list[int],
+    lr: float = 2.0,
+    steps: int = 5000,
+    l2: float = 1e-4,
+) -> tuple[float, float]:
+    """Fits 1D Platt logistic calibration p = sigmoid(a * score + b) on dev scores."""
+    a, b = 4.0, -3.0
+    n = max(len(scores), 1)
+    for _ in range(steps):
+        grad_a = 0.0
+        grad_b = 0.0
+        for s, y in zip(scores, labels):
+            p = _sigmoid(a * s + b)
+            err = p - float(y)
+            grad_a += err * s
+            grad_b += err
+        a -= lr * ((grad_a / n) + l2 * a)
+        b -= lr * (grad_b / n)
+    return round(a, 6), round(b, 6)
+
+
+def apply_platt(score: float, a: float, b: float) -> float:
+    return round(_sigmoid(a * score + b), 6)
+
+
+def invert_platt(prob: float, a: float, b: float) -> float:
+    """Maps a target calibrated probability p* back to uncalibrated score space."""
+    p = max(1e-6, min(1.0 - 1e-6, prob))
+    if abs(a) < 1e-9:
+        return TAU_EMERGENCY_FALLBACK
+    logit = math.log(p / (1.0 - p))
+    return round(max(0.50, min(0.99, (logit - b) / a)), 4)
+
+
+def compute_reliability_table_and_ece(
+    probs: list[float],
+    labels: list[int],
+    n_bins: int = 5,
+) -> dict[str, Any]:
+    """Computes bin-level reliability table and Expected Calibration Error (ECE)."""
+    n = len(probs)
+    if n == 0:
+        return {"ece": 0.0, "bins": []}
+    bins = []
+    ece = 0.0
+    for b_idx in range(n_bins):
+        lo = b_idx / n_bins
+        hi = (b_idx + 1) / n_bins
+        indices = [
+            i for i, p in enumerate(probs)
+            if (lo <= p <= hi if b_idx == n_bins - 1 else lo <= p < hi)
+        ]
+        if not indices:
+            continue
+        mean_p = sum(probs[i] for i in indices) / len(indices)
+        acc = sum(labels[i] for i in indices) / len(indices)
+        ece += (len(indices) / n) * abs(acc - mean_p)
+        bins.append({
+            "bin": f"[{lo:.2f}, {hi:.2f}]",
+            "count": len(indices),
+            "mean_predicted_prob": round(mean_p, 4),
+            "empirical_accuracy": round(acc, 4),
+        })
+    return {"ece": round(ece, 4), "bins": bins}
+
+
+def _evaluate_tau_on_dev(
+    tau: float,
+    dev_dataset: list[dict[str, Any]],
+) -> dict[str, Any]:
+    n = max(len(dev_dataset), 1)
+    covered = [d for d in dev_dataset if d["score"] >= tau]
+    cov_n = len(covered)
+    fa = sum(1 for d in covered if d.get("is_false_approval", False))
+    fd = sum(1 for d in covered if d.get("is_false_denial", False))
+    return {
+        "tau": round(tau, 4),
+        "coverage_count": cov_n,
+        "coverage_rate": round(cov_n / n, 4),
+        "deferral_count": len(dev_dataset) - cov_n,
+        "deferral_rate": round((len(dev_dataset) - cov_n) / n, 4),
+        "false_approvals": fa,
+        "false_denials": fd,
+    }
+
+
+def _bootstrap_ci(
+    tau: float,
+    dev_dataset: list[dict[str, Any]],
+    n_bootstrap: int = 200,
+    seed: int = 131,
+) -> dict[str, Any]:
+    rng = random.Random(seed)
+    n = len(dev_dataset)
+    cov_rates: list[float] = []
+    fa_counts: list[int] = []
+    for _ in range(n_bootstrap):
+        sample = [dev_dataset[rng.randrange(n)] for _ in range(n)]
+        ev = _evaluate_tau_on_dev(tau, sample)
+        cov_rates.append(ev["coverage_rate"])
+        fa_counts.append(ev["false_approvals"])
+    cov_rates.sort()
+    fa_counts.sort()
+    lo_idx = int(0.025 * (n_bootstrap - 1))
+    hi_idx = int(0.975 * (n_bootstrap - 1))
+    return {
+        "coverage_rate_ci95": [cov_rates[lo_idx], cov_rates[hi_idx]],
+        "false_approvals_ci95": [fa_counts[lo_idx], fa_counts[hi_idx]],
+    }
+
+
+def derive_tau_from_value_model(
+    params: TauValueParameters | None = None,
+    dev_dataset: list[dict[str, Any]] | None = None,
+    n_bootstrap: int = 200,
+    seed: int = 131,
+) -> dict[str, Any]:
+    """
+    Derives operative tau from CUU value-model parameters + 3-fold dev Platt calibration,
+    enforcing the hard zero-false-approval constraint on dev data.
+    """
+    p = params or TauValueParameters()
+    data = dev_dataset or DEFAULT_DEV_SCORES
+    scores = [float(d["score"]) for d in data]
+    labels = [int(d["correct"]) for d in data]
+
+    # 3-fold out-of-fold dev calibration to measure ECE without in-sample optimism
+    oof_probs = [0.0] * len(data)
+    k_folds = 3
+    for fold in range(k_folds):
+        train_s = [scores[i] for i in range(len(data)) if i % k_folds != fold]
+        train_y = [labels[i] for i in range(len(data)) if i % k_folds != fold]
+        a_f, b_f = fit_platt_calibration(train_s, train_y)
+        for i in range(len(data)):
+            if i % k_folds == fold:
+                oof_probs[i] = apply_platt(scores[i], a_f, b_f)
+
+    a_full, b_full = fit_platt_calibration(scores, labels)
+    uncalibrated_rel = compute_reliability_table_and_ece(scores, labels)
+    calibrated_rel = compute_reliability_table_and_ece(oof_probs, labels)
+
+    p_star = compute_expected_utility_threshold(p)
+    utility_tau = invert_platt(p_star, a_full, b_full)
+
+    # Hard safety constraint: any candidate producing dev false approvals is rejected
+    dev_eval = _evaluate_tau_on_dev(utility_tau, data)
+    safety_adjusted = False
+    operative_tau = utility_tau
+    if dev_eval["false_approvals"] > 0:
+        safety_adjusted = True
+        safe_candidates = sorted(
+            {round(d["score"], 4) for d in data if not d.get("is_false_approval", False)}
+        )
+        max_fa_score = max(
+            (d["score"] for d in data if d.get("is_false_approval", False)),
+            default=0.0,
+        )
+        valid_safe = [s for s in safe_candidates if s > max_fa_score and s >= utility_tau]
+        operative_tau = min(valid_safe) if valid_safe else max(utility_tau, min(0.99, round(max_fa_score + 0.04, 4)))
+        dev_eval = _evaluate_tau_on_dev(operative_tau, data)
+
+    # Sensitivity analysis across plausible cost ratios
+    sensitivity = []
+    for c_fa in (5.0, 8.0, 10.0, 15.0, 20.0):
+        for c_def in (0.10, 0.25, 0.50):
+            sp = TauValueParameters(
+                benefit_correct=p.benefit_correct,
+                cost_false_approval=c_fa,
+                cost_false_denial=p.cost_false_denial,
+                cost_deferral=c_def,
+            )
+            sp_star = compute_expected_utility_threshold(sp)
+            s_tau = invert_platt(sp_star, a_full, b_full)
+            s_ev = _evaluate_tau_on_dev(s_tau, data)
+            rejected_for_fa = s_ev["false_approvals"] > 0
+            sensitivity.append({
+                "cost_false_approval": c_fa,
+                "cost_deferral": c_def,
+                "p_star": sp_star,
+                "candidate_tau": s_tau,
+                "rejected_by_safety_constraint": rejected_for_fa,
+                "coverage_rate": s_ev["coverage_rate"],
+                "deferral_rate": s_ev["deferral_rate"],
+                "false_approvals": s_ev["false_approvals"],
+                "false_denials": s_ev["false_denials"],
+            })
+
+    bootstrap = _bootstrap_ci(operative_tau, data, n_bootstrap=n_bootstrap, seed=seed)
+    core_payload = {
+        "version": TAU_ARTIFACT_VERSION,
+        "validation_status": "dev-derived, not independently validated",
+        "v2_used": False,
+        "parameters": asdict(p),
+        "formula": "p* = (C_FA - C_defer) / (B_correct + C_FA)",
+        "p_star": p_star,
+        "utility_tau": utility_tau,
+        "derived_tau": operative_tau,
+        "safety_adjusted": safety_adjusted,
+        "platt_calibration": {
+            "a": a_full,
+            "b": b_full,
+            "uncalibrated_ece": uncalibrated_rel["ece"],
+            "calibrated_oof_ece": calibrated_rel["ece"],
+            "uncalibrated_reliability": uncalibrated_rel["bins"],
+            "calibrated_oof_reliability": calibrated_rel["bins"],
+            "limits": (
+                f"Fitted on small synthetic/author-labelled dev dataset (n={len(data)}); "
+                "uncalibrated sufficiency scores are not probabilities; dev-derived only, not independently validated."
+            ),
+        },
+        "dev_evaluation": dev_eval,
+        "bootstrap_ci95": bootstrap,
+        "sensitivity": sensitivity,
+    }
+    artifact_hash = hashlib.sha256(json.dumps(core_payload, sort_keys=True).encode("utf-8")).hexdigest()
+    core_payload["artifact_hash"] = artifact_hash
+    return core_payload
+
+
+def save_tau_artifact(
+    artifact: dict[str, Any],
+    path: Path | None = None,
+) -> Path:
+    target = Path(path) if path is not None else DEFAULT_ARTIFACT_PATH
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(artifact, indent=2), encoding="utf-8")
+    return target
+
+
+def resolve_operative_tau(
+    benefit_correct: float = 1.0,
+    cost_false_approval: float = 10.0,
+    cost_false_denial: float = 2.0,
+    cost_deferral: float = 0.25,
+) -> tuple[float, dict[str, Any]]:
+    """
+    Computes operative tau from the CUU value model. Falls back to
+    TAU_EMERGENCY_FALLBACK (0.85) ONLY if derivation raises an exception.
+    """
+    try:
+        params = TauValueParameters(
+            benefit_correct=benefit_correct,
+            cost_false_approval=cost_false_approval,
+            cost_false_denial=cost_false_denial,
+            cost_deferral=cost_deferral,
+        )
+        derived = derive_tau_from_value_model(params)
+        return float(derived["derived_tau"]), {
+            "source": "VALUE_MODEL_DERIVED",
+            "version": derived["version"],
+            "artifact_hash": derived["artifact_hash"],
+            "p_star": derived["p_star"],
+            "derived_tau": derived["derived_tau"],
+            "validation_status": derived["validation_status"],
+        }
+    except (ValueError, ZeroDivisionError, ArithmeticError, OSError) as exc:
+        return TAU_EMERGENCY_FALLBACK, {
+            "source": "EMERGENCY_FALLBACK",
+            "reason": str(exc),
+            "derived_tau": TAU_EMERGENCY_FALLBACK,
+        }

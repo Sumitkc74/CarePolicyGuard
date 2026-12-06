@@ -250,6 +250,7 @@
                 <button class="nav-btn" id="tab-benchmark-btn" onclick="switchMainTab('benchmark')">Benchmark</button>
                 <button class="nav-btn" id="tab-crd-btn" onclick="switchMainTab('crd')">EHR Coverage Check</button>
                 <button class="nav-btn" id="tab-users-btn" onclick="switchMainTab('users')" style="display: none;">User Management</button>
+                <button class="nav-btn" id="tab-review-btn" onclick="switchMainTab('review')" style="display: none;">Human Review</button>
                 <button class="nav-btn" id="tab-telemetry-btn" onclick="switchMainTab('telemetry')">Telemetry &amp; Metrics</button>
             </nav>
             <div class="user-profile-badge" id="user-badge" onclick="toggleAuthModal()" title="Provider Profile &amp; Settings">
@@ -1756,6 +1757,106 @@
                         <div style="display: flex; justify-content: space-between; padding: 6px 0;">
                             <span style="color: #94a3b8;">Active CMS Coverage Policies:</span>
                             <strong id="telemetry-policies-count" style="color: #f8fafc;">0</strong>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- TAB: HUMAN REVIEW QUEUE SURFACE (ADMIN / AUDITOR ONLY) -->
+        <section id="review-view" class="view-panel">
+            <div style="padding: 20px; max-width: 1400px; margin: 0 auto;">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+                    <div>
+                        <h2 style="margin: 0; color: #f8fafc;">Human Review Queues</h2>
+                        <p style="margin: 4px 0 0; color: #94a3b8; font-size: 0.85rem;">
+                            Authenticated Admin/Auditor review surface backed by CLI queue guards, atomic writes, and audit logging.
+                        </p>
+                    </div>
+                    <div style="display: flex; gap: 8px;">
+                        <button class="nav-btn active" id="review-subtab-concept" onclick="switchReviewSubtab('concept')">Concept (<span id="review-count-concept">0</span>)</button>
+                        <button class="nav-btn" id="review-subtab-policy" onclick="switchReviewSubtab('policy')">Policy (<span id="review-count-policy">0</span>)</button>
+                        <button class="nav-btn" id="review-subtab-agent_packets" onclick="switchReviewSubtab('agent_packets')">Agent Packets (<span id="review-count-packets">0</span>)</button>
+                    </div>
+                </div>
+
+                <!-- Filters -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; background: #1e293b; padding: 12px; border-radius: 8px;">
+                    <input type="text" id="review-filter-search" placeholder="Search ID / code / term" oninput="loadHumanReviewQueue()" style="padding: 6px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
+                    <select id="review-filter-status" onchange="loadHumanReviewQueue()" style="padding: 6px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
+                        <option value="">All Statuses</option>
+                        <option value="PENDING_HUMAN_REVIEW">PENDING_HUMAN_REVIEW</option>
+                        <option value="ACCEPTED">ACCEPTED</option>
+                        <option value="REJECTED">REJECTED</option>
+                    </select>
+                    <select id="review-filter-risk" onchange="loadHumanReviewQueue()" style="padding: 6px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
+                        <option value="">All Risks</option>
+                        <option value="LOW">LOW</option>
+                        <option value="HIGH">HIGH</option>
+                    </select>
+                    <select id="review-filter-recommendation" onchange="loadHumanReviewQueue()" style="padding: 6px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
+                        <option value="">All Recommendations</option>
+                        <option value="ACCEPT_CANDIDATE">ACCEPT_CANDIDATE</option>
+                        <option value="NEEDS_HUMAN_JUDGMENT">NEEDS_HUMAN_JUDGMENT</option>
+                        <option value="REJECT_CANDIDATE">REJECT_CANDIDATE</option>
+                    </select>
+                    <input type="text" id="review-filter-policy" placeholder="Policy ID (e.g. NCD-240.4)" oninput="loadHumanReviewQueue()" style="padding: 6px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
+                    <select id="review-filter-flag" onchange="loadHumanReviewQueue()" style="padding: 6px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
+                        <option value="">All Flags</option>
+                        <option value="PASS">PASS</option>
+                        <option value="FAIL">FAIL</option>
+                        <option value="NO_DOCUMENT">NO_DOCUMENT</option>
+                        <option value="NEEDS_HUMAN_JUDGMENT">NEEDS_HUMAN_JUDGMENT</option>
+                    </select>
+                    <button id="review-btn-refresh" onclick="loadHumanReviewQueue()" style="padding: 6px 12px; background: #0284c7; color: #fff; border: none; border-radius: 4px; cursor: pointer;">Refresh</button>
+                </div>
+
+                <!-- Batch LOW ACCEPT_CANDIDATE Bar -->
+                <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; background: #0f172a; padding: 10px 12px; border: 1px solid #334155; border-radius: 8px;">
+                    <strong style="color: #e2e8f0; font-size: 0.85rem;">Batch Approve (LOW ACCEPT_CANDIDATE only):</strong>
+                    <input type="text" id="review-batch-notes" placeholder="Batch audit notes (required)" style="flex: 1; min-width: 200px; padding: 6px 8px; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
+                    <button id="review-btn-batch-dryrun" onclick="runHumanReviewBatch(true)" style="padding: 6px 12px; background: #475569; color: #fff; border: none; border-radius: 4px; cursor: pointer;">Dry-Run Preview</button>
+                    <button id="review-btn-batch-apply" onclick="runHumanReviewBatch(false)" style="padding: 6px 12px; background: #059669; color: #fff; border: none; border-radius: 4px; cursor: pointer;">Apply Batch</button>
+                    <span id="review-batch-status" style="font-size: 0.82rem; color: #94a3b8;"></span>
+                </div>
+
+                <!-- Main Split: Queue Table + Detail Panel -->
+                <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: start;">
+                    <div style="background: #1e293b; border-radius: 8px; padding: 12px; max-height: 600px; overflow-y: auto;">
+                        <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem; color: #e2e8f0;">
+                            <thead>
+                                <tr style="border-bottom: 1px solid #334155; text-align: left; color: #94a3b8;">
+                                    <th style="padding: 6px;"><input type="checkbox" id="review-select-all" onclick="toggleSelectAllReviewRows(this.checked)"></th>
+                                    <th style="padding: 6px;">ID / Code</th>
+                                    <th style="padding: 6px;">Policy</th>
+                                    <th style="padding: 6px;">Term / Name</th>
+                                    <th style="padding: 6px;">Status</th>
+                                    <th style="padding: 6px;">Risk / Rec</th>
+                                    <th style="padding: 6px;">Flag</th>
+                                </tr>
+                            </thead>
+                            <tbody id="review-table-body"></tbody>
+                        </table>
+                    </div>
+
+                    <div id="review-detail-panel" style="background: #1e293b; border-radius: 8px; padding: 16px; color: #e2e8f0;">
+                        <h3 style="margin-top: 0; color: #f8fafc;" id="review-detail-title">Select an item to inspect</h3>
+                        <div id="review-detail-meta" style="font-size: 0.82rem; color: #94a3b8; margin-bottom: 10px;"></div>
+                        <div id="review-detail-body" style="font-size: 0.82rem; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;"></div>
+                        <div style="border-top: 1px solid #334155; padding-top: 12px;">
+                            <label style="display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px;">Reviewer Notes (required):</label>
+                            <textarea id="review-decision-notes" rows="2" placeholder="Enter clinical/policy review rationale..." style="width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px; padding: 6px;"></textarea>
+                            <div style="margin: 8px 0; font-size: 0.8rem;">
+                                <label style="display: inline-flex; align-items: center; gap: 6px; color: #fbbf24;">
+                                    <input type="checkbox" id="review-confirm-overwrite"> Confirm overwrite of existing decision
+                                </label>
+                                <input type="text" id="review-overwrite-rationale" placeholder="Overwrite rationale (required if overwriting)" style="width: 100%; margin-top: 4px; padding: 5px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
+                            </div>
+                            <div style="display: flex; gap: 8px; margin-top: 8px;">
+                                <button id="review-btn-accept" onclick="submitHumanReviewDecision('ACCEPT')" style="flex: 1; padding: 8px; background: #16a34a; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Accept / Approve</button>
+                                <button id="review-btn-reject" onclick="submitHumanReviewDecision('REJECT')" style="flex: 1; padding: 8px; background: #dc2626; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Reject</button>
+                            </div>
+                            <div id="review-action-feedback" style="margin-top: 8px; font-size: 0.82rem;"></div>
                         </div>
                     </div>
                 </div>

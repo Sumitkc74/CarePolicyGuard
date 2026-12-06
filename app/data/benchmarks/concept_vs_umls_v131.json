@@ -1,0 +1,39 @@
+{
+  "generated_at": "2026-12-06T00:20:22.618750+00:00",
+  "total_pairs": 24,
+  "order": [
+    "exact",
+    "committed_concept_map",
+    "umls_cui",
+    "judge",
+    "unproven"
+  ],
+  "counts": {
+    "exact": 15,
+    "committed_concept_map": 5,
+    "umls_cui": 0,
+    "judge_candidate": 0,
+    "unproven": 4
+  },
+  "mean_latency_ms": {
+    "exact": 0.001,
+    "committed_concept_map": 0.038,
+    "umls_cui": 0.0,
+    "judge_candidate": 0.0,
+    "unproven": 883.902
+  },
+  "umls_configured": true,
+  "umls_key_source": ".env",
+  "umls_telemetry": {
+    "api_calls": 5,
+    "cache_hits": 0,
+    "lookups_attempted": 5,
+    "lookups_resolved": 2,
+    "equivalence_checks_evaluated": 4,
+    "equivalence_confirmed_by_cui": 0
+  },
+  "failure_modes_observed": [],
+  "concept_map_entries_count": 12,
+  "concept_map_terms_count": 126,
+  "shrinking_assessment": "Committed ConceptMap cannot shrink to UMLS cache alone without losing determinism, offline reproducibility, and policy-specific attestation: UMLS CUI equivalence is lexical/ontological evidence only and cannot auto-attest Medicare policy equivalence (new equivalences must route to human queue)."
+}

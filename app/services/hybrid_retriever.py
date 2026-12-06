@@ -1,3 +1,4 @@
+import json
 import math
 import re
 from pathlib import Path
@@ -6,6 +7,7 @@ from typing import Any, Dict, List, Optional, Tuple
 from sqlalchemy.orm import Session
 
 from app.db.models import MedicarePolicy
+from app.services.grounded_rag import compute_chunk_content_hash, compute_manifest_sha256
 
 # Local biomedical embedding model (SapBERT offline)
 _SAPBERT_MODEL_NAME = "cambridgeltl/SapBERT-from-PubMedBERT-fulltext"
@@ -16,6 +18,98 @@ _DEVICE = None
 _STORE_LOADED = False
 _STORE_MATRIX = None
 _STORE_LOOKUP: dict[str, int] = {}
+
+_DEFAULT_NPZ_PATH = Path(__file__).resolve().parent.parent / "data" / "embeddings" / "policy_chunks_sapbert.npz"
+_DEFAULT_META_PATH = Path(__file__).resolve().parent.parent / "data" / "embeddings" / "policy_chunks_sapbert_meta.json"
+
+
+def validate_vector_store(
+    expected_chunks: Optional[List[Dict[str, Any]]] = None,
+    npz_path: Optional[Path] = None,
+    meta_path: Optional[Path] = None,
+) -> Dict[str, Any]:
+    """
+    Deterministically validates the persisted SapBERT NPZ vector store and metadata:
+    checks file existence, model_name, dimension (768), chunk_count, chunk_ids,
+    per-chunk content_sha256, and manifest_sha256.
+    """
+    import numpy as np
+
+    npz_file = Path(npz_path) if npz_path is not None else _DEFAULT_NPZ_PATH
+    meta_file = Path(meta_path) if meta_path is not None else _DEFAULT_META_PATH
+    errors: List[str] = []
+
+    if not npz_file.is_file() or not meta_file.is_file():
+        return {
+            "valid": False,
+            "status": "STORE_MISSING",
+            "chunk_count": 0,
+            "model_name": None,
+            "dimension": None,
+            "manifest_sha256": None,
+            "errors": [f"Missing vector store artifact(s): npz={npz_file.is_file()}, meta={meta_file.is_file()}"],
+        }
+
+    try:
+        meta = json.loads(meta_file.read_text(encoding="utf-8"))
+        with np.load(npz_file, allow_pickle=False) as data:
+            embeddings = data["embeddings"]
+            chunk_ids = [str(cid) for cid in data["chunk_ids"]]
+            npz_manifest = str(data["manifest_sha256"][0]) if "manifest_sha256" in data else None
+            npz_hashes = [str(h) for h in data["content_hashes"]] if "content_hashes" in data else None
+    except (OSError, ValueError, KeyError) as exc:
+        return {
+            "valid": False,
+            "status": "STORE_CORRUPT",
+            "chunk_count": 0,
+            "model_name": None,
+            "dimension": None,
+            "manifest_sha256": None,
+            "errors": [f"Failed to read vector store: {exc}"],
+        }
+
+    model_name = meta.get("model_name")
+    dimension = meta.get("dimension")
+    chunk_count = meta.get("chunk_count")
+    meta_manifest = meta.get("manifest_sha256")
+    meta_chunks = meta.get("chunks", [])
+
+    if model_name != _SAPBERT_MODEL_NAME:
+        errors.append(f"Model mismatch: expected {_SAPBERT_MODEL_NAME}, got {model_name}")
+    if dimension != 768 or embeddings.ndim != 2 or embeddings.shape[1] != 768:
+        errors.append(f"Dimension mismatch: expected 768, meta={dimension}, shape={getattr(embeddings, 'shape', None)}")
+    if chunk_count != len(chunk_ids) or embeddings.shape[0] != len(chunk_ids) or len(meta_chunks) != len(chunk_ids):
+        errors.append(
+            f"Chunk count mismatch: meta={chunk_count}, npz_ids={len(chunk_ids)}, matrix={embeddings.shape[0]}, meta_chunks={len(meta_chunks)}"
+        )
+    if not meta_manifest or not npz_manifest or meta_manifest != npz_manifest:
+        errors.append("Manifest SHA-256 missing or mismatched between NPZ and metadata.")
+
+    if expected_chunks is not None:
+        expected_ids = [f"{c.get('policy_id', '')}::{c.get('section', '')}" for c in expected_chunks]
+        if len(expected_ids) != len(chunk_ids) or expected_ids != chunk_ids:
+            errors.append(
+                f"Expected chunk IDs mismatch (expected {len(expected_ids)}, store has {len(chunk_ids)})."
+            )
+        else:
+            expected_hashes = [compute_chunk_content_hash(c.get("content", "")) for c in expected_chunks]
+            meta_hashes = [mc.get("content_sha256") for mc in meta_chunks]
+            if meta_hashes != expected_hashes or (npz_hashes is not None and npz_hashes != expected_hashes):
+                errors.append("Chunk content SHA-256 mismatch (store is stale relative to active policy chunks).")
+            expected_manifest = compute_manifest_sha256(_SAPBERT_MODEL_NAME, 768, expected_chunks)
+            if meta_manifest != expected_manifest:
+                errors.append("Manifest SHA-256 mismatch against expected policy chunks.")
+
+    status = "VALID" if not errors else "STORE_INVALID"
+    return {
+        "valid": not errors,
+        "status": status,
+        "chunk_count": len(chunk_ids),
+        "model_name": model_name,
+        "dimension": dimension,
+        "manifest_sha256": meta_manifest,
+        "errors": errors,
+    }
 
 
 def _get_sapbert_model():
@@ -405,4 +499,124 @@ class HybridPolicyRetriever:
                 break
 
         return results
+
+    def retrieve_grounded_chunks(
+        self,
+        clinical_query: str,
+        policy_id: Optional[str] = None,
+        top_k: int = 5,
+        fail_closed: bool = True,
+    ) -> Dict[str, Any]:
+        """
+        Grounded RAG retrieval path (Steps 1-2):
+        1. Validates persisted SapBERT vector store deterministically (fail-closed if invalid/stale).
+        2. Embeds query locally with offline SapBERT (fail-closed if model unavailable).
+        3. Runs BM25 + vector-store cosine search -> RRF -> criteria-coverage rerank -> top-N chunks
+           with chunk_id, policy_id, section, and score provenance.
+        """
+        if not clinical_query or not clinical_query.strip():
+            return {
+                "status": "FAIL_CLOSED",
+                "reason": "Empty clinical query.",
+                "store_validation": None,
+                "chunks": [],
+            }
+        if not self.chunks:
+            return {
+                "status": "FAIL_CLOSED",
+                "reason": "No policy chunks indexed.",
+                "store_validation": None,
+                "chunks": [],
+            }
+
+        store_validation = None
+        if not self.use_declarative_only:
+            store_validation = validate_vector_store(expected_chunks=self.chunks)
+            if not store_validation["valid"] and fail_closed:
+                return {
+                    "status": "FAIL_CLOSED",
+                    "reason": "; ".join(store_validation["errors"]) or store_validation["status"],
+                    "store_validation": store_validation,
+                    "chunks": [],
+                }
+
+        candidate_chunks = self.chunks
+        if policy_id:
+            scoped = [c for c in self.chunks if c.get("policy_id") == policy_id]
+            if scoped:
+                candidate_chunks = scoped
+
+        bm25_scores: Dict[str, float] = {}
+        for doc, score in self.bm25.search(clinical_query, top_k=len(self.chunks)):
+            cid = f"{doc['policy_id']}::{doc['section']}"
+            bm25_scores[cid] = float(score)
+
+        try:
+            dense_results = self.dense.search(clinical_query, candidate_chunks, top_k=len(candidate_chunks))
+        except Exception as exc:
+            if fail_closed:
+                return {
+                    "status": "FAIL_CLOSED",
+                    "reason": f"Local SapBERT embedding unavailable: {exc}",
+                    "store_validation": store_validation,
+                    "chunks": [],
+                }
+            dense_results = []
+
+        dense_scores: Dict[str, float] = {}
+        for doc, score in dense_results:
+            cid = f"{doc['policy_id']}::{doc['section']}"
+            dense_scores[cid] = float(score)
+
+        # RRF over candidate_chunks
+        bm25_ranked = sorted(
+            [c for c in candidate_chunks if bm25_scores.get(f"{c['policy_id']}::{c['section']}", 0.0) > 0.0],
+            key=lambda c: bm25_scores.get(f"{c['policy_id']}::{c['section']}", 0.0),
+            reverse=True,
+        )
+        dense_ranked = sorted(
+            [c for c in candidate_chunks if dense_scores.get(f"{c['policy_id']}::{c['section']}", 0.0) > 0.0],
+            key=lambda c: dense_scores.get(f"{c['policy_id']}::{c['section']}", 0.0),
+            reverse=True,
+        )
+
+        rrf_scores: Dict[str, float] = {}
+        c_param = 60.0
+        for rank, doc in enumerate(bm25_ranked, 1):
+            cid = f"{doc['policy_id']}::{doc['section']}"
+            rrf_scores[cid] = rrf_scores.get(cid, 0.0) + (1.0 / (c_param + rank))
+        for rank, doc in enumerate(dense_ranked, 1):
+            cid = f"{doc['policy_id']}::{doc['section']}"
+            rrf_scores[cid] = rrf_scores.get(cid, 0.0) + (1.0 / (c_param + rank))
+
+        query_tokens = set(self.bm25._tokenize(clinical_query))
+        chunk_by_id = {f"{c['policy_id']}::{c['section']}": c for c in candidate_chunks}
+
+        scored_chunks = []
+        for cid, doc in chunk_by_id.items():
+            base_rrf = rrf_scores.get(cid, 0.0)
+            doc_tokens = set(self.bm25._tokenize(doc.get("content", "")))
+            overlap_ratio = (len(query_tokens & doc_tokens) / max(len(doc_tokens), 1)) if doc_tokens else 0.0
+            is_criterion_chunk = 1.0 if doc.get("criterion_code") else 0.0
+            rerank_score = round(base_rrf + 0.015 * overlap_ratio + 0.002 * is_criterion_chunk, 6)
+            scored_chunks.append({
+                "chunk_id": cid,
+                "policy_id": doc["policy_id"],
+                "policy_title": doc.get("policy_title", ""),
+                "section": doc["section"],
+                "criterion_code": doc.get("criterion_code"),
+                "bm25_score": round(bm25_scores.get(cid, 0.0), 4),
+                "dense_score": round(dense_scores.get(cid, 0.0), 4),
+                "rrf_score": round(base_rrf, 6),
+                "rerank_score": rerank_score,
+                "content": doc["content"],
+            })
+
+        scored_chunks.sort(key=lambda x: (x["rerank_score"], x["dense_score"], x["bm25_score"]), reverse=True)
+        return {
+            "status": "OK",
+            "reason": None,
+            "store_validation": store_validation,
+            "chunks": scored_chunks[:top_k],
+        }
 

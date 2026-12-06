@@ -2,9 +2,10 @@
   "model_name": "cambridgeltl/SapBERT-from-PubMedBERT-fulltext",
   "dimension": 768,
   "normalization": "L2",
-  "chunk_count": 242,
-  "built_at": "2026-11-19T02:13:50.088963+00:00",
-  "build_duration_seconds": 29.95,
+  "chunk_count": 243,
+  "manifest_sha256": "6da20515585f04db5c1d7d05c8f9f44bec8a4e1915e1b8ee66a10962cf510507",
+  "built_at": "2026-12-06T00:17:16.559681+00:00",
+  "build_duration_seconds": 58.07,
   "device_used": "cpu",
   "chunks": [
     {
@@ -12,6 +13,7 @@
       "policy_id": "LCD-L33829",
       "policy_title": "Positive Airway Pressure (PAP) Devices for Obstructive Sleep Apnea",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "f49ef7f4b682b753bf240b6a24293c59d9d3678d18bd141182ff4cbc63406de0",
       "content_preview": "LCD-L33829 Positive Airway Pressure (PAP) Devices for Obstructive Sleep Apnea Pulmonology / Durable Medical Equipment Me"
     },
     {
@@ -19,6 +21,7 @@
       "policy_id": "LCD-L33829",
       "policy_title": "Positive Airway Pressure (PAP) Devices for Obstructive Sleep Apnea",
       "section": "Criterion: CRIT-CPAP-01",
+      "content_sha256": "7c98f9aaaf8b061b05ce2f9a8cfcf116ad19b090a3f0489b65f956b3f21c573d",
       "content_preview": "CRIT-CPAP-01 Diagnostic Polysomnography (AHI/RDI) Documented overnight diagnostic polysomnography demonstrating AHI or R"
     },
     {
@@ -26,6 +29,7 @@
       "policy_id": "LCD-L33829",
       "policy_title": "Positive Airway Pressure (PAP) Devices for Obstructive Sleep Apnea",
       "section": "Criterion: CRIT-CPAP-02",
+      "content_sha256": "c6599d82b5dc62c3102c5a0fb04931ad3ac786083c51fe4f0de641afb92170ec",
       "content_preview": "CRIT-CPAP-02 Face-to-Face Clinical Evaluation Documented in-person face-to-face clinical evaluation by prescribing clini"
     },
     {
@@ -33,6 +37,7 @@
       "policy_id": "LCD-TOTAL-KNEE-01",
       "policy_title": "Total Knee Arthroplasty (TKA) for Severe Osteoarthritis",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "1d3d42ffc59e99de7d1af7a803516f35903850e172fd322e207660af46e79fc6",
       "content_preview": "LCD-TOTAL-KNEE-01 Total Knee Arthroplasty (TKA) for Severe Osteoarthritis Orthopedic Surgery Coverage policy for electiv"
     },
     {
@@ -40,6 +45,7 @@
       "policy_id": "LCD-TOTAL-KNEE-01",
       "policy_title": "Total Knee Arthroplasty (TKA) for Severe Osteoarthritis",
       "section": "Criterion: CRIT-TKA-01",
+      "content_sha256": "9e1aa166dfedaba83d2071a684aa7d1cab2155d9c010774d12ee32ebc76221f7",
       "content_preview": "CRIT-TKA-01 Severe Flexion Limitation (<= 90 degrees) Physical exam documenting right or left knee range of motion with "
     },
     {
@@ -47,6 +53,7 @@
       "policy_id": "LCD-TOTAL-KNEE-01",
       "policy_title": "Total Knee Arthroplasty (TKA) for Severe Osteoarthritis",
       "section": "Criterion: CRIT-TKA-02",
+      "content_sha256": "ac5f78d2ee3aed81cb50a1e678e7958735cd90032870bbf1b4d0d0cacbaf8f82",
       "content_preview": "CRIT-TKA-02 Failure of Conservative Therapy Duration Failure of non-surgical conservative therapy (physical therapy, NSA"
     },
     {
@@ -54,6 +61,7 @@
       "policy_id": "LCD-TOTAL-KNEE-01",
       "policy_title": "Total Knee Arthroplasty (TKA) for Severe Osteoarthritis",
       "section": "Criterion: CRIT-TKA-EXCL-01",
+      "content_sha256": "381d12d92d415a1f71bcf9a246ad2a354de66360425ece044a31dcd548215cee",
       "content_preview": "CRIT-TKA-EXCL-01 Active Joint Infection Exclusion Patient must not have active septic arthritis or active systemic infec"
     },
     {
@@ -61,6 +69,7 @@
       "policy_id": "NCD-20.29",
       "policy_title": "Hyperbaric Oxygen Therapy for Diabetic Wounds of Lower Extremities",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "6f36b9be71be3c02572724a2756dbb6b97188c9154f77a73011b360ffbcc22a9",
       "content_preview": "NCD-20.29 Hyperbaric Oxygen Therapy for Diabetic Wounds of Lower Extremities Wound Care CMS coverage for systemic hyperb"
     },
     {
@@ -68,6 +77,7 @@
       "policy_id": "NCD-20.29",
       "policy_title": "Hyperbaric Oxygen Therapy for Diabetic Wounds of Lower Extremities",
       "section": "Criterion: CRIT-HBOT-01",
+      "content_sha256": "3cbd6dfbaf19cff09f77cc022e64a92b6d3df7404c562d01b18f4b2b20ad6df6",
       "content_preview": "CRIT-HBOT-01 Severe Diabetic Wound Wagner Grade 3 or Higher Documented deep diabetic foot ulceration with involvement of"
     },
     {
@@ -75,6 +85,7 @@
       "policy_id": "NCD-20.29",
       "policy_title": "Hyperbaric Oxygen Therapy for Diabetic Wounds of Lower Extremities",
       "section": "Criterion: CRIT-HBOT-02",
+      "content_sha256": "da69a41c7e05d84e476374a30bbb83b5cd38f5f5db79798c715e188f212ce820",
       "content_preview": "CRIT-HBOT-02 Failure of >= 30 Days Standard Conservative Wound Therapy Patient must have completed at least 30 continuou"
     },
     {
@@ -82,6 +93,7 @@
       "policy_id": "NCD-20.29",
       "policy_title": "Hyperbaric Oxygen Therapy for Diabetic Wounds of Lower Extremities",
       "section": "Criterion: CRIT-HBOT-03",
+      "content_sha256": "fccb19ba40bf64cb99afaa1a1182339bfc5f1c2cc30ac6cd75f1d8b0f87eb851",
       "content_preview": "CRIT-HBOT-03 Lower Extremity Vascular Assessment Documentation of peripheral perfusion assessment (palpable dorsalis ped"
     },
     {
@@ -89,6 +101,7 @@
       "policy_id": "NCD-20.33",
       "policy_title": "Transcatheter Aortic Valve Replacement (TAVR)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "c8522041dc8c8d56db73f70b5ccffac93e3a73a7f2e0bb7ffe0b8a108e32a9a0",
       "content_preview": "NCD-20.33 Transcatheter Aortic Valve Replacement (TAVR) Cardiology / Interventional Cardiology CMS coverage for TAVR in "
     },
     {
@@ -96,6 +109,7 @@
       "policy_id": "NCD-20.33",
       "policy_title": "Transcatheter Aortic Valve Replacement (TAVR)",
       "section": "Criterion: CRIT-TAVR-01",
+      "content_sha256": "feaaf74bdf24f3b946ba53c7b3ce69e0d3d464435b303742427e120de7aa091f",
       "content_preview": "CRIT-TAVR-01 Severe Aortic Stenosis Hemodynamic Threshold Aortic valve area (AVA) <= 1.0 cm2 or mean aortic gradient >= "
     },
     {
@@ -103,6 +117,7 @@
       "policy_id": "NCD-20.33",
       "policy_title": "Transcatheter Aortic Valve Replacement (TAVR)",
       "section": "Criterion: CRIT-TAVR-02",
+      "content_sha256": "23f18e8c92a4260a342b77f333345e849beeb14b053619ca1860473d2ee0ab30",
       "content_preview": "CRIT-TAVR-02 Heart Team Consultation Documented formal multidisciplinary Heart Team collaborative consultation involving"
     },
     {
@@ -110,6 +125,7 @@
       "policy_id": "NCD-20.33",
       "policy_title": "Transcatheter Aortic Valve Replacement (TAVR)",
       "section": "Criterion: CRIT-TAVR-EXCL-01",
+      "content_sha256": "3f8b32ef76391eb0cdef583216b4e3fb63e29971f46a7c70c83e5d03209f935f",
       "content_preview": "CRIT-TAVR-EXCL-01 Procedural Futility Exclusion TAVR is excluded when intervention is futile due to active infective end"
     },
     {
@@ -117,6 +133,7 @@
       "policy_id": "NCD-20.33",
       "policy_title": "Transcatheter Aortic Valve Replacement (TAVR)",
       "section": "Criterion: CRIT-TAVR-EXCL-02",
+      "content_sha256": "399e4cfee89bff466543a6d569f46c8c7493fcfce85ff9ee8e08dfd946c82b5b",
       "content_preview": "CRIT-TAVR-EXCL-02 Prohibitive Surgical or Anatomical Contraindication Exclusion TAVR is excluded when the patient has pr"
     },
     {
@@ -124,6 +141,7 @@
       "policy_id": "NCD-20.4",
       "policy_title": "Implantable Automatic Defibrillators (ICDs)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "9b6a07b15586cffaf9f4ba4850b71801e725c3ea0bca6f5ee84d04fed4c6ad51",
       "content_preview": "NCD-20.4 Implantable Automatic Defibrillators (ICDs) Cardiology / Electrophysiology CMS coverage policy for primary and "
     },
     {
@@ -131,6 +149,7 @@
       "policy_id": "NCD-20.4",
       "policy_title": "Implantable Automatic Defibrillators (ICDs)",
       "section": "Criterion: CRIT-ICD-01",
+      "content_sha256": "e8ac5b557dd906b242e6f350513df858bef2d52170836b57ee18f675d8c7f5c3",
       "content_preview": "CRIT-ICD-01 Severe LV Systolic Dysfunction (LVEF <= 35%) Documented Left Ventricular Ejection Fraction (LVEF) <= 35% on "
     },
     {
@@ -138,6 +157,7 @@
       "policy_id": "NCD-20.4",
       "policy_title": "Implantable Automatic Defibrillators (ICDs)",
       "section": "Criterion: CRIT-ICD-02",
+      "content_sha256": "20c4867baab6c675f0b5e34a832456934241b92ef6cc5ae13b2d0e59123434af",
       "content_preview": "CRIT-ICD-02 Heart Failure Functional Classification (NYHA II/III) Patient classified as New York Heart Association (NYHA"
     },
     {
@@ -145,6 +165,7 @@
       "policy_id": "NCD-20.4",
       "policy_title": "Implantable Automatic Defibrillators (ICDs)",
       "section": "Criterion: CRIT-ICD-03",
+      "content_sha256": "42ea391795e4582990dacf945a22e6545aebc6d1ead81179c93e56fbe61fe72e",
       "content_preview": "CRIT-ICD-03 Guideline-Directed Medical Therapy Duration (>=90 Days) Patient has received optimal guideline-directed medi"
     },
     {
@@ -152,6 +173,7 @@
       "policy_id": "NCD-20.4",
       "policy_title": "Implantable Automatic Defibrillators (ICDs)",
       "section": "Criterion: CRIT-ICD-04",
+      "content_sha256": "d622068c5a90006d4186460d75e9b5e95fdf3556f93d91d45eeb41429f280c95",
       "content_preview": "CRIT-ICD-04 Cardiomyopathy Etiology & Revascularization Timeline Ischemic cardiomyopathy >= 40 days post-MI or >= 90 day"
     },
     {
@@ -159,6 +181,7 @@
       "policy_id": "NCD-20.4",
       "policy_title": "Implantable Automatic Defibrillators (ICDs)",
       "section": "Criterion: CRIT-ICD-EXCL-01",
+      "content_sha256": "e8d798dc38a99131705aa9be3c9fa8fe882782a3d0ed6dcd56b06239ab82b41b",
       "content_preview": "CRIT-ICD-EXCL-01 Cardiogenic Shock or Terminal Illness Exclusion Exclusion: Patient has active cardiogenic shock or non-"
     },
     {
@@ -166,6 +189,7 @@
       "policy_id": "NCD-20.7",
       "policy_title": "Percutaneous Transluminal Angioplasty (PTA) with Carotid Artery Stenting (CAS)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "e09c1c6a802a6c07e4af19dfd72923f9bbfd85dc7d249d06adbed81bd4e7d310",
       "content_preview": "NCD-20.7 Percutaneous Transluminal Angioplasty (PTA) with Carotid Artery Stenting (CAS) Interventional Neurology & Cardi"
     },
     {
@@ -173,6 +197,7 @@
       "policy_id": "NCD-20.7",
       "policy_title": "Percutaneous Transluminal Angioplasty (PTA) with Carotid Artery Stenting (CAS)",
       "section": "Criterion: CRIT-CAS-01",
+      "content_sha256": "fde871fbd657f9b9ca9ee6d3b16e7dbd6a412b7d9ea12b2b0b6fc15091570c4d",
       "content_preview": "CRIT-CAS-01 Severe Carotid Stenosis (>= 70% Symptomatic or >= 80% Asymptomatic) Documented carotid artery stenosis >= 70"
     },
     {
@@ -180,6 +205,7 @@
       "policy_id": "NCD-20.7",
       "policy_title": "Percutaneous Transluminal Angioplasty (PTA) with Carotid Artery Stenting (CAS)",
       "section": "Criterion: CRIT-CAS-02",
+      "content_sha256": "6815c60ccdd0c2c204068ac2ba55029d6b8114aaefbb4539feab915342a9362c",
       "content_preview": "CRIT-CAS-02 Documented High Surgical Risk for Carotid Endarterectomy (CEA) Patient has documented clinical or anatomical"
     },
     {
@@ -187,6 +213,7 @@
       "policy_id": "NCD-20.7",
       "policy_title": "Percutaneous Transluminal Angioplasty (PTA) with Carotid Artery Stenting (CAS)",
       "section": "Criterion: CRIT-CAS-03",
+      "content_sha256": "3a8ddb712f8328d55a365d30b01dc5f2e92ea338536592439bde7a01ed5aec8e",
       "content_preview": "CRIT-CAS-03 Mandatory FDA-Approved Embolic Protection Device (EPD) Procedure plan includes deployment of an FDA-approved"
     },
     {
@@ -194,6 +221,7 @@
       "policy_id": "NCD-220.13",
       "policy_title": "Percutaneous Left Atrial Appendage Closure (LAAC / Watchman)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "45a823c442b0d32bbd2634047279e5a207c939decc299a2c401f579cbd92130e",
       "content_preview": "NCD-220.13 Percutaneous Left Atrial Appendage Closure (LAAC / Watchman) Electrophysiology & Interventional Cardiology CM"
     },
     {
@@ -201,6 +229,7 @@
       "policy_id": "NCD-220.13",
       "policy_title": "Percutaneous Left Atrial Appendage Closure (LAAC / Watchman)",
       "section": "Criterion: CRIT-LAAC-01",
+      "content_sha256": "f13506bbcab0acb037f15ea961a723016b657f047a4de9452a4eb600647a6906",
       "content_preview": "CRIT-LAAC-01 Non-Valvular Atrial Fibrillation with High Stroke Risk (CHA2DS2-VASc >= 3) Documented non-valvular atrial f"
     },
     {
@@ -208,6 +237,7 @@
       "policy_id": "NCD-220.13",
       "policy_title": "Percutaneous Left Atrial Appendage Closure (LAAC / Watchman)",
       "section": "Criterion: CRIT-LAAC-02",
+      "content_sha256": "165e34684aabdf7d7607ff03588247b04c40295b39dcdb105ed2a9455d1c6655",
       "content_preview": "CRIT-LAAC-02 Contraindication to Long-Term Oral Anticoagulation (HAS-BLED >= 3) Documented formal contraindication or cl"
     },
     {
@@ -215,6 +245,7 @@
       "policy_id": "NCD-220.13",
       "policy_title": "Percutaneous Left Atrial Appendage Closure (LAAC / Watchman)",
       "section": "Criterion: CRIT-LAAC-03",
+      "content_sha256": "00fea7ee85fc1a6740224af19c2be39a93f2128e3cd4615d443aa8879d934faa",
       "content_preview": "CRIT-LAAC-03 Pre-Procedural Imaging Verifying Absence of LA Thrombus TEE or CTA within 48 hours of procedure confirming "
     },
     {
@@ -222,6 +253,7 @@
       "policy_id": "NCD-240.2",
       "policy_title": "Home Use of Oxygen",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "880bbc4ff509eb7dcab98e2a76ba111f5ec12da8e0fc001e6270f622027b52c5",
       "content_preview": "NCD-240.2 Home Use of Oxygen Pulmonology CMS coverage for long-term home oxygen therapy in chronic respiratory disease. "
     },
     {
@@ -229,6 +261,7 @@
       "policy_id": "NCD-240.2",
       "policy_title": "Home Use of Oxygen",
       "section": "Criterion: CRIT-O2-01",
+      "content_sha256": "2f769626fb00dea52b99e724cf18010959a54406f9b58121dfa0cdfe4687f87d",
       "content_preview": "CRIT-O2-01 Resting Hypoxemia (PaO2 <= 55 mmHg or SpO2 <= 88%) Arterial blood gas PaO2 <= 55 mmHg or pulse oximetry oxyge"
     },
     {
@@ -236,6 +269,7 @@
       "policy_id": "NCD-240.2",
       "policy_title": "Home Use of Oxygen",
       "section": "Criterion: CRIT-O2-02",
+      "content_sha256": "11e9eee1092b6253340688da39a2abc566463e721b7ef55a8634029c4d889c7e",
       "content_preview": "CRIT-O2-02 Clinical Stability at Evaluation Documented evidence that qualifying oximetry or arterial blood gas testing w"
     },
     {
@@ -243,6 +277,7 @@
       "policy_id": "NCD-240.2",
       "policy_title": "Home Use of Oxygen",
       "section": "Criterion: CRIT-O2-EXCL-01",
+      "content_sha256": "260ec3de3adf5ee556296408b0c98c7cacf283bc5c5f0acd102a1aa336ae654b",
       "content_preview": "CRIT-O2-EXCL-01 Acute Reversible Etiology Exclusion Exclusion: Patient has an active, acute reversible etiology of hypox"
     },
     {
@@ -250,6 +285,7 @@
       "policy_id": "LCD-ACDF",
       "policy_title": "Anterior Cervical Discectomy and Fusion (ACDF)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "aff77b8a27009283a7bb561860f47fbaaba06bf8557589edf9f21fb3c6a51f4f",
       "content_preview": "LCD-ACDF Anterior Cervical Discectomy and Fusion (ACDF) Spine Surgery Medicare coverage criteria for anterior cervical d"
     },
     {
@@ -257,6 +293,7 @@
       "policy_id": "LCD-ACDF",
       "policy_title": "Anterior Cervical Discectomy and Fusion (ACDF)",
       "section": "Criterion: CRIT-ACDF-01",
+      "content_sha256": "013e5257d30abeb17667ea291a7af092a528c78b5bb9f2817ac319c357af64fa",
       "content_preview": "CRIT-ACDF-01 Correlating Cervical Disc Herniation or Osteophyte on MRI MRI or CT myelogram demonstrating cervical disc p"
     },
     {
@@ -264,6 +301,7 @@
       "policy_id": "LCD-ACDF",
       "policy_title": "Anterior Cervical Discectomy and Fusion (ACDF)",
       "section": "Criterion: CRIT-ACDF-02",
+      "content_sha256": "28c7d532ca5112561fd7b651a9231423d494332092bd67ec52c8495abf1b6814",
       "content_preview": "CRIT-ACDF-02 Conservative Therapy Trial Failure (>= 6 Weeks) Documented trial of non-surgical management for >= 6 weeks,"
     },
     {
@@ -271,6 +309,7 @@
       "policy_id": "LCD-ACDF",
       "policy_title": "Anterior Cervical Discectomy and Fusion (ACDF)",
       "section": "Criterion: CRIT-ACDF-EXCL-01",
+      "content_sha256": "3aaf881f4fac8aecf195ef5cef12cd615523dd11f2da3fd011ca8e7da47c6090",
       "content_preview": "CRIT-ACDF-EXCL-01 Neck Pain Only Without Neuropathy Exclusion Surgical fusion performed solely for uncomplicated axial n"
     },
     {
@@ -278,6 +317,7 @@
       "policy_id": "LCD-ACI",
       "policy_title": "Autologous Chondrocyte Implantation (ACI / MACI) for Knee Cartilage Defects",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "bf1d468b23ad9182e44fcb8ca08a21622739a91c7d8d8a34b7b85c5aa1be5911",
       "content_preview": "LCD-ACI Autologous Chondrocyte Implantation (ACI / MACI) for Knee Cartilage Defects Orthopedic Surgery Medicare coverage"
     },
     {
@@ -285,6 +325,7 @@
       "policy_id": "LCD-ACI",
       "policy_title": "Autologous Chondrocyte Implantation (ACI / MACI) for Knee Cartilage Defects",
       "section": "Criterion: CRIT-ACI-01",
+      "content_sha256": "99b80f8ed45c4b851ed3287fc6fd86e7e8a2ef82ac941d8cb48c0256d4ad378f",
       "content_preview": "CRIT-ACI-01 Focal Chondral Defect Surface Area (1.5 to 10.0 cm2) Documented full-thickness cartilage defect (Outerbridge"
     },
     {
@@ -292,6 +333,7 @@
       "policy_id": "LCD-ACI",
       "policy_title": "Autologous Chondrocyte Implantation (ACI / MACI) for Knee Cartilage Defects",
       "section": "Criterion: CRIT-ACI-02",
+      "content_sha256": "6f5a4cb76393469940ab3605d2a53414fc5d02a4f3827a35f344037e0bb8e8f6",
       "content_preview": "CRIT-ACI-02 Prior Debridement or Marrow Stimulation Failure Documented prior trial and failure of conservative managemen"
     },
     {
@@ -299,6 +341,7 @@
       "policy_id": "LCD-ACI",
       "policy_title": "Autologous Chondrocyte Implantation (ACI / MACI) for Knee Cartilage Defects",
       "section": "Criterion: CRIT-ACI-EXCL-01",
+      "content_sha256": "4dfaad91f76885c89aee32b2ca67603ea133fdc8c250543793315279eb15c8d9",
       "content_preview": "CRIT-ACI-EXCL-01 Generalized Severe Tricompartmental Osteoarthritis Exclusion Diffuse degenerative joint disease or seve"
     },
     {
@@ -306,6 +349,7 @@
       "policy_id": "LCD-CT-CHEST",
       "policy_title": "Computed Tomography (CT) of the Chest with Contrast",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "f2dedf04f945ab89097a0f5bd38ea9b1c372131b954904ab4172f3789b03c71d",
       "content_preview": "LCD-CT-CHEST Computed Tomography (CT) of the Chest with Contrast Diagnostic Radiology / Thoracic Medicare coverage crite"
     },
     {
@@ -313,6 +357,7 @@
       "policy_id": "LCD-CT-CHEST",
       "policy_title": "Computed Tomography (CT) of the Chest with Contrast",
       "section": "Criterion: CRIT-CTCH-01",
+      "content_sha256": "e4cfdc381825e44f5cfbe72d5ea8c2a782b29f68a7f5090fcede89dcfcaa092a",
       "content_preview": "CRIT-CTCH-01 Abnormal Chest Radiograph (Solitary Nodule > 6 mm or Mass) Preceding chest X-ray documenting indeterminate "
     },
     {
@@ -320,6 +365,7 @@
       "policy_id": "LCD-CT-CHEST",
       "policy_title": "Computed Tomography (CT) of the Chest with Contrast",
       "section": "Criterion: CRIT-CTCH-02",
+      "content_sha256": "88f21981e4e28bc37cd87d08be5c90f770e294ccabc723dea0d5b4fe8288a5f8",
       "content_preview": "CRIT-CTCH-02 Unexplained Hemoptysis or Interstitial Lung Disease Evaluation Documented gross hemoptysis in patient aged "
     },
     {
@@ -327,6 +373,7 @@
       "policy_id": "LCD-CT-CHEST",
       "policy_title": "Computed Tomography (CT) of the Chest with Contrast",
       "section": "Criterion: CRIT-CTCH-EXCL-01",
+      "content_sha256": "94656e1d112b6ac217cdfc0d830e3f63994107d1b2cd1f45c1962dde66f52cb4",
       "content_preview": "CRIT-CTCH-EXCL-01 Uncomplicated Acute Bronchitis Without Radiograph Exclusion CT chest requested for simple acute bronch"
     },
     {
@@ -334,6 +381,7 @@
       "policy_id": "LCD-ESI",
       "policy_title": "Lumbar Epidural Steroid Injections (ESI) for Radiculopathy",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "a9583a1ed033ae0fe5e169661c5eb3d45f8dc423fe4d9f2d226b9d38e77416ec",
       "content_preview": "LCD-ESI Lumbar Epidural Steroid Injections (ESI) for Radiculopathy Interventional Pain Management Medicare coverage guid"
     },
     {
@@ -341,6 +389,7 @@
       "policy_id": "LCD-ESI",
       "policy_title": "Lumbar Epidural Steroid Injections (ESI) for Radiculopathy",
       "section": "Criterion: CRIT-ESI-01",
+      "content_sha256": "446681baeafa6ded16b0fdeda25db432f4cccd63b718506e12dee2380b7b6530",
       "content_preview": "CRIT-ESI-01 Radicular Nerve Root Pain with Correlating Signs Documented dermatomal radicular pain radiating below the kn"
     },
     {
@@ -348,6 +397,7 @@
       "policy_id": "LCD-ESI",
       "policy_title": "Lumbar Epidural Steroid Injections (ESI) for Radiculopathy",
       "section": "Criterion: CRIT-ESI-02",
+      "content_sha256": "cec18eebe6c1f13325ef23cd9231855bfe3ba99d7462f47dc64922de0e4a4e64",
       "content_preview": "CRIT-ESI-02 Conservative Therapy Trial Failure (>= 4 Weeks) Trial and failure of >= 4 weeks of non-invasive conservative"
     },
     {
@@ -355,6 +405,7 @@
       "policy_id": "LCD-ESI",
       "policy_title": "Lumbar Epidural Steroid Injections (ESI) for Radiculopathy",
       "section": "Criterion: CRIT-ESI-EXCL-01",
+      "content_sha256": "ebea68de9e3afe9b8d31079525206099ae6510e23744669e9ee54cc24c7c254a",
       "content_preview": "CRIT-ESI-EXCL-01 Non-Radicular Mechanical Back Pain Exclusion Epidural steroid injection performed solely for generalize"
     },
     {
@@ -362,6 +413,7 @@
       "policy_id": "LCD-EVAR",
       "policy_title": "Endovascular Repair of Abdominal Aortic Aneurysm (EVAR)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "9cc88ca4342b3ca6c7d20ea393a3e824aca3ac57cc73547eccda65ecdbccc153",
       "content_preview": "LCD-EVAR Endovascular Repair of Abdominal Aortic Aneurysm (EVAR) Vascular Surgery Medicare coverage guidelines for endov"
     },
     {
@@ -369,6 +421,7 @@
       "policy_id": "LCD-EVAR",
       "policy_title": "Endovascular Repair of Abdominal Aortic Aneurysm (EVAR)",
       "section": "Criterion: CRIT-EVAR-01",
+      "content_sha256": "9a3db6e575b409388a5933940deeb0f0ac73cce78e23852ef3ab5b2905204383",
       "content_preview": "CRIT-EVAR-01 Abdominal Aortic Aneurysm Diameter (>= 5.5 cm in Men / >= 5.0 cm in Women) Computed tomography angiography "
     },
     {
@@ -376,6 +429,7 @@
       "policy_id": "LCD-EVAR",
       "policy_title": "Endovascular Repair of Abdominal Aortic Aneurysm (EVAR)",
       "section": "Criterion: CRIT-EVAR-02",
+      "content_sha256": "0ee3898e1716cf4d79756ed978af35a0d57adad437543a97dd0019f813b142bf",
       "content_preview": "CRIT-EVAR-02 Suitable Proximal Neck Landing Zone Anatomy CTA confirming proximal infrarenal aortic neck length >= 10 mm "
     },
     {
@@ -383,6 +437,7 @@
       "policy_id": "LCD-EVAR",
       "policy_title": "Endovascular Repair of Abdominal Aortic Aneurysm (EVAR)",
       "section": "Criterion: CRIT-EVAR-EXCL-01",
+      "content_sha256": "806a80f0605bbdeda76cc3d440a79320b983b5ffa6cac5ed9ad591fbfb386860",
       "content_preview": "CRIT-EVAR-EXCL-01 Small Stable Aneurysm (< 5.0 cm) Exclusion Elective repair of small stable asymptomatic aneurysm < 5.0"
     },
     {
@@ -390,6 +445,7 @@
       "policy_id": "LCD-FACET",
       "policy_title": "Facet Joint Interventions: Medial Branch Blocks and Radiofrequency Neurotomy",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "57f721e05172cb0e60517e701c984e6645eda66b81afb866d14c1b240312ccd9",
       "content_preview": "LCD-FACET Facet Joint Interventions: Medial Branch Blocks and Radiofrequency Neurotomy Interventional Pain Management Me"
     },
     {
@@ -397,6 +453,7 @@
       "policy_id": "LCD-FACET",
       "policy_title": "Facet Joint Interventions: Medial Branch Blocks and Radiofrequency Neurotomy",
       "section": "Criterion: CRIT-FACET-01",
+      "content_sha256": "eccdb8deccf98bde75e8e36707f1db073aaa4b6b1eda79c0324d7bbcc94bb03f",
       "content_preview": "CRIT-FACET-01 Diagnostic Medial Branch Block Relief (>= 80%) Documented >= 80% relief of target facet pain following dua"
     },
     {
@@ -404,6 +461,7 @@
       "policy_id": "LCD-FACET",
       "policy_title": "Facet Joint Interventions: Medial Branch Blocks and Radiofrequency Neurotomy",
       "section": "Criterion: CRIT-FACET-02",
+      "content_sha256": "8cd4f05f93d83245f521d820b8c4508dbb0bd0595f2d7d073ef4b80ac6f2e8d4",
       "content_preview": "CRIT-FACET-02 Chronic Axial Pain Duration (>= 3 Months) Chronic non-radicular axial back or neck pain causing functional"
     },
     {
@@ -411,6 +469,7 @@
       "policy_id": "LCD-FACET",
       "policy_title": "Facet Joint Interventions: Medial Branch Blocks and Radiofrequency Neurotomy",
       "section": "Criterion: CRIT-FACET-EXCL-01",
+      "content_sha256": "d8e1914e358acb6cbe972d1523a115ad8732fd4d33d7e5870905e8a6525f695d",
       "content_preview": "CRIT-FACET-EXCL-01 Radiculopathy or Acute Fracture Exclusion Primary pain due to radicular disc herniation, severe canal"
     },
     {
@@ -418,6 +477,7 @@
       "policy_id": "LCD-HALLUX",
       "policy_title": "Hallux Valgus Correction (Bunionectomy)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "cb5a2c160d2457be8cc89dce79887265aad343398744fb2f10fad29a995113eb",
       "content_preview": "LCD-HALLUX Hallux Valgus Correction (Bunionectomy) Orthopedic Foot & Ankle / Podiatry Medicare coverage criteria for sur"
     },
     {
@@ -425,6 +485,7 @@
       "policy_id": "LCD-HALLUX",
       "policy_title": "Hallux Valgus Correction (Bunionectomy)",
       "section": "Criterion: CRIT-HAL-01",
+      "content_sha256": "f8bc1e14b078f48240f4e9c38931b62a623de523ee2f10fd0466e0635e53bd45",
       "content_preview": "CRIT-HAL-01 Hallux Valgus Angle (> 15 Degrees on Weight-Bearing Radiographs) Weight-bearing radiograph confirming hallux"
     },
     {
@@ -432,6 +493,7 @@
       "policy_id": "LCD-HALLUX",
       "policy_title": "Hallux Valgus Correction (Bunionectomy)",
       "section": "Criterion: CRIT-HAL-02",
+      "content_sha256": "3180dd60a48350d7cb6e51a8e155ae1a4b31befcd455bdfa4cdc51e3b11edf74",
       "content_preview": "CRIT-HAL-02 Conservative Footwear and Orthotic Trial Failure (>= 3 Months) Documented trial and failure of >= 3 months o"
     },
     {
@@ -439,6 +501,7 @@
       "policy_id": "LCD-HALLUX",
       "policy_title": "Hallux Valgus Correction (Bunionectomy)",
       "section": "Criterion: CRIT-HAL-EXCL-01",
+      "content_sha256": "34ecc2e503d1f8ab0316dca730f9c7d95137616dbb57b27381d36917e4dfb82b",
       "content_preview": "CRIT-HAL-EXCL-01 Asymptomatic Cosmetic Bunionectomy Exclusion Bunionectomy performed purely for cosmetic contouring in t"
     },
     {
@@ -446,6 +509,7 @@
       "policy_id": "LCD-HIP-ARTHRO",
       "policy_title": "Total Hip Arthroplasty (THA) for End-Stage Osteoarthritis",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "fe98d87963f927a940fb5c041fc388af4e0bea4fd70c4aade4214fef3ec46173",
       "content_preview": "LCD-HIP-ARTHRO Total Hip Arthroplasty (THA) for End-Stage Osteoarthritis Orthopedic Surgery Medicare coverage guidelines"
     },
     {
@@ -453,6 +517,7 @@
       "policy_id": "LCD-HIP-ARTHRO",
       "policy_title": "Total Hip Arthroplasty (THA) for End-Stage Osteoarthritis",
       "section": "Criterion: CRIT-HIP-01",
+      "content_sha256": "be7d35966c5426781cd8505ac38d89976a89049b4fb3d9487499946f15fa52f0",
       "content_preview": "CRIT-HIP-01 Advanced Radiographic Hip Osteoarthritis Weight-bearing radiographs demonstrating moderate to severe joint s"
     },
     {
@@ -460,6 +525,7 @@
       "policy_id": "LCD-HIP-ARTHRO",
       "policy_title": "Total Hip Arthroplasty (THA) for End-Stage Osteoarthritis",
       "section": "Criterion: CRIT-HIP-02",
+      "content_sha256": "7fb0766c0822aec61bb72832b0cb18d881400405df75f5bf11553830dceebf7f",
       "content_preview": "CRIT-HIP-02 Conservative Non-Surgical Management Trial (>= 3 Months) Documented trial and failure of >= 3 months (90 day"
     },
     {
@@ -467,6 +533,7 @@
       "policy_id": "LCD-HIP-ARTHRO",
       "policy_title": "Total Hip Arthroplasty (THA) for End-Stage Osteoarthritis",
       "section": "Criterion: CRIT-HIP-EXCL-01",
+      "content_sha256": "d0395abc5a94a6cdd84131054467af8ab279ef805afbfe496dcd368b6fbbdf0c",
       "content_preview": "CRIT-HIP-EXCL-01 Active Joint Infection Exclusion Active localized hip joint sepsis, osteomyelitis, or uncontrolled syst"
     },
     {
@@ -474,6 +541,7 @@
       "policy_id": "LCD-HIP-SCOOP",
       "policy_title": "Hip Arthroscopy for Femoroacetabular Impingement (FAI) and Labral Tears",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "567652ce08a50dfa25199f820f8a5d9666f760f4894a8aec45c7e79ce5ea82f7",
       "content_preview": "LCD-HIP-SCOOP Hip Arthroscopy for Femoroacetabular Impingement (FAI) and Labral Tears Orthopedic Surgery Medicare covera"
     },
     {
@@ -481,6 +549,7 @@
       "policy_id": "LCD-HIP-SCOOP",
       "policy_title": "Hip Arthroscopy for Femoroacetabular Impingement (FAI) and Labral Tears",
       "section": "Criterion: CRIT-FAI-01",
+      "content_sha256": "a325036a50505953da5f768f0db2ae3d49adf5d9ccc6dcc24e8584b66a9768cf",
       "content_preview": "CRIT-FAI-01 Cam/Pincer Impingement on Radiographs (Alpha Angle > 55 deg) Radiographs or MRI confirming cam morphology wi"
     },
     {
@@ -488,6 +557,7 @@
       "policy_id": "LCD-HIP-SCOOP",
       "policy_title": "Hip Arthroscopy for Femoroacetabular Impingement (FAI) and Labral Tears",
       "section": "Criterion: CRIT-FAI-02",
+      "content_sha256": "662867687662b75c2a43ad69caf420f2577d43c4fdf346bfa22be659ed6f051e",
       "content_preview": "CRIT-FAI-02 Conservative Physical Therapy Trial Failure (>= 3 Months) Documented trial and failure of >= 3 months of con"
     },
     {
@@ -495,6 +565,7 @@
       "policy_id": "LCD-HIP-SCOOP",
       "policy_title": "Hip Arthroscopy for Femoroacetabular Impingement (FAI) and Labral Tears",
       "section": "Criterion: CRIT-FAI-EXCL-01",
+      "content_sha256": "2646972fa2be304f9818f30333bc5f5ec666a5e02921c84a6d9a44237b229891",
       "content_preview": "CRIT-FAI-EXCL-01 Advanced Hip Osteoarthritis (Tonnis Grade >= 2) Pre-existing advanced joint space narrowing < 2 mm, sub"
     },
     {
@@ -502,6 +573,7 @@
       "policy_id": "LCD-IMRT",
       "policy_title": "Intensity-Modulated Radiation Therapy (IMRT)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "8f05fa522560b2cd4fe93a9244c8239b728470589805e583a867d7561bf51448",
       "content_preview": "LCD-IMRT Intensity-Modulated Radiation Therapy (IMRT) Radiation Oncology Medicare coverage criteria for intensity-modula"
     },
     {
@@ -509,6 +581,7 @@
       "policy_id": "LCD-IMRT",
       "policy_title": "Intensity-Modulated Radiation Therapy (IMRT)",
       "section": "Criterion: CRIT-IMRT-01",
+      "content_sha256": "01d140a082e119e305be600abd7720c9f6da4d1748628b8ba86d7ab8e76e27d2",
       "content_preview": "CRIT-IMRT-01 Head and Neck, Prostate, or CNS Malignancy Near Critical Organs Biopsy-proven head and neck squamous cell c"
     },
     {
@@ -516,6 +589,7 @@
       "policy_id": "LCD-IMRT",
       "policy_title": "Intensity-Modulated Radiation Therapy (IMRT)",
       "section": "Criterion: CRIT-IMRT-02",
+      "content_sha256": "6bfad9e1878b17c8e17dd512c0b50929659a078ebdc546afc3f54a5b8539a834",
       "content_preview": "CRIT-IMRT-02 Dosimetric Proof of 3D Conformal Inadequacy Documented comparison confirming 3D conformal radiation would e"
     },
     {
@@ -523,6 +597,7 @@
       "policy_id": "LCD-IMRT",
       "policy_title": "Intensity-Modulated Radiation Therapy (IMRT)",
       "section": "Criterion: CRIT-IMRT-EXCL-01",
+      "content_sha256": "6831773452affcf0c1515232ad53965103ff3d8e0044acbf2e6176439665b59c",
       "content_preview": "CRIT-IMRT-EXCL-01 Simple Palliative Bone Metastases Exclusion IMRT requested for uncomplicated palliative irradiation of"
     },
     {
@@ -530,6 +605,7 @@
       "policy_id": "LCD-KNEE-ARTHRO",
       "policy_title": "Knee Arthroscopy and Meniscectomy",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "9c71d4f5360cc6799ddc5c37c5db593cb2f9322ab5755cbe042bd4cb374253cc",
       "content_preview": "LCD-KNEE-ARTHRO Knee Arthroscopy and Meniscectomy Orthopedic Surgery Medicare coverage criteria for diagnostic and thera"
     },
     {
@@ -537,6 +613,7 @@
       "policy_id": "LCD-KNEE-ARTHRO",
       "policy_title": "Knee Arthroscopy and Meniscectomy",
       "section": "Criterion: CRIT-KART-01",
+      "content_sha256": "25e0164a598fce900302b32c83654406a18e78874fde9c17edb1af34949b4c7f",
       "content_preview": "CRIT-KART-01 Documented Mechanical Symptoms (Locking or Catching) Physical examination and clinical documentation confir"
     },
     {
@@ -544,6 +621,7 @@
       "policy_id": "LCD-KNEE-ARTHRO",
       "policy_title": "Knee Arthroscopy and Meniscectomy",
       "section": "Criterion: CRIT-KART-02",
+      "content_sha256": "c5f22c17d6215cedd6f1437ff78fdff70ba3a3ec502c323c0eecb0fae2a14905",
       "content_preview": "CRIT-KART-02 Unstable Meniscal Tear Confirmed on MRI Diagnostic MRI confirming displaced, bucket-handle, flap, or comple"
     },
     {
@@ -551,6 +629,7 @@
       "policy_id": "LCD-KNEE-ARTHRO",
       "policy_title": "Knee Arthroscopy and Meniscectomy",
       "section": "Criterion: CRIT-KART-EXCL-01",
+      "content_sha256": "c7ad083a94eac512aca2ec29cc29480776deaa10959e77feed42f8968237f4e1",
       "content_preview": "CRIT-KART-EXCL-01 Advanced End-Stage Osteoarthritis Exclusion (Debridement Only) Arthroscopic debridement or lavage perf"
     },
     {
@@ -558,6 +637,7 @@
       "policy_id": "LCD-KNEE-ORTHOSIS",
       "policy_title": "Custom-Fabricated Functional Knee Orthoses",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "a6a5d1bffc09024f57816cb0193a60c04097700f9b3666c8bef1cf53846a44d9",
       "content_preview": "LCD-KNEE-ORTHOSIS Custom-Fabricated Functional Knee Orthoses Durable Medical Equipment (DMEPOS) DME MAC coverage criteri"
     },
     {
@@ -565,6 +645,7 @@
       "policy_id": "LCD-KNEE-ORTHOSIS",
       "policy_title": "Custom-Fabricated Functional Knee Orthoses",
       "section": "Criterion: CRIT-KORTH-01",
+      "content_sha256": "696d66372c7600b318d423b16c72bbf5211d33a017ade4c2b0678ed11c8d4a8a",
       "content_preview": "CRIT-KORTH-01 Documented Objective Knee Laxity or Ligamentous Deficiency Physical examination documenting Grade II or II"
     },
     {
@@ -572,6 +653,7 @@
       "policy_id": "LCD-KNEE-ORTHOSIS",
       "policy_title": "Custom-Fabricated Functional Knee Orthoses",
       "section": "Criterion: CRIT-KORTH-02",
+      "content_sha256": "02412ec60ca5c2b132201cc76887e8f6293e9f26e73abc5cf685daf794a56967",
       "content_preview": "CRIT-KORTH-02 Medical Justification for Custom vs Prefabricated Device Documented anatomical justification why an off-th"
     },
     {
@@ -579,6 +661,7 @@
       "policy_id": "LCD-KNEE-ORTHOSIS",
       "policy_title": "Custom-Fabricated Functional Knee Orthoses",
       "section": "Criterion: CRIT-KORTH-EXCL-01",
+      "content_sha256": "079598cd522019a0e2f7148fd596ec8a3bfd50eb1eb8e2a68e1ac24eda2d4db0",
       "content_preview": "CRIT-KORTH-EXCL-01 Temporary Post-Operative Immobilizer Exclusion Custom functional brace requested solely for short-ter"
     },
     {
@@ -586,6 +669,7 @@
       "policy_id": "LCD-KYPHO",
       "policy_title": "Percutaneous Vertebral Augmentation (Kyphoplasty and Vertebroplasty)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "2d9a561505fbc2783e8884992b6c9a69ab89ba7d310acd03a719e55c1b903252",
       "content_preview": "LCD-KYPHO Percutaneous Vertebral Augmentation (Kyphoplasty and Vertebroplasty) Interventional Radiology / Spine Surgery "
     },
     {
@@ -593,6 +677,7 @@
       "policy_id": "LCD-KYPHO",
       "policy_title": "Percutaneous Vertebral Augmentation (Kyphoplasty and Vertebroplasty)",
       "section": "Criterion: CRIT-KYPHO-01",
+      "content_sha256": "7b7d598bcc83403601f613d31bcf3cbf38b6bb2aff8dfdec183e38510c4460a7",
       "content_preview": "CRIT-KYPHO-01 Severe Pain Score (NRS/VAS >= 6/10) Severe debilitating focal vertebral pain with pain score >= 6 on 0-10 "
     },
     {
@@ -600,6 +685,7 @@
       "policy_id": "LCD-KYPHO",
       "policy_title": "Percutaneous Vertebral Augmentation (Kyphoplasty and Vertebroplasty)",
       "section": "Criterion: CRIT-KYPHO-02",
+      "content_sha256": "f16975d07d7425ef15ef8a2f96d24a16d869dc159fa1b0b8c8cd54379adb7d6f",
       "content_preview": "CRIT-KYPHO-02 Acute Edema on MRI Confirming Recent Compression Fracture STIR or T2 MRI demonstrating hyperintense bone m"
     },
     {
@@ -607,6 +693,7 @@
       "policy_id": "LCD-KYPHO",
       "policy_title": "Percutaneous Vertebral Augmentation (Kyphoplasty and Vertebroplasty)",
       "section": "Criterion: CRIT-KYPHO-EXCL-01",
+      "content_sha256": "80c8d3076cb02bd03aa7b4bc5493435bdb5b118762b202e8a61f32143f1ec6fd",
       "content_preview": "CRIT-KYPHO-EXCL-01 Active Spinal Infection or Chronic Healed Fracture Exclusion Active osteomyelitis, discitis, epidural"
     },
     {
@@ -614,6 +701,7 @@
       "policy_id": "LCD-LUMBAR-DECOMP",
       "policy_title": "Lumbar Laminectomy and Decompression for Spinal Stenosis",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "8823221c694936db0bd65b6ba1189b8d5f673970240ff3cb9a47ce5baffe12e1",
       "content_preview": "LCD-LUMBAR-DECOMP Lumbar Laminectomy and Decompression for Spinal Stenosis Spine Surgery Medicare coverage guidelines fo"
     },
     {
@@ -621,6 +709,7 @@
       "policy_id": "LCD-LUMBAR-DECOMP",
       "policy_title": "Lumbar Laminectomy and Decompression for Spinal Stenosis",
       "section": "Criterion: CRIT-LDEC-01",
+      "content_sha256": "1e06ec58a44758f859676b39bd670a4e36502a5a6d745ac2b209639cea959a6d",
       "content_preview": "CRIT-LDEC-01 Severe Central or Foraminal Stenosis on MRI/CT Diagnostic MRI or CT confirming moderate to severe lumbar ce"
     },
     {
@@ -628,6 +717,7 @@
       "policy_id": "LCD-LUMBAR-DECOMP",
       "policy_title": "Lumbar Laminectomy and Decompression for Spinal Stenosis",
       "section": "Criterion: CRIT-LDEC-02",
+      "content_sha256": "58fc065bb53a67cf414fe2b948eccce0e212637958333c8badb6ad58d93121c0",
       "content_preview": "CRIT-LDEC-02 Conservative Therapy Trial Failure (>= 6 Weeks) Trial and failure of >= 6 weeks of non-surgical conservativ"
     },
     {
@@ -635,6 +725,7 @@
       "policy_id": "LCD-LUMBAR-DECOMP",
       "policy_title": "Lumbar Laminectomy and Decompression for Spinal Stenosis",
       "section": "Criterion: CRIT-LDEC-EXCL-01",
+      "content_sha256": "a7fb26039841744ab75e06e21a0786a867a4397acdc857ecaebe07d110015aaf",
       "content_preview": "CRIT-LDEC-EXCL-01 Absence of Neurologic Symptoms Exclusion Asymptomatic stenosis or incidental radiologic stenosis in th"
     },
     {
@@ -642,6 +733,7 @@
       "policy_id": "LCD-LUMBAR-FUSION",
       "policy_title": "Lumbar Spinal Fusion for Degenerative Spondylolisthesis and Instability",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "767139301e03981f3ee2e73e7cf3bc919687e83703146de64ad6096bca2098a7",
       "content_preview": "LCD-LUMBAR-FUSION Lumbar Spinal Fusion for Degenerative Spondylolisthesis and Instability Spine Surgery Medicare coverag"
     },
     {
@@ -649,6 +741,7 @@
       "policy_id": "LCD-LUMBAR-FUSION",
       "policy_title": "Lumbar Spinal Fusion for Degenerative Spondylolisthesis and Instability",
       "section": "Criterion: CRIT-LUMB-01",
+      "content_sha256": "7c7835ab463a7192ce783447a13de4712a643c3a74875ef9e4714071e77a94b4",
       "content_preview": "CRIT-LUMB-01 Documented Spondylolisthesis or Instability (Grade >= 1 or > 3mm) Radiographic evidence of Grade 1 or highe"
     },
     {
@@ -656,6 +749,7 @@
       "policy_id": "LCD-LUMBAR-FUSION",
       "policy_title": "Lumbar Spinal Fusion for Degenerative Spondylolisthesis and Instability",
       "section": "Criterion: CRIT-LUMB-02",
+      "content_sha256": "22cb384ae9353c1fad0de8c7d4ae9a7c247ddbe50ce8f223881aa7843fea0f5c",
       "content_preview": "CRIT-LUMB-02 Conservative Non-Operative Care Trial (>= 90 Days) Patient completed at least 3 months (90 days) of active "
     },
     {
@@ -663,6 +757,7 @@
       "policy_id": "LCD-LUMBAR-FUSION",
       "policy_title": "Lumbar Spinal Fusion for Degenerative Spondylolisthesis and Instability",
       "section": "Criterion: CRIT-LUMB-EXCL-01",
+      "content_sha256": "ae761c11be9264f54f8b7c86e3cb768ae54da0c8206484007a56879d589a15a4",
       "content_preview": "CRIT-LUMB-EXCL-01 Isolated Low Back Pain Without Instability Exclusion Fusion requested solely for uncomplicated axial l"
     },
     {
@@ -670,6 +765,7 @@
       "policy_id": "LCD-MRI-BRAIN",
       "policy_title": "Magnetic Resonance Imaging (MRI) of the Brain with and without Contrast",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "553495aae64bc3b1ec32858f91d49c2de4fafda3d55b2e65f6be261f399f4543",
       "content_preview": "LCD-MRI-BRAIN Magnetic Resonance Imaging (MRI) of the Brain with and without Contrast Diagnostic Radiology / Neuroradiol"
     },
     {
@@ -677,6 +773,7 @@
       "policy_id": "LCD-MRI-BRAIN",
       "policy_title": "Magnetic Resonance Imaging (MRI) of the Brain with and without Contrast",
       "section": "Criterion: CRIT-MRIB-01",
+      "content_sha256": "779db2698783ab6d072d323b14cf3046190c1d2540db3a2a2bf86ed2c300949e",
       "content_preview": "CRIT-MRIB-01 Focal Neurological Deficit or New Onset Seizure Clinical examination documenting objective focal neurologic"
     },
     {
@@ -684,6 +781,7 @@
       "policy_id": "LCD-MRI-BRAIN",
       "policy_title": "Magnetic Resonance Imaging (MRI) of the Brain with and without Contrast",
       "section": "Criterion: CRIT-MRIB-02",
+      "content_sha256": "a199fe96304b78505fcae2dae406f43c5df5f9ac760689ee3a7f9dba54b805d5",
       "content_preview": "CRIT-MRIB-02 Progressive Headache with Red Flags or Abnormal Exam Headache with progressive severity, nocturnal awakenin"
     },
     {
@@ -691,6 +789,7 @@
       "policy_id": "LCD-MRI-BRAIN",
       "policy_title": "Magnetic Resonance Imaging (MRI) of the Brain with and without Contrast",
       "section": "Criterion: CRIT-MRIB-EXCL-01",
+      "content_sha256": "319da96dabfbf776622c35c59f4ca7c7b5f90b8f586484a1ac79031e9334271b",
       "content_preview": "CRIT-MRIB-EXCL-01 Typical Chronic Stable Headache Without Red Flags Exclusion Brain MRI requested for long-standing typi"
     },
     {
@@ -698,6 +797,7 @@
       "policy_id": "LCD-MRI-LUMBAR",
       "policy_title": "Magnetic Resonance Imaging (MRI) of the Lumbar Spine",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "5ea3556a1229e69be9ece9c11bd640f64d6425e238245f3b52826293fcda4e27",
       "content_preview": "LCD-MRI-LUMBAR Magnetic Resonance Imaging (MRI) of the Lumbar Spine Diagnostic Radiology Medicare coverage criteria for "
     },
     {
@@ -705,6 +805,7 @@
       "policy_id": "LCD-MRI-LUMBAR",
       "policy_title": "Magnetic Resonance Imaging (MRI) of the Lumbar Spine",
       "section": "Criterion: CRIT-MRIL-01",
+      "content_sha256": "a9d0917068dab4f6263600f5b273ed1f6c87666975598bda51ac134b88ce4f08",
       "content_preview": "CRIT-MRIL-01 Radicular Deficit After 6 Weeks Conservative Care or Red Flag Documented dermatomal radicular symptoms refr"
     },
     {
@@ -712,6 +813,7 @@
       "policy_id": "LCD-MRI-LUMBAR",
       "policy_title": "Magnetic Resonance Imaging (MRI) of the Lumbar Spine",
       "section": "Criterion: CRIT-MRIL-02",
+      "content_sha256": "f60d3466d65088c14365f2c4f9c5c8d0eff10234ede6b02be2390adb7f32db78",
       "content_preview": "CRIT-MRIL-02 Preceding Plain Lumbar Radiograph Evaluation Recent plain radiographs of the lumbar spine performed prior t"
     },
     {
@@ -719,6 +821,7 @@
       "policy_id": "LCD-MRI-LUMBAR",
       "policy_title": "Magnetic Resonance Imaging (MRI) of the Lumbar Spine",
       "section": "Criterion: CRIT-MRIL-EXCL-01",
+      "content_sha256": "364afcf87c8efacaba78acba87244d460a17fe04d6bb8f2ba9bba337c94dd066",
       "content_preview": "CRIT-MRIL-EXCL-01 Acute Uncomplicated Low Back Pain (< 6 Weeks) Exclusion MRI requested for uncomplicated acute axial ba"
     },
     {
@@ -726,6 +829,7 @@
       "policy_id": "LCD-PAD-ATHERO",
       "policy_title": "Peripheral Atherectomy and Angioplasty for Lower Extremity Arterial Disease",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "5729e90ca49544098af98ab10a3d93a0abdd1d80b264d207620445b16442b67d",
       "content_preview": "LCD-PAD-ATHERO Peripheral Atherectomy and Angioplasty for Lower Extremity Arterial Disease Vascular Surgery / Interventi"
     },
     {
@@ -733,6 +837,7 @@
       "policy_id": "LCD-PAD-ATHERO",
       "policy_title": "Peripheral Atherectomy and Angioplasty for Lower Extremity Arterial Disease",
       "section": "Criterion: CRIT-PAD-01",
+      "content_sha256": "eba75b3eb6b94e6b3d5f5aaa984d6448e120df61f34fea5c50d749e5922906b1",
       "content_preview": "CRIT-PAD-01 Severe Claudication (Rutherford 3) or Critical Limb Ischemia (Rutherford 4-6) Clinical documentation of seve"
     },
     {
@@ -740,6 +845,7 @@
       "policy_id": "LCD-PAD-ATHERO",
       "policy_title": "Peripheral Atherectomy and Angioplasty for Lower Extremity Arterial Disease",
       "section": "Criterion: CRIT-PAD-02",
+      "content_sha256": "8095740af37f1db67b1aa8c7c6daac9bda44d6c64e5ce986fdb79417722e7ced",
       "content_preview": "CRIT-PAD-02 Arterial Hemodynamic Stenosis (>= 70% on Angiography or ABI <= 0.70) Non-invasive vascular testing showing A"
     },
     {
@@ -747,6 +853,7 @@
       "policy_id": "LCD-PAD-ATHERO",
       "policy_title": "Peripheral Atherectomy and Angioplasty for Lower Extremity Arterial Disease",
       "section": "Criterion: CRIT-PAD-EXCL-01",
+      "content_sha256": "b2e8a85db02348f1be3646126c1bbbd1a7dbb7d457d0c3db64ceb10957f9fe66",
       "content_preview": "CRIT-PAD-EXCL-01 Mild Claudication or Asymptomatic PAD Exclusion Invasive revascularization performed for mild claudicat"
     },
     {
@@ -754,6 +861,7 @@
       "policy_id": "LCD-PCI",
       "policy_title": "Percutaneous Coronary Intervention (PCI) with Drug-Eluting Stents",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "654d0a3337b6e2296cc4ebef0b04b30614aa21b6f8e73a239ee7fa9a459e17f2",
       "content_preview": "LCD-PCI Percutaneous Coronary Intervention (PCI) with Drug-Eluting Stents Interventional Cardiology Medicare coverage gu"
     },
     {
@@ -761,6 +869,7 @@
       "policy_id": "LCD-PCI",
       "policy_title": "Percutaneous Coronary Intervention (PCI) with Drug-Eluting Stents",
       "section": "Criterion: CRIT-PCI-01",
+      "content_sha256": "345a00df2b6dab4d55f251e46bf923a82a740a3491ccb505c9243a89e0f9a05b",
       "content_preview": "CRIT-PCI-01 Epicardial Coronary Stenosis (>= 70% or FFR <= 0.80) Coronary angiography documenting >= 70% luminal diamete"
     },
     {
@@ -768,6 +877,7 @@
       "policy_id": "LCD-PCI",
       "policy_title": "Percutaneous Coronary Intervention (PCI) with Drug-Eluting Stents",
       "section": "Criterion: CRIT-PCI-02",
+      "content_sha256": "07f36dddc4b96d2c27b6b028717637a32ce2bd310f64958c57a73f8ac6f58683",
       "content_preview": "CRIT-PCI-02 Refractory Angina Despite Optimal Medical Therapy (GDMT) Persistent CCS Class II, III, or IV angina despite "
     },
     {
@@ -775,6 +885,7 @@
       "policy_id": "LCD-PCI",
       "policy_title": "Percutaneous Coronary Intervention (PCI) with Drug-Eluting Stents",
       "section": "Criterion: CRIT-PCI-EXCL-01",
+      "content_sha256": "fd4c1c0c0ed23a43e3c734faeb0257404b277dbc4d72ca724970e41574657b9e",
       "content_preview": "CRIT-PCI-EXCL-01 Hemodynamically Insignificant Stenosis (< 50%) Exclusion Elective PCI performed on a non-culprit lesion"
     },
     {
@@ -782,6 +893,7 @@
       "policy_id": "LCD-POWER-WC",
       "policy_title": "Complex Rehabilitative Power Wheelchairs (Group 3)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "593adf2f545a125087da7827a0089b43a57b6b1377aa96f5d5be3e9d135d0880",
       "content_preview": "LCD-POWER-WC Complex Rehabilitative Power Wheelchairs (Group 3) Durable Medical Equipment (DMEPOS) DME MAC coverage crit"
     },
     {
@@ -789,6 +901,7 @@
       "policy_id": "LCD-POWER-WC",
       "policy_title": "Complex Rehabilitative Power Wheelchairs (Group 3)",
       "section": "Criterion: CRIT-PWC-01",
+      "content_sha256": "51935b5bed7e2047d5bb5296923d5ebca33e4dd6da72d2bfbc5a63237cbac31c",
       "content_preview": "CRIT-PWC-01 Severe Neurologic or Myopathic Mobility Limitation (MRADLs) Documented severe mobility deficit precluding pa"
     },
     {
@@ -796,6 +909,7 @@
       "policy_id": "LCD-POWER-WC",
       "policy_title": "Complex Rehabilitative Power Wheelchairs (Group 3)",
       "section": "Criterion: CRIT-PWC-02",
+      "content_sha256": "bb57bf8e1b09bf60231db371c0f86641cb434c1aeeb95d778267308d2d18199b",
       "content_preview": "CRIT-PWC-02 Specialty Evaluation by Licensed PT/OT and Certified ATP Documented in-person specialty evaluation by a lice"
     },
     {
@@ -803,6 +917,7 @@
       "policy_id": "LCD-POWER-WC",
       "policy_title": "Complex Rehabilitative Power Wheelchairs (Group 3)",
       "section": "Criterion: CRIT-PWC-EXCL-01",
+      "content_sha256": "77e246c1bad5600bb1694bffaf622a5c246ca4c353c98404f304f60d6d9b10f7",
       "content_preview": "CRIT-PWC-EXCL-01 Outdoor-Only Need Without Home Mobility Deficit Exclusion Power wheelchair requested exclusively for le"
     },
     {
@@ -810,6 +925,7 @@
       "policy_id": "LCD-PROTON",
       "policy_title": "Proton Beam Radiotherapy",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "0321ce7f475d5e83e7be497e29973fa7d3edad02df5c72a5dafd079b059bff4c",
       "content_preview": "LCD-PROTON Proton Beam Radiotherapy Radiation Oncology Medicare coverage criteria for proton beam radiotherapy. Covered "
     },
     {
@@ -817,6 +933,7 @@
       "policy_id": "LCD-PROTON",
       "policy_title": "Proton Beam Radiotherapy",
       "section": "Criterion: CRIT-PBT-01",
+      "content_sha256": "793a3692d1c2348dd1b9e4b95637170a55cd2298bb9b2563296454fa09cd6209",
       "content_preview": "CRIT-PBT-01 Skull Base, Spine Chordoma, or Critical Structure Proximity Histologically confirmed skull base/cervical cho"
     },
     {
@@ -824,6 +941,7 @@
       "policy_id": "LCD-PROTON",
       "policy_title": "Proton Beam Radiotherapy",
       "section": "Criterion: CRIT-PBT-02",
+      "content_sha256": "1036e4be5437e54d29af2a76b58b6198b90e4d0d41cd96c67fca36b403744577",
       "content_preview": "CRIT-PBT-02 Comparative Dosimetric Treatment Plan Demonstrating Sparing Comparative dosimetric planning demonstrating th"
     },
     {
@@ -831,6 +949,7 @@
       "policy_id": "LCD-PROTON",
       "policy_title": "Proton Beam Radiotherapy",
       "section": "Criterion: CRIT-PBT-EXCL-01",
+      "content_sha256": "3663c13764256273aa09bb4bb0035e215769770ed0527e8143d722fab2152e2c",
       "content_preview": "CRIT-PBT-EXCL-01 Widespread Distant Metastases Exclusion Patients with widespread systemic metastatic disease or termina"
     },
     {
@@ -838,6 +957,7 @@
       "policy_id": "LCD-RAD-NIV",
       "policy_title": "Non-Invasive Positive Pressure Ventilation (Respiratory Assist Devices / BiPAP with Backup)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "56f54ac5286010a7a45195a6b5cf76057f69edd548d9a295dc000be132566c13",
       "content_preview": "LCD-RAD-NIV Non-Invasive Positive Pressure Ventilation (Respiratory Assist Devices / BiPAP with Backup) Durable Medical "
     },
     {
@@ -845,6 +965,7 @@
       "policy_id": "LCD-RAD-NIV",
       "policy_title": "Non-Invasive Positive Pressure Ventilation (Respiratory Assist Devices / BiPAP with Backup)",
       "section": "Criterion: CRIT-NIV-01",
+      "content_sha256": "48bb2f8b61530ce46bfc2ca8cc266d1b968d3514eb61af49386129ca6a3506f0",
       "content_preview": "CRIT-NIV-01 Daytime Hypercapnia (Arterial PaCO2 >= 52 mm Hg) Arterial blood gas (ABG) drawn while awake and breathing pr"
     },
     {
@@ -852,6 +973,7 @@
       "policy_id": "LCD-RAD-NIV",
       "policy_title": "Non-Invasive Positive Pressure Ventilation (Respiratory Assist Devices / BiPAP with Backup)",
       "section": "Criterion: CRIT-NIV-02",
+      "content_sha256": "961e3536c7dd48715a8d34d962fcb0ea4fcdd3d8fee0c5f8964b4984a32173d9",
       "content_preview": "CRIT-NIV-02 Prior CPAP Trial Failure or Severe Hypoventilation Syndrome Documented failure of standard CPAP to resolve h"
     },
     {
@@ -859,6 +981,7 @@
       "policy_id": "LCD-RAD-NIV",
       "policy_title": "Non-Invasive Positive Pressure Ventilation (Respiratory Assist Devices / BiPAP with Backup)",
       "section": "Criterion: CRIT-NIV-EXCL-01",
+      "content_sha256": "68a092a4ba8e1ee80b72cf304b77468aa45e303b3c6e500fdff3ba7bd1bd0a07",
       "content_preview": "CRIT-NIV-EXCL-01 Simple Obstructive Sleep Apnea Without Hypoventilation Exclusion Device requested for uncomplicated obs"
     },
     {
@@ -866,6 +989,7 @@
       "policy_id": "LCD-ROTATOR-CUFF",
       "policy_title": "Rotator Cuff Repair (Open or Arthroscopic)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "3e69a62d0eb1342f2dbf0bedb4bba8c206b729d28fef3858af9255259bec3dbd",
       "content_preview": "LCD-ROTATOR-CUFF Rotator Cuff Repair (Open or Arthroscopic) Orthopedic Surgery Medicare coverage guidelines for rotator "
     },
     {
@@ -873,6 +997,7 @@
       "policy_id": "LCD-ROTATOR-CUFF",
       "policy_title": "Rotator Cuff Repair (Open or Arthroscopic)",
       "section": "Criterion: CRIT-RC-01",
+      "content_sha256": "ba88c3ae01b6c819e5cd3800535c73288b34ba951e54ee8e787a202ebad2645c",
       "content_preview": "CRIT-RC-01 Full-Thickness or High-Grade Rotator Cuff Tear on MRI Diagnostic MRI or ultrasound confirming full-thickness "
     },
     {
@@ -880,6 +1005,7 @@
       "policy_id": "LCD-ROTATOR-CUFF",
       "policy_title": "Rotator Cuff Repair (Open or Arthroscopic)",
       "section": "Criterion: CRIT-RC-02",
+      "content_sha256": "2b355d9969a262d55618d84d6ddd7160521ef12cee007763c0e5ff93294ffc89",
       "content_preview": "CRIT-RC-02 Conservative Therapy Trial Failure (>= 3 Months) Trial and failure of >= 3 months (90 days) of conservative t"
     },
     {
@@ -887,6 +1013,7 @@
       "policy_id": "LCD-ROTATOR-CUFF",
       "policy_title": "Rotator Cuff Repair (Open or Arthroscopic)",
       "section": "Criterion: CRIT-RC-EXCL-01",
+      "content_sha256": "8e19c02cbf8a8d7357aa76f4784ae8cf92e2dbfd6fe7707bb5387ade8a146aac",
       "content_preview": "CRIT-RC-EXCL-01 Severe Irreversible Muscle Fatty Infiltration (Goutallier Grade 4) Chronic massive irreparable tear with"
     },
     {
@@ -894,6 +1021,7 @@
       "policy_id": "LCD-SBRT",
       "policy_title": "Stereotactic Body Radiation Therapy (SBRT / SABR)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "3a7c25afbe3ff2bf51473be8c0ab41257ac30687ff21f2ea8adb69a7e5800d2b",
       "content_preview": "LCD-SBRT Stereotactic Body Radiation Therapy (SBRT / SABR) Radiation Oncology Medicare coverage criteria for stereotacti"
     },
     {
@@ -901,6 +1029,7 @@
       "policy_id": "LCD-SBRT",
       "policy_title": "Stereotactic Body Radiation Therapy (SBRT / SABR)",
       "section": "Criterion: CRIT-SBRT-01",
+      "content_sha256": "1016096e6120755302d98a658705a5a86ec91dead025284ccd92f499772554f2",
       "content_preview": "CRIT-SBRT-01 Early-Stage NSCLC (T1-T2N0M0) or Oligometastases (<= 3 Lesions) Biopsy-proven early stage lung cancer in me"
     },
     {
@@ -908,6 +1037,7 @@
       "policy_id": "LCD-SBRT",
       "policy_title": "Stereotactic Body Radiation Therapy (SBRT / SABR)",
       "section": "Criterion: CRIT-SBRT-02",
+      "content_sha256": "c453e75a528161d477918e9bd6e6377cad2dce82b9f232eb6533049bea6d8339",
       "content_preview": "CRIT-SBRT-02 Rigid Immobilization and Organ Motion Management Plan Treatment plan incorporating sub-millimeter stereotac"
     },
     {
@@ -915,6 +1045,7 @@
       "policy_id": "LCD-SBRT",
       "policy_title": "Stereotactic Body Radiation Therapy (SBRT / SABR)",
       "section": "Criterion: CRIT-SBRT-EXCL-01",
+      "content_sha256": "b388bf746af5533d87bf4a0a8961763c47fe9f1ec5ff898e99415a00348277aa",
       "content_preview": "CRIT-SBRT-EXCL-01 Polymetastatic Disease (> 3 Lesions) Exclusion Patients with diffuse polymetastatic disease (> 3 activ"
     },
     {
@@ -922,6 +1053,7 @@
       "policy_id": "LCD-SHOULDER-ARTHRO",
       "policy_title": "Total and Reverse Shoulder Arthroplasty",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "0daeff76326647f1762611bdb802edf623a0f2a17e046c3aef78649dea647f26",
       "content_preview": "LCD-SHOULDER-ARTHRO Total and Reverse Shoulder Arthroplasty Orthopedic Surgery Medicare coverage guidelines for anatomic"
     },
     {
@@ -929,6 +1061,7 @@
       "policy_id": "LCD-SHOULDER-ARTHRO",
       "policy_title": "Total and Reverse Shoulder Arthroplasty",
       "section": "Criterion: CRIT-SHLD-01",
+      "content_sha256": "cf1559bc56f6f73e82ce87c2d33340d0115d85165b34fe4e00b6186e219dcc07",
       "content_preview": "CRIT-SHLD-01 Advanced Glenohumeral Arthropathy or Cuff Tear Arthropathy Radiographs or MRI demonstrating severe glenohum"
     },
     {
@@ -936,6 +1069,7 @@
       "policy_id": "LCD-SHOULDER-ARTHRO",
       "policy_title": "Total and Reverse Shoulder Arthroplasty",
       "section": "Criterion: CRIT-SHLD-02",
+      "content_sha256": "dbe75c17bc86b2acb0cf51765f9257e343f6672226919be76e2a74b0a3992959",
       "content_preview": "CRIT-SHLD-02 Conservative Therapy Trial Failure (>= 3 Months) Documented trial and failure of >= 3 months of conservativ"
     },
     {
@@ -943,6 +1077,7 @@
       "policy_id": "LCD-SHOULDER-ARTHRO",
       "policy_title": "Total and Reverse Shoulder Arthroplasty",
       "section": "Criterion: CRIT-SHLD-EXCL-01",
+      "content_sha256": "73626694d4ba332f512728dc2c74ad12b6726758ca4cf07f90ee5739e9003b4c",
       "content_preview": "CRIT-SHLD-EXCL-01 Paralyzed Deltoid Muscle Exclusion for Reverse Shoulder Complete axillary nerve palsy or absent deltoi"
     },
     {
@@ -950,6 +1085,7 @@
       "policy_id": "LCD-WOUND-VAC",
       "policy_title": "Negative Pressure Wound Therapy (NPWT / Wound VAC)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "db431f3357a18d10f1b23e729d46c12db4b8df8432c5db337cbb2fd25633e03c",
       "content_preview": "LCD-WOUND-VAC Negative Pressure Wound Therapy (NPWT / Wound VAC) Durable Medical Equipment (DMEPOS) DME MAC coverage cri"
     },
     {
@@ -957,6 +1093,7 @@
       "policy_id": "LCD-WOUND-VAC",
       "policy_title": "Negative Pressure Wound Therapy (NPWT / Wound VAC)",
       "section": "Criterion: CRIT-VAC-01",
+      "content_sha256": "47e169ba29b91f15ebd6e3eedd19b962318dfc1bf43992e03ba6b8a774677ab5",
       "content_preview": "CRIT-VAC-01 Stage III/IV Pressure Ulcer, Diabetic Ulcer, or Dehisced Wound Documented full-thickness Stage III or IV pre"
     },
     {
@@ -964,6 +1101,7 @@
       "policy_id": "LCD-WOUND-VAC",
       "policy_title": "Negative Pressure Wound Therapy (NPWT / Wound VAC)",
       "section": "Criterion: CRIT-VAC-02",
+      "content_sha256": "09e8b82fb1a6e44dde0201af9edfc0a9dc8fe535cc26279d2b631ee799b9cc30",
       "content_preview": "CRIT-VAC-02 Conventional Wound Care Trial Failure (>= 30 Days) Documented trial and failure of >= 30 days of standard co"
     },
     {
@@ -971,6 +1109,7 @@
       "policy_id": "LCD-WOUND-VAC",
       "policy_title": "Negative Pressure Wound Therapy (NPWT / Wound VAC)",
       "section": "Criterion: CRIT-VAC-EXCL-01",
+      "content_sha256": "b51bf72c51dae91c5e03f94a7791e15deb7a4e96bfccf26034db82036ae6036a",
       "content_preview": "CRIT-VAC-EXCL-01 Untreated Osteomyelitis or Necrotic Eschar Exclusion Active untreated osteomyelitis in wound bed, necro"
     },
     {
@@ -978,6 +1117,7 @@
       "policy_id": "NCD-100.1",
       "policy_title": "Bariatric Surgery for Treatment of Co-Morbid Conditions Related to Morbid Obesity",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "3204094dfb8675437d623853c061298e0ba5edad19b11b04a76fe1356c38ee40",
       "content_preview": "NCD-100.1 Bariatric Surgery for Treatment of Co-Morbid Conditions Related to Morbid Obesity Bariatric Surgery CMS Nation"
     },
     {
@@ -985,6 +1125,7 @@
       "policy_id": "NCD-100.1",
       "policy_title": "Bariatric Surgery for Treatment of Co-Morbid Conditions Related to Morbid Obesity",
       "section": "Criterion: CRIT-BARI-01",
+      "content_sha256": "849698d3363b9595e30fb57a3c059c5b03d0025e99c306258a841c3238a1750e",
       "content_preview": "CRIT-BARI-01 Severe Obesity Threshold (BMI >= 35 with Comorbidity) Body mass index (BMI) >= 35 kg/m2 with at least one s"
     },
     {
@@ -992,6 +1133,7 @@
       "policy_id": "NCD-100.1",
       "policy_title": "Bariatric Surgery for Treatment of Co-Morbid Conditions Related to Morbid Obesity",
       "section": "Criterion: CRIT-BARI-02",
+      "content_sha256": "4e93110f4198362d8b700de26ea333741321563312798652d71b7109226523bf",
       "content_preview": "CRIT-BARI-02 Prior Unsuccessful Non-Surgical Weight Loss Attempts Medical record documentation of previous unsuccessful "
     },
     {
@@ -999,6 +1141,7 @@
       "policy_id": "NCD-100.1",
       "policy_title": "Bariatric Surgery for Treatment of Co-Morbid Conditions Related to Morbid Obesity",
       "section": "Criterion: CRIT-BARI-03",
+      "content_sha256": "828b752f053e831dbc8fc1fa5367e2d67a66e1ea2af54a2eb6d1c5ce6388ec39",
       "content_preview": "CRIT-BARI-03 Multidisciplinary Preoperative Evaluation Thorough multidisciplinary clinical evaluation by bariatric surgi"
     },
     {
@@ -1006,6 +1149,7 @@
       "policy_id": "NCD-110.23",
       "policy_title": "Stem Cell Transplantation",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "2680bb72071386ab235b0bfc5110163dfd6effcbbfd61c79e27d2a7831b3dfdf",
       "content_preview": "NCD-110.23 Stem Cell Transplantation Hematology / Oncology CMS National Coverage Determination for Allogeneic and Autolo"
     },
     {
@@ -1013,6 +1157,7 @@
       "policy_id": "NCD-110.23",
       "policy_title": "Stem Cell Transplantation",
       "section": "Criterion: CRIT-HSCT-01",
+      "content_sha256": "b98214d8af370e1d3adb2ef2a003db8a3633a40f0bbe6e38b475d81a02fbe66f",
       "content_preview": "CRIT-HSCT-01 Diagnosis of Eligible Hematologic Malignancy or Aplastic Anemia Treatment of leukemia, leukemia in remissio"
     },
     {
@@ -1020,6 +1165,7 @@
       "policy_id": "NCD-110.23",
       "policy_title": "Stem Cell Transplantation",
       "section": "Criterion: CRIT-HSCT-02",
+      "content_sha256": "18a1b5439060d81f29db6731e519e58a7f5b674829e8a01633f4c6cb045950c7",
       "content_preview": "CRIT-HSCT-02 Risk Stratification Score (IPSS Intermediate-2 or High for MDS) For myelodysplastic syndrome, documentation"
     },
     {
@@ -1027,6 +1173,7 @@
       "policy_id": "NCD-110.23",
       "policy_title": "Stem Cell Transplantation",
       "section": "Criterion: CRIT-HSCT-03",
+      "content_sha256": "739ff80d5040d269c6e9a71d16e6a450d10d08ae5d95cd3bf7ae8035ee85cc55",
       "content_preview": "CRIT-HSCT-03 Standard Organ Function Workup and Suitable Donor Match Adequate organ function workup (cardiac, pulmonary,"
     },
     {
@@ -1034,6 +1181,7 @@
       "policy_id": "NCD-160.18",
       "policy_title": "Vagus Nerve Stimulation (VNS)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "a870bad415780a854a19f6d3ef8481fad21358bced70e35271a0f0d256b1a57f",
       "content_preview": "NCD-160.18 Vagus Nerve Stimulation (VNS) Neurology / Epilepsy CMS National Coverage Determination for Vagus Nerve Stimul"
     },
     {
@@ -1041,6 +1189,7 @@
       "policy_id": "NCD-160.18",
       "policy_title": "Vagus Nerve Stimulation (VNS)",
       "section": "Criterion: CRIT-VNS-01",
+      "content_sha256": "36d1655cdee01d9f97ed3ae642cb737817d81819e23ff2d50d585762b0101ec6",
       "content_preview": "CRIT-VNS-01 Medically Refractory Partial Onset Seizures Diagnosis of medically refractory partial onset seizures for who"
     },
     {
@@ -1048,6 +1197,7 @@
       "policy_id": "NCD-160.18",
       "policy_title": "Vagus Nerve Stimulation (VNS)",
       "section": "Criterion: CRIT-VNS-02",
+      "content_sha256": "785b8861dccd48c0ac585672a1db40695448b81462fc73395d6fbbc3ac072ff5",
       "content_preview": "CRIT-VNS-02 Failure of Optimal Antiepileptic Drug Regimens Documented failure of at least two appropriately chosen and t"
     },
     {
@@ -1055,6 +1205,7 @@
       "policy_id": "NCD-160.18",
       "policy_title": "Vagus Nerve Stimulation (VNS)",
       "section": "Criterion: CRIT-VNS-03",
+      "content_sha256": "ad4079d02a12733c805ac5eefddb50488568946d996922e04ec6ec3563d15dc9",
       "content_preview": "CRIT-VNS-03 FDA-Approved Implantable VNS Device Use of an FDA-approved vagus nerve stimulator system with surgical evalu"
     },
     {
@@ -1062,6 +1213,7 @@
       "policy_id": "NCD-160.24",
       "policy_title": "Deep Brain Stimulation for Essential Tremor and Parkinson\u2019s Disease",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "4c73b4ae7bbf2b2d41f4573ced72223153cd9a4443c473d0502e764f9c023a8c",
       "content_preview": "NCD-160.24 Deep Brain Stimulation for Essential Tremor and Parkinson\u2019s Disease Neurology / Neurosurgery CMS National Cov"
     },
     {
@@ -1069,6 +1221,7 @@
       "policy_id": "NCD-160.24",
       "policy_title": "Deep Brain Stimulation for Essential Tremor and Parkinson\u2019s Disease",
       "section": "Criterion: CRIT-DBS-01",
+      "content_sha256": "a967626bce0580d506f6b9142ede3ed4933f0599e9bfecf75f9538f482c9489b",
       "content_preview": "CRIT-DBS-01 Diagnosis of Refractory Essential Tremor or Parkinsonian Tremor Diagnosis of essential tremor based on postu"
     },
     {
@@ -1076,6 +1229,7 @@
       "policy_id": "NCD-160.24",
       "policy_title": "Deep Brain Stimulation for Essential Tremor and Parkinson\u2019s Disease",
       "section": "Criterion: CRIT-DBS-02",
+      "content_sha256": "8525bc49d8aa2f088c4758701b1aa5c539c4ca7865f80d5c63515f38a5773f0b",
       "content_preview": "CRIT-DBS-02 Severe Disabling Tremor Rating Score Marked disabling tremor of at least level 3 or 4 on the Fahn-Tolosa-Mar"
     },
     {
@@ -1083,6 +1237,7 @@
       "policy_id": "NCD-160.24",
       "policy_title": "Deep Brain Stimulation for Essential Tremor and Parkinson\u2019s Disease",
       "section": "Criterion: CRIT-DBS-03",
+      "content_sha256": "99277c5e84f2e22dd0c2943784c978c3425f0b3b4d2853f9e6481acc3e7ff437",
       "content_preview": "CRIT-DBS-03 Cognitive Suitability and Cooperative Operative Ability Willingness and ability to cooperate during consciou"
     },
     {
@@ -1090,6 +1245,7 @@
       "policy_id": "NCD-20.19",
       "policy_title": "Ambulatory Blood Pressure Monitoring (ABPM)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "5d9ba36a8ae17682ed6064821a1a36b1a3f9f850f0e7b86319b0e410f9f11cba",
       "content_preview": "NCD-20.19 Ambulatory Blood Pressure Monitoring (ABPM) Cardiology / Diagnostic Testing CMS National Coverage Determinatio"
     },
     {
@@ -1097,6 +1253,7 @@
       "policy_id": "NCD-20.19",
       "policy_title": "Ambulatory Blood Pressure Monitoring (ABPM)",
       "section": "Criterion: CRIT-ABPM-01",
+      "content_sha256": "d04fc7c904230b25625696c843b55f8b85087e01837367c1cac8ab3be4931343",
       "content_preview": "CRIT-ABPM-01 Suspected White Coat or Masked Hypertension Suspected white coat hypertension defined as average office BP "
     },
     {
@@ -1104,6 +1261,7 @@
       "policy_id": "NCD-20.19",
       "policy_title": "Ambulatory Blood Pressure Monitoring (ABPM)",
       "section": "Criterion: CRIT-ABPM-02",
+      "content_sha256": "0d425b579333a289d489618188b5e50f44282638de453d6e464dc6eba3ed80f9",
       "content_preview": "CRIT-ABPM-02 24-Hour Continuous Monitoring Device Capability Device capable of producing standardized plots of BP measur"
     },
     {
@@ -1111,6 +1269,7 @@
       "policy_id": "NCD-20.19",
       "policy_title": "Ambulatory Blood Pressure Monitoring (ABPM)",
       "section": "Criterion: CRIT-ABPM-03",
+      "content_sha256": "89b5b903a536976e221bc50074a798cd88afdb65900995336f5791b96d1f803b",
       "content_preview": "CRIT-ABPM-03 Frequency Limit (Once Per Year) For eligible patients, ABPM is covered once per year for diagnosis and mana"
     },
     {
@@ -1118,6 +1277,7 @@
       "policy_id": "NCD-210.3",
       "policy_title": "Colorectal Cancer Screening Tests",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "500696bff027c08452283e7b3c348737543262e257c8d1c899d644e82a7201e0",
       "content_preview": "NCD-210.3 Colorectal Cancer Screening Tests Gastroenterology / Oncology Screening CMS National Coverage Determination fo"
     },
     {
@@ -1125,6 +1285,7 @@
       "policy_id": "NCD-210.3",
       "policy_title": "Colorectal Cancer Screening Tests",
       "section": "Criterion: CRIT-CRC-01",
+      "content_sha256": "17f42f0059b48fb4eee873da4c7e7d615ea32cbb6949ef472800db61d6bec996",
       "content_preview": "CRIT-CRC-01 Beneficiary Age Eligibility (>= 45 to 50 Years) Asymptomatic Medicare beneficiary of eligible screening age "
     },
     {
@@ -1132,6 +1293,7 @@
       "policy_id": "NCD-210.3",
       "policy_title": "Colorectal Cancer Screening Tests",
       "section": "Criterion: CRIT-CRC-02",
+      "content_sha256": "fb329991d737916201f8e59e41d43ce292281f4b1948254b93dd13f4d6ad2b08",
       "content_preview": "CRIT-CRC-02 Screening Modality Compliance (FOBT / Colonoscopy / FIT-DNA) Performance of FDA-approved colorectal screenin"
     },
     {
@@ -1139,6 +1301,7 @@
       "policy_id": "NCD-210.3",
       "policy_title": "Colorectal Cancer Screening Tests",
       "section": "Criterion: CRIT-CRC-03",
+      "content_sha256": "ef4ccd0dd339cb4867409a711c26ec82f7d35e8d990e31d239e949dd589fd65b",
       "content_preview": "CRIT-CRC-03 Asymptomatic Clinical Status Absence of active lower gastrointestinal symptoms (hematochezia, unexplained re"
     },
     {
@@ -1146,6 +1309,7 @@
       "policy_id": "NCD-240.4",
       "policy_title": "Continuous Positive Airway Pressure (CPAP) Therapy For Obstructive Sleep Apnea (OSA)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "249659dda763567077e10c306c99c21fe16658375a4a009c16b53a9f965c17bb",
       "content_preview": "NCD-240.4 Continuous Positive Airway Pressure (CPAP) Therapy For Obstructive Sleep Apnea (OSA) Pulmonary / Sleep Medicin"
     },
     {
@@ -1153,6 +1317,7 @@
       "policy_id": "NCD-240.4",
       "policy_title": "Continuous Positive Airway Pressure (CPAP) Therapy For Obstructive Sleep Apnea (OSA)",
       "section": "Criterion: CRIT-CPAP-01",
+      "content_sha256": "3313b3c33ae1308bfa7619033323c07c29bbbbf62dab9660e64afc624a064c6a",
       "content_preview": "CRIT-CPAP-01 Documented AHI or RDI >= 15 Events/Hour (or >= 5 with Comorbidities) Polysomnography or unattended home sle"
     },
     {
@@ -1160,6 +1325,7 @@
       "policy_id": "NCD-240.4",
       "policy_title": "Continuous Positive Airway Pressure (CPAP) Therapy For Obstructive Sleep Apnea (OSA)",
       "section": "Criterion: CRIT-CPAP-02",
+      "content_sha256": "8a12b21cd92cfaf728700b1aa34307b98b9b99fcca0153640d42c43b7dc2788b",
       "content_preview": "CRIT-CPAP-02 Initial 12-Week Trial and Clinical Benefit Reassessment Initial coverage is limited to a 12-week trial peri"
     },
     {
@@ -1167,6 +1333,7 @@
       "policy_id": "NCD-240.4",
       "policy_title": "Continuous Positive Airway Pressure (CPAP) Therapy For Obstructive Sleep Apnea (OSA)",
       "section": "Criterion: CRIT-CPAP-03",
+      "content_sha256": "7f11db2c3c72418fad241a1fc1b7728ce69dffeb1b1afa7d42f6e88f8bbb975f",
       "content_preview": "CRIT-CPAP-03 Patient Device Education The provider of CPAP must conduct education of the beneficiary prior to the use of"
     },
     {
@@ -1174,6 +1341,7 @@
       "policy_id": "NCD-260.1",
       "policy_title": "Adult Liver Transplantation",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "aa258853ba28028bd1b10b22cb2f6557089b6ed60e1d7060829976698f7bfd49",
       "content_preview": "NCD-260.1 Adult Liver Transplantation Transplantation Surgery CMS National Coverage Determination for Adult Liver Transp"
     },
     {
@@ -1181,6 +1349,7 @@
       "policy_id": "NCD-260.1",
       "policy_title": "Adult Liver Transplantation",
       "section": "Criterion: CRIT-LIVER-01",
+      "content_sha256": "235e550b35f2745cf0c1d00e91dbed937f88d75e25f1677b18033768f772f281",
       "content_preview": "CRIT-LIVER-01 Irreversible End-Stage Liver Disease or Localized HCC Diagnosis of irreversible end-stage liver disease (E"
     },
     {
@@ -1188,6 +1357,7 @@
       "policy_id": "NCD-260.1",
       "policy_title": "Adult Liver Transplantation",
       "section": "Criterion: CRIT-LIVER-02",
+      "content_sha256": "0f4639683642f8a8767b01da216e054fbeb900243c3bc8d713360ede59800a5b",
       "content_preview": "CRIT-LIVER-02 Absence of Extrahepatic Metastases or Macrovascular Invasion For HCC candidates, radiographic confirmation"
     },
     {
@@ -1195,6 +1365,7 @@
       "policy_id": "NCD-260.1",
       "policy_title": "Adult Liver Transplantation",
       "section": "Criterion: CRIT-LIVER-03",
+      "content_sha256": "a64b25c45af58d24909953be0da604475bec846885672d5b264c5c89bc6d6fa1",
       "content_preview": "CRIT-LIVER-03 Approved Medicare Transplant Center Facility Liver transplantation performed in a facility approved by CMS"
     },
     {
@@ -1202,6 +1373,7 @@
       "policy_id": "NCD-30.3.3",
       "policy_title": "Acupuncture for Chronic Lower Back Pain (cLBP)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "507269d6e23aef9d801e810081f7dbd29fc8bde7c47fb7401be80c17eb3cc279",
       "content_preview": "NCD-30.3.3 Acupuncture for Chronic Lower Back Pain (cLBP) Pain Management / Integrative Medicine CMS National Coverage D"
     },
     {
@@ -1209,6 +1381,7 @@
       "policy_id": "NCD-30.3.3",
       "policy_title": "Acupuncture for Chronic Lower Back Pain (cLBP)",
       "section": "Criterion: CRIT-ACUP-01",
+      "content_sha256": "24c008cb838af4f34a54d4cc0747107425633bbd6322a80a3223bb18310e4c4b",
       "content_preview": "CRIT-ACUP-01 Chronic Lower Back Pain Duration >= 12 Weeks Chronic lower back pain (cLBP) lasting 12 weeks or longer. Key"
     },
     {
@@ -1216,6 +1389,7 @@
       "policy_id": "NCD-30.3.3",
       "policy_title": "Acupuncture for Chronic Lower Back Pain (cLBP)",
       "section": "Criterion: CRIT-ACUP-02",
+      "content_sha256": "ff34476f24a3c8ffd109e803460ac054cf39fbde9d172e9e6a844cff1a4fa75b",
       "content_preview": "CRIT-ACUP-02 Nonspecific Etiology (Absence of Systemic/Surgical Cause) Nonspecific pain with no identifiable systemic ca"
     },
     {
@@ -1223,6 +1397,7 @@
       "policy_id": "NCD-30.3.3",
       "policy_title": "Acupuncture for Chronic Lower Back Pain (cLBP)",
       "section": "Criterion: CRIT-ACUP-03",
+      "content_sha256": "f3a345b1ae675358cbf4432bcb845a4f3a71468c55212aea7e35a0da62be9878",
       "content_preview": "CRIT-ACUP-03 Session Utilization Limit (Up to 12 Visits in 90 Days) Up to 12 visits in 90 days are covered, with an addi"
     },
     {
@@ -1230,6 +1405,7 @@
       "policy_id": "NCD-50.3",
       "policy_title": "Cochlear Implantation",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "14faba5d809592fce761a79d9ef5758c6db5ed6b2c33bd2bdf793cfa6124dc41",
       "content_preview": "NCD-50.3 Cochlear Implantation Otolaryngology / Audiology CMS National Coverage Determination for Cochlear Implantation "
     },
     {
@@ -1237,6 +1413,7 @@
       "policy_id": "NCD-50.3",
       "policy_title": "Cochlear Implantation",
       "section": "Criterion: CRIT-COCH-01",
+      "content_sha256": "88079fdf9572c7a4b09fd3b37af6316d0f642c3c773501d965c20a16d112db0e",
       "content_preview": "CRIT-COCH-01 Bilateral Moderate-to-Profound Sensorineural Hearing Loss Diagnosis of bilateral moderate-to-profound senso"
     },
     {
@@ -1244,6 +1421,7 @@
       "policy_id": "NCD-50.3",
       "policy_title": "Cochlear Implantation",
       "section": "Criterion: CRIT-COCH-02",
+      "content_sha256": "398ee9a3ed153c1177de4d1c875405a59b83267f550ed6d367248d9dfe011166",
       "content_preview": "CRIT-COCH-02 Speech Recognition Score Threshold (<= 40% to 60%) Demonstrated limited benefit from amplification defined "
     },
     {
@@ -1251,6 +1429,7 @@
       "policy_id": "NCD-50.3",
       "policy_title": "Cochlear Implantation",
       "section": "Criterion: CRIT-COCH-03",
+      "content_sha256": "6e50e78699784460557066088775f211078689797a9c17cb2ca02062834126e1",
       "content_preview": "CRIT-COCH-03 Cognitive Ability and Rehabilitation Suitability Cognitive ability to use auditory clues, willingness to un"
     },
     {
@@ -1258,6 +1437,7 @@
       "policy_id": "NCD-CARDIAC-REHAB",
       "policy_title": "Comprehensive Outpatient Cardiac Rehabilitation",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "e9611d5d28604242bf15c09ca415bb820d6eac8c5358876f490e24b50f0c4324",
       "content_preview": "NCD-CARDIAC-REHAB Comprehensive Outpatient Cardiac Rehabilitation Preventive Cardiology CMS National Coverage Determinat"
     },
     {
@@ -1265,6 +1445,7 @@
       "policy_id": "NCD-CARDIAC-REHAB",
       "policy_title": "Comprehensive Outpatient Cardiac Rehabilitation",
       "section": "Criterion: CRIT-CREH-01",
+      "content_sha256": "ae2b3c4a311c691c41157774104ae542bc9ef8f193fc3d82be2f2cf1faea5dd2",
       "content_preview": "CRIT-CREH-01 Qualifying Cardiac Event (Post-MI, CABG, Valve, or LVEF <= 35%) Documented qualifying diagnosis: acute MI w"
     },
     {
@@ -1272,6 +1453,7 @@
       "policy_id": "NCD-CARDIAC-REHAB",
       "policy_title": "Comprehensive Outpatient Cardiac Rehabilitation",
       "section": "Criterion: CRIT-CREH-02",
+      "content_sha256": "e36707c1afb68e0fc58b9fd4154ad09cfbbcabf309484c1cdda39469a9dff69c",
       "content_preview": "CRIT-CREH-02 Physician-Prescribed Individualized Exercise Treatment Plan Documented individualized treatment plan signed"
     },
     {
@@ -1279,6 +1461,7 @@
       "policy_id": "NCD-CARDIAC-REHAB",
       "policy_title": "Comprehensive Outpatient Cardiac Rehabilitation",
       "section": "Criterion: CRIT-CREH-EXCL-01",
+      "content_sha256": "1a317c0eed637b0be9290c6e049ee0648ae50f417939d4730ada2216d5b6645d",
       "content_preview": "CRIT-CREH-EXCL-01 Unstable High-Risk Cardiac Condition Exclusion Patients with decompensated heart failure, unstable ang"
     },
     {
@@ -1286,6 +1469,7 @@
       "policy_id": "NCD-CATARACT",
       "policy_title": "Cataract Extraction with Intraocular Lens (IOL) Implantation",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "fa0f8fb815622c691f3a35650be34a27370b3b3af9d03fe7dbd53eec96158286",
       "content_preview": "NCD-CATARACT Cataract Extraction with Intraocular Lens (IOL) Implantation Ophthalmology CMS National Coverage Determinat"
     },
     {
@@ -1293,6 +1477,7 @@
       "policy_id": "NCD-CATARACT",
       "policy_title": "Cataract Extraction with Intraocular Lens (IOL) Implantation",
       "section": "Criterion: CRIT-CAT-01",
+      "content_sha256": "9e004efe3e283ecae6de043c51fb34556359458ee83d4417fb62a9934edcb2bd",
       "content_preview": "CRIT-CAT-01 Best Corrected Visual Acuity (<= 20/50 Snellen) or Severe Glare Documented best-corrected Snellen distance v"
     },
     {
@@ -1300,6 +1485,7 @@
       "policy_id": "NCD-CATARACT",
       "policy_title": "Cataract Extraction with Intraocular Lens (IOL) Implantation",
       "section": "Criterion: CRIT-CAT-02",
+      "content_sha256": "8a6ded0af69ddd7613a12237546aea1672fa166ff442299c33765e44ced3f0ef",
       "content_preview": "CRIT-CAT-02 Documented Impairment in Activities of Daily Living (ADLs) Patient reports that visual impairment significan"
     },
     {
@@ -1307,6 +1493,7 @@
       "policy_id": "NCD-CATARACT",
       "policy_title": "Cataract Extraction with Intraocular Lens (IOL) Implantation",
       "section": "Criterion: CRIT-CAT-EXCL-01",
+      "content_sha256": "7ccabc85ecdb116b6135c2da91c8b129ce5ef6a4848cd1288aee1d9c631afb16",
       "content_preview": "CRIT-CAT-EXCL-01 Glasses Sufficient or Purely Refractive Lens Exchange Exclusion Clear lens extraction performed purely "
     },
     {
@@ -1314,6 +1501,7 @@
       "policy_id": "NCD-CCTA",
       "policy_title": "Coronary Computed Tomography Angiography (CCTA)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "0deca8c5dfc5c47c8b20615fde7c470ea1a8f8902fc159906722d22aef7e6daa",
       "content_preview": "NCD-CCTA Coronary Computed Tomography Angiography (CCTA) Cardiovascular Radiology CMS National Coverage Determination fo"
     },
     {
@@ -1321,13 +1509,23 @@
       "policy_id": "NCD-CCTA",
       "policy_title": "Coronary Computed Tomography Angiography (CCTA)",
       "section": "Criterion: CRIT-CCTA-01",
-      "content_preview": "CRIT-CCTA-01 Intermediate CAD Probability and Target Heart Rate (< 65 bpm) Documented intermediate pre-test probability "
+      "content_sha256": "79593a7a1f5505116fe18425ee07f07d2a3dbe94041a80c2cde2c92f2f07a3e8",
+      "content_preview": "CRIT-CCTA-01 Intermediate Pre-Test Probability of Obstructive CAD Documented intermediate pre-test probability of obstru"
+    },
+    {
+      "chunk_id": "NCD-CCTA::Criterion: CRIT-CCTA-01-TECH",
+      "policy_id": "NCD-CCTA",
+      "policy_title": "Coronary Computed Tomography Angiography (CCTA)",
+      "section": "Criterion: CRIT-CCTA-01-TECH",
+      "content_sha256": "446c063dfabde54fa346fb7938149668d7f753decd4bc7467dabf7e7b667dcd0",
+      "content_preview": "CRIT-CCTA-01-TECH Target Heart Rate (< 65 bpm) and Sinus Rhythm (Technical Acquisition) Sinus rhythm and target heart ra"
     },
     {
       "chunk_id": "NCD-CCTA::Criterion: CRIT-CCTA-02",
       "policy_id": "NCD-CCTA",
       "policy_title": "Coronary Computed Tomography Angiography (CCTA)",
       "section": "Criterion: CRIT-CCTA-02",
+      "content_sha256": "110dd13b62747aa0d5b1ec8da11fc3b14e66c297b879e16cd9c47aba6d5e2256",
       "content_preview": "CRIT-CCTA-02 Inconclusive Prior Stress Testing or Equivocal Biomarkers Documented equivocal, inconclusive, or discordant"
     },
     {
@@ -1335,6 +1533,7 @@
       "policy_id": "NCD-CCTA",
       "policy_title": "Coronary Computed Tomography Angiography (CCTA)",
       "section": "Criterion: CRIT-CCTA-EXCL-01",
+      "content_sha256": "7f5a9437c72e57761faa82614c9643fe8883bb1e8cfdabc856a932996fae6dda",
       "content_preview": "CRIT-CCTA-EXCL-01 Severe Tachyarrhythmia or Severe Renal Impairment Exclusion Severe uncontrolled atrial fibrillation, i"
     },
     {
@@ -1342,6 +1541,7 @@
       "policy_id": "NCD-MPI-PET",
       "policy_title": "Cardiac Positron Emission Tomography (PET) Myocardial Perfusion Imaging",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "3cfa739cba5104b5a164095b015e1b77b9d711b9774039014bb17e5d8a939210",
       "content_preview": "NCD-MPI-PET Cardiac Positron Emission Tomography (PET) Myocardial Perfusion Imaging Nuclear Cardiology CMS National Cove"
     },
     {
@@ -1349,6 +1549,7 @@
       "policy_id": "NCD-MPI-PET",
       "policy_title": "Cardiac Positron Emission Tomography (PET) Myocardial Perfusion Imaging",
       "section": "Criterion: CRIT-PETM-01",
+      "content_sha256": "fbd0684045277ea4eb8198409ca5fe1efe19ea97a94dc878e3de07bf2463a655",
       "content_preview": "CRIT-PETM-01 Intermediate-to-High Pre-Test CAD Probability Documented intermediate or high pre-test probability of ische"
     },
     {
@@ -1356,6 +1557,7 @@
       "policy_id": "NCD-MPI-PET",
       "policy_title": "Cardiac Positron Emission Tomography (PET) Myocardial Perfusion Imaging",
       "section": "Criterion: CRIT-PETM-02",
+      "content_sha256": "b844da9eed4559fc12f3bde6bd4a5f6e60eafbd18fde760c02425501b7347f24",
       "content_preview": "CRIT-PETM-02 Suboptimal SPECT Imaging or Severe Obesity (BMI >= 35 kg/m2) Documented prior inconclusive/equivocal SPECT "
     },
     {
@@ -1363,6 +1565,7 @@
       "policy_id": "NCD-MPI-PET",
       "policy_title": "Cardiac Positron Emission Tomography (PET) Myocardial Perfusion Imaging",
       "section": "Criterion: CRIT-PETM-EXCL-01",
+      "content_sha256": "f579e9cfd6abe62eaf6bc2ab0cc81368ea4bb7ab696b2611844d4a9dce01f2f4",
       "content_preview": "CRIT-PETM-EXCL-01 Low Risk Asymptomatic Screening Exclusion Cardiac PET performed as routine general screening in asympt"
     },
     {
@@ -1370,6 +1573,7 @@
       "policy_id": "NCD-PACEMAKER",
       "policy_title": "Permanent Cardiac Pacemakers for Bradyarrhythmias",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "42d319a81a2c743cc7ec8460f493c57fdfb4a9fc6e9b2a9b14e65383d8fc40c9",
       "content_preview": "NCD-PACEMAKER Permanent Cardiac Pacemakers for Bradyarrhythmias Cardiology / Electrophysiology CMS National Coverage Det"
     },
     {
@@ -1377,6 +1581,7 @@
       "policy_id": "NCD-PACEMAKER",
       "policy_title": "Permanent Cardiac Pacemakers for Bradyarrhythmias",
       "section": "Criterion: CRIT-PACE-01",
+      "content_sha256": "725cbd9dc8de25a790661e2613d577403df6ac7a3b1fbad865538b03f4c74fc2",
       "content_preview": "CRIT-PACE-01 High-Grade AV Block or Symptomatic Sinus Pauses (>= 3.0 Seconds) Electrocardiographic documentation of pers"
     },
     {
@@ -1384,6 +1589,7 @@
       "policy_id": "NCD-PACEMAKER",
       "policy_title": "Permanent Cardiac Pacemakers for Bradyarrhythmias",
       "section": "Criterion: CRIT-PACE-02",
+      "content_sha256": "1c295eae9ca7158c500a3e628c1a125d686f0b668cd06af1fd38cbd9af184e95",
       "content_preview": "CRIT-PACE-02 Absence of Reversible Etiologies Clinical confirmation that bradyarrhythmia is not caused by reversible dru"
     },
     {
@@ -1391,6 +1597,7 @@
       "policy_id": "NCD-PACEMAKER",
       "policy_title": "Permanent Cardiac Pacemakers for Bradyarrhythmias",
       "section": "Criterion: CRIT-PACE-EXCL-01",
+      "content_sha256": "847b9ea17531d1fbe54bb71d523524cd183620658e06c5220ad961ebceea48c4",
       "content_preview": "CRIT-PACE-EXCL-01 Asymptomatic First-Degree AV Block Exclusion Permanent pacemaker requested for asymptomatic first-degr"
     },
     {
@@ -1398,6 +1605,7 @@
       "policy_id": "NCD-PET-ONC",
       "policy_title": "Positron Emission Tomography (FDG-PET) for Oncologic Staging and Restaging",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "5fbbc11090e9f8e28eb6367b0f7d8cebb7b410ae4d19a58cbf8dd306d7f71127",
       "content_preview": "NCD-PET-ONC Positron Emission Tomography (FDG-PET) for Oncologic Staging and Restaging Nuclear Medicine / Oncology CMS N"
     },
     {
@@ -1405,6 +1613,7 @@
       "policy_id": "NCD-PET-ONC",
       "policy_title": "Positron Emission Tomography (FDG-PET) for Oncologic Staging and Restaging",
       "section": "Criterion: CRIT-PTONC-01",
+      "content_sha256": "3ac744e04047b7a51b09361e3bfef5e004ca7079f31543894a960d968c62a4bf",
       "content_preview": "CRIT-PTONC-01 Histologically Confirmed Malignancy or High-Probability Solitary Nodule Pathology report documenting biops"
     },
     {
@@ -1412,6 +1621,7 @@
       "policy_id": "NCD-PET-ONC",
       "policy_title": "Positron Emission Tomography (FDG-PET) for Oncologic Staging and Restaging",
       "section": "Criterion: CRIT-PTONC-02",
+      "content_sha256": "13f5113368f46075ab3685fc473a9276fc0c5687b4fe2b6fb5cac777f4294905",
       "content_preview": "CRIT-PTONC-02 Clinical Staging Impact on Intended Treatment Strategy Documented clinical intent where PET-CT findings wi"
     },
     {
@@ -1419,6 +1629,7 @@
       "policy_id": "NCD-PET-ONC",
       "policy_title": "Positron Emission Tomography (FDG-PET) for Oncologic Staging and Restaging",
       "section": "Criterion: CRIT-PTONC-EXCL-01",
+      "content_sha256": "e0f087089db079ebdfd12b0bca7788a4e595957f8271d449ad60672114811f8d",
       "content_preview": "CRIT-PTONC-EXCL-01 Routine Surveillance in Asymptomatic Remission Exclusion Routine surveillance PET performed in asympt"
     },
     {
@@ -1426,6 +1637,7 @@
       "policy_id": "NCD-PUMP",
       "policy_title": "Implantable Infusion Pumps for Intrathecal Therapy",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "b9b85818616c9b92dabe2991a27abb510528e4827f50f46581be278dc5a7b735",
       "content_preview": "NCD-PUMP Implantable Infusion Pumps for Intrathecal Therapy Interventional Pain / Oncology CMS National Coverage Determi"
     },
     {
@@ -1433,6 +1645,7 @@
       "policy_id": "NCD-PUMP",
       "policy_title": "Implantable Infusion Pumps for Intrathecal Therapy",
       "section": "Criterion: CRIT-PUMP-01",
+      "content_sha256": "49d7c84c2045835f58aabfe90a11e481ac42ba1a2150099942cd1edb52dfa41a",
       "content_preview": "CRIT-PUMP-01 Successful Intrathecal Preliminary Trial Response Documented positive clinical response (>= 50% pain reduct"
     },
     {
@@ -1440,6 +1653,7 @@
       "policy_id": "NCD-PUMP",
       "policy_title": "Implantable Infusion Pumps for Intrathecal Therapy",
       "section": "Criterion: CRIT-PUMP-02",
+      "content_sha256": "4f60b11e5489e15ccf741045fb5448bb61a313cf4ab0e09022aef5df37321827",
       "content_preview": "CRIT-PUMP-02 Intolerable Side Effects or Failure of Systemic Analgesics Documented intractable pain unresponsive to syst"
     },
     {
@@ -1447,6 +1661,7 @@
       "policy_id": "NCD-PUMP",
       "policy_title": "Implantable Infusion Pumps for Intrathecal Therapy",
       "section": "Criterion: CRIT-PUMP-EXCL-01",
+      "content_sha256": "afc4c69c2cfa87dda96a5294d93ea7fa8b00dc5207fedbac1c34178806588183",
       "content_preview": "CRIT-PUMP-EXCL-01 Active Systemic Sepsis Exclusion Active systemic infection, sepsis, meningitis, or localized infection"
     },
     {
@@ -1454,6 +1669,7 @@
       "policy_id": "NCD-SCS",
       "policy_title": "Spinal Cord Stimulation (SCS) for Chronic Intractable Pain",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "d336d94f1c764c69a00f20af2638076c0baa9671a422dbc50c7c3d3e747568cb",
       "content_preview": "NCD-SCS Spinal Cord Stimulation (SCS) for Chronic Intractable Pain Interventional Pain / Neurosurgery CMS National Cover"
     },
     {
@@ -1461,6 +1677,7 @@
       "policy_id": "NCD-SCS",
       "policy_title": "Spinal Cord Stimulation (SCS) for Chronic Intractable Pain",
       "section": "Criterion: CRIT-SCS-01",
+      "content_sha256": "79ea41af4fc791a2f2441def861a8911ab11617f7f4af4f00dc3b5039e996cb0",
       "content_preview": "CRIT-SCS-01 Temporary Trial Pain Reduction (>= 50%) Documented >= 50% pain relief during an externalized temporary spina"
     },
     {
@@ -1468,6 +1685,7 @@
       "policy_id": "NCD-SCS",
       "policy_title": "Spinal Cord Stimulation (SCS) for Chronic Intractable Pain",
       "section": "Criterion: CRIT-SCS-02",
+      "content_sha256": "f0f5baaab4f49c5b9f2a3c129886451a3de4dddcc76d864068790281d9c14b29",
       "content_preview": "CRIT-SCS-02 Formal Psychological Evaluation Clearance Documented formal pre-implant psychological evaluation by a licens"
     },
     {
@@ -1475,6 +1693,7 @@
       "policy_id": "NCD-SCS",
       "policy_title": "Spinal Cord Stimulation (SCS) for Chronic Intractable Pain",
       "section": "Criterion: CRIT-SCS-EXCL-01",
+      "content_sha256": "2169704f410fc865940d4749533224a54f497cded592934e5a4b83bb59481a95",
       "content_preview": "CRIT-SCS-EXCL-01 Active Substance Abuse or Untreated Psychosis Exclusion Active untreated substance use disorder, severe"
     },
     {
@@ -1482,6 +1701,7 @@
       "policy_id": "NCD-SGD",
       "policy_title": "Speech Generating Devices (SGD)",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "610d4c76c33f667058df8e2dd9a8274364756c2fc02d5e92752872546c422b18",
       "content_preview": "NCD-SGD Speech Generating Devices (SGD) Durable Medical Equipment (DMEPOS) CMS National Coverage Determination for speec"
     },
     {
@@ -1489,6 +1709,7 @@
       "policy_id": "NCD-SGD",
       "policy_title": "Speech Generating Devices (SGD)",
       "section": "Criterion: CRIT-SGD-01",
+      "content_sha256": "3c22e0ba0fadd786c23bfaa0351645f78172f7994df4e689bbd70d42a6f69648",
       "content_preview": "CRIT-SGD-01 Severe Expressive Speech Impairment Precluding Daily Communication Medical record documenting severe express"
     },
     {
@@ -1496,6 +1717,7 @@
       "policy_id": "NCD-SGD",
       "policy_title": "Speech Generating Devices (SGD)",
       "section": "Criterion: CRIT-SGD-02",
+      "content_sha256": "87c58c1068993ce9ec1d0f8ccb773aeb4a8c12b6104513a299fa9407b2af315d",
       "content_preview": "CRIT-SGD-02 Formal Evaluation by Licensed Speech-Language Pathologist (SLP) Formal written assessment by a licensed Spee"
     },
     {
@@ -1503,6 +1725,7 @@
       "policy_id": "NCD-SGD",
       "policy_title": "Speech Generating Devices (SGD)",
       "section": "Criterion: CRIT-SGD-EXCL-01",
+      "content_sha256": "03806efadfdc140cefbfa50b620fc06e520fada9b0b19426f6fc1b7076ac2227",
       "content_preview": "CRIT-SGD-EXCL-01 Non-Dedicated Personal Computer / Tablet Exclusion Speech software requested on an unlocked commercial "
     },
     {
@@ -1510,6 +1733,7 @@
       "policy_id": "OPD-BLEPH",
       "policy_title": "Blepharoplasty, Blepharoptosis Repair, and Brow Lift",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "29c91fcd1674ecb9200ec08391f8eb95ef57904923ada3e263a1e266d0e43d84",
       "content_preview": "OPD-BLEPH Blepharoplasty, Blepharoptosis Repair, and Brow Lift Ophthalmology / Plastic Surgery CMS prior authorization r"
     },
     {
@@ -1517,6 +1741,7 @@
       "policy_id": "OPD-BLEPH",
       "policy_title": "Blepharoplasty, Blepharoptosis Repair, and Brow Lift",
       "section": "Criterion: CRIT-BLEPH-01",
+      "content_sha256": "3c4671ca268483e35ffd34303dcef52d1c6e0b2e96e4cd80cc92d19e14e61dab",
       "content_preview": "CRIT-BLEPH-01 Visual Field Restriction (>= 30% or 12 Degrees) Goldmann or automated visual field testing demonstrating s"
     },
     {
@@ -1524,6 +1749,7 @@
       "policy_id": "OPD-BLEPH",
       "policy_title": "Blepharoplasty, Blepharoptosis Repair, and Brow Lift",
       "section": "Criterion: CRIT-BLEPH-02",
+      "content_sha256": "316574d4dc4dccc6878b0f4ecc259033a19fe0a7a48b149d3597734dcfafbb4f",
       "content_preview": "CRIT-BLEPH-02 Marginal Reflex Distance 1 (MRD1 <= 2.0 mm) Photographic measurement showing Marginal Reflex Distance 1 (M"
     },
     {
@@ -1531,6 +1757,7 @@
       "policy_id": "OPD-BLEPH",
       "policy_title": "Blepharoplasty, Blepharoptosis Repair, and Brow Lift",
       "section": "Criterion: CRIT-BLEPH-EXCL-01",
+      "content_sha256": "568c5576df1ed7e11a9a0a8c703f2d464d79af68bf945ba4dcf8bbdd2d87a931",
       "content_preview": "CRIT-BLEPH-EXCL-01 Purely Cosmetic Eyelid Surgery Exclusion Procedure performed solely for cosmetic appearance without d"
     },
     {
@@ -1538,6 +1765,7 @@
       "policy_id": "OPD-BOTOX",
       "policy_title": "Botulinum Toxin Injections for Chronic Migraine and Cervical Dystonia",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "da4c44e50dcdee7fee6a40226e08343d3dddaca6b97daf10e82b5f41280b1bff",
       "content_preview": "OPD-BOTOX Botulinum Toxin Injections for Chronic Migraine and Cervical Dystonia Neurology CMS prior authorization for on"
     },
     {
@@ -1545,6 +1773,7 @@
       "policy_id": "OPD-BOTOX",
       "policy_title": "Botulinum Toxin Injections for Chronic Migraine and Cervical Dystonia",
       "section": "Criterion: CRIT-BOTOX-01",
+      "content_sha256": "4c536d0bdfadb8a5057245e01ed4f4a728e8ec473b2a7496e7fc7e9cbaaea6b6",
       "content_preview": "CRIT-BOTOX-01 Chronic Migraine Frequency (>= 15 Days/Month) Documented headache frequency >= 15 days per month for >= 3 "
     },
     {
@@ -1552,6 +1781,7 @@
       "policy_id": "OPD-BOTOX",
       "policy_title": "Botulinum Toxin Injections for Chronic Migraine and Cervical Dystonia",
       "section": "Criterion: CRIT-BOTOX-02",
+      "content_sha256": "07bdf1881d24974164813f08df4e2ceec1f68a6dd4e12e78ff4fd5afbf14e9ae",
       "content_preview": "CRIT-BOTOX-02 Oral Prophylactic Medication Trial Failure (>= 2 Classes) Documented inadequate response, contraindication"
     },
     {
@@ -1559,6 +1789,7 @@
       "policy_id": "OPD-BOTOX",
       "policy_title": "Botulinum Toxin Injections for Chronic Migraine and Cervical Dystonia",
       "section": "Criterion: CRIT-BOTOX-EXCL-01",
+      "content_sha256": "3b96e816569a2c22045183de916778179eb4fdd417e18f5cded6beafe8907a18",
       "content_preview": "CRIT-BOTOX-EXCL-01 Episodic Migraine Exclusion Patient experiencing episodic migraine (< 15 headache days per month) or "
     },
     {
@@ -1566,6 +1797,7 @@
       "policy_id": "OPD-CERV-DISC",
       "policy_title": "Cervical Artificial Disc Arthroplasty",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "b4dbfcec6be19317b91aea45f945da8cbbb7a995d7907a767ad96df4823d8dc1",
       "content_preview": "OPD-CERV-DISC Cervical Artificial Disc Arthroplasty Spine Surgery / Neurosurgery CMS prior authorization for cervical ar"
     },
     {
@@ -1573,6 +1805,7 @@
       "policy_id": "OPD-CERV-DISC",
       "policy_title": "Cervical Artificial Disc Arthroplasty",
       "section": "Criterion: CRIT-CERV-01",
+      "content_sha256": "1f0ab7312f28a7cd977ec579a8d57a29f7e71e5397b4b47d84a017eb537ec7fb",
       "content_preview": "CRIT-CERV-01 Symptomatic Cervical Radiculopathy or Myelopathy Documented cervical radiculopathy (intractable arm pain, p"
     },
     {
@@ -1580,6 +1813,7 @@
       "policy_id": "OPD-CERV-DISC",
       "policy_title": "Cervical Artificial Disc Arthroplasty",
       "section": "Criterion: CRIT-CERV-02",
+      "content_sha256": "0b83401874315bb337608f15e016abd344f3489223970fddc88af7e8b2c406d4",
       "content_preview": "CRIT-CERV-02 Conservative Therapy Trial Failure (>= 6 Weeks) Documented trial and failure of >= 6 weeks of conservative "
     },
     {
@@ -1587,6 +1821,7 @@
       "policy_id": "OPD-CERV-DISC",
       "policy_title": "Cervical Artificial Disc Arthroplasty",
       "section": "Criterion: CRIT-CERV-EXCL-01",
+      "content_sha256": "f789a8206bc08509f1c5a176fff30900de26838d37598a868d25f0ee1be0c710",
       "content_preview": "CRIT-CERV-EXCL-01 Severe Facet Joint Spondylosis Exclusion Severe cervical facet joint degeneration, autofusion, spinal "
     },
     {
@@ -1594,6 +1829,7 @@
       "policy_id": "OPD-PANNI",
       "policy_title": "Panniculectomy and Abdominoplasty",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "f0f7c4385d31a4f2f8b3b9fa7988d16c4c2c8b61f1f748e8bf397fd4e1d2d239",
       "content_preview": "OPD-PANNI Panniculectomy and Abdominoplasty Plastic Surgery / General Surgery CMS prior authorization for panniculectomy"
     },
     {
@@ -1601,6 +1837,7 @@
       "policy_id": "OPD-PANNI",
       "policy_title": "Panniculectomy and Abdominoplasty",
       "section": "Criterion: CRIT-PANNI-01",
+      "content_sha256": "403ad8ccd3d25f41d72b8a630878674bd272c93a0683a71cefb67ae0db9b131f",
       "content_preview": "CRIT-PANNI-01 Severe Apron/Pannus (Hanging Below Pubis Symphysis) Photographic and clinical examination confirming the p"
     },
     {
@@ -1608,6 +1845,7 @@
       "policy_id": "OPD-PANNI",
       "policy_title": "Panniculectomy and Abdominoplasty",
       "section": "Criterion: CRIT-PANNI-02",
+      "content_sha256": "19116803be223896b5c730b464fbb30ceeddde146ffc5a77979f45bcb2a43b2c",
       "content_preview": "CRIT-PANNI-02 Refractory Intertrigo / Dermatitis (>= 3 Months Medical Therapy) Documented chronic intertrigo, maceration"
     },
     {
@@ -1615,6 +1853,7 @@
       "policy_id": "OPD-PANNI",
       "policy_title": "Panniculectomy and Abdominoplasty",
       "section": "Criterion: CRIT-PANNI-EXCL-01",
+      "content_sha256": "bd425bd14103d31069447cf6e8b983963962f4a06fdf5783a82ead5ec7463d9b",
       "content_preview": "CRIT-PANNI-EXCL-01 Cosmetic Body Contouring Exclusion Panniculectomy or abdominoplasty performed for body contouring or "
     },
     {
@@ -1622,6 +1861,7 @@
       "policy_id": "OPD-RHINO",
       "policy_title": "Rhinoplasty and Septoplasty",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "b7cfd51619889a153349d2b9331f2f548e2a26e298170d6c70ab95c9d561c853",
       "content_preview": "OPD-RHINO Rhinoplasty and Septoplasty Otolaryngology / Facial Plastic Surgery CMS prior authorization for functional rhi"
     },
     {
@@ -1629,6 +1869,7 @@
       "policy_id": "OPD-RHINO",
       "policy_title": "Rhinoplasty and Septoplasty",
       "section": "Criterion: CRIT-RHINO-01",
+      "content_sha256": "7f28eabded3799ac849404761da79be6c1f4fdd79b3fd0772b426f90b2a47a58",
       "content_preview": "CRIT-RHINO-01 Chronic Nasal Airway Obstruction (>= 6 Months) Documented chronic symptomatic nasal airway obstruction sig"
     },
     {
@@ -1636,6 +1877,7 @@
       "policy_id": "OPD-RHINO",
       "policy_title": "Rhinoplasty and Septoplasty",
       "section": "Criterion: CRIT-RHINO-02",
+      "content_sha256": "80eca21455c78efae262f299537516ed3e436282ff3f2fbb41e204e6169cf08e",
       "content_preview": "CRIT-RHINO-02 Conservative Medical Therapy Trial Failure (>= 4 Weeks) Documented trial and failure of conservative medic"
     },
     {
@@ -1643,6 +1885,7 @@
       "policy_id": "OPD-RHINO",
       "policy_title": "Rhinoplasty and Septoplasty",
       "section": "Criterion: CRIT-RHINO-EXCL-01",
+      "content_sha256": "bc7ed3d5ad23954a4a49e2d73ec3c9409660557c6417532f2925501216c9a0ab",
       "content_preview": "CRIT-RHINO-EXCL-01 Cosmetic Nasal Reshaping Exclusion Rhinoplasty performed solely for aesthetic reshaping or cosmetic d"
     },
     {
@@ -1650,6 +1893,7 @@
       "policy_id": "OPD-SI-FUSION",
       "policy_title": "Minimally Invasive Sacroiliac (SI) Joint Fusion",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "3c00998afb1344239a3ae96c5f98ecdd934040ceb84ce2063f07f7a267078595",
       "content_preview": "OPD-SI-FUSION Minimally Invasive Sacroiliac (SI) Joint Fusion Orthopedic Spine / Neurosurgery CMS prior authorization fo"
     },
     {
@@ -1657,6 +1901,7 @@
       "policy_id": "OPD-SI-FUSION",
       "policy_title": "Minimally Invasive Sacroiliac (SI) Joint Fusion",
       "section": "Criterion: CRIT-SI-01",
+      "content_sha256": "f0cbf2410addd41a3c0618865a966d67c0550eb14683ed679a7d4280161c3687",
       "content_preview": "CRIT-SI-01 Diagnostic SI Block Pain Relief (>= 75%) Documented >= 75% relief of pain immediately following fluoroscopica"
     },
     {
@@ -1664,6 +1909,7 @@
       "policy_id": "OPD-SI-FUSION",
       "policy_title": "Minimally Invasive Sacroiliac (SI) Joint Fusion",
       "section": "Criterion: CRIT-SI-02",
+      "content_sha256": "8bb3f0a4fd578dd4cdc1348f2cab889886d86b24169b32642d0e772b9d6def1f",
       "content_preview": "CRIT-SI-02 Positive SI Joint Provocation Tests (>= 3 Tests) Physical examination documenting positive response on >= 3 p"
     },
     {
@@ -1671,6 +1917,7 @@
       "policy_id": "OPD-SI-FUSION",
       "policy_title": "Minimally Invasive Sacroiliac (SI) Joint Fusion",
       "section": "Criterion: CRIT-SI-EXCL-01",
+      "content_sha256": "8835ce62ce25269a57fcb87b70b6d22cf161d7508adf17c8cb10ea359c53490a",
       "content_preview": "CRIT-SI-EXCL-01 Active Systemic Infection Exclusion Active localized or systemic infection, osteomyelitis of pelvis, or "
     },
     {
@@ -1678,6 +1925,7 @@
       "policy_id": "OPD-VEIN",
       "policy_title": "Endovenous Ablation Therapy for Varicose Veins of Lower Extremity",
       "section": "Indications & Coverage Summary",
+      "content_sha256": "32284fdb6c91ac455cba13d12a67f5087ce438e78d80c15df0fdbd3390193f62",
       "content_preview": "OPD-VEIN Endovenous Ablation Therapy for Varicose Veins of Lower Extremity Vascular Surgery CMS prior authorization for "
     },
     {
@@ -1685,6 +1933,7 @@
       "policy_id": "OPD-VEIN",
       "policy_title": "Endovenous Ablation Therapy for Varicose Veins of Lower Extremity",
       "section": "Criterion: CRIT-VEIN-01",
+      "content_sha256": "ca5f9d84309bf927153adac13bde3e608afb329ee7343b1668c4dc52c94800bf",
       "content_preview": "CRIT-VEIN-01 Venous Reflux Duration (>= 500 ms on Duplex Ultrasound) Duplex ultrasound examination showing retrograde fl"
     },
     {
@@ -1692,6 +1941,7 @@
       "policy_id": "OPD-VEIN",
       "policy_title": "Endovenous Ablation Therapy for Varicose Veins of Lower Extremity",
       "section": "Criterion: CRIT-VEIN-02",
+      "content_sha256": "b307dfacc5327caaf505e6ca1f32cff114de6bfbdcaacba9c7371cd830d490f8",
       "content_preview": "CRIT-VEIN-02 Graduated Compression Stocking Trial (>= 3 Months) Documented trial of graduated medical compression therap"
     },
     {
@@ -1699,6 +1949,7 @@
       "policy_id": "OPD-VEIN",
       "policy_title": "Endovenous Ablation Therapy for Varicose Veins of Lower Extremity",
       "section": "Criterion: CRIT-VEIN-EXCL-01",
+      "content_sha256": "5725099ae31d1f1cbf3bc8ea3d1ac4146b8b4f52e0a694578650662407552365",
       "content_preview": "CRIT-VEIN-EXCL-01 Asymptomatic Spider Vein Telangiectasia Exclusion Treatment of asymptomatic spider veins or telangiect"
     }
   ]

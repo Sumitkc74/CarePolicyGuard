@@ -1,0 +1,48 @@
+"""
+v131 Delivery Report Guard Tests (exactly 3 guards).
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+REPORT_PATH = Path(__file__).resolve().parent.parent / "docs" / "agentic_v131_delivery_report.md"
+
+
+def _read_report() -> str:
+    assert REPORT_PATH.is_file(), f"Missing v131 delivery report: {REPORT_PATH}"
+    return REPORT_PATH.read_text(encoding="utf-8")
+
+
+def test_v131_report_states_rag_tau_umls_and_review_ui():
+    text = _read_report()
+    for required in (
+        "## RAG Steps 1-8",
+        "## Retrieval Ablation",
+        "## Value-Oriented Tau",
+        "## Concept Map vs UMLS",
+        "## Web Human-Review UI",
+        "dev-derived, not independently validated",
+        "No held-out v2",
+        "There is no production-readiness finding",
+    ):
+        assert required in text, f"Missing required section/statement: {required}"
+
+
+def test_v131_report_cites_report_commit():
+    text = _read_report()
+    m_base = re.search(r"Baseline head:\s*`([0-9a-f]{40})`", text)
+    m_impl = re.search(r"Implementation commit:\s*`([0-9a-f]{40})`", text)
+    m_rep = re.search(r"Report commit:\s*`([0-9a-f]{40})`", text)
+    assert m_base and m_impl and m_rep, "Report must cite 40-char baseline, implementation, and report SHAs."
+    assert m_rep.group(1) != m_base.group(1), "Report commit must be finalized (distinct from baseline)."
+    assert m_rep.group(1) != m_impl.group(1), "Report commit must be distinct from implementation commit."
+
+
+def test_v131_report_states_suite_and_ci_outcome():
+    text = _read_report()
+    assert "## Test and Coverage Verification" in text
+    assert "## Final CI" in text
+    assert "### Failing and erroring tests" in text
+    assert "No runs." not in text.split("## Final CI", 1)[1].split("\n")[3], "Report commit CI run must be recorded."

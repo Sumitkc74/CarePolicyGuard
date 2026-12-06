@@ -7,6 +7,8 @@ from dotenv import dotenv_values
 from pydantic import field_validator
 from pydantic_settings import BaseSettings
 
+from app.core.tau_value_model import TAU_EMERGENCY_FALLBACK, resolve_operative_tau
+
 _config_logger = logging.getLogger(__name__)
 
 
@@ -68,13 +70,35 @@ class Settings(BaseSettings):
     # Enterprise or containerized deployments must override this with an authenticated PostgreSQL connection string.
     DATABASE_URL: str = os.getenv("DATABASE_URL", "sqlite:///./carepolicyguard.db")
 
-    # Clinical Multi-Agent & Abstention Calibration
-    # Operating Choice Documentation (Task 2):
-    # ABSTENTION_THRESHOLD = 0.85 is an uncalibrated heuristic operating choice, not a measured Bayesian probability.
-    # Tradeoff Analysis: A threshold of 0.85 prioritizes zero false approvals (preventing improper authorizations
-    # of invasive or expensive procedures) at the acceptable expense of routing borderline cases to human clinical review.
-    # The CalibrationHarness provides selective-risk derivation on validation data for future empirical tuning.
-    ABSTENTION_THRESHOLD: float = float(os.getenv("ABSTENTION_THRESHOLD", "0.85"))
+    # Clinical Multi-Agent & Value-Oriented Abstention Calibration (v131)
+    # Explicit Clinical Utility Unit (CUU) value-model parameters with safety-first defaults:
+    # - TAU_BENEFIT_CORRECT (+1.0 CUU): timely autonomous coverage adjudication
+    # - TAU_COST_FALSE_APPROVAL (-10.0 CUU): improper authorization of invasive/costly care (10:1 safety asymmetry)
+    # - TAU_COST_FALSE_DENIAL (-2.0 CUU): delayed care requiring appeal
+    # - TAU_COST_DEFERRAL (-0.25 CUU): human auditor review cost
+    # Operative ABSTENTION_THRESHOLD is derived dynamically from these parameters + dev Platt calibration.
+    # TAU_EMERGENCY_FALLBACK (0.85) is used ONLY if value-model derivation fails.
+    TAU_BENEFIT_CORRECT: float = float(os.getenv("TAU_BENEFIT_CORRECT", "1.0"))
+    TAU_COST_FALSE_APPROVAL: float = float(os.getenv("TAU_COST_FALSE_APPROVAL", "10.0"))
+    TAU_COST_FALSE_DENIAL: float = float(os.getenv("TAU_COST_FALSE_DENIAL", "2.0"))
+    TAU_COST_DEFERRAL: float = float(os.getenv("TAU_COST_DEFERRAL", "0.25"))
+    TAU_EMERGENCY_FALLBACK: float = TAU_EMERGENCY_FALLBACK
+    ABSTENTION_THRESHOLD: float = (
+        float(os.environ["ABSTENTION_THRESHOLD"])
+        if "ABSTENTION_THRESHOLD" in os.environ
+        else resolve_operative_tau(
+            benefit_correct=float(os.getenv("TAU_BENEFIT_CORRECT", "1.0")),
+            cost_false_approval=float(os.getenv("TAU_COST_FALSE_APPROVAL", "10.0")),
+            cost_false_denial=float(os.getenv("TAU_COST_FALSE_DENIAL", "2.0")),
+            cost_deferral=float(os.getenv("TAU_COST_DEFERRAL", "0.25")),
+        )[0]
+    )
+    TAU_VALUE_MODEL_METADATA: dict[str, Any] = resolve_operative_tau(
+        benefit_correct=float(os.getenv("TAU_BENEFIT_CORRECT", "1.0")),
+        cost_false_approval=float(os.getenv("TAU_COST_FALSE_APPROVAL", "10.0")),
+        cost_false_denial=float(os.getenv("TAU_COST_FALSE_DENIAL", "2.0")),
+        cost_deferral=float(os.getenv("TAU_COST_DEFERRAL", "0.25")),
+    )[1]
     ENABLE_PHI_MASKING: bool = True
 
     # LLM Inference Gateway (OpenAI-compatible, Ollama, vLLM, or Gemini)
@@ -189,7 +213,7 @@ class Settings(BaseSettings):
             )
         return key
 
-    def model_post_init(self, context: Any, /) -> None:
+    def model_post_init(self, __context: Any) -> None:
         env_file = self.model_config.get("env_file", ".env")
         key, source = resolve_umls_api_key(env_file)
         self.UMLS_API_KEY = key

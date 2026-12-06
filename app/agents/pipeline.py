@@ -315,27 +315,55 @@ class MultiAgentVerificationPipeline:
                     save_record=save_record
                 )
         else:
+            grounded_rag = self.hybrid_retriever.retrieve_grounded_chunks(
+                sanitized_ehr,
+                policy_id=policy_id,
+                top_k=5,
+                fail_closed=False,
+            )
+            grounded_chunks = grounded_rag.get("chunks", [])
             policy_choice_metadata = {
                 "chooser": "clinician",
                 "reason": "Direct manual policy selection by clinician",
                 "selected_policy_id": policy_id,
                 "status": "MANUAL_SELECT",
-                "timestamp": timestamp.isoformat()
+                "timestamp": timestamp.isoformat(),
+                "grounded_rag_status": grounded_rag.get("status"),
             }
             retrieval_insights = {
                 "auto_discovered": False,
                 "selected_policy_id": policy_id,
                 "candidates": [],
-                "shortlist_status": "MANUAL_SELECT"
+                "shortlist_status": "MANUAL_SELECT",
+                "grounded_chunks": [
+                    {
+                        "chunk_id": ch["chunk_id"],
+                        "policy_id": ch["policy_id"],
+                        "section": ch["section"],
+                        "bm25_score": ch["bm25_score"],
+                        "dense_score": ch["dense_score"],
+                        "rrf_score": ch["rrf_score"],
+                        "rerank_score": ch["rerank_score"],
+                    }
+                    for ch in grounded_chunks
+                ],
+                "store_validation": grounded_rag.get("store_validation"),
+                "grounded_rag_status": grounded_rag.get("status"),
             }
             board.post(
                 agent="Policy Shortlist Evaluator",
                 message_type=BoardMessageType.POLICY_CHOSEN,
-                content=f"Governing policy {policy_id} selected manually by clinician.",
+                content=(
+                    f"Governing policy {policy_id} selected manually by clinician; "
+                    f"retrieved {len(grounded_chunks)} grounded policy chunk(s) as evidence support "
+                    f"(DB criteria remain authoritative)."
+                ),
                 metadata={
                     "chosen_policy_id": policy_id,
                     "chooser": "clinician",
-                    "status": "MANUAL_SELECT"
+                    "status": "MANUAL_SELECT",
+                    "grounded_chunk_ids": [ch["chunk_id"] for ch in grounded_chunks],
+                    "grounded_rag_status": grounded_rag.get("status"),
                 }
             )
 

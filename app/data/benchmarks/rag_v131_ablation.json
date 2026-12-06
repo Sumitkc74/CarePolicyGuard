@@ -1,0 +1,323 @@
+{
+  "generated_at": "2026-12-06T00:21:34.447480+00:00",
+  "dataset": "dev_vignettes_extended.json (84 synthetic dev vignettes, policy not given)",
+  "baseline_reference": {
+    "top1": 68,
+    "top3": 82,
+    "total": 84
+  },
+  "store_validation": {
+    "valid": true,
+    "status": "VALID",
+    "chunk_count": 243,
+    "model_name": "cambridgeltl/SapBERT-from-PubMedBERT-fulltext",
+    "dimension": 768,
+    "manifest_sha256": "6da20515585f04db5c1d7d05c8f9f44bec8a4e1915e1b8ee66a10962cf510507",
+    "errors": []
+  },
+  "modes": {
+    "bm25_only": {
+      "total": 84,
+      "top1": 77,
+      "top1_rate": 0.9167,
+      "top3": 84,
+      "top3_rate": 1.0,
+      "top5": 84,
+      "top5_rate": 1.0,
+      "mean_latency_ms": 273.85,
+      "p95_latency_ms": 371.78
+    },
+    "sapbert_only": {
+      "total": 84,
+      "top1": 64,
+      "top1_rate": 0.7619,
+      "top3": 80,
+      "top3_rate": 0.9524,
+      "top5": 82,
+      "top5_rate": 0.9762,
+      "mean_latency_ms": 662.63,
+      "p95_latency_ms": 1269.77
+    },
+    "bm25_sapbert_rrf": {
+      "total": 84,
+      "top1": 78,
+      "top1_rate": 0.9286,
+      "top3": 84,
+      "top3_rate": 1.0,
+      "top5": 84,
+      "top5_rate": 1.0,
+      "mean_latency_ms": 964.68,
+      "p95_latency_ms": 1571.55
+    },
+    "rrf_plus_rerank": {
+      "total": 84,
+      "top1": 68,
+      "top1_rate": 0.8095,
+      "top3": 82,
+      "top3_rate": 0.9762,
+      "top5": 82,
+      "top5_rate": 0.9762,
+      "mean_latency_ms": 1067.83,
+      "p95_latency_ms": 1812.27
+    }
+  },
+  "per_case_deltas_count": 32,
+  "per_case_deltas": [
+    {
+      "vignette_id": "DEV-LCD-ACDF-APP",
+      "gold_policy_id": "LCD-ACDF",
+      "bm25_only": 1,
+      "sapbert_only": null,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-LCD-ACI-NEG",
+      "gold_policy_id": "LCD-ACI",
+      "bm25_only": 1,
+      "sapbert_only": 2,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-LCD-ESI-NEG",
+      "gold_policy_id": "LCD-ESI",
+      "bm25_only": 1,
+      "sapbert_only": 2,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-LCD-EVAR-NEG",
+      "gold_policy_id": "LCD-EVAR",
+      "bm25_only": 1,
+      "sapbert_only": 2,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-LCD-FACET-NEG",
+      "gold_policy_id": "LCD-FACET",
+      "bm25_only": 1,
+      "sapbert_only": 4,
+      "bm25_sapbert_rrf": 2,
+      "rrf_plus_rerank": 2
+    },
+    {
+      "vignette_id": "DEV-LCD-HIP-ARTHRO-APP",
+      "gold_policy_id": "LCD-HIP-ARTHRO",
+      "bm25_only": 1,
+      "sapbert_only": 2,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-LCD-HIP-ARTHRO-NEG",
+      "gold_policy_id": "LCD-HIP-ARTHRO",
+      "bm25_only": 2,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 2,
+      "rrf_plus_rerank": 3
+    },
+    {
+      "vignette_id": "DEV-LCD-HIP-SCOOP-NEG",
+      "gold_policy_id": "LCD-HIP-SCOOP",
+      "bm25_only": 1,
+      "sapbert_only": 2,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": null
+    },
+    {
+      "vignette_id": "DEV-LCD-IMRT-NEG",
+      "gold_policy_id": "LCD-IMRT",
+      "bm25_only": 1,
+      "sapbert_only": 2,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-LCD-KNEE-ORTHOSIS-NEG",
+      "gold_policy_id": "LCD-KNEE-ORTHOSIS",
+      "bm25_only": 1,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 2
+    },
+    {
+      "vignette_id": "DEV-LCD-KYPHO-NEG",
+      "gold_policy_id": "LCD-KYPHO",
+      "bm25_only": 1,
+      "sapbert_only": 2,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-LCD-LUMBAR-DECOMP-APP",
+      "gold_policy_id": "LCD-LUMBAR-DECOMP",
+      "bm25_only": 1,
+      "sapbert_only": 3,
+      "bm25_sapbert_rrf": 2,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-LCD-LUMBAR-FUSION-APP",
+      "gold_policy_id": "LCD-LUMBAR-FUSION",
+      "bm25_only": 1,
+      "sapbert_only": 2,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-LCD-LUMBAR-FUSION-NEG",
+      "gold_policy_id": "LCD-LUMBAR-FUSION",
+      "bm25_only": 1,
+      "sapbert_only": 2,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 2
+    },
+    {
+      "vignette_id": "DEV-LCD-MRI-LUMBAR-APP",
+      "gold_policy_id": "LCD-MRI-LUMBAR",
+      "bm25_only": 1,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 2
+    },
+    {
+      "vignette_id": "DEV-LCD-MRI-LUMBAR-NEG",
+      "gold_policy_id": "LCD-MRI-LUMBAR",
+      "bm25_only": 1,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 2
+    },
+    {
+      "vignette_id": "DEV-LCD-PAD-ATHERO-NEG",
+      "gold_policy_id": "LCD-PAD-ATHERO",
+      "bm25_only": 1,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 2
+    },
+    {
+      "vignette_id": "DEV-LCD-PCI-NEG",
+      "gold_policy_id": "LCD-PCI",
+      "bm25_only": 3,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-LCD-PROTON-APP",
+      "gold_policy_id": "LCD-PROTON",
+      "bm25_only": 1,
+      "sapbert_only": 2,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-LCD-RAD-NIV-NEG",
+      "gold_policy_id": "LCD-RAD-NIV",
+      "bm25_only": 1,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 2
+    },
+    {
+      "vignette_id": "DEV-LCD-SHOULDER-ARTHRO-NEG",
+      "gold_policy_id": "LCD-SHOULDER-ARTHRO",
+      "bm25_only": 3,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 2,
+      "rrf_plus_rerank": 2
+    },
+    {
+      "vignette_id": "DEV-LCD-WOUND-VAC-APP",
+      "gold_policy_id": "LCD-WOUND-VAC",
+      "bm25_only": 2,
+      "sapbert_only": 4,
+      "bm25_sapbert_rrf": 2,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-NCD-CARDIAC-REHAB-APP",
+      "gold_policy_id": "NCD-CARDIAC-REHAB",
+      "bm25_only": 1,
+      "sapbert_only": 2,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-NCD-CCTA-NEG",
+      "gold_policy_id": "NCD-CCTA",
+      "bm25_only": 2,
+      "sapbert_only": null,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-NCD-PACEMAKER-NEG",
+      "gold_policy_id": "NCD-PACEMAKER",
+      "bm25_only": 2,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-NCD-PET-ONC-APP",
+      "gold_policy_id": "NCD-PET-ONC",
+      "bm25_only": 1,
+      "sapbert_only": 3,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-NCD-PET-ONC-NEG",
+      "gold_policy_id": "NCD-PET-ONC",
+      "bm25_only": 1,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": null
+    },
+    {
+      "vignette_id": "DEV-NCD-PUMP-APP",
+      "gold_policy_id": "NCD-PUMP",
+      "bm25_only": 1,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 2
+    },
+    {
+      "vignette_id": "DEV-NCD-PUMP-NEG",
+      "gold_policy_id": "NCD-PUMP",
+      "bm25_only": 1,
+      "sapbert_only": 3,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 3
+    },
+    {
+      "vignette_id": "DEV-NCD-SCS-APP",
+      "gold_policy_id": "NCD-SCS",
+      "bm25_only": 1,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 3
+    },
+    {
+      "vignette_id": "DEV-OPD-CERV-DISC-APP",
+      "gold_policy_id": "OPD-CERV-DISC",
+      "bm25_only": 1,
+      "sapbert_only": 3,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 1
+    },
+    {
+      "vignette_id": "DEV-OPD-RHINO-NEG",
+      "gold_policy_id": "OPD-RHINO",
+      "bm25_only": 1,
+      "sapbert_only": 1,
+      "bm25_sapbert_rrf": 1,
+      "rrf_plus_rerank": 2
+    }
+  ]
+}

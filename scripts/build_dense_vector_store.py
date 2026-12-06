@@ -5,8 +5,11 @@ embeddings, and persists them to app/data/embeddings/policy_chunks_sapbert.npz
 along with build metadata.
 """
 
+import hashlib
 import json
+import os
 import sys
+import tempfile
 import time
 from datetime import UTC, datetime
 from pathlib import Path
@@ -53,6 +56,7 @@ def build_dense_vector_store():
     chunk_ids = []
     policy_ids = []
     sections = []
+    content_hashes = []
     all_embeddings = []
 
     for i in range(0, chunk_count, BATCH_SIZE):
@@ -82,6 +86,7 @@ def build_dense_vector_store():
             chunk_ids.append(chunk_id)
             policy_ids.append(c["policy_id"])
             sections.append(c["section"])
+            content_hashes.append(hashlib.sha256(c["content"].encode("utf-8")).hexdigest())
 
     matrix = np.vstack(all_embeddings).astype(np.float32)
     print(f"[v55-build] Matrix shape: {matrix.shape}, dtype: {matrix.dtype}")
@@ -92,13 +97,26 @@ def build_dense_vector_store():
 
     EMBEDDINGS_DIR.mkdir(parents=True, exist_ok=True)
 
+    manifest_payload = json.dumps(
+        {
+            "model_name": MODEL_NAME,
+            "dimension": int(matrix.shape[1]),
+            "chunk_count": chunk_count,
+            "chunks": [{"chunk_id": chunk_ids[i], "content_sha256": content_hashes[i]} for i in range(chunk_count)],
+        },
+        sort_keys=True,
+    )
+    manifest_sha256 = hashlib.sha256(manifest_payload.encode("utf-8")).hexdigest()
+
     print(f"[v55-build] Saving compressed archive to {NPZ_PATH}...")
     np.savez_compressed(
         NPZ_PATH,
         embeddings=matrix,
         chunk_ids=np.array(chunk_ids),
         policy_ids=np.array(policy_ids),
-        sections=np.array(sections)
+        sections=np.array(sections),
+        content_hashes=np.array(content_hashes),
+        manifest_sha256=np.array([manifest_sha256]),
     )
 
     meta = {
@@ -106,6 +124,7 @@ def build_dense_vector_store():
         "dimension": int(matrix.shape[1]),
         "normalization": "L2",
         "chunk_count": chunk_count,
+        "manifest_sha256": manifest_sha256,
         "built_at": datetime.now(UTC).isoformat(),
         "build_duration_seconds": round(time.perf_counter() - start_time, 2),
         "device_used": str(device),
@@ -115,15 +134,25 @@ def build_dense_vector_store():
                 "policy_id": chunks[idx]["policy_id"],
                 "policy_title": chunks[idx].get("policy_title", ""),
                 "section": chunks[idx]["section"],
-                "content_preview": chunks[idx]["content"][:120]
+                "content_sha256": content_hashes[idx],
+                "content_preview": chunks[idx]["content"][:120],
             }
             for idx in range(chunk_count)
-        ]
+        ],
     }
 
     print(f"[v55-build] Saving metadata to {META_PATH}...")
-    with open(META_PATH, "w", encoding="utf-8") as f:
-        json.dump(meta, f, indent=2)
+    fd, tmp_meta_path = tempfile.mkstemp(dir=EMBEDDINGS_DIR, prefix=".meta_", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as f:
+            json.dump(meta, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_meta_path, META_PATH)
+    except Exception:
+        if os.path.exists(tmp_meta_path):
+            os.unlink(tmp_meta_path)
+        raise
 
     total_time = time.perf_counter() - start_time
     print(f"[v55-build] Dense vector store built successfully in {total_time:.2f}s.")

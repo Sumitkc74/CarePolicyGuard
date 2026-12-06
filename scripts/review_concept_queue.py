@@ -21,33 +21,35 @@ QUEUE_FILE = ROOT_DIR / "app" / "data" / "concept_map" / "draft_concept_entries.
 
 FORBIDDEN_AGENT_KEYWORDS = ["agent", "llm", "antigravity", "bot", "assistant", "system", "auto"]
 
-def load_queue():
-    if not QUEUE_FILE.exists():
-        print(f"Queue file {QUEUE_FILE} does not exist.")
+def load_queue(queue_path: Path | None = None):
+    target = Path(queue_path) if queue_path is not None else QUEUE_FILE
+    if not target.exists():
+        print(f"Queue file {target} does not exist.")
         return []
     try:
-        with open(QUEUE_FILE, "r", encoding="utf-8") as f:
+        with open(target, "r", encoding="utf-8") as f:
             data = json.load(f)
     except json.JSONDecodeError as err:
-        raise ValueError(f"Malformed concept queue JSON in {QUEUE_FILE}") from err
+        raise ValueError(f"Malformed concept queue JSON in {target}") from err
     if not isinstance(data, list):
-        raise TypeError(f"Malformed concept queue JSON in {QUEUE_FILE}: expected list")
+        raise TypeError(f"Malformed concept queue JSON in {target}: expected list")
     return data
 
-def save_queue(items):
+def save_queue(items, queue_path: Path | None = None):
+    target = Path(queue_path) if queue_path is not None else QUEUE_FILE
     payload = json.dumps(items, indent=2)
-    QUEUE_FILE.parent.mkdir(parents=True, exist_ok=True)
+    target.parent.mkdir(parents=True, exist_ok=True)
     tmp_path = None
     try:
         with tempfile.NamedTemporaryFile(
-            mode="w", encoding="utf-8", dir=QUEUE_FILE.parent, delete=False,
-            prefix=f".{QUEUE_FILE.name}.", suffix=".tmp",
+            mode="w", encoding="utf-8", dir=target.parent, delete=False,
+            prefix=f".{target.name}.", suffix=".tmp",
         ) as f:
             tmp_path = Path(f.name)
             f.write(payload)
             f.flush()
             os.fsync(f.fileno())
-        os.replace(tmp_path, QUEUE_FILE)
+        os.replace(tmp_path, target)
     except Exception:
         if tmp_path is not None and tmp_path.exists():
             tmp_path.unlink(missing_ok=True)
@@ -91,50 +93,62 @@ def list_entries(policy_id=None, status_filter=None, show_flag=None):
             print(f" Reviewer Notes:    {item.get('reviewer_notes')}")
         print("-" * 80)
 
-def record_review(entry_id, decision, reviewer, notes, overwrite=False):
+def record_review(entry_id, decision, reviewer, notes, overwrite=False, queue_path: Path | None = None, exit_on_error: bool = True):
+    def fail(msg: str):
+        print(msg)
+        if exit_on_error:
+            sys.exit(1)
+        return False, msg
+
     decision_clean = decision.strip().upper()
+    if decision_clean == "APPROVE":
+        decision_clean = "ACCEPT"
     if decision_clean not in ["ACCEPT", "REJECT"]:
-        print(f"Error: Decision must be 'ACCEPT' or 'REJECT', got '{decision}'")
-        sys.exit(1)
+        return fail(f"Error: Decision must be 'ACCEPT' or 'REJECT', got '{decision}'")
 
     if not notes or not notes.strip():
-        print("Error: Reviewer notes are required; an empty note is refused.")
-        sys.exit(1)
+        return fail("Error: Reviewer notes are required; an empty note is refused.")
 
     reviewer_clean = reviewer.strip().lower()
     if any(k in reviewer_clean for k in FORBIDDEN_AGENT_KEYWORDS):
-        print("\n" + "!" * 80)
-        print("SECURITY & GOVERNANCE VIOLATION:")
-        print(f"Agent self-approval is strictly prohibited. Reviewer '{reviewer}' appears to be an automated agent.")
-        print("ConceptMap entries must be reviewed and approved by a licensed clinician or designated human reviewer.")
-        print("!" * 80 + "\n")
-        sys.exit(1)
+        msg = (
+            f"SECURITY & GOVERNANCE VIOLATION: Agent self-approval is strictly prohibited. "
+            f"Reviewer '{reviewer}' appears to be an automated agent."
+        )
+        return fail(msg)
 
-    items = load_queue()
+    items = load_queue(queue_path)
     found = False
     for item in items:
         if item.get("entry_id") == entry_id:
             found = True
             already_reviewed = item.get("status") in ("ACCEPTED", "REJECTED") or item.get("reviewer_decision") is not None
             if already_reviewed and not overwrite:
-                print(
+                return fail(
                     f"Error: Entry '{entry_id}' already has review status '{item.get('status')}'. "
                     "Overwriting an existing decision requires --overwrite."
                 )
-                sys.exit(1)
+            if decision_clean == "ACCEPT":
+                flag = str(item.get("verification_flag", "")).strip().upper()
+                if flag in ("FAIL", "NO_DOCUMENT"):
+                    return fail(
+                        f"Error: Cannot ACCEPT entry '{entry_id}' with verification_flag='{flag}'. "
+                        "FAIL and NO_DOCUMENT items cannot be approved."
+                    )
             item["status"] = "ACCEPTED" if decision_clean == "ACCEPT" else "REJECTED"
             item["reviewer_decision"] = decision_clean
             item["reviewed_by"] = reviewer.strip()
             item["reviewer_notes"] = notes.strip()
             item["reviewed_at"] = datetime.now(UTC).strftime("%Y-%m-%d %H:%M:%S UTC")
-            print(f"\n[+] Successfully recorded {decision_clean} decision for {entry_id} by {reviewer}.")
+            msg = f"Successfully recorded {decision_clean} decision for {entry_id} by {reviewer}."
+            print(f"\n[+] {msg}")
             break
 
     if not found:
-        print(f"Error: Entry ID '{entry_id}' not found in queue.")
-        sys.exit(1)
+        return fail(f"Error: Entry ID '{entry_id}' not found in queue.")
 
-    save_queue(items)
+    save_queue(items, queue_path)
+    return True, msg
 
 def print_summary():
     items = load_queue()

@@ -19,6 +19,10 @@ import httpx
 from pydantic import BaseModel, Field
 
 from app.core import config
+from app.services.grounded_rag import (
+    format_retrieved_chunks_for_prompt,
+    validate_grounded_citations,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -36,6 +40,7 @@ class JudgeEvaluation(BaseModel):
     rationale: str = Field(..., description="One-line clinical reasoning for the verdict")
     elapsed_ms: float = Field(default=0.0, description="Inference latency in milliseconds")
     status_code: str = Field(default="COMPLETED", description="Execution status")
+    cited_chunk_ids: list[str] = Field(default_factory=list, description="Cited retrieved chunk IDs")
 
 
 class CriterionJudgment(BaseModel):
@@ -46,6 +51,7 @@ class CriterionJudgment(BaseModel):
     confidence: float = Field(default=0.90, description="Confidence score for the judgment")
     elapsed_ms: float = Field(default=0.0, description="Inference latency in milliseconds")
     status_code: str = Field(default="COMPLETED", description="Execution status")
+    cited_chunk_ids: list[str] = Field(default_factory=list, description="Cited retrieved chunk IDs")
 
 
 class DefenseResult(BaseModel):
@@ -362,7 +368,8 @@ class ClinicalEquivalenceJudge:
         self,
         criterion: dict[str, Any],
         note_text: str,
-        deterministic_assessment: Any | None = None
+        deterministic_assessment: Any | None = None,
+        retrieved_chunks: list[dict[str, Any]] | None = None,
     ) -> str:
         """
         Builds the structured criterion evaluation prompt for the LLM judge (Task 2).
@@ -385,6 +392,19 @@ class ClinicalEquivalenceJudge:
             else "None"
         )
 
+        chunks_block = format_retrieved_chunks_for_prompt(retrieved_chunks or [])
+        chunks_section = f"{chunks_block}\n\n" if chunks_block else ""
+        citation_field = (
+            ',\n  "cited_chunk_ids": ["<chunk_id from RETRIEVED POLICY CHUNKS>"]'
+            if chunks_block
+            else ""
+        )
+        citation_rule = (
+            "- You MUST cite at least one exact chunk_id from RETRIEVED POLICY CHUNKS in 'cited_chunk_ids' for any MET or NOT_MET claim.\n"
+            if chunks_block
+            else ""
+        )
+
         return (
             f"You are a clinical evaluation judge for Medicare prior authorization criteria.\n\n"
             f"CRITERION:\n"
@@ -393,6 +413,7 @@ class ClinicalEquivalenceJudge:
             f"- Type: {'EXCLUSION' if is_excl else 'INCLUSION'}\n"
             f"- Statutory Requirement: {cdesc}\n"
             f"- Clinical Intent: {cintent}\n\n"
+            f"{chunks_section}"
             f"PREVIOUS DETERMINISTIC EVALUATION ATTEMPT:\n"
             f"- Status: {det_status}\n"
             f"- Reason: {det_rationale}\n\n"
@@ -405,12 +426,13 @@ class ClinicalEquivalenceJudge:
             f"3. If the note does not contain information addressing these key terms, set status to 'MISSING' and leave quoted_evidence as empty string.\n\n"
             f"GOVERNING RULES:\n"
             f"- The verdict MUST be grounded in a quoted finding directly extracted from the clinical note. 'quoted_evidence' MUST be copied character-for-character from the clinical note. Do not invent or summarize quotes.\n"
+            f"{citation_rule}"
             f"- Do not evaluate general insurance eligibility; evaluate this specific clinical requirement.\n"
             f"- Output ONLY valid JSON matching this schema:\n"
             f"{{\n"
             f'  "status": "MET" or "NOT_MET" or "MISSING",\n'
             f'  "quoted_evidence": "<exact verbatim quote from note or empty string>",\n'
-            f'  "rationale": "<one-sentence clinical reasoning grounded in the finding>"\n'
+            f'  "rationale": "<one-sentence clinical reasoning grounded in the finding>"{citation_field}\n'
             f"}}"
         )
 
@@ -418,7 +440,8 @@ class ClinicalEquivalenceJudge:
         self,
         criterion: dict[str, Any],
         note_text: str,
-        deterministic_assessment: Any | None = None
+        deterministic_assessment: Any | None = None,
+        retrieved_chunks: list[dict[str, Any]] | None = None,
     ) -> CriterionJudgment:
         """
         Task 2: Synchronously evaluates a whole criterion against the clinical note using the local LLM.
@@ -450,7 +473,10 @@ class ClinicalEquivalenceJudge:
                 status_code="SKIPPED_BUDGET_EXHAUSTED"
             )
 
-        prompt = self.build_criterion_prompt(criterion, note_text, deterministic_assessment)
+        prompt = self.build_criterion_prompt(
+            criterion, note_text, deterministic_assessment,
+            retrieved_chunks=retrieved_chunks,
+        )
 
         payload = {
             "model": self.model_name,
@@ -501,6 +527,31 @@ class ClinicalEquivalenceJudge:
 
             quote = str(parsed.get("quoted_evidence", "")).strip()
             rationale = str(parsed.get("rationale", "No rationale provided.")).strip()
+            cited_chunk_ids = [
+                str(c).strip() for c in (parsed.get("cited_chunk_ids") or []) if str(c).strip()
+            ]
+
+            if retrieved_chunks and raw_stat in ("MET", "NOT_MET"):
+                allowed_ids = [
+                    ch.get("chunk_id") or f"{ch.get('policy_id', '')}::{ch.get('section', '')}"
+                    for ch in retrieved_chunks
+                ]
+                cite_res = validate_grounded_citations(
+                    cited_chunk_ids=cited_chunk_ids,
+                    allowed_chunk_ids=allowed_ids,
+                    claimed_text=quote,
+                    note_text=note_text,
+                )
+                if not cite_res.valid:
+                    return CriterionJudgment(
+                        status="MISSING",
+                        quoted_evidence="",
+                        rationale=cite_res.reason or "Fail-closed grounded RAG citation check failed.",
+                        confidence=0.50,
+                        elapsed_ms=elapsed_ms,
+                        status_code=f"FAIL_CLOSED_{cite_res.failure_code or 'CITATION'}",
+                        cited_chunk_ids=cited_chunk_ids,
+                    )
 
             return CriterionJudgment(
                 status=raw_stat,
@@ -508,7 +559,8 @@ class ClinicalEquivalenceJudge:
                 rationale=rationale,
                 confidence=0.92 if raw_stat == "MET" else 0.85,
                 elapsed_ms=elapsed_ms,
-                status_code="COMPLETED"
+                status_code="COMPLETED",
+                cited_chunk_ids=cited_chunk_ids,
             )
 
         except (httpx.HTTPError, TimeoutError, ValueError, KeyError, RuntimeError) as exc:

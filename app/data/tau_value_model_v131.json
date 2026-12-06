@@ -1,0 +1,264 @@
+{
+  "version": "v131-value-tau-1.0",
+  "validation_status": "dev-derived, not independently validated",
+  "v2_used": false,
+  "parameters": {
+    "benefit_correct": 1.0,
+    "cost_false_approval": 10.0,
+    "cost_false_denial": 2.0,
+    "cost_deferral": 0.25,
+    "units": "Clinical Utility Units (CUU)",
+    "rationale": "Safety-first Medicare prior-authorization posture: false approval (-10.0 CUU) carries 10x penalty of correct decision (+1.0 CUU) and 5x penalty of false denial (-2.0 CUU), while human auditor deferral (-0.25 CUU) is inexpensive."
+  },
+  "formula": "p* = (C_FA - C_defer) / (B_correct + C_FA)",
+  "p_star": 0.8864,
+  "utility_tau": 0.858,
+  "derived_tau": 0.858,
+  "safety_adjusted": false,
+  "platt_calibration": {
+    "a": 31.763879,
+    "b": -25.197948,
+    "uncalibrated_ece": 0.29,
+    "calibrated_oof_ece": 0.0919,
+    "uncalibrated_reliability": [
+      {
+        "bin": "[0.40, 0.60]",
+        "count": 1,
+        "mean_predicted_prob": 0.5,
+        "empirical_accuracy": 0.0
+      },
+      {
+        "bin": "[0.60, 0.80]",
+        "count": 5,
+        "mean_predicted_prob": 0.72,
+        "empirical_accuracy": 0.0
+      },
+      {
+        "bin": "[0.80, 1.00]",
+        "count": 12,
+        "mean_predicted_prob": 0.9067,
+        "empirical_accuracy": 1.0
+      }
+    ],
+    "calibrated_oof_reliability": [
+      {
+        "bin": "[0.00, 0.20]",
+        "count": 4,
+        "mean_predicted_prob": 0.0354,
+        "empirical_accuracy": 0.0
+      },
+      {
+        "bin": "[0.20, 0.40]",
+        "count": 1,
+        "mean_predicted_prob": 0.2072,
+        "empirical_accuracy": 0.0
+      },
+      {
+        "bin": "[0.40, 0.60]",
+        "count": 1,
+        "mean_predicted_prob": 0.4992,
+        "empirical_accuracy": 0.0
+      },
+      {
+        "bin": "[0.60, 0.80]",
+        "count": 1,
+        "mean_predicted_prob": 0.6163,
+        "empirical_accuracy": 1.0
+      },
+      {
+        "bin": "[0.80, 1.00]",
+        "count": 11,
+        "mean_predicted_prob": 0.9616,
+        "empirical_accuracy": 1.0
+      }
+    ],
+    "limits": "Fitted on small synthetic/author-labelled dev dataset (n=18); uncalibrated sufficiency scores are not probabilities; dev-derived only, not independently validated."
+  },
+  "dev_evaluation": {
+    "tau": 0.858,
+    "coverage_count": 10,
+    "coverage_rate": 0.5556,
+    "deferral_count": 8,
+    "deferral_rate": 0.4444,
+    "false_approvals": 0,
+    "false_denials": 0
+  },
+  "bootstrap_ci95": {
+    "coverage_rate_ci95": [
+      0.3333,
+      0.7778
+    ],
+    "false_approvals_ci95": [
+      0,
+      0
+    ]
+  },
+  "sensitivity": [
+    {
+      "cost_false_approval": 5.0,
+      "cost_deferral": 0.1,
+      "p_star": 0.8167,
+      "candidate_tau": 0.8403,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.6111,
+      "deferral_rate": 0.3889,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 5.0,
+      "cost_deferral": 0.25,
+      "p_star": 0.7917,
+      "candidate_tau": 0.8353,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.6111,
+      "deferral_rate": 0.3889,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 5.0,
+      "cost_deferral": 0.5,
+      "p_star": 0.75,
+      "candidate_tau": 0.8279,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.6111,
+      "deferral_rate": 0.3889,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 8.0,
+      "cost_deferral": 0.1,
+      "p_star": 0.8778,
+      "candidate_tau": 0.8554,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.5556,
+      "deferral_rate": 0.4444,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 8.0,
+      "cost_deferral": 0.25,
+      "p_star": 0.8611,
+      "candidate_tau": 0.8507,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.5556,
+      "deferral_rate": 0.4444,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 8.0,
+      "cost_deferral": 0.5,
+      "p_star": 0.8333,
+      "candidate_tau": 0.844,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.6111,
+      "deferral_rate": 0.3889,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 10.0,
+      "cost_deferral": 0.1,
+      "p_star": 0.9,
+      "candidate_tau": 0.8625,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.5,
+      "deferral_rate": 0.5,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 10.0,
+      "cost_deferral": 0.25,
+      "p_star": 0.8864,
+      "candidate_tau": 0.858,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.5556,
+      "deferral_rate": 0.4444,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 10.0,
+      "cost_deferral": 0.5,
+      "p_star": 0.8636,
+      "candidate_tau": 0.8514,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.5556,
+      "deferral_rate": 0.4444,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 15.0,
+      "cost_deferral": 0.1,
+      "p_star": 0.9313,
+      "candidate_tau": 0.8754,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.5,
+      "deferral_rate": 0.5,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 15.0,
+      "cost_deferral": 0.25,
+      "p_star": 0.9219,
+      "candidate_tau": 0.871,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.5,
+      "deferral_rate": 0.5,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 15.0,
+      "cost_deferral": 0.5,
+      "p_star": 0.9062,
+      "candidate_tau": 0.8647,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.5,
+      "deferral_rate": 0.5,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 20.0,
+      "cost_deferral": 0.1,
+      "p_star": 0.9476,
+      "candidate_tau": 0.8844,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.4444,
+      "deferral_rate": 0.5556,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 20.0,
+      "cost_deferral": 0.25,
+      "p_star": 0.9405,
+      "candidate_tau": 0.8802,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.4444,
+      "deferral_rate": 0.5556,
+      "false_approvals": 0,
+      "false_denials": 0
+    },
+    {
+      "cost_false_approval": 20.0,
+      "cost_deferral": 0.5,
+      "p_star": 0.9286,
+      "candidate_tau": 0.8741,
+      "rejected_by_safety_constraint": false,
+      "coverage_rate": 0.5,
+      "deferral_rate": 0.5,
+      "false_approvals": 0,
+      "false_denials": 0
+    }
+  ],
+  "artifact_hash": "25d24137f1adb00547ab11313d4ad82e0247cfdc74d88378b9480410dc2ad1a5"
+}
