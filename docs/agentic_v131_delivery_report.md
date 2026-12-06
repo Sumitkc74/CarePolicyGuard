@@ -2,7 +2,7 @@
 
 - Baseline head: `68aef368ac76d9b6aca72c2001cf192d8988eeec`
 - Implementation commit: `2b93c19af1761f72e1b021afe7c6ca9b3958d99d`
-- Report commit: `68aef368ac76d9b6aca72c2001cf192d8988eeec`
+- Report commit: `978af6203c2c9de1986bd4d1c7887f96a51ac04d`
 
 ## Defects, Fixes, and Open Limits
 
@@ -104,4 +104,4 @@ All three v131 report guards in `tests/test_v131_report_corrections.py` passed a
 
 - Baseline `68aef368ac76d9b6aca72c2001cf192d8988eeec` Run 47585855416 CarePolicyGuard Enterprise CI/CD completed success (jobs: `145880573429`, `145880573673`, `145880573699`, `145880573769`, `145881844367` all completed success)
 - Implementation `2b93c19af1761f72e1b021afe7c6ca9b3958d99d` No runs.
-- Report `68aef368ac76d9b6aca72c2001cf192d8988eeec` No runs.
+- Report `978af6203c2c9de1986bd4d1c7887f96a51ac04d` Run 47591298114 CarePolicyGuard Enterprise CI/CD completed success (jobs: `145898052992`, `145898053189`, `145898053216`, `145898053298`, `145900110826` all completed success; intermediate `44302e6` Run 47589607903 failed Ruff `PYI063` and `d819d47` Run 47589933722 failed test alignment, both fixed before `978af62`)
