@@ -213,7 +213,7 @@ class Settings(BaseSettings):
             )
         return key
 
-    def model_post_init(self, __context: Any) -> None:
+    def model_post_init(self, __context: Any, /) -> None:
         env_file = self.model_config.get("env_file", ".env")
         key, source = resolve_umls_api_key(env_file)
         self.UMLS_API_KEY = key
