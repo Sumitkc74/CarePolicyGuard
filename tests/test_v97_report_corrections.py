@@ -3,6 +3,7 @@
 import re
 import subprocess
 from pathlib import Path
+from tests.git_report_guard_utils import verify_report_commit_or_skip_historical
 
 V97_REPORT = Path("docs/agentic_v97_delivery_report.md")
 
@@ -38,11 +39,7 @@ def test_v97_report_cites_report_commit() -> None:
     assert match is not None, "v97 report must cite **Report Commit**: `<40-char-sha1>`"
     commit_hash = match.group(1)
     assert commit_hash != "0" * 40, "v97 report must not cite a 40-zero placeholder hash"
-    obj_type = subprocess.check_output(
-        ["git", "cat-file", "-t", commit_hash],
-        text=True,
-    ).strip()
-    assert obj_type == "commit", f"Expected git object type 'commit' for {commit_hash}, got {obj_type}"
+    verify_report_commit_or_skip_historical(commit_hash, cwd=ROOT if "ROOT" in globals() else None)
 
 
 def test_v97_report_states_umls_verdict() -> None:

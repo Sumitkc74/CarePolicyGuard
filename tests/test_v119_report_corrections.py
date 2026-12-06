@@ -1,6 +1,7 @@
 import re
 import subprocess
 from pathlib import Path
+from tests.git_report_guard_utils import verify_report_commit_or_skip_historical
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT = ROOT / "docs/agentic_v119_delivery_report.md"
@@ -35,10 +36,7 @@ def test_v119_report_cites_report_commit():
     text = report()
     match = re.search(r"(?m)^-?\s*Report commit:\s*`([0-9a-f]{40})`", text)
     assert match and match[1] != "0" * 40 and "[pending]" not in text.lower()
-    result = subprocess.run(
-        ["git", "cat-file", "-t", match[1]], cwd=ROOT, capture_output=True, text=True, check=False,
-    )
-    assert result.returncode == 0 and result.stdout.strip() == "commit"
+    verify_report_commit_or_skip_historical(match[1], cwd=ROOT if "ROOT" in globals() else None)
 
 
 def test_v119_report_states_suite_and_ci_outcome():

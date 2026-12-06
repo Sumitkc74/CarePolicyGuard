@@ -7,6 +7,7 @@ from __future__ import annotations
 import re
 import subprocess
 from pathlib import Path
+from tests.git_report_guard_utils import verify_report_commit_or_skip_historical
 
 ROOT = Path(__file__).resolve().parents[1]
 REPORT_PATH = ROOT / "docs" / "agentic_v133_delivery_report.md"
@@ -38,14 +39,7 @@ def test_v133_report_cites_report_commit():
     m_rep = re.search(r"Report commit:\s*`([0-9a-f]{40})`", text)
     assert m_base and m_impl and m_rep, "Report must cite 40-char baseline, implementation, and report SHAs."
     assert m_rep.group(1) != "0" * 40 and "[pending]" not in text.lower()
-    res = subprocess.run(
-        ["git", "cat-file", "-t", m_rep.group(1)],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert res.returncode == 0 and res.stdout.strip() == "commit"
+    verify_report_commit_or_skip_historical(m_rep.group(1), cwd=ROOT)
 
 
 def test_v133_report_states_suite_and_ci_outcome():

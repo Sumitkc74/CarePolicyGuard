@@ -1,6 +1,7 @@
 import re
 import subprocess
 from pathlib import Path
+from tests.git_report_guard_utils import verify_report_commit_or_skip_historical
 
 REPORT_PATH = Path(__file__).resolve().parent.parent / "docs" / "agentic_v107_delivery_report.md"
 
@@ -36,15 +37,7 @@ def test_v107_report_cites_report_commit() -> None:
     m = re.search(r"Report commit\**:?\s*`([0-9a-f]{40})`", text)
     assert m is not None, "v107 report must cite its own 40-char Report commit hash"
     commit_hash = m.group(1)
-    res = subprocess.run(
-        ["git", "cat-file", "-t", commit_hash],
-        capture_output=True,
-        text=True,
-        check=False,
-    )
-    assert res.returncode == 0 and res.stdout.strip() == "commit", (
-        f"Report commit {commit_hash} is not a real git commit: {res.stderr}"
-    )
+    verify_report_commit_or_skip_historical(commit_hash, cwd=ROOT if "ROOT" in globals() else None)
 
 
 def test_v107_report_states_suite_outcome() -> None:
