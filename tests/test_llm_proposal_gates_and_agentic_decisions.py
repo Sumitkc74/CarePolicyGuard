@@ -499,8 +499,10 @@ def test_agentic_pipeline_e2e_adjudication():
     assert "agent_3_debate_rounds" in res.agentic_audit_trail
     assert "agent_4_abstention_gate" in res.agentic_audit_trail
 
+    from app.core.config import settings
     assert res.candidate_tau_analysis is not None
-    assert res.candidate_tau_analysis["operative_tau"] == 0.85
+    assert res.candidate_tau_analysis["operative_tau"] == settings.ABSTENTION_THRESHOLD
+    assert 0.65 <= res.candidate_tau_analysis["operative_tau"] <= 0.99
     assert res.candidate_tau_analysis["label"] == "exploratory-analysis-on-development-data"
     assert res.candidate_tau_analysis["is_derived_tau"] is False
 

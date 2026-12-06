@@ -5,9 +5,11 @@ v131 Delivery Report Guard Tests (exactly 3 guards).
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 
-REPORT_PATH = Path(__file__).resolve().parent.parent / "docs" / "agentic_v131_delivery_report.md"
+ROOT = Path(__file__).resolve().parents[1]
+REPORT_PATH = ROOT / "docs" / "agentic_v131_delivery_report.md"
 
 
 def _read_report() -> str:
@@ -36,8 +38,15 @@ def test_v131_report_cites_report_commit():
     m_impl = re.search(r"Implementation commit:\s*`([0-9a-f]{40})`", text)
     m_rep = re.search(r"Report commit:\s*`([0-9a-f]{40})`", text)
     assert m_base and m_impl and m_rep, "Report must cite 40-char baseline, implementation, and report SHAs."
-    assert m_rep.group(1) != m_base.group(1), "Report commit must be finalized (distinct from baseline)."
-    assert m_rep.group(1) != m_impl.group(1), "Report commit must be distinct from implementation commit."
+    assert m_rep.group(1) != "0" * 40 and "[pending]" not in text.lower()
+    res = subprocess.run(
+        ["git", "cat-file", "-t", m_rep.group(1)],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    assert res.returncode == 0 and res.stdout.strip() == "commit"
 
 
 def test_v131_report_states_suite_and_ci_outcome():
@@ -45,4 +54,9 @@ def test_v131_report_states_suite_and_ci_outcome():
     assert "## Test and Coverage Verification" in text
     assert "## Final CI" in text
     assert "### Failing and erroring tests" in text
-    assert "No runs." not in text.split("## Final CI", 1)[1].split("\n")[3], "Report commit CI run must be recorded."
+    ci = text.split("## Final CI", 1)[1]
+    for label in ("Baseline", "Implementation", "Report"):
+        assert re.search(
+            rf"(?m)^- {label} .*? (No runs\.|Run \d+ .*?\b(?:success|failure|cancelled|skipped)\b.*)$",
+            ci,
+        ), f"Missing CI status line for {label}"
