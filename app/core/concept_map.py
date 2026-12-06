@@ -8,7 +8,9 @@ from __future__ import annotations
 
 import json
 import logging
+import os
 import re
+import tempfile
 import uuid
 from datetime import UTC, datetime
 from enum import Enum
@@ -66,25 +68,93 @@ class ConceptReviewItem(BaseModel):
     review_id: str = Field(default_factory=lambda: f"REV-{uuid.uuid4().hex[:8].upper()}")
     timestamp: datetime = Field(default_factory=lambda: datetime.now(UTC))
     case_id: str = Field(..., description="Case or vignette ID where claim occurred")
+    policy_id: str = Field(default="", description="Governing policy ID")
     criterion_code: str = Field(..., description="Policy criterion code being evaluated")
     criterion_term: str = Field(..., description="Term in the policy criterion")
     proposed_span: str = Field(..., description="Exact span extracted from note")
     claimed_equivalence: str = Field(..., description="Equivalence claimed by LLM or author")
     ehr_snippet: str = Field(default="", description="Surrounding clinical context from note")
+    evidence: str = Field(default="", description="Supporting evidence or UMLS/judge context")
     status: ReviewQueueStatus = Field(default=ReviewQueueStatus.PENDING_HUMAN_REVIEW)
     reviewer_decision: str | None = Field(default=None)
+    reviewed_by: str | None = Field(default=None)
     reviewer_notes: str | None = Field(default=None)
     resolved_at: datetime | None = Field(default=None)
 
 
+def _atomic_write_json(path: Path, data: object) -> None:
+    payload = json.dumps(data, indent=2, default=str)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path: Path | None = None
+    try:
+        with tempfile.NamedTemporaryFile(
+            mode="w",
+            encoding="utf-8",
+            dir=path.parent,
+            delete=False,
+            prefix=f".{path.name}.",
+            suffix=".tmp",
+        ) as f:
+            tmp_path = Path(f.name)
+            f.write(payload)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(tmp_path, path)
+    except Exception:
+        if tmp_path is not None and tmp_path.exists():
+            tmp_path.unlink(missing_ok=True)
+        raise
+
+
+def _runtime_queue_path() -> Path | None:
+    env_dir = os.environ.get("CAREPOLICYGUARD_REVIEW_QUEUE_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir) / "concept_map" / "runtime_concept_proposals.json"
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return None
+    return Path(__file__).resolve().parent.parent / "data" / "concept_map" / "runtime_concept_proposals.json"
+
+
+def _accepted_terms_path() -> Path | None:
+    env_dir = os.environ.get("CAREPOLICYGUARD_REVIEW_QUEUE_DIR", "").strip()
+    if env_dir:
+        return Path(env_dir) / "concept_map" / "accepted_concept_terms.json"
+    if os.environ.get("PYTEST_CURRENT_TEST"):
+        return None
+    return Path(__file__).resolve().parent.parent / "data" / "concept_map" / "accepted_concept_terms.json"
+
+
 class ConceptReviewQueue:
     """
-    Auditable queue for unmapped synonymy claims.
-    Ensures that unknown synonym claims defer to human review and are recorded.
+    Auditable, persistent, deduplicated queue for unmapped runtime synonymy claims.
+    Ensures that unknown synonym claims defer to human review and are persisted.
     Reviewed entries (accepted by human) are the ONLY way the concept map grows at runtime.
-    The LLM may suggest new entries, but it must NEVER add one by itself.
     """
     _QUEUE: ClassVar[list[ConceptReviewItem]] = []
+
+    @classmethod
+    def _load_persisted(cls) -> list[ConceptReviewItem]:
+        qpath = _runtime_queue_path()
+        if qpath is None:
+            return list(cls._QUEUE)
+        if not qpath.is_file():
+            return []
+        try:
+            raw = json.loads(qpath.read_text(encoding="utf-8"))
+            if isinstance(raw, list):
+                items = [ConceptReviewItem(**r) for r in raw]
+                cls._QUEUE = items
+                return items
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            logger.warning(f"Failed to load runtime concept proposals from {qpath}: {exc}")
+        return list(cls._QUEUE)
+
+    @classmethod
+    def _save_persisted(cls, items: list[ConceptReviewItem]) -> None:
+        cls._QUEUE = list(items)
+        qpath = _runtime_queue_path()
+        if qpath is not None:
+            _atomic_write_json(qpath, [item.model_dump(mode="json") for item in items])
 
     @classmethod
     def submit_unmapped_proposal(
@@ -94,26 +164,48 @@ class ConceptReviewQueue:
         criterion_term: str,
         proposed_span: str,
         claimed_equivalence: str,
-        ehr_snippet: str = ""
+        ehr_snippet: str = "",
+        policy_id: str = "",
+        evidence: str = "",
     ) -> ConceptReviewItem:
-        """Submits an unmapped claim to the review queue."""
+        """Submits an unmapped claim to the persistent, deduplicated review queue."""
+        items = cls._load_persisted()
+        dedup_key = (
+            case_id.strip(),
+            criterion_code.strip(),
+            criterion_term.strip().lower(),
+            proposed_span.strip().lower(),
+        )
+        for existing in items:
+            ex_key = (
+                existing.case_id.strip(),
+                existing.criterion_code.strip(),
+                existing.criterion_term.strip().lower(),
+                existing.proposed_span.strip().lower(),
+            )
+            if ex_key == dedup_key:
+                return existing
+
         item = ConceptReviewItem(
             case_id=case_id,
+            policy_id=policy_id,
             criterion_code=criterion_code,
             criterion_term=criterion_term,
             proposed_span=proposed_span,
             claimed_equivalence=claimed_equivalence,
             ehr_snippet=ehr_snippet,
-            status=ReviewQueueStatus.PENDING_HUMAN_REVIEW
+            evidence=evidence or claimed_equivalence,
+            status=ReviewQueueStatus.PENDING_HUMAN_REVIEW,
         )
-        cls._QUEUE.append(item)
+        items.append(item)
+        cls._save_persisted(items)
         logger.info(f"Submitted unmapped synonymy claim {item.review_id} to human review queue (case={case_id})")
         return item
 
     @classmethod
     def get_pending(cls) -> list[ConceptReviewItem]:
         """Returns all items pending human review."""
-        return [item for item in cls._QUEUE if item.status == ReviewQueueStatus.PENDING_HUMAN_REVIEW]
+        return [item for item in cls._load_persisted() if item.status == ReviewQueueStatus.PENDING_HUMAN_REVIEW]
 
     @classmethod
     def resolve_item(
@@ -122,30 +214,39 @@ class ConceptReviewQueue:
         decision: str,
         reviewer_notes: str,
         concept_map: ConceptMap | None = None,
-        concept_id: str | None = None
+        concept_id: str | None = None,
+        reviewer_username: str | None = None,
     ) -> ConceptReviewItem | None:
         """
-        Resolves an item. If accepted and concept_map/concept_id provided,
-        adds the approved term to the concept map with auditable human provenance.
+        Resolves an item. If accepted, persists the approved term to accepted_concept_terms.json
+        and reloads/adds it into the committed ConceptMap with auditable human provenance.
         """
-        for item in cls._QUEUE:
+        items = cls._load_persisted()
+        decision_up = decision.strip().upper()
+        for item in items:
             if item.review_id == review_id:
-                if decision.upper() == "ACCEPTED":
+                if decision_up in ("ACCEPT", "ACCEPTED", "APPROVE"):
                     item.status = ReviewQueueStatus.ACCEPTED
                     item.reviewer_decision = "ACCEPTED"
+                    item.reviewed_by = reviewer_username
                     item.reviewer_notes = reviewer_notes
                     item.resolved_at = datetime.now(UTC)
-                    if concept_map and concept_id:
-                        concept_map.add_accepted_term(
-                            concept_id=concept_id,
-                            term=item.proposed_span,
-                            source_reason=f"Human review accepted ({item.review_id}): {reviewer_notes}"
-                        )
+                    target_map = concept_map or get_concept_map()
+                    target_map.persist_accepted_term(
+                        criterion_term=item.criterion_term,
+                        proposed_span=item.proposed_span,
+                        concept_id=concept_id,
+                        policy_id=item.policy_id,
+                        source_reason=f"Human review accepted ({item.review_id}): {reviewer_notes}",
+                        reviewed_by=reviewer_username,
+                    )
                 else:
                     item.status = ReviewQueueStatus.REJECTED
                     item.reviewer_decision = "REJECTED"
+                    item.reviewed_by = reviewer_username
                     item.reviewer_notes = reviewer_notes
                     item.resolved_at = datetime.now(UTC)
+                cls._save_persisted(items)
                 return item
         return None
 
@@ -153,10 +254,13 @@ class ConceptReviewQueue:
     def clear(cls) -> None:
         """Clears queue (for test isolation)."""
         cls._QUEUE.clear()
+        qpath = _runtime_queue_path()
+        if qpath is not None and qpath.is_file() and os.environ.get("CAREPOLICYGUARD_REVIEW_QUEUE_DIR", "").strip():
+            qpath.unlink(missing_ok=True)
 
     @classmethod
     def all_items(cls) -> list[ConceptReviewItem]:
-        return list(cls._QUEUE)
+        return list(cls._load_persisted())
 
 
 class ConceptMap:
@@ -172,6 +276,7 @@ class ConceptMap:
         self._load_built_in_concepts()
         if data_path and data_path.exists():
             self._load_from_json(data_path)
+        self.reload_accepted_terms()
 
     @property
     def total_concepts(self) -> int:
@@ -386,6 +491,108 @@ class ConceptMap:
             return True
         return False
 
+    def persist_accepted_term(
+        self,
+        criterion_term: str,
+        proposed_span: str,
+        concept_id: str | None = None,
+        policy_id: str = "",
+        domain: str = "general",
+        source_reason: str = "",
+        reviewed_by: str | None = None,
+    ) -> str:
+        """
+        Adds an accepted term pair to the in-memory ConceptMap AND persists it to
+        accepted_concept_terms.json so it survives restarts and reloads automatically.
+        """
+        target_cid = concept_id
+        if not target_cid:
+            existing = self.lookup_concept(criterion_term)
+            if existing:
+                target_cid = existing.concept_id
+            else:
+                slug = re.sub(r"[^A-Z0-9]+", "-", criterion_term.strip().upper()).strip("-")[:32] or "CUSTOM"
+                target_cid = f"CONCEPT-HUMAN-{slug}"
+
+        if target_cid not in self._concepts:
+            self.register_concept(
+                ConceptDefinition(
+                    concept_id=target_cid,
+                    canonical_name=criterion_term.strip(),
+                    domain=domain or "general",
+                    accepted_terms=[criterion_term.strip(), proposed_span.strip()],
+                    source=ConceptSource.HUMAN_REVIEW_ACCEPTED,
+                    source_reason=source_reason or f"Human-accepted equivalence by {reviewed_by or 'reviewer'}",
+                )
+            )
+        else:
+            self.add_accepted_term(target_cid, criterion_term, source_reason)
+            self.add_accepted_term(target_cid, proposed_span, source_reason)
+
+        apath = _accepted_terms_path()
+        if apath is not None:
+            existing_rows: list[dict] = []
+            if apath.is_file():
+                try:
+                    loaded = json.loads(apath.read_text(encoding="utf-8"))
+                    if isinstance(loaded, list):
+                        existing_rows = loaded
+                except (OSError, json.JSONDecodeError):
+                    existing_rows = []
+            record = {
+                "concept_id": target_cid,
+                "criterion_term": criterion_term.strip(),
+                "proposed_span": proposed_span.strip(),
+                "policy_id": policy_id,
+                "domain": domain,
+                "source_reason": source_reason,
+                "reviewed_by": reviewed_by,
+                "accepted_at": datetime.now(UTC).isoformat(),
+            }
+            if not any(
+                r.get("concept_id") == target_cid
+                and r.get("proposed_span", "").lower() == proposed_span.strip().lower()
+                for r in existing_rows
+            ):
+                existing_rows.append(record)
+                _atomic_write_json(apath, existing_rows)
+        return target_cid
+
+    def reload_accepted_terms(self) -> int:
+        """Reloads persisted human-accepted concept terms from disk into the deciding map."""
+        apath = _accepted_terms_path()
+        if apath is None or not apath.is_file():
+            return 0
+        try:
+            rows = json.loads(apath.read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError):
+            return 0
+        if not isinstance(rows, list):
+            return 0
+        count = 0
+        for r in rows:
+            cid = str(r.get("concept_id") or "")
+            cterm = str(r.get("criterion_term") or "").strip()
+            pspan = str(r.get("proposed_span") or "").strip()
+            if not cid or not cterm or not pspan:
+                continue
+            if cid not in self._concepts:
+                self.register_concept(
+                    ConceptDefinition(
+                        concept_id=cid,
+                        canonical_name=cterm,
+                        domain=str(r.get("domain") or "general"),
+                        accepted_terms=[cterm, pspan],
+                        source=ConceptSource.HUMAN_REVIEW_ACCEPTED,
+                        source_reason=str(r.get("source_reason") or "Reloaded human-accepted term"),
+                    )
+                )
+            else:
+                self.add_accepted_term(cid, cterm, str(r.get("source_reason") or ""))
+                self.add_accepted_term(cid, pspan, str(r.get("source_reason") or ""))
+            count += 1
+        return count
+
     def _load_from_json(self, path: Path) -> None:
         try:
             with open(path, "r", encoding="utf-8") as f:
@@ -599,9 +806,11 @@ class ConceptMap:
 _GLOBAL_CONCEPT_MAP: ConceptMap | None = None
 
 
-def get_concept_map() -> ConceptMap:
-    """Returns the process-wide ConceptMap singleton."""
+def get_concept_map(*, reload: bool = False) -> ConceptMap:
+    """Returns the process-wide ConceptMap singleton (reloading persisted terms if requested)."""
     global _GLOBAL_CONCEPT_MAP
-    if _GLOBAL_CONCEPT_MAP is None:
+    if _GLOBAL_CONCEPT_MAP is None or reload:
         _GLOBAL_CONCEPT_MAP = ConceptMap()
+    else:
+        _GLOBAL_CONCEPT_MAP.reload_accepted_terms()
     return _GLOBAL_CONCEPT_MAP

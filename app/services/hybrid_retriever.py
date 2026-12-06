@@ -598,7 +598,7 @@ class HybridPolicyRetriever:
             doc_tokens = set(self.bm25._tokenize(doc.get("content", "")))
             overlap_ratio = (len(query_tokens & doc_tokens) / max(len(doc_tokens), 1)) if doc_tokens else 0.0
             is_criterion_chunk = 1.0 if doc.get("criterion_code") else 0.0
-            rerank_score = round(base_rrf + 0.015 * overlap_ratio + 0.002 * is_criterion_chunk, 6)
+            rerank_score = round(base_rrf + 0.002 * overlap_ratio + 0.001 * is_criterion_chunk, 6)
             scored_chunks.append({
                 "chunk_id": cid,
                 "policy_id": doc["policy_id"],

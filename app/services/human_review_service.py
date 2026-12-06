@@ -1,12 +1,16 @@
 """
-Authenticated Web Human-Review Service (v131).
+Authenticated Web Human-Review Service (v132).
 
 Reuses the exact CLI queue loaders, atomic savers, and safety guards from:
 - scripts/review_concept_queue.py
 - scripts/review_policy_queue.py
 - scripts/agent_review_queue.py
+- app/core/concept_map.py (ConceptReviewQueue + ConceptMap persistence)
+- app/db/models.py (DeferralQueueRecord, AdjudicationRecord, CredentialingAuditLog)
 
-Never duplicates decision logic in frontend code.
+Supports 7 review surfaces:
+  concept, runtime_concepts, policy, agent_packets,
+  deferred_cases, override_requests, audit_history
 """
 
 from __future__ import annotations
@@ -16,6 +20,10 @@ import os
 from pathlib import Path
 from typing import Any
 
+from sqlalchemy.orm import Session
+
+from app.core.concept_map import ConceptReviewQueue, ReviewQueueStatus, get_concept_map
+from app.db.models import AdjudicationLog, CredentialingAuditLog, DeferralQueueRecord
 from scripts import agent_review_queue as arq
 from scripts import review_concept_queue as rcq
 from scripts import review_policy_queue as rpq
@@ -116,6 +124,7 @@ def _matches_filters(
             str(row.get("criterion_code", "")),
             str(row.get("term", "")),
             str(row.get("title", "")),
+            str(row.get("case_id", "")),
         ]).lower()
         if q not in haystack:
             return False
@@ -131,12 +140,31 @@ def list_review_items(
     flag: str | None = None,
     search: str | None = None,
     queue_dir_override: Path | str | None = None,
+    db: Session | None = None,
 ) -> dict[str, Any]:
     paths = get_review_paths(queue_dir_override)
     concept_items = rcq.load_queue(paths["concept"]) if paths["concept"].is_file() else []
     policy_items = rpq.load_queue(paths["policy"]) if paths["policy"].is_file() else []
     packets = _load_packets_data(paths["packets"])
     pkt_map = _packet_lookup(packets)
+    runtime_items = ConceptReviewQueue.all_items()
+    batch_audit = _load_audit_history(paths["audit"])
+
+    deferred_recs: list[DeferralQueueRecord] = []
+    override_recs: list[AdjudicationLog] = []
+    db_audits: list[CredentialingAuditLog] = []
+    if db is not None:
+        deferred_recs = db.query(DeferralQueueRecord).order_by(DeferralQueueRecord.created_at.desc()).all()
+        override_recs = (
+            db.query(AdjudicationLog)
+            .filter(
+                (AdjudicationLog.decision == "DEFERRED_TO_HUMAN")
+                | (AdjudicationLog.human_sign_off_status.in_(["OVERRIDDEN", "PENDING_OVERRIDE", "SIGNED_OFF"]))
+            )
+            .order_by(AdjudicationLog.created_at.desc())
+            .all()
+        )
+        db_audits = db.query(CredentialingAuditLog).order_by(CredentialingAuditLog.created_at.desc()).limit(200).all()
 
     rows: list[dict[str, Any]] = []
     if tab == "concept":
@@ -158,6 +186,24 @@ def list_review_items(
                 "reviewed_by": item.get("reviewed_by"),
                 "reviewer_decision": item.get("reviewer_decision"),
                 "reviewed_at": item.get("reviewed_at"),
+            })
+    elif tab == "runtime_concepts":
+        for rt in runtime_items:
+            rows.append({
+                "tab": "runtime_concepts",
+                "item_id": rt.review_id,
+                "case_id": rt.case_id,
+                "policy_id": rt.policy_id,
+                "criterion_code": rt.criterion_code,
+                "term": f"{rt.criterion_term} -> {rt.proposed_span}",
+                "title": rt.claimed_equivalence,
+                "status": rt.status.value,
+                "risk": "MEDIUM",
+                "recommendation": "NEEDS_HUMAN_JUDGMENT",
+                "flag": "NEEDS_HUMAN_JUDGMENT" if rt.status == ReviewQueueStatus.PENDING_HUMAN_REVIEW else "RESOLVED",
+                "reviewed_by": rt.reviewed_by,
+                "reviewer_decision": rt.reviewer_decision,
+                "reviewed_at": rt.resolved_at.isoformat() if rt.resolved_at else None,
             })
     elif tab == "policy":
         for item in policy_items:
@@ -199,6 +245,75 @@ def list_review_items(
                 "reviewer_decision": pkt.get("reviewer_decision"),
                 "reviewed_at": pkt.get("reviewed_at"),
             })
+    elif tab == "deferred_cases":
+        for rec in deferred_recs:
+            rows.append({
+                "tab": "deferred_cases",
+                "item_id": rec.case_id,
+                "case_id": rec.case_id,
+                "policy_id": rec.policy_id,
+                "criterion_code": rec.policy_id,
+                "term": rec.patient_id_masked,
+                "title": rec.policy_title,
+                "status": rec.current_state,
+                "risk": "HIGH",
+                "recommendation": rec.provisional_decision,
+                "flag": "NEEDS_HUMAN_JUDGMENT",
+                "reviewed_by": None,
+                "reviewer_decision": None,
+                "reviewed_at": rec.updated_at.isoformat() if rec.updated_at else None,
+            })
+    elif tab == "override_requests":
+        for rec in override_recs:
+            rows.append({
+                "tab": "override_requests",
+                "item_id": rec.case_id,
+                "case_id": rec.case_id,
+                "policy_id": rec.policy_id,
+                "criterion_code": rec.policy_id,
+                "term": rec.patient_id_masked,
+                "title": f"{rec.decision} ({rec.human_sign_off_status})",
+                "status": rec.human_sign_off_status,
+                "risk": "HIGH",
+                "recommendation": rec.decision,
+                "flag": "OVERRIDE" if rec.human_sign_off_status == "OVERRIDDEN" else "SIGN_OFF",
+                "reviewed_by": rec.signer_npi,
+                "reviewer_decision": rec.human_sign_off_status,
+                "reviewed_at": rec.created_at.isoformat() if rec.created_at else None,
+            })
+    elif tab == "audit_history":
+        for a in db_audits:
+            rows.append({
+                "tab": "audit_history",
+                "item_id": a.event_id,
+                "policy_id": a.evidence_reference or "",
+                "criterion_code": a.action,
+                "term": a.actor_username,
+                "title": a.notes or a.action,
+                "status": a.new_state,
+                "risk": "AUDIT",
+                "recommendation": a.verification_method,
+                "flag": a.actor_role,
+                "reviewed_by": a.actor_username,
+                "reviewer_decision": a.new_state,
+                "reviewed_at": a.created_at.isoformat() if a.created_at else None,
+            })
+        for idx, ba in enumerate(batch_audit):
+            rows.append({
+                "tab": "audit_history",
+                "item_id": f"BATCH-{idx+1:03d}",
+                "policy_id": str(ba.get("queue") or ""),
+                "criterion_code": "BATCH_APPROVE",
+                "term": str(ba.get("reviewer") or ""),
+                "title": str(ba.get("notes") or ""),
+                "status": "ACCEPTED",
+                "risk": "LOW",
+                "recommendation": "BATCH_APPROVE",
+                "flag": f"{len(ba.get('item_ids', []))} items",
+                "reviewed_by": ba.get("reviewer"),
+                "reviewer_decision": "ACCEPT",
+                "reviewed_at": ba.get("timestamp"),
+            })
     else:
         raise ValueError(f"Unsupported review tab: {tab}")
 
@@ -218,8 +333,12 @@ def list_review_items(
         "tab": tab,
         "counts": {
             "concept": len(concept_items),
+            "runtime_concepts": len(runtime_items),
             "policy": len(policy_items),
             "agent_packets": len(packets),
+            "deferred_cases": len(deferred_recs),
+            "override_requests": len(override_recs),
+            "audit_history": len(db_audits) + len(batch_audit),
         },
         "total_filtered": len(filtered),
         "items": filtered,
@@ -231,6 +350,7 @@ def get_review_detail(
     item_id: str,
     policy_id: str | None = None,
     queue_dir_override: Path | str | None = None,
+    db: Session | None = None,
 ) -> dict[str, Any] | None:
     paths = get_review_paths(queue_dir_override)
     packets = _load_packets_data(paths["packets"])
@@ -241,10 +361,7 @@ def get_review_detail(
     if tab == "concept":
         items = rcq.load_queue(paths["concept"]) if paths["concept"].is_file() else []
         match = next(
-            (
-                i for i in items
-                if i.get("entry_id") == item_id and (not pid_key or i.get("policy_id") == pid_key)
-            ),
+            (i for i in items if i.get("entry_id") == item_id and (not pid_key or i.get("policy_id") == pid_key)),
             None,
         )
         if not match:
@@ -264,6 +381,27 @@ def get_review_detail(
             "risk": pkt.get("risk"),
             "risk_reasons": pkt.get("risk_reasons") or [],
             "audit_history": [a for a in audit_history if item_id in a.get("item_ids", [])],
+        }
+
+    if tab == "runtime_concepts":
+        rt = next((i for i in ConceptReviewQueue.all_items() if i.review_id == item_id), None)
+        if not rt:
+            return None
+        return {
+            "tab": "runtime_concepts",
+            "item_id": rt.review_id,
+            "case_id": rt.case_id,
+            "policy_id": rt.policy_id,
+            "raw_item": rt.model_dump(mode="json"),
+            "packet": {"case_id": rt.case_id, "criterion_code": rt.criterion_code},
+            "grounding_excerpt": rt.proposed_span + (f" | Context: {rt.ehr_snippet}" if rt.ehr_snippet else ""),
+            "encoded_rule": f"{rt.criterion_term} == {rt.claimed_equivalence}",
+            "umls_evidence": {"evidence": rt.evidence},
+            "recommendation": "NEEDS_HUMAN_JUDGMENT",
+            "risk": "MEDIUM",
+            "risk_reasons": ["Runtime unmapped synonymy proposal"],
+            "audit_history": [],
+            "re_evaluate_available": rt.status == ReviewQueueStatus.ACCEPTED,
         }
 
     if tab == "policy":
@@ -308,6 +446,60 @@ def get_review_detail(
             "audit_history": [a for a in audit_history if item_id in a.get("item_ids", [])],
         }
 
+    if tab in ("deferred_cases", "override_requests") and db is not None:
+        dq = db.query(DeferralQueueRecord).filter(DeferralQueueRecord.case_id == item_id).first()
+        adj = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == item_id).first()
+        if not dq and not adj:
+            return None
+        raw = {
+            "case_id": item_id,
+            "policy_id": (dq.policy_id if dq else adj.policy_id),
+            "status": (dq.current_state if dq else adj.human_sign_off_status),
+            "adjudication_decision": adj.decision if adj else (dq.provisional_decision if dq else ""),
+            "abstention_reason": adj.abstention_reason if adj else "",
+        }
+        return {
+            "tab": tab,
+            "item_id": item_id,
+            "case_id": item_id,
+            "policy_id": raw["policy_id"],
+            "raw_item": raw,
+            "packet": raw,
+            "grounding_excerpt": (adj.full_ehr_text or adj.sanitized_ehr_preview or "")[:400] if adj else "",
+            "encoded_rule": adj.abstention_reason if adj else "",
+            "umls_evidence": {},
+            "recommendation": raw["adjudication_decision"],
+            "risk": "HIGH",
+            "risk_reasons": [raw["abstention_reason"]] if raw["abstention_reason"] else [],
+            "audit_history": [],
+        }
+
+    if tab == "audit_history" and db is not None:
+        log = db.query(CredentialingAuditLog).filter(CredentialingAuditLog.event_id == item_id).first()
+        if not log:
+            return None
+        return {
+            "tab": "audit_history",
+            "item_id": log.event_id,
+            "policy_id": log.evidence_reference or "",
+            "raw_item": {
+                "event_id": log.event_id,
+                "actor": log.actor_username,
+                "role": log.actor_role,
+                "action": log.action,
+                "status": log.new_state,
+                "notes": log.notes,
+            },
+            "packet": {},
+            "grounding_excerpt": log.notes or "",
+            "encoded_rule": log.verification_method,
+            "umls_evidence": {},
+            "recommendation": log.action,
+            "risk": "AUDIT",
+            "risk_reasons": [],
+            "audit_history": [],
+        }
+
     raise ValueError(f"Unsupported review tab: {tab}")
 
 
@@ -321,23 +513,28 @@ def record_human_decision(
     confirm_overwrite: bool = False,
     overwrite_rationale: str = "",
     queue_dir_override: Path | str | None = None,
-) -> tuple[bool, str]:
+    db: Session | None = None,
+) -> tuple[bool, str, dict[str, Any]]:
     """
-    Records a human review decision by delegating to the CLI queue guard modules.
+    Records a human review decision by delegating to the CLI/service queue guards.
     Requires non-empty notes; overwrite requires explicit confirm_overwrite + rationale.
     """
     if not notes or not notes.strip():
-        return False, "Reviewer notes are required."
+        return False, "Reviewer notes are required.", {}
+    if rpq.is_agent_reviewer(reviewer_username):
+        return False, f"Agent self-approval is strictly prohibited for '{reviewer_username}'.", {}
     if confirm_overwrite and not overwrite_rationale.strip():
-        return False, "Overwrite rationale is required when overwriting an existing decision."
+        return False, "Overwrite rationale is required when overwriting an existing decision.", {}
 
     effective_notes = notes.strip()
     if confirm_overwrite and overwrite_rationale.strip():
         effective_notes = f"{effective_notes} [Overwrite rationale: {overwrite_rationale.strip()}]"
 
     paths = get_review_paths(queue_dir_override)
+    dec_up = decision.strip().upper()
+
     if tab == "concept":
-        return rcq.record_review(
+        ok, msg = rcq.record_review(
             entry_id=item_id,
             decision=decision,
             reviewer=reviewer_username,
@@ -346,8 +543,42 @@ def record_human_decision(
             queue_path=paths["concept"],
             exit_on_error=False,
         )
+        if ok and dec_up in ("ACCEPT", "ACCEPTED", "APPROVE"):
+            items = rcq.load_queue(paths["concept"])
+            match = next((i for i in items if i.get("entry_id") == item_id), None)
+            if match:
+                get_concept_map().persist_accepted_term(
+                    criterion_term=str(match.get("canonical_name") or ""),
+                    proposed_span=str(match.get("proposed_term") or ""),
+                    policy_id=str(match.get("policy_id") or ""),
+                    source_reason=effective_notes,
+                    reviewed_by=reviewer_username,
+                )
+        return ok, msg, {}
+
+    if tab == "runtime_concepts":
+        items = ConceptReviewQueue.all_items()
+        rt = next((i for i in items if i.review_id == item_id), None)
+        if not rt:
+            return False, f"Runtime proposal '{item_id}' not found.", {}
+        already = rt.status in (ReviewQueueStatus.ACCEPTED, ReviewQueueStatus.REJECTED)
+        if already and not confirm_overwrite:
+            return False, f"Runtime proposal '{item_id}' already has status '{rt.status.value}'. Overwrite confirmation required.", {}
+        target_dec = "ACCEPTED" if dec_up in ("ACCEPT", "ACCEPTED", "APPROVE") else "REJECTED"
+        resolved = ConceptReviewQueue.resolve_item(
+            review_id=item_id,
+            decision=target_dec,
+            reviewer_notes=effective_notes,
+            reviewer_username=reviewer_username,
+        )
+        extra = {
+            "case_id": resolved.case_id if resolved else rt.case_id,
+            "re_evaluate_available": target_dec == "ACCEPTED",
+        }
+        return True, f"Recorded {target_dec} for runtime proposal {item_id}.", extra
+
     if tab == "policy":
-        return rpq.record_review(
+        ok, msg = rpq.record_review(
             criterion_code=item_id,
             decision=decision,
             reviewer=reviewer_username,
@@ -357,7 +588,54 @@ def record_human_decision(
             exit_on_error=False,
             policy_id=policy_id,
         )
-    return False, f"Decisions must target 'concept' or 'policy' queue (got '{tab}')."
+        return ok, msg, {}
+
+    if tab in ("deferred_cases", "override_requests") and db is not None:
+        dq = db.query(DeferralQueueRecord).filter(DeferralQueueRecord.case_id == item_id).first()
+        adj = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == item_id).first()
+        if not dq and not adj:
+            return False, f"Case '{item_id}' not found.", {}
+        new_state = "SIGNED_OFF" if dec_up in ("ACCEPT", "ACCEPTED", "APPROVE") else "REJECTED"
+        if dq:
+            if dq.current_state in ("SIGNED_OFF", "REJECTED") and not confirm_overwrite:
+                return False, f"Case '{item_id}' already has state '{dq.current_state}'. Overwrite confirmation required.", {}
+            dq.current_state = new_state
+        if adj:
+            adj.human_sign_off_status = "OVERRIDDEN" if new_state == "SIGNED_OFF" else "PENDING_CLINICAL_SIGN_OFF"
+        db.commit()
+        return True, f"Recorded {new_state} for case {item_id}.", {"case_id": item_id, "re_evaluate_available": new_state == "SIGNED_OFF"}
+
+    return False, f"Decisions must target a reviewable queue (got '{tab}').", {}
+
+
+def re_evaluate_case_after_review(case_id: str, db: Session) -> dict[str, Any]:
+    """
+    Re-evaluates a deferred case after a linked runtime concept proposal is accepted,
+    reloading persisted ConceptMap terms so library lookup resolves without UMLS/judge/human repeat.
+    """
+    from app.agents.pipeline import MultiAgentVerificationPipeline
+
+    adj = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
+    if not adj:
+        raise ValueError(f"AdjudicationLog not found for case_id={case_id}")
+    get_concept_map(reload=True)
+    pipeline = MultiAgentVerificationPipeline(db=db)
+    res = pipeline.adjudicate_sync(
+        ehr_narrative=adj.full_ehr_text or adj.sanitized_ehr_preview,
+        policy_id=adj.policy_id,
+        patient_id=adj.patient_id_masked,
+        execution_mode="agentic",
+        save_record=True,
+    )
+    return {
+        "original_case_id": case_id,
+        "new_case_id": res.case_id,
+        "policy_id": res.policy_id,
+        "adjudication_decision": res.adjudication_decision.value,
+        "calibrated_confidence": getattr(
+            res, "calibrated_aggregate_confidence", getattr(res, "raw_aggregate_confidence", None)
+        ),
+    }
 
 
 def batch_approve_low_risk(

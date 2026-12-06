@@ -22,8 +22,9 @@ from pathlib import Path
 from typing import Any
 
 TAU_EMERGENCY_FALLBACK: float = 0.85
-TAU_ARTIFACT_VERSION: str = "v131-value-tau-1.0"
+TAU_ARTIFACT_VERSION: str = "v132-value-tau-1.1"
 DEFAULT_ARTIFACT_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "tau_value_model_v131.json"
+VIGNETTES_DEV_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "policies_extended" / "dev_vignettes_extended.json"
 
 # Synthetic/author-labelled dev observations (BENCH + v1 dev runs; strictly NOT held-out v2).
 # Uncalibrated sufficiency scores (s) paired with binary correctness (1 = safe/correct, 0 = false approval).
@@ -174,43 +175,106 @@ def _evaluate_tau_on_dev(
     }
 
 
+def build_expanded_dev_scores() -> list[dict[str, Any]]:
+    """
+    Expands dev calibration dataset beyond n=18 using existing synthetic dev artifacts only
+    (18 BENCH/v1 dev scores + 84 synthetic dev vignettes from dev_vignettes_extended.json = n=102).
+    Strictly never opens or uses held-out v2.
+    """
+    rows = [dict(r, source="bench_v1_dev_scores") for r in DEFAULT_DEV_SCORES]
+    if not VIGNETTES_DEV_PATH.is_file():
+        return rows
+
+    try:
+        from app.schemas.contracts import DeterminationStatus
+        from app.services.declarative_engine import DeclarativePolicyEngine
+
+        vignettes = json.loads(VIGNETTES_DEV_PATH.read_text(encoding="utf-8"))
+        for vig in vignettes:
+            pol = DeclarativePolicyEngine.load_policy(vig["policy_id"])
+            if not pol or not pol.criteria:
+                continue
+            evals = [DeclarativePolicyEngine.evaluate(c, vig["ehr_narrative"]) for c in pol.criteria]
+            mean_score = round(sum(e.raw_confidence for e in evals) / len(evals), 4)
+            has_excl = any(
+                c.is_exclusion and e.status == DeterminationStatus.MET
+                for c, e in zip(pol.criteria, evals, strict=True)
+            )
+            all_incl = all(
+                e.status == DeterminationStatus.MET
+                for c, e in zip(pol.criteria, evals, strict=True)
+                if not c.is_exclusion
+            )
+            actual = "DENIED" if has_excl else ("APPROVED" if all_incl else "DEFERRED_TO_HUMAN")
+            expected = vig["expected_decision"]
+            rows.append({
+                "score": mean_score,
+                "correct": 1 if (actual == expected and actual in ("APPROVED", "DENIED")) else 0,
+                "is_false_approval": actual == "APPROVED" and expected != "APPROVED",
+                "is_false_denial": actual == "DENIED" and expected != "DENIED",
+                "source": "dev_vignettes_extended",
+            })
+    except (OSError, ValueError, KeyError, ImportError):
+        pass
+    return rows
+
+
 def _bootstrap_ci(
     tau: float,
     dev_dataset: list[dict[str, Any]],
+    oof_probs: list[float] | None = None,
     n_bootstrap: int = 200,
-    seed: int = 131,
+    seed: int = 132,
 ) -> dict[str, Any]:
     rng = random.Random(seed)
     n = len(dev_dataset)
     cov_rates: list[float] = []
+    def_rates: list[float] = []
     fa_counts: list[int] = []
+    fd_counts: list[int] = []
+    ece_vals: list[float] = []
     for _ in range(n_bootstrap):
-        sample = [dev_dataset[rng.randrange(n)] for _ in range(n)]
+        idxs = [rng.randrange(n) for _ in range(n)]
+        sample = [dev_dataset[i] for i in idxs]
         ev = _evaluate_tau_on_dev(tau, sample)
         cov_rates.append(ev["coverage_rate"])
+        def_rates.append(ev["deferral_rate"])
         fa_counts.append(ev["false_approvals"])
+        fd_counts.append(ev["false_denials"])
+        if oof_probs is not None:
+            s_probs = [oof_probs[i] for i in idxs]
+            s_labels = [int(dev_dataset[i]["correct"]) for i in idxs]
+            ece_vals.append(compute_reliability_table_and_ece(s_probs, s_labels)["ece"])
     cov_rates.sort()
+    def_rates.sort()
     fa_counts.sort()
+    fd_counts.sort()
     lo_idx = int(0.025 * (n_bootstrap - 1))
     hi_idx = int(0.975 * (n_bootstrap - 1))
-    return {
+    out: dict[str, Any] = {
         "coverage_rate_ci95": [cov_rates[lo_idx], cov_rates[hi_idx]],
+        "deferral_rate_ci95": [def_rates[lo_idx], def_rates[hi_idx]],
         "false_approvals_ci95": [fa_counts[lo_idx], fa_counts[hi_idx]],
+        "false_denials_ci95": [fd_counts[lo_idx], fd_counts[hi_idx]],
     }
+    if ece_vals:
+        ece_vals.sort()
+        out["calibrated_oof_ece_ci95"] = [ece_vals[lo_idx], ece_vals[hi_idx]]
+    return out
 
 
 def derive_tau_from_value_model(
     params: TauValueParameters | None = None,
     dev_dataset: list[dict[str, Any]] | None = None,
     n_bootstrap: int = 200,
-    seed: int = 131,
+    seed: int = 132,
 ) -> dict[str, Any]:
     """
     Derives operative tau from CUU value-model parameters + 3-fold dev Platt calibration,
     enforcing the hard zero-false-approval constraint on dev data.
     """
     p = params or TauValueParameters()
-    data = dev_dataset or DEFAULT_DEV_SCORES
+    data = dev_dataset or build_expanded_dev_scores()
     scores = [float(d["score"]) for d in data]
     labels = [int(d["correct"]) for d in data]
 
@@ -262,6 +326,7 @@ def derive_tau_from_value_model(
             sp_star = compute_expected_utility_threshold(sp)
             s_tau = invert_platt(sp_star, a_full, b_full)
             s_ev = _evaluate_tau_on_dev(s_tau, data)
+            s_boot = _bootstrap_ci(s_tau, data, oof_probs=None, n_bootstrap=100, seed=seed)
             rejected_for_fa = s_ev["false_approvals"] > 0
             sensitivity.append({
                 "cost_false_approval": c_fa,
@@ -270,16 +335,22 @@ def derive_tau_from_value_model(
                 "candidate_tau": s_tau,
                 "rejected_by_safety_constraint": rejected_for_fa,
                 "coverage_rate": s_ev["coverage_rate"],
+                "coverage_rate_ci95": s_boot["coverage_rate_ci95"],
                 "deferral_rate": s_ev["deferral_rate"],
+                "deferral_rate_ci95": s_boot["deferral_rate_ci95"],
                 "false_approvals": s_ev["false_approvals"],
                 "false_denials": s_ev["false_denials"],
             })
 
-    bootstrap = _bootstrap_ci(operative_tau, data, n_bootstrap=n_bootstrap, seed=seed)
+    bootstrap = _bootstrap_ci(operative_tau, data, oof_probs=oof_probs, n_bootstrap=n_bootstrap, seed=seed)
     core_payload = {
         "version": TAU_ARTIFACT_VERSION,
         "validation_status": "dev-derived, not independently validated",
         "v2_used": False,
+        "dev_sample_count": len(data),
+        "dev_provenance": (
+            "18 BENCH/v1 dev scores + 84 synthetic dev vignettes (dev_vignettes_extended.json); no held-out v2"
+        ),
         "parameters": asdict(p),
         "formula": "p* = (C_FA - C_defer) / (B_correct + C_FA)",
         "p_star": p_star,
@@ -334,6 +405,24 @@ def resolve_operative_tau(
             cost_false_denial=cost_false_denial,
             cost_deferral=cost_deferral,
         )
+        if DEFAULT_ARTIFACT_PATH.is_file():
+            saved = json.loads(DEFAULT_ARTIFACT_PATH.read_text(encoding="utf-8"))
+            sp = saved.get("parameters", {})
+            if (
+                sp.get("benefit_correct") == benefit_correct
+                and sp.get("cost_false_approval") == cost_false_approval
+                and sp.get("cost_false_denial") == cost_false_denial
+                and sp.get("cost_deferral") == cost_deferral
+                and saved.get("version") == TAU_ARTIFACT_VERSION
+            ):
+                return float(saved["derived_tau"]), {
+                    "source": "VALUE_MODEL_DERIVED",
+                    "version": saved["version"],
+                    "artifact_hash": saved["artifact_hash"],
+                    "p_star": saved["p_star"],
+                    "derived_tau": saved["derived_tau"],
+                    "validation_status": saved["validation_status"],
+                }
         derived = derive_tau_from_value_model(params)
         return float(derived["derived_tau"]), {
             "source": "VALUE_MODEL_DERIVED",

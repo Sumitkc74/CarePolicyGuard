@@ -1773,10 +1773,14 @@
                             Authenticated Admin/Auditor review surface backed by CLI queue guards, atomic writes, and audit logging.
                         </p>
                     </div>
-                    <div style="display: flex; gap: 8px;">
-                        <button class="nav-btn active" id="review-subtab-concept" onclick="switchReviewSubtab('concept')">Concept (<span id="review-count-concept">0</span>)</button>
-                        <button class="nav-btn" id="review-subtab-policy" onclick="switchReviewSubtab('policy')">Policy (<span id="review-count-policy">0</span>)</button>
+                    <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                        <button class="nav-btn active" id="review-subtab-concept" onclick="switchReviewSubtab('concept')">Concept Drafts (<span id="review-count-concept">0</span>)</button>
+                        <button class="nav-btn" id="review-subtab-runtime_concepts" onclick="switchReviewSubtab('runtime_concepts')">Runtime Proposals (<span id="review-count-runtime_concepts">0</span>)</button>
+                        <button class="nav-btn" id="review-subtab-policy" onclick="switchReviewSubtab('policy')">Policy Criteria (<span id="review-count-policy">0</span>)</button>
                         <button class="nav-btn" id="review-subtab-agent_packets" onclick="switchReviewSubtab('agent_packets')">Agent Packets (<span id="review-count-packets">0</span>)</button>
+                        <button class="nav-btn" id="review-subtab-deferred_cases" onclick="switchReviewSubtab('deferred_cases')">Deferred Cases (<span id="review-count-deferred_cases">0</span>)</button>
+                        <button class="nav-btn" id="review-subtab-override_requests" onclick="switchReviewSubtab('override_requests')">Override Requests (<span id="review-count-override_requests">0</span>)</button>
+                        <button class="nav-btn" id="review-subtab-audit_history" onclick="switchReviewSubtab('audit_history')">Audit History (<span id="review-count-audit_history">0</span>)</button>
                     </div>
                 </div>
 
@@ -1855,6 +1859,7 @@
                             <div style="display: flex; gap: 8px; margin-top: 8px;">
                                 <button id="review-btn-accept" onclick="submitHumanReviewDecision('ACCEPT')" style="flex: 1; padding: 8px; background: #16a34a; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Accept / Approve</button>
                                 <button id="review-btn-reject" onclick="submitHumanReviewDecision('REJECT')" style="flex: 1; padding: 8px; background: #dc2626; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Reject</button>
+                                <button id="review-btn-reevaluate" onclick="reEvaluateLinkedCase()" style="display: none; flex: 1; padding: 8px; background: #0284c7; color: #fff; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">Re-evaluate Case</button>
                             </div>
                             <div id="review-action-feedback" style="margin-top: 8px; font-size: 0.82rem;"></div>
                         </div>

@@ -15,6 +15,7 @@ from app.services.human_review_service import (
     batch_approve_low_risk,
     get_review_detail,
     list_review_items,
+    re_evaluate_case_after_review,
     record_human_decision,
 )
 from scripts.agent_review_queue import BatchRefused
@@ -351,7 +352,7 @@ def register_admin_routes(api_router: APIRouter):
         summary="List Human-Review Queues (Admin/Auditor)"
     )
     def admin_review_list_queues(
-        tab: str = Query("concept", description="concept, policy, or agent_packets"),
+        tab: str = Query("concept", description="concept, runtime_concepts, policy, agent_packets, deferred_cases, override_requests, or audit_history"),
         status_filter: Optional[str] = Query(None, alias="status"),
         risk: Optional[str] = Query(None),
         recommendation: Optional[str] = Query(None),
@@ -359,6 +360,7 @@ def register_admin_routes(api_router: APIRouter):
         flag: Optional[str] = Query(None),
         search: Optional[str] = Query(None),
         current_user: User = Depends(require_role([UserRole.ADMIN.value, UserRole.AUDITOR.value])),
+        db: Session = Depends(get_db),
     ):
         try:
             return list_review_items(
@@ -369,6 +371,7 @@ def register_admin_routes(api_router: APIRouter):
                 policy_id=policy_id,
                 flag=flag,
                 search=search,
+                db=db,
             )
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
@@ -382,9 +385,10 @@ def register_admin_routes(api_router: APIRouter):
         item_id: str = Query(...),
         policy_id: Optional[str] = Query(None),
         current_user: User = Depends(require_role([UserRole.ADMIN.value, UserRole.AUDITOR.value])),
+        db: Session = Depends(get_db),
     ):
         try:
-            detail = get_review_detail(tab=tab, item_id=item_id, policy_id=policy_id)
+            detail = get_review_detail(tab=tab, item_id=item_id, policy_id=policy_id, db=db)
         except ValueError as exc:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=str(exc))
         if detail is None:
@@ -402,7 +406,7 @@ def register_admin_routes(api_router: APIRouter):
         current_user: User = Depends(require_role([UserRole.ADMIN.value, UserRole.AUDITOR.value])),
         db: Session = Depends(get_db),
     ):
-        ok, msg = record_human_decision(
+        ok, msg, extra = record_human_decision(
             tab=req.tab,
             item_id=req.item_id,
             decision=req.decision,
@@ -411,6 +415,7 @@ def register_admin_routes(api_router: APIRouter):
             policy_id=req.policy_id,
             confirm_overwrite=req.confirm_overwrite,
             overwrite_rationale=req.overwrite_rationale,
+            db=db,
         )
         if not ok:
             raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail=msg)
@@ -440,7 +445,21 @@ def register_admin_routes(api_router: APIRouter):
         )
         db.add(audit_event)
         db.commit()
-        return {"status": "SUCCESS", "message": msg, "reviewer": current_user.username}
+        return {"status": "SUCCESS", "message": msg, "reviewer": current_user.username, **extra}
+
+    @api_router.post(
+        "/admin/review/re-evaluate/{case_id}",
+        summary="Re-evaluate Linked Case After Concept Acceptance (Admin/Auditor)"
+    )
+    def admin_review_re_evaluate_case(
+        case_id: str,
+        current_user: User = Depends(require_role([UserRole.ADMIN.value, UserRole.AUDITOR.value])),
+        db: Session = Depends(get_db),
+    ):
+        try:
+            return re_evaluate_case_after_review(case_id=case_id, db=db)
+        except ValueError as exc:
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=str(exc))
 
     @api_router.post(
         "/admin/review/batch-approve",

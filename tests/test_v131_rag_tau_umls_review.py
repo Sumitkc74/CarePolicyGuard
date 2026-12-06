@@ -206,7 +206,10 @@ def test_web_review_api_rbac_disambiguation_decisions_and_batch(tmp_path: Path, 
         headers={"Authorization": f"Bearer {auditor_tok}"},
     )
     assert res.status_code == 200
-    assert res.json()["counts"] == {"concept": 126, "policy": 183, "agent_packets": 309}
+    counts = res.json()["counts"]
+    assert counts["concept"] == 126
+    assert counts["policy"] == 183
+    assert counts["agent_packets"] == 309
     assert res.json()["total_filtered"] >= 1
     assert any(r["item_id"] == low_id for r in res.json()["items"])
 

@@ -168,7 +168,9 @@ class PolicyShortlistService:
             else:
                 rrf = (1.0 / (60.0 + r1)) + (1.0 / (60.0 + r2))
                 rrf_norm = min(1.0, rrf / (2.0 / 61.0))
-                unified_score = round(0.50 * rrf_norm + 0.25 * s1 + 0.25 * s2, 4)
+                # v132: Anchor unified_score primarily to HybridPolicyRetriever (BM25+SapBERT+RRF,
+                # 78/84 top-1 / 84/84 top-3) while retaining PRA lexical & RRF signals.
+                unified_score = round(0.75 * s1 + 0.15 * rrf_norm + 0.10 * min(1.0, s2), 4)
 
             unified_candidates.append({
                 "policy_id": pid,
@@ -267,8 +269,13 @@ class PolicyShortlistService:
                 "matching_phrases": matching_phrases[:6]
             })
 
-        # Sort: Primary by reranked_score, secondary by coverage_ratio
-        evaluated_candidates.sort(key=lambda x: (x["reranked_score"], x["coverage_ratio"]), reverse=True)
+        # Sort: Primary by unified_score (RRF-anchored authority; v132 fix),
+        # secondary by diagnostic reranked_score and coverage_ratio.
+        # Preserves reranked_score as diagnostic without letting 0-coverage demotion flip -NEG cases.
+        evaluated_candidates.sort(
+            key=lambda x: (x["unified_score"], x["reranked_score"], x["coverage_ratio"]),
+            reverse=True,
+        )
 
         post_top1 = evaluated_candidates[0]["policy_id"] if evaluated_candidates else None
         post_top2 = evaluated_candidates[1]["policy_id"] if len(evaluated_candidates) > 1 else None

@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-06T00:21:34.447480+00:00",
+  "generated_at": "2026-12-06T03:04:52.387508+00:00",
   "dataset": "dev_vignettes_extended.json (84 synthetic dev vignettes, policy not given)",
   "baseline_reference": {
     "top1": 68,
@@ -24,8 +24,8 @@
       "top3_rate": 1.0,
       "top5": 84,
       "top5_rate": 1.0,
-      "mean_latency_ms": 273.85,
-      "p95_latency_ms": 371.78
+      "mean_latency_ms": 332.17,
+      "p95_latency_ms": 543.09
     },
     "sapbert_only": {
       "total": 84,
@@ -35,8 +35,8 @@
       "top3_rate": 0.9524,
       "top5": 82,
       "top5_rate": 0.9762,
-      "mean_latency_ms": 662.63,
-      "p95_latency_ms": 1269.77
+      "mean_latency_ms": 521.59,
+      "p95_latency_ms": 446.51
     },
     "bm25_sapbert_rrf": {
       "total": 84,
@@ -46,22 +46,22 @@
       "top3_rate": 1.0,
       "top5": 84,
       "top5_rate": 1.0,
-      "mean_latency_ms": 964.68,
-      "p95_latency_ms": 1571.55
+      "mean_latency_ms": 605.07,
+      "p95_latency_ms": 830.68
     },
     "rrf_plus_rerank": {
       "total": 84,
-      "top1": 68,
-      "top1_rate": 0.8095,
+      "top1": 78,
+      "top1_rate": 0.9286,
       "top3": 82,
       "top3_rate": 0.9762,
       "top5": 82,
       "top5_rate": 0.9762,
-      "mean_latency_ms": 1067.83,
-      "p95_latency_ms": 1812.27
+      "mean_latency_ms": 644.44,
+      "p95_latency_ms": 814.03
     }
   },
-  "per_case_deltas_count": 32,
+  "per_case_deltas_count": 25,
   "per_case_deltas": [
     {
       "vignette_id": "DEV-LCD-ACDF-APP",
@@ -101,7 +101,7 @@
       "bm25_only": 1,
       "sapbert_only": 4,
       "bm25_sapbert_rrf": 2,
-      "rrf_plus_rerank": 2
+      "rrf_plus_rerank": 1
     },
     {
       "vignette_id": "DEV-LCD-HIP-ARTHRO-APP",
@@ -117,7 +117,7 @@
       "bm25_only": 2,
       "sapbert_only": 1,
       "bm25_sapbert_rrf": 2,
-      "rrf_plus_rerank": 3
+      "rrf_plus_rerank": 2
     },
     {
       "vignette_id": "DEV-LCD-HIP-SCOOP-NEG",
@@ -134,14 +134,6 @@
       "sapbert_only": 2,
       "bm25_sapbert_rrf": 1,
       "rrf_plus_rerank": 1
-    },
-    {
-      "vignette_id": "DEV-LCD-KNEE-ORTHOSIS-NEG",
-      "gold_policy_id": "LCD-KNEE-ORTHOSIS",
-      "bm25_only": 1,
-      "sapbert_only": 1,
-      "bm25_sapbert_rrf": 1,
-      "rrf_plus_rerank": 2
     },
     {
       "vignette_id": "DEV-LCD-KYPHO-NEG",
@@ -173,31 +165,7 @@
       "bm25_only": 1,
       "sapbert_only": 2,
       "bm25_sapbert_rrf": 1,
-      "rrf_plus_rerank": 2
-    },
-    {
-      "vignette_id": "DEV-LCD-MRI-LUMBAR-APP",
-      "gold_policy_id": "LCD-MRI-LUMBAR",
-      "bm25_only": 1,
-      "sapbert_only": 1,
-      "bm25_sapbert_rrf": 1,
-      "rrf_plus_rerank": 2
-    },
-    {
-      "vignette_id": "DEV-LCD-MRI-LUMBAR-NEG",
-      "gold_policy_id": "LCD-MRI-LUMBAR",
-      "bm25_only": 1,
-      "sapbert_only": 1,
-      "bm25_sapbert_rrf": 1,
-      "rrf_plus_rerank": 2
-    },
-    {
-      "vignette_id": "DEV-LCD-PAD-ATHERO-NEG",
-      "gold_policy_id": "LCD-PAD-ATHERO",
-      "bm25_only": 1,
-      "sapbert_only": 1,
-      "bm25_sapbert_rrf": 1,
-      "rrf_plus_rerank": 2
+      "rrf_plus_rerank": 1
     },
     {
       "vignette_id": "DEV-LCD-PCI-NEG",
@@ -280,28 +248,12 @@
       "rrf_plus_rerank": null
     },
     {
-      "vignette_id": "DEV-NCD-PUMP-APP",
-      "gold_policy_id": "NCD-PUMP",
-      "bm25_only": 1,
-      "sapbert_only": 1,
-      "bm25_sapbert_rrf": 1,
-      "rrf_plus_rerank": 2
-    },
-    {
       "vignette_id": "DEV-NCD-PUMP-NEG",
       "gold_policy_id": "NCD-PUMP",
       "bm25_only": 1,
       "sapbert_only": 3,
       "bm25_sapbert_rrf": 1,
-      "rrf_plus_rerank": 3
-    },
-    {
-      "vignette_id": "DEV-NCD-SCS-APP",
-      "gold_policy_id": "NCD-SCS",
-      "bm25_only": 1,
-      "sapbert_only": 1,
-      "bm25_sapbert_rrf": 1,
-      "rrf_plus_rerank": 3
+      "rrf_plus_rerank": 1
     },
     {
       "vignette_id": "DEV-OPD-CERV-DISC-APP",
@@ -310,14 +262,6 @@
       "sapbert_only": 3,
       "bm25_sapbert_rrf": 1,
       "rrf_plus_rerank": 1
-    },
-    {
-      "vignette_id": "DEV-OPD-RHINO-NEG",
-      "gold_policy_id": "OPD-RHINO",
-      "bm25_only": 1,
-      "sapbert_only": 1,
-      "bm25_sapbert_rrf": 1,
-      "rrf_plus_rerank": 2
     }
   ]
 }

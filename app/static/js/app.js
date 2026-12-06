@@ -8529,11 +8529,13 @@ function _reviewEscapeHtml(val) {
 
 function switchReviewSubtab(subtab) {
     currentReviewSubtab = subtab;
-    ["concept", "policy", "agent_packets"].forEach(t => {
+    ["concept", "runtime_concepts", "policy", "agent_packets", "deferred_cases", "override_requests", "audit_history"].forEach(t => {
         const el = document.getElementById(`review-subtab-${t}`);
         if (el) el.classList.toggle("active", t === subtab);
     });
     currentReviewSelectedItem = null;
+    const reevalBtn = document.getElementById("review-btn-reevaluate");
+    if (reevalBtn) reevalBtn.style.display = "none";
     loadHumanReviewQueue();
 }
 
@@ -8566,11 +8568,19 @@ async function loadHumanReviewQueue() {
         }
         const data = await res.json();
         const cEl = document.getElementById("review-count-concept");
+        const rEl = document.getElementById("review-count-runtime_concepts");
         const pEl = document.getElementById("review-count-policy");
         const kEl = document.getElementById("review-count-packets");
+        const dEl = document.getElementById("review-count-deferred_cases");
+        const oEl = document.getElementById("review-count-override_requests");
+        const aEl = document.getElementById("review-count-audit_history");
         if (cEl) cEl.textContent = data.counts?.concept ?? 0;
+        if (rEl) rEl.textContent = data.counts?.runtime_concepts ?? 0;
         if (pEl) pEl.textContent = data.counts?.policy ?? 0;
         if (kEl) kEl.textContent = data.counts?.agent_packets ?? 0;
+        if (dEl) dEl.textContent = data.counts?.deferred_cases ?? 0;
+        if (oEl) oEl.textContent = data.counts?.override_requests ?? 0;
+        if (aEl) aEl.textContent = data.counts?.audit_history ?? 0;
 
         const items = data.items || [];
         if (items.length === 0) {
@@ -8662,8 +8672,39 @@ async function submitHumanReviewDecision(decision) {
             return;
         }
         if (fbEl) fbEl.innerHTML = `<span style="color:#4ade80;">${_reviewEscapeHtml(data.message)}</span>`;
+        const reevalBtn = document.getElementById("review-btn-reevaluate");
+        if (reevalBtn) {
+            if (data.re_evaluate_available && data.case_id) {
+                reevalBtn.style.display = "inline-block";
+                reevalBtn.setAttribute("data-case-id", data.case_id);
+            } else {
+                reevalBtn.style.display = "none";
+            }
+        }
         await loadHumanReviewQueue();
         await selectHumanReviewRow(currentReviewSelectedItem.tab, currentReviewSelectedItem.itemId, currentReviewSelectedItem.policyId);
+    } catch (e) {
+        if (fbEl) fbEl.innerHTML = `<span style="color:#f87171;">Error: ${_reviewEscapeHtml(e.message)}</span>`;
+    }
+}
+
+async function reEvaluateLinkedCase() {
+    const fbEl = document.getElementById("review-action-feedback");
+    const reevalBtn = document.getElementById("review-btn-reevaluate");
+    const caseId = reevalBtn?.getAttribute("data-case-id");
+    if (!caseId) return;
+    try {
+        const res = await fetch(`${API_BASE}/admin/review/re-evaluate/${encodeURIComponent(caseId)}`, {
+            method: "POST",
+            headers: getAuthHeaders()
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+            if (fbEl) fbEl.innerHTML = `<span style="color:#f87171;">Re-evaluation failed: ${_reviewEscapeHtml(data.detail || res.statusText)}</span>`;
+            return;
+        }
+        if (fbEl) fbEl.innerHTML = `<span style="color:#38bdf8;">Re-evaluated ${caseId} -> ${data.new_case_id}: ${_reviewEscapeHtml(data.adjudication_decision)}</span>`;
+        await loadHumanReviewQueue();
     } catch (e) {
         if (fbEl) fbEl.innerHTML = `<span style="color:#f87171;">Error: ${_reviewEscapeHtml(e.message)}</span>`;
     }
