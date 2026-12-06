@@ -25,11 +25,21 @@ def test_operative_tau_restored_to_bench_derived_0_858_with_diagnostic_0_9267():
     assert res["diagnostic_mixed_source"]["diagnostic_tau"] == 0.9267
 
 
-def test_settings_without_env_override_uses_operative_0_858_and_labelled_fallback():
-    s = Settings(_env_file=None, SECRET_KEY="x" * 40)
-    assert s.ABSTENTION_THRESHOLD == 0.858
-    assert s.TAU_VALUE_MODEL_METADATA["derived_tau"] == 0.858
-    assert s.TAU_VALUE_MODEL_METADATA["source"] == "VALUE_MODEL_DERIVED"
+def test_settings_without_env_override_uses_operative_0_858_and_labelled_fallback(monkeypatch):
+    import importlib
+    import app.core.config as config_mod
+
+    monkeypatch.delenv("ABSTENTION_THRESHOLD", raising=False)
+    try:
+        reloaded = importlib.reload(config_mod)
+        s = reloaded.Settings(_env_file=None, SECRET_KEY="x" * 40)
+        assert s.ABSTENTION_THRESHOLD == 0.858
+        assert s.TAU_VALUE_MODEL_METADATA["derived_tau"] == 0.858
+        assert s.TAU_VALUE_MODEL_METADATA["source"] == "VALUE_MODEL_DERIVED"
+    finally:
+        monkeypatch.undo()
+        importlib.reload(config_mod)
+
     assert TAU_EMERGENCY_FALLBACK == 0.85
 
     fb_tau, fb_meta = resolve_operative_tau(benefit_correct=-10.0, cost_false_approval=1.0)
