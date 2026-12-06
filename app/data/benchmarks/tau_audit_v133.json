@@ -1,0 +1,454 @@
+{
+  "generated_at": "2026-12-06T05:46:28.035463+00:00",
+  "validation_status": "dev-derived, not independently validated",
+  "v2_used": false,
+  "distributions": {
+    "bench_v1_only": {
+      "n": 18,
+      "min_score": 0.5,
+      "median_score": 0.87,
+      "mean_score": 0.8322,
+      "max_score": 0.98,
+      "positive_count": 12,
+      "positive_rate": 0.6667,
+      "raw_false_approvals": 6,
+      "raw_false_denials": 0
+    },
+    "deterministic_dev_only": {
+      "n": 84,
+      "min_score": 0.6,
+      "median_score": 0.77,
+      "mean_score": 0.7542,
+      "max_score": 0.9633,
+      "positive_count": 38,
+      "positive_rate": 0.4524,
+      "raw_false_approvals": 0,
+      "raw_false_denials": 0
+    },
+    "combined": {
+      "n": 102,
+      "min_score": 0.5,
+      "median_score": 0.7733,
+      "mean_score": 0.768,
+      "max_score": 0.98,
+      "positive_count": 50,
+      "positive_rate": 0.4902,
+      "raw_false_approvals": 6,
+      "raw_false_denials": 0
+    }
+  },
+  "derivations": {
+    "bench_v1_only": {
+      "n": 18,
+      "derived_tau": 0.858,
+      "uncalibrated_ece": 0.29,
+      "calibrated_oof_ece": 0.0919,
+      "ece_ci95": [
+        0.0384,
+        0.1547
+      ],
+      "dev_eval": {
+        "tau": 0.858,
+        "coverage_count": 10,
+        "coverage_rate": 0.5556,
+        "deferral_count": 8,
+        "deferral_rate": 0.4444,
+        "false_approvals": 0,
+        "false_denials": 0
+      },
+      "bootstrap_ci95": {
+        "coverage_rate_ci95": [
+          0.3333,
+          0.7778
+        ],
+        "deferral_rate_ci95": [
+          0.1667,
+          0.6667
+        ],
+        "false_approvals_ci95": [
+          0,
+          0
+        ],
+        "false_denials_ci95": [
+          0,
+          0
+        ],
+        "calibrated_oof_ece_ci95": [
+          0.0384,
+          0.1547
+        ]
+      }
+    },
+    "deterministic_dev_only": {
+      "n": 84,
+      "derived_tau": 0.9517,
+      "uncalibrated_ece": 0.3309,
+      "calibrated_oof_ece": 0.1201,
+      "ece_ci95": [
+        0.0673,
+        0.1934
+      ],
+      "dev_eval": {
+        "tau": 0.9517,
+        "coverage_count": 4,
+        "coverage_rate": 0.0476,
+        "deferral_count": 80,
+        "deferral_rate": 0.9524,
+        "false_approvals": 0,
+        "false_denials": 0
+      },
+      "bootstrap_ci95": {
+        "coverage_rate_ci95": [
+          0.0119,
+          0.0952
+        ],
+        "deferral_rate_ci95": [
+          0.9048,
+          0.9881
+        ],
+        "false_approvals_ci95": [
+          0,
+          0
+        ],
+        "false_denials_ci95": [
+          0,
+          0
+        ],
+        "calibrated_oof_ece_ci95": [
+          0.0673,
+          0.1934
+        ]
+      }
+    },
+    "combined": {
+      "n": 102,
+      "derived_tau": 0.9267,
+      "uncalibrated_ece": 0.3237,
+      "calibrated_oof_ece": 0.1392,
+      "ece_ci95": [
+        0.1015,
+        0.2122
+      ],
+      "dev_eval": {
+        "tau": 0.9267,
+        "coverage_count": 26,
+        "coverage_rate": 0.2549,
+        "deferral_count": 76,
+        "deferral_rate": 0.7451,
+        "false_approvals": 0,
+        "false_denials": 0
+      },
+      "bootstrap_ci95": {
+        "coverage_rate_ci95": [
+          0.1569,
+          0.3333
+        ],
+        "deferral_rate_ci95": [
+          0.6569,
+          0.8333
+        ],
+        "false_approvals_ci95": [
+          0,
+          0
+        ],
+        "false_denials_ci95": [
+          0,
+          0
+        ],
+        "calibrated_oof_ece_ci95": [
+          0.1015,
+          0.2122
+        ]
+      },
+      "sensitivity": [
+        {
+          "cost_false_approval": 5.0,
+          "cost_deferral": 0.1,
+          "p_star": 0.8167,
+          "candidate_tau": 0.8834,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.3039,
+          "coverage_rate_ci95": [
+            0.2059,
+            0.3824
+          ],
+          "deferral_rate": 0.6961,
+          "deferral_rate_ci95": [
+            0.6176,
+            0.7843
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 5.0,
+          "cost_deferral": 0.25,
+          "p_star": 0.7917,
+          "candidate_tau": 0.8712,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.3137,
+          "coverage_rate_ci95": [
+            0.2157,
+            0.3922
+          ],
+          "deferral_rate": 0.6863,
+          "deferral_rate_ci95": [
+            0.598,
+            0.7843
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 5.0,
+          "cost_deferral": 0.5,
+          "p_star": 0.75,
+          "candidate_tau": 0.8529,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.3235,
+          "coverage_rate_ci95": [
+            0.2157,
+            0.402
+          ],
+          "deferral_rate": 0.6765,
+          "deferral_rate_ci95": [
+            0.5882,
+            0.7843
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 8.0,
+          "cost_deferral": 0.1,
+          "p_star": 0.8778,
+          "candidate_tau": 0.9203,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.2549,
+          "coverage_rate_ci95": [
+            0.1667,
+            0.3235
+          ],
+          "deferral_rate": 0.7451,
+          "deferral_rate_ci95": [
+            0.6667,
+            0.8333
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 8.0,
+          "cost_deferral": 0.25,
+          "p_star": 0.8611,
+          "candidate_tau": 0.9089,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.2843,
+          "coverage_rate_ci95": [
+            0.1961,
+            0.3627
+          ],
+          "deferral_rate": 0.7157,
+          "deferral_rate_ci95": [
+            0.6373,
+            0.8039
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 8.0,
+          "cost_deferral": 0.5,
+          "p_star": 0.8333,
+          "candidate_tau": 0.8923,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.2941,
+          "coverage_rate_ci95": [
+            0.1961,
+            0.3627
+          ],
+          "deferral_rate": 0.7059,
+          "deferral_rate_ci95": [
+            0.6275,
+            0.8039
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 10.0,
+          "cost_deferral": 0.1,
+          "p_star": 0.9,
+          "candidate_tau": 0.9377,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.1471,
+          "coverage_rate_ci95": [
+            0.0784,
+            0.2059
+          ],
+          "deferral_rate": 0.8529,
+          "deferral_rate_ci95": [
+            0.7843,
+            0.9216
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 10.0,
+          "cost_deferral": 0.25,
+          "p_star": 0.8864,
+          "candidate_tau": 0.9267,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.2549,
+          "coverage_rate_ci95": [
+            0.1667,
+            0.3235
+          ],
+          "deferral_rate": 0.7451,
+          "deferral_rate_ci95": [
+            0.6667,
+            0.8333
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 10.0,
+          "cost_deferral": 0.5,
+          "p_star": 0.8636,
+          "candidate_tau": 0.9105,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.2843,
+          "coverage_rate_ci95": [
+            0.1961,
+            0.3627
+          ],
+          "deferral_rate": 0.7157,
+          "deferral_rate_ci95": [
+            0.6373,
+            0.8039
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 15.0,
+          "cost_deferral": 0.1,
+          "p_star": 0.9313,
+          "candidate_tau": 0.9693,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.0098,
+          "coverage_rate_ci95": [
+            0.0,
+            0.0294
+          ],
+          "deferral_rate": 0.9902,
+          "deferral_rate_ci95": [
+            0.9706,
+            1.0
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 15.0,
+          "cost_deferral": 0.25,
+          "p_star": 0.9219,
+          "candidate_tau": 0.9586,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.0392,
+          "coverage_rate_ci95": [
+            0.0098,
+            0.0686
+          ],
+          "deferral_rate": 0.9608,
+          "deferral_rate_ci95": [
+            0.9216,
+            0.9902
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 15.0,
+          "cost_deferral": 0.5,
+          "p_star": 0.9062,
+          "candidate_tau": 0.9432,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.1373,
+          "coverage_rate_ci95": [
+            0.0686,
+            0.1961
+          ],
+          "deferral_rate": 0.8627,
+          "deferral_rate_ci95": [
+            0.8039,
+            0.9314
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 20.0,
+          "cost_deferral": 0.1,
+          "p_star": 0.9476,
+          "candidate_tau": 0.99,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.0,
+          "coverage_rate_ci95": [
+            0.0,
+            0.0
+          ],
+          "deferral_rate": 1.0,
+          "deferral_rate_ci95": [
+            1.0,
+            1.0
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 20.0,
+          "cost_deferral": 0.25,
+          "p_star": 0.9405,
+          "candidate_tau": 0.9812,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.0,
+          "coverage_rate_ci95": [
+            0.0,
+            0.0
+          ],
+          "deferral_rate": 1.0,
+          "deferral_rate_ci95": [
+            1.0,
+            1.0
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        },
+        {
+          "cost_false_approval": 20.0,
+          "cost_deferral": 0.5,
+          "p_star": 0.9286,
+          "candidate_tau": 0.9661,
+          "rejected_by_safety_constraint": false,
+          "coverage_rate": 0.0098,
+          "coverage_rate_ci95": [
+            0.0,
+            0.0294
+          ],
+          "deferral_rate": 0.9902,
+          "deferral_rate_ci95": [
+            0.9706,
+            1.0
+          ],
+          "false_approvals": 0,
+          "false_denials": 0
+        }
+      ],
+      "artifact_hash": "95ce4f2019d9b38a35fc3bc4ab91d76ca9fe5438fc6d8181591488fcb0c4afe3"
+    }
+  },
+  "mixing_justification": "Distributions differ materially: BENCH/v1 (n=18) has mean=0.8322, positive_rate=0.6667, and contains all 6 low-score false-approval failure cases (0.50..0.78); deterministic_dev_only (n=84) has mean=0.7542, positive_rate=0.4524, and 0 false approvals. Mixing them (n=102) is NOT statistically homogeneous (two distinct score-generating regimes), so it is justified ONLY as a conservative dev-calibration heuristic: it raises derived tau from 0.8580 to 0.9267 while preserving 0 dev FA. Both are dev-derived, not independently validated."
+}
