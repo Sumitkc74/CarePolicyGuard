@@ -44,9 +44,14 @@ def test_v90_v88_report_telemetry_and_file_counts() -> None:
         "docs/agentic_v88_delivery_report.md must not contain non-existent key 'lookups_rejected_by_egress'"
     )
 
-    # (b) Count test modules in repo at caca385 baseline
-    # Verify using git ls-tree if git is available, else fallback to Path
-    try:
+    # (b) Count test modules in repo at caca385 baseline (if pre-rewrite object is reachable)
+    has_caca385 = subprocess.run(
+        ["git", "cat-file", "-t", "caca385"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if has_caca385.returncode == 0 and has_caca385.stdout.strip() == "commit":
         proc = subprocess.run(
             ["git", "ls-tree", "-r", "--name-only", "caca385", "--", "tests/"],
             capture_output=True,
@@ -58,13 +63,13 @@ def test_v90_v88_report_telemetry_and_file_counts() -> None:
             for line in proc.stdout.splitlines()
             if line.strip().startswith("tests/test_") and line.strip().endswith(".py")
         ]
-        test_module_count = len(test_files)
-    except (subprocess.SubprocessError, OSError):
-        # If git revision query fails, count existing test files excluding v90 test
-        test_files = [str(p) for p in Path("tests").glob("test_*.py") if p.name != "test_v90_report_corrections.py"]
-        test_module_count = len(test_files)
+        assert len(test_files) == 95, f"Expected 95 baseline test modules at caca385, found: {len(test_files)}"
+    else:
+        # Post-rewrite fresh checkouts do not have dangling pre-rewrite commit caca385;
+        # verify monotonic test-suite growth (>= 95) rather than comparing current count to 95.
+        current_test_files = [p for p in Path("tests").glob("test_*.py") if p.name != "test_v90_report_corrections.py"]
+        assert len(current_test_files) >= 95, f"Expected >= 95 test modules, found: {len(current_test_files)}"
 
-    assert test_module_count == 95, f"Expected 95 baseline test modules at caca385, found: {test_module_count}"
     assert "95 test modules" in report_text, "docs/agentic_v88_delivery_report.md must state 95 test modules"
 
 
