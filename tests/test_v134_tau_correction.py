@@ -36,7 +36,7 @@ def test_settings_without_env_override_uses_operative_0_858_and_labelled_fallbac
         reloaded = importlib.reload(config_mod)
         s = reloaded.Settings(_env_file=None, SECRET_KEY="x" * 40)
         assert s.ABSTENTION_THRESHOLD == s.TAU_VALUE_MODEL_METADATA["derived_tau"]
-        assert s.TAU_VALUE_MODEL_METADATA["derived_tau"] == 0.9245
+        assert s.TAU_VALUE_MODEL_METADATA["derived_tau"] == 0.858
         assert s.TAU_VALUE_MODEL_METADATA["source"] == "VALUE_MODEL_DERIVED"
     finally:
         monkeypatch.undo()

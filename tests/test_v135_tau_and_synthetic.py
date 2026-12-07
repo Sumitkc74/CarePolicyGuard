@@ -35,8 +35,10 @@ def test_unbiased_oof_tau_derivation_includes_full_math_and_academic_basis():
     art = derive_tau_from_value_model()
     assert art["version"] == TAU_ARTIFACT_VERSION
     assert art["v2_used"] is False
-    assert art["provisional"] is False
-    assert art["dev_sample_count"] == 36
+    assert art["provisional"] is True
+    assert art["dev_sample_count"] == 18
+    assert art["diagnostic_v137_calibration"]["dev_sample_count"] == 36
+    assert art["diagnostic_v137_calibration"]["derived_tau"] == 0.9245
     art_small = derive_tau_from_value_model(dev_dataset=DEFAULT_DEV_SCORES)
     assert art_small["provisional"] is True
     assert art_small["dev_sample_count"] == 18

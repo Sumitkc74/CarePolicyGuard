@@ -22,7 +22,7 @@ from pathlib import Path
 from typing import Any
 
 TAU_EMERGENCY_FALLBACK: float = 0.85
-TAU_ARTIFACT_VERSION: str = "v137-value-tau-1.4"
+TAU_ARTIFACT_VERSION: str = "v138-value-tau-1.5"
 DEFAULT_ARTIFACT_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "tau_value_model_v131.json"
 VIGNETTES_DEV_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "policies_extended" / "dev_vignettes_extended.json"
 CALIBRATION_SCORES_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "benchmarks" / "synthetic_calibration_v137_scores.json"
@@ -328,6 +328,71 @@ def load_homogeneous_calibration_scores() -> list[dict[str, Any]]:
     return list(DEFAULT_DEV_SCORES)
 
 
+def compute_tau_sweep(
+    rows: list[dict[str, Any]],
+    benefit_correct: float = 1.0,
+    cost_false_approval: float = 10.0,
+    cost_false_denial: float = 2.0,
+    cost_deferral: float = 0.25,
+) -> list[dict[str, Any]]:
+    """
+    Sweeps tau in [0.65, 0.95] at step 0.01 on calibration/dev scores only.
+    Reports coverage, FA, FD, and expected CUU utility (plateau vs cliff).
+    """
+    sweep: list[dict[str, Any]] = []
+    n = max(len(rows), 1)
+    for i in range(65, 96):
+        tau = round(i / 100.0, 2)
+        has_expected = all("expected" in r and "actual" in r for r in rows)
+        if has_expected:
+            decs = ["DEFERRED_TO_HUMAN" if float(r["score"]) < tau else r["actual"] for r in rows]
+            correct_n = sum(1 for r, d in zip(rows, decs, strict=True) if d == r["expected"])
+            fa = sum(1 for r, d in zip(rows, decs, strict=True) if d == "APPROVED" and r["expected"] != "APPROVED")
+            fd = sum(1 for r, d in zip(rows, decs, strict=True) if d == "DENIED" and r["expected"] != "DENIED")
+            defer_total = sum(1 for d in decs if d == "DEFERRED_TO_HUMAN")
+            excess_defer = sum(
+                1 for r, d in zip(rows, decs, strict=True)
+                if d == "DEFERRED_TO_HUMAN" and r["expected"] != "DEFERRED_TO_HUMAN"
+            )
+            auton_n = len(rows) - defer_total
+            utility_all_defer = round(
+                correct_n * benefit_correct - fa * cost_false_approval - fd * cost_false_denial - defer_total * cost_deferral,
+                4,
+            )
+            utility_excess_defer = round(
+                correct_n * benefit_correct - fa * cost_false_approval - fd * cost_false_denial - excess_defer * cost_deferral,
+                4,
+            )
+        else:
+            covered = [r for r in rows if float(r["score"]) >= tau]
+            auton_n = len(covered)
+            fa = sum(1 for r in covered if r.get("is_false_approval", False))
+            fd = sum(1 for r in covered if r.get("is_false_denial", False))
+            correct_n = sum(
+                1 for r in covered
+                if int(r.get("correct", 0)) == 1 and not r.get("is_false_approval", False) and not r.get("is_false_denial", False)
+            )
+            defer_total = len(rows) - auton_n
+            utility_all_defer = round(
+                correct_n * benefit_correct - fa * cost_false_approval - fd * cost_false_denial - defer_total * cost_deferral,
+                4,
+            )
+            utility_excess_defer = utility_all_defer
+        sweep.append({
+            "tau": tau,
+            "autonomous_count": auton_n,
+            "coverage_rate": round(auton_n / n, 4),
+            "correct_count": correct_n,
+            "deferral_count": defer_total,
+            "false_approvals": fa,
+            "false_denials": fd,
+            "fa_zero_ok": fa == 0,
+            "utility_cuu": utility_all_defer,
+            "utility_excess_defer_cuu": utility_excess_defer,
+        })
+    return sweep
+
+
 def derive_tau_from_value_model(
     params: TauValueParameters | None = None,
     dev_dataset: list[dict[str, Any]] | None = None,
@@ -340,7 +405,10 @@ def derive_tau_from_value_model(
     """
     p = params or TauValueParameters()
     is_operative_default = dev_dataset is None
-    data = dev_dataset if dev_dataset is not None else load_homogeneous_calibration_scores()
+    # Pre-registered comparison winner (v135 n=18 vs v137 n=36): v135 (0.8580) wins on
+    # OOF coverage (10/18=55.6% vs 9/36=25.0%) and deferral cost inside the 0.65-0.92 plateau
+    # with FA=0, FD=0; v137 (n=36, 0.9245) is retained as diagnostic.
+    data = dev_dataset if dev_dataset is not None else list(DEFAULT_DEV_SCORES)
     scores = [float(d["score"]) for d in data]
     labels = [int(d["correct"]) for d in data]
 
@@ -464,6 +532,10 @@ def derive_tau_from_value_model(
 
     bootstrap = _bootstrap_ci(operative_tau, data, oof_probs=oof_probs, n_bootstrap=n_bootstrap, seed=seed)
     diagnostic_mixed: dict[str, Any] | None = None
+    diagnostic_v137: dict[str, Any] | None = None
+    derivation_comparison: dict[str, Any] | None = None
+    tau_sweep_cal: list[dict[str, Any]] | None = None
+    tau_sweep_comb: list[dict[str, Any]] | None = None
     if is_operative_default:
         expanded = build_expanded_dev_scores()
         if len(expanded) > len(data):
@@ -475,26 +547,91 @@ def derive_tau_from_value_model(
                 "calibrated_oof_ece": diag["platt_calibration"]["calibrated_oof_ece"],
                 "calibrated_oof_ece_ci95": diag["bootstrap_ci95"].get("calibrated_oof_ece_ci95"),
             }
-    is_provisional = len(data) < 30
+        cal_rows = load_homogeneous_calibration_scores()
+        if len(cal_rows) >= 30:
+            diag37 = derive_tau_from_value_model(params=p, dev_dataset=cal_rows, n_bootstrap=n_bootstrap, seed=seed)
+            diagnostic_v137 = {
+                "note": "Diagnostic v137 homogeneous calibration (n=36, tau=0.9245); lower OOF ECE (0.0443) but lower OOF coverage (9/36=25.0%) and higher deferral cost past the 0.92 plateau.",
+                "dev_sample_count": diag37["dev_sample_count"],
+                "derived_tau": diag37["derived_tau"],
+                "p_star": diag37["p_star"],
+                "logit_p_star": diag37["logit_p_star"],
+                "platt_a": diag37["platt_calibration"]["a"],
+                "platt_b": diag37["platt_calibration"]["b"],
+                "uncalibrated_ece": diag37["platt_calibration"]["uncalibrated_ece"],
+                "calibrated_oof_ece": diag37["platt_calibration"]["calibrated_oof_ece"],
+                "calibrated_oof_ece_ci95": diag37["bootstrap_ci95"].get("calibrated_oof_ece_ci95"),
+                "oof_coverage_count": diag37["oof_evaluation"]["coverage_count"],
+                "oof_coverage_rate": diag37["oof_evaluation"]["coverage_rate"],
+                "oof_false_approvals": diag37["oof_evaluation"]["false_approvals"],
+                "oof_false_denials": diag37["oof_evaluation"]["false_denials"],
+                "oof_folds": diag37["oof_evaluation"]["folds"],
+            }
+            tau_sweep_cal = compute_tau_sweep(
+                cal_rows,
+                benefit_correct=p.benefit_correct,
+                cost_false_approval=p.cost_false_approval,
+                cost_false_denial=p.cost_false_denial,
+                cost_deferral=p.cost_deferral,
+            )
+            tau_sweep_comb = compute_tau_sweep(
+                list(cal_rows) + list(DEFAULT_DEV_SCORES),
+                benefit_correct=p.benefit_correct,
+                cost_false_approval=p.cost_false_approval,
+                cost_false_denial=p.cost_false_denial,
+                cost_deferral=p.cost_deferral,
+            )
+            derivation_comparison = {
+                "operative_winner": "v135 (tau=0.8580, n=18)",
+                "diagnostic_runner_up": "v137 (tau=0.9245, n=36)",
+                "criteria": [
+                    {
+                        "criterion": "Calibration homogeneity",
+                        "v135": "Homogeneous BENCH/v1 (n=18)",
+                        "v137": "Homogeneous agentic (n=36)",
+                        "winner": "Tie",
+                    },
+                    {
+                        "criterion": "OOF coverage",
+                        "v135": f"{oof_cov_n}/{len(data)} ({round(oof_cov_n / len(data), 4)})",
+                        "v137": f"{diag37['oof_evaluation']['coverage_count']}/{diag37['oof_evaluation']['n']} ({diag37['oof_evaluation']['coverage_rate']})",
+                        "winner": "v135",
+                    },
+                    {
+                        "criterion": "OOF ECE & 95% CI",
+                        "v135": f"{calibrated_rel['ece']} {bootstrap.get('calibrated_oof_ece_ci95')}",
+                        "v137": f"{diag37['platt_calibration']['calibrated_oof_ece']} {diag37['bootstrap_ci95'].get('calibrated_oof_ece_ci95')}",
+                        "winner": "v137",
+                    },
+                    {
+                        "criterion": "FA / FD",
+                        "v135": f"FA={oof_fa}, FD={oof_fd}",
+                        "v137": f"FA={diag37['oof_evaluation']['false_approvals']}, FD={diag37['oof_evaluation']['false_denials']}",
+                        "winner": "Tie",
+                    },
+                    {
+                        "criterion": "Deferral cost / plateau",
+                        "v135": "Inside 0.65-0.92 plateau (22/36 concordant, 18.5 CUU excess-defer utility)",
+                        "v137": "Above 0.92 cliff (21/36 concordant, 17.25 CUU excess-defer utility)",
+                        "winner": "v135",
+                    },
+                ],
+            }
+    is_provisional = True
     core_payload = {
         "version": TAU_ARTIFACT_VERSION,
         "validation_status": "dev-derived, not independently validated",
         "provisional": is_provisional,
         "provisional_reason": (
-            f"Homogeneous calibration set n={len(data)} < 30; provisional dev-derived threshold, not independently validated."
-            if is_provisional
-            else f"Synthetic homogeneous calibration set n={len(data)} >= 30; synthetic dev-derived only, not independently clinically validated."
+            f"Synthetic/author-labelled dev calibration (operative n={len(data)}; "
+            "provisional dev-derived threshold, not independently clinically validated)."
         ),
         "v2_used": False,
         "dev_sample_count": len(data),
         "dev_provenance": (
-            f"{len(data)} homogeneous agentic calibration scores (synthetic_calibration_v137; balanced 12 APPROVED / 12 DENIED / 12 DEFERRED_TO_HUMAN; no held-out v2; no synthetic_independent_v135)"
-            if is_operative_default and len(data) >= 30
-            else (
-                "18 homogeneous BENCH/v1 dev scores (no held-out v2; no mixed declarative scores; no v135 synthetic test set)"
-                if is_operative_default
-                else "Explicit caller-provided dev calibration dataset"
-            )
+            "18 homogeneous BENCH/v1 dev scores (operative v135 winner; n=36 v137 calibration retained as diagnostic; no held-out v2; no mixed declarative scores)"
+            if is_operative_default
+            else "Explicit caller-provided dev calibration dataset"
         ),
         "parameters": asdict(p),
         "formula": "p* = (C_FA - C_defer) / (B_correct + C_FA)",
@@ -530,6 +667,10 @@ def derive_tau_from_value_model(
         "bootstrap_ci95": bootstrap,
         "sensitivity": sensitivity,
         "diagnostic_mixed_source": diagnostic_mixed,
+        "diagnostic_v137_calibration": diagnostic_v137,
+        "derivation_comparison": derivation_comparison,
+        "tau_sweep_calibration_n36": tau_sweep_cal,
+        "tau_sweep_combined_n54": tau_sweep_comb,
     }
     artifact_hash = hashlib.sha256(json.dumps(core_payload, sort_keys=True).encode("utf-8")).hexdigest()
     core_payload["artifact_hash"] = artifact_hash

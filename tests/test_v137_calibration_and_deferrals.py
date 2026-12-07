@@ -37,12 +37,16 @@ def test_v137_homogeneous_calibration_scores_and_unbiased_tau_derivation():
     assert sc["false_denials"] == 0
 
     art = derive_tau_from_value_model()
-    assert art["dev_sample_count"] == 36
-    assert art["provisional"] is False
-    assert art["derived_tau"] == 0.9245
+    assert art["dev_sample_count"] == 18
+    assert art["provisional"] is True
+    assert art["derived_tau"] == 0.858
+    assert art["diagnostic_v137_calibration"]["derived_tau"] == 0.9245
+    assert art["diagnostic_v137_calibration"]["oof_false_approvals"] == 0
+    assert art["diagnostic_v137_calibration"]["dev_sample_count"] == 36
     assert art["oof_evaluation"]["false_approvals"] == 0
-    assert art["oof_evaluation"]["n"] == 36
 
     saved = json.loads(DEFAULT_ARTIFACT_PATH.read_text(encoding="utf-8"))
-    assert saved["derived_tau"] == 0.9245
-    assert saved["dev_sample_count"] == 36
+    assert saved["derived_tau"] == 0.858
+    assert saved["provisional"] is True
+    assert saved["diagnostic_v137_calibration"]["derived_tau"] == 0.9245
+    assert saved["diagnostic_v137_calibration"]["dev_sample_count"] == 36

@@ -333,7 +333,14 @@ def run_deterministic_mode(vignettes: list[dict[str, Any]], db_session: Any) -> 
             "actual_decision": act_dec,
             "is_concordant": is_conc,
             "abstention_reason": getattr(res, "abstention_reason", None),
-            "calibrated_confidence": res.calibrated_aggregate_confidence,
+            "calibrated_confidence": (
+                res.calibrated_aggregate_confidence
+                if res.calibrated_aggregate_confidence is not None
+                else res.sufficiency_score
+            ),
+            "sufficiency_score": res.sufficiency_score,
+            "raw_confidence": res.raw_aggregate_confidence,
+            "calibrated_confidence_is_sufficiency_fallback": res.calibrated_aggregate_confidence is None,
             "case_wall_time_seconds": c_wall,
             "fallback_calls": 0,
             "criterion_assessments": [
@@ -450,7 +457,14 @@ def run_declarative_mode(
             "actual_decision": act_dec,
             "is_concordant": is_conc,
             "abstention_reason": getattr(res, "abstention_reason", None),
-            "calibrated_confidence": res.calibrated_aggregate_confidence,
+            "calibrated_confidence": (
+                res.calibrated_aggregate_confidence
+                if res.calibrated_aggregate_confidence is not None
+                else res.sufficiency_score
+            ),
+            "sufficiency_score": res.sufficiency_score,
+            "raw_confidence": res.raw_aggregate_confidence,
+            "calibrated_confidence_is_sufficiency_fallback": res.calibrated_aggregate_confidence is None,
             "case_wall_time_seconds": c_wall,
             "calls": c_calls,
             "fallback_calls": 0,
@@ -923,7 +937,14 @@ def run_agentic_mode(
             "actual_decision": act_dec,
             "is_concordant": is_conc,
             "abstention_reason": getattr(res, "abstention_reason", None),
-            "calibrated_confidence": res.calibrated_aggregate_confidence,
+            "calibrated_confidence": (
+                res.calibrated_aggregate_confidence
+                if res.calibrated_aggregate_confidence is not None
+                else res.sufficiency_score
+            ),
+            "sufficiency_score": res.sufficiency_score,
+            "raw_confidence": res.raw_aggregate_confidence,
+            "calibrated_confidence_is_sufficiency_fallback": res.calibrated_aggregate_confidence is None,
             "case_wall_time_seconds": case_wall_time,
             "wall_time_exceeded_60s": case_wall_time > 60.0,
             "message_count": msg_count,
@@ -1421,6 +1442,8 @@ def main() -> None:
         vignettes = json.load(f)
     if isinstance(vignettes, dict) and "vignettes" in vignettes:
         vignettes = vignettes["vignettes"]
+    elif isinstance(vignettes, dict) and "cases" in vignettes:
+        vignettes = vignettes["cases"]
     vignettes = [
         v if "vignette_id" in v else {
             "vignette_id": v["id"],

@@ -1,3 +1,11 @@
+const API_BASE = "/api/v1";
+
+function getAuthHeaders(extra = {}) {
+    const token = (typeof currentToken !== "undefined" && currentToken)
+        || sessionStorage.getItem("carepolicyguard_token")
+        || sessionStorage.getItem("access_token");
+    return token ? { "Authorization": `Bearer ${token}`, ...extra } : { ...extra };
+}
 
 function showMfaChallengeScreen(data, username) {
     const card = document.querySelector(".login-gate-card");
@@ -8555,6 +8563,10 @@ async function loadTauDerivationPanel() {
         const oof = d.oof_evaluation || {};
         const ci = d.bootstrap_ci95 || {};
         const fb = d.emergency_fallback || {};
+        const d37 = d.diagnostic_v137_calibration || null;
+        const cmp = d.derivation_comparison || null;
+        const sweepCal = d.tau_sweep_calibration_n36 || [];
+        const sweepComb = d.tau_sweep_combined_n54 || [];
         if (summaryEl) {
             summaryEl.textContent = `tau = ${d.derived_tau} | ${d.provisional ? "PROVISIONAL (n=" + d.dev_sample_count + ")" : "n=" + d.dev_sample_count} | ${d.validation_status}`;
         }
@@ -8568,20 +8580,32 @@ async function loadTauDerivationPanel() {
         const sensRows = (d.sensitivity || []).slice(0, 6).map(s =>
             `<tr><td>${s.cost_false_approval}</td><td>${s.cost_deferral}</td><td>${s.p_star}</td><td>${s.candidate_tau}</td><td>${s.coverage_rate}</td><td>${s.false_approvals}</td></tr>`
         ).join("");
+        const cmpRows = (cmp && cmp.criteria ? cmp.criteria : []).map(c =>
+            `<tr><td>${esc(c.criterion)}</td><td>${esc(c.v135)}</td><td>${esc(c.v137)}</td><td><strong>${esc(c.winner)}</strong></td></tr>`
+        ).join("");
+        const combByTau = Object.fromEntries(sweepComb.map(r => [r.tau, r]));
+        const sweepRows = sweepCal.map(r => {
+            const c54 = combByTau[r.tau] || {};
+            return `<tr><td>${r.tau.toFixed(2)}</td><td>${r.autonomous_count}/36</td><td>${r.correct_count}/36</td><td>${r.false_approvals}</td><td>${r.utility_excess_defer_cuu}</td><td>${c54.autonomous_count ?? "-"}/54</td><td>${c54.false_approvals ?? "-"}</td><td>${c54.utility_cuu ?? "-"}</td></tr>`;
+        }).join("");
         const acadItems = (d.academic_basis || []).map(a =>
             `<li><strong>${esc(a.citation)}</strong> (${esc(a.topic)}): ${esc(a.role)}</li>`
         ).join("");
         bodyEl.innerHTML = `
+            <p><strong>Operative Status:</strong> <code>provisional=${d.provisional}</code> (${esc(d.provisional_reason || "")})</p>
             <p><strong>Value Parameters (${esc(p.units || "CUU")}):</strong> B_correct=${p.benefit_correct}, C_FA=${p.cost_false_approval}, C_FD=${p.cost_false_denial}, C_defer=${p.cost_deferral}. ${esc(p.rationale || "")}</p>
             <p><strong>Expected Utility:</strong> EU(decide|p) = p*B_correct - (1-p)*C_FA; EU(defer) = -C_defer =&gt; p* = (${p.cost_false_approval} - ${p.cost_deferral}) / (${p.benefit_correct} + ${p.cost_false_approval}) = <strong>${d.p_star}</strong> (logit(p*) = ${d.logit_p_star}).</p>
-            <p><strong>Calibration Provenance:</strong> ${esc(d.dev_provenance || "")} (n=${d.dev_sample_count}, homogeneous only). Platt: p = 1/(1+exp(-(a*score+b))) with a=${pl.a}, b=${pl.b}; Uncalibrated ECE=${pl.uncalibrated_ece}; OOF ECE=${pl.calibrated_oof_ece} (95% CI ${JSON.stringify(ci.calibrated_oof_ece_ci95 || [])}).</p>
-            <p><strong>Inversion:</strong> tau = (logit(p*) - b)/a = (${d.logit_p_star} - (${pl.b})) / ${pl.a} = <strong>${d.derived_tau}</strong> (safety_adjusted=${d.safety_adjusted}; emergency fallback=${fb.value || 0.85}, not derived).</p>
-            <p><strong>3-Fold Stratified OOF Evaluation (no fit/eval overlap):</strong> coverage=${oof.coverage_count}/${oof.n} (${oof.coverage_rate}), deferral=${oof.deferral_count}/${oof.n} (${oof.deferral_rate}), FA=${oof.false_approvals}, FD=${oof.false_denials}, selective_risk=${oof.selective_risk}. Bootstrap 95% CIs: cov=${JSON.stringify(ci.coverage_rate_ci95 || [])}, def=${JSON.stringify(ci.deferral_rate_ci95 || [])}, FA=${JSON.stringify(ci.false_approvals_ci95 || [])}.</p>
+            <p><strong>Operative Calibration Provenance:</strong> ${esc(d.dev_provenance || "")} (n=${d.dev_sample_count}). Platt: a=${pl.a}, b=${pl.b}; Uncalibrated ECE=${pl.uncalibrated_ece}; OOF ECE=${pl.calibrated_oof_ece} (95% CI ${JSON.stringify(ci.calibrated_oof_ece_ci95 || [])}).</p>
+            <p><strong>Inversion (Operative):</strong> tau = (logit(p*) - b)/a = (${d.logit_p_star} - (${pl.b})) / ${pl.a} = <strong>${d.derived_tau}</strong> (safety_adjusted=${d.safety_adjusted}; emergency fallback=${fb.value || 0.85}, not derived).</p>
+            <p><strong>3-Fold Stratified OOF Evaluation (Operative):</strong> coverage=${oof.coverage_count}/${oof.n} (${oof.coverage_rate}), deferral=${oof.deferral_count}/${oof.n} (${oof.deferral_rate}), FA=${oof.false_approvals}, FD=${oof.false_denials}, selective_risk=${oof.selective_risk}. Bootstrap 95% CIs: cov=${JSON.stringify(ci.coverage_rate_ci95 || [])}, def=${JSON.stringify(ci.deferral_rate_ci95 || [])}, FA=${JSON.stringify(ci.false_approvals_ci95 || [])}.</p>
+            ${d37 ? `<p><strong>Diagnostic v137 Homogeneous Calibration (n=${d37.dev_sample_count}, NOT operative):</strong> derived_tau=<strong>${d37.derived_tau}</strong>, Platt a=${d37.platt_a}, b=${d37.platt_b}, OOF coverage=${d37.oof_coverage_count}/${d37.dev_sample_count} (${d37.oof_coverage_rate}), OOF ECE=${d37.calibrated_oof_ece} (95% CI ${JSON.stringify(d37.calibrated_oof_ece_ci95 || [])}), FA=${d37.oof_false_approvals}, FD=${d37.oof_false_denials}. ${esc(d37.note || "")}</p>` : ""}
+            ${cmpRows ? `<div style="margin-top:8px;"><strong>Pre-Registered Derivation Comparison (${esc(cmp.operative_winner)} vs ${esc(cmp.diagnostic_runner_up)})</strong><table style="width:100%;border-collapse:collapse;font-size:0.78rem;margin-top:4px;"><tr><th>Criterion</th><th>v135 (0.858)</th><th>v137 (0.9245)</th><th>Winner</th></tr>${cmpRows}</table></div>` : ""}
             <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:8px;">
                 <div><strong>OOF Reliability Bins</strong><table style="width:100%;border-collapse:collapse;font-size:0.78rem;"><tr><th>Bin</th><th>n</th><th>Pred</th><th>Acc</th></tr>${relRows}</table></div>
                 <div><strong>Risk-Coverage Curve</strong><table style="width:100%;border-collapse:collapse;font-size:0.78rem;"><tr><th>tau</th><th>Cov</th><th>Def</th><th>FA</th><th>FD</th><th>Risk</th></tr>${rcRows}</table></div>
                 <div><strong>Cost Sensitivity (sample)</strong><table style="width:100%;border-collapse:collapse;font-size:0.78rem;"><tr><th>C_FA</th><th>C_def</th><th>p*</th><th>tau</th><th>Cov</th><th>FA</th></tr>${sensRows}</table></div>
             </div>
+            ${sweepRows ? `<details style="margin-top:8px;"><summary style="cursor:pointer;font-weight:600;">Tau Sweep 0.65-0.95 (step 0.01; Calibration n=36 &amp; Combined n=54)</summary><div style="max-height:220px;overflow-y:auto;margin-top:4px;"><table style="width:100%;border-collapse:collapse;font-size:0.76rem;"><tr><th>tau</th><th>Cal Auton</th><th>Cal Conc</th><th>Cal FA</th><th>Cal Util</th><th>Comb Cov</th><th>Comb FA</th><th>Comb Util</th></tr>${sweepRows}</table></div></details>` : ""}
             <p style="margin-top:8px;"><strong>Academic Basis</strong> (${esc(d.academic_basis_note || "")}):</p>
             <ul style="margin:4px 0 0 18px;">${acadItems}</ul>
         `;
