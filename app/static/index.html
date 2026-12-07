@@ -1784,6 +1784,16 @@
                     </div>
                 </div>
 
+                <!-- Tau Derivation & Calibration Summary (Admin/Auditor) -->
+                <details id="tau-derivation-panel" style="margin-bottom: 14px; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 14px;">
+                    <summary style="cursor: pointer; color: #f8fafc; font-weight: 600; font-size: 0.9rem;">
+                        Operative &tau; Value-Model Derivation &amp; Calibration (<span id="tau-deriv-summary-val">loading...</span>)
+                    </summary>
+                    <div id="tau-derivation-body" style="margin-top: 10px; font-size: 0.82rem; color: #cbd5e1; line-height: 1.5;">
+                        Loading derivation details...
+                    </div>
+                </details>
+
                 <!-- Filters -->
                 <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; background: #1e293b; padding: 12px; border-radius: 8px;">
                     <input type="text" id="review-filter-search" placeholder="Search ID / code / term" oninput="loadHumanReviewQueue()" style="padding: 6px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">

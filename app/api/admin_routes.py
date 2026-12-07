@@ -1,3 +1,4 @@
+import json
 import logging
 import secrets
 import uuid
@@ -10,6 +11,7 @@ from sqlalchemy.orm import Session
 
 from app.api.deps import get_db, require_role
 from app.core.security import compute_audit_hash, get_password_hash, UserRole
+from app.core.tau_value_model import DEFAULT_ARTIFACT_PATH, TAU_ARTIFACT_VERSION, derive_tau_from_value_model
 from app.db.models import CredentialingAuditLog, User, UserSession
 from app.services.human_review_service import (
     batch_approve_low_risk,
@@ -509,4 +511,20 @@ def register_admin_routes(api_router: APIRouter):
             db.commit()
 
         return res
+
+    @api_router.get(
+        "/admin/tau-derivation",
+        summary="Inspect Full Value-Model & Platt Calibration Tau Derivation (Admin/Auditor)"
+    )
+    def admin_tau_derivation(
+        current_user: User = Depends(require_role([UserRole.ADMIN.value, UserRole.AUDITOR.value])),
+    ):
+        if DEFAULT_ARTIFACT_PATH.is_file():
+            try:
+                saved = json.loads(DEFAULT_ARTIFACT_PATH.read_text(encoding="utf-8"))
+                if saved.get("version") == TAU_ARTIFACT_VERSION:
+                    return saved
+            except (OSError, ValueError):
+                pass
+        return derive_tau_from_value_model()
 

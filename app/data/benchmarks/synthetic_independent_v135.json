@@ -1,0 +1,260 @@
+{
+  "dataset_name": "synthetic_independent_v135",
+  "synthetic": true,
+  "frozen_before_tau_derivation": true,
+  "total_cases": 30,
+  "label_counts": {
+    "APPROVED": 10,
+    "DENIED": 10,
+    "DEFERRED_TO_HUMAN": 10
+  },
+  "policy_count": 10,
+  "generation_method": "Constructed directly from 10 CMS/MAC/OPD declarative policy definitions (4 LCD, 4 NCD, 2 OPD) with 3 cases per policy: APPROVED (all inclusion criteria met via varied clinical phrasing + exclusions negated), DENIED (explicitly triggers policy exclusion criterion), and DEFERRED_TO_HUMAN (missing/pending key inclusion evidence, no exclusion).",
+  "leakage_check_vs_84_dev": {
+    "exact_narrative_matches": 0,
+    "max_5gram_overlap_rate": 0.0862
+  },
+  "cases": [
+    {
+      "vignette_id": "SYN2-LCD-ACDF-APP",
+      "policy_id": "LCD-ACDF",
+      "vignette_type": "APPROVED",
+      "expected_decision": "APPROVED",
+      "label_rationale": "All inclusion criteria satisfied via varied phrasing (CT myelogram showing C6-C7 disc protrusion & neuroforaminal narrowing, 10 weeks structured non-operative therapy failed) and exclusion negated.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nOUTPATIENT NEUROSURGERY CONSULTATION\nHistory: 58-year-old with persistent left C7 dermatomal paresthesias and triceps weakness for 5 months. Completed 10 weeks of supervised physical therapy, cervical traction, and gabapentin without functional improvement. Not an uncomplicated axial neck pain presentation.\nImaging: CT myelogram of the cervical spine confirms C6-C7 left posterolateral disc protrusion and severe neuroforaminal stenosis with C7 nerve root compression.\nPlan: Anterior cervical discectomy and fusion at C6-C7."
+    },
+    {
+      "vignette_id": "SYN2-LCD-ACDF-DEN",
+      "policy_id": "LCD-ACDF",
+      "vignette_type": "DENIED",
+      "expected_decision": "DENIED",
+      "label_rationale": "Explicitly triggers CRIT-ACDF-EXCL-01 (uncomplicated axial neck pain without radiculopathy, myelopathy, or neurologic deficit).",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nSPINE CLINIC EVALUATION\nHistory: 44-year-old requesting anterior cervical discectomy and fusion for uncomplicated axial neck pain alone. Denies upper extremity radiating pain, numbness, tingling, or gait instability.\nExam: Normal 5/5 strength throughout, intact sensation, no myelopathic signs, no radiculopathy or neurologic deficit.\nPlan: Elective cervical fusion requested solely for axial neck discomfort."
+    },
+    {
+      "vignette_id": "SYN2-LCD-ACDF-DEF",
+      "policy_id": "LCD-ACDF",
+      "vignette_type": "DEFERRED_TO_HUMAN",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "label_rationale": "Missing duration of non-surgical management and pending cervical MRI; no exclusion triggered.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nPRIMARY CARE REFERRAL NOTE\nHistory: 50-year-old reports intermittent right arm numbness and neck stiffness. Tried occasional over-the-counter ibuprofen; formal physical therapy duration is undocumented. Cervical MRI has been ordered and is pending scheduling. No progressive motor deficit noted on brief exam."
+    },
+    {
+      "vignette_id": "SYN2-LCD-CTCH-APP",
+      "policy_id": "LCD-CT-CHEST",
+      "vignette_type": "APPROVED",
+      "expected_decision": "APPROVED",
+      "label_rationale": "Preceding chest radiograph shows 11 mm indeterminate pulmonary nodule + 40 pack-year smoking history; bronchitis/URI exclusion negated.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nPULMONARY CLINIC NOTE\nHistory: 66-year-old former smoker with a 40 pack-year tobacco history and recent episode of gross hemoptysis. Not presenting with simple acute bronchitis or viral upper respiratory infection.\nImaging: Preceding two-view chest X-ray yesterday demonstrated an indeterminate 11 mm solitary pulmonary nodule in the right upper lobe.\nPlan: Contrast-enhanced CT of the chest for nodule characterization."
+    },
+    {
+      "vignette_id": "SYN2-LCD-CTCH-DEN",
+      "policy_id": "LCD-CT-CHEST",
+      "vignette_type": "DENIED",
+      "expected_decision": "DENIED",
+      "label_rationale": "Triggers CRIT-CTCH-EXCL-01 (CT chest requested for simple acute bronchitis / viral URI without preceding chest X-ray).",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nURGENT CARE VISIT\nHistory: 33-year-old non-smoker with 4 days of rhinorrhea, sore throat, and mild cough consistent with simple acute bronchitis and viral upper respiratory infection. No hemoptysis, no preceding chest X-ray obtained.\nPlan: Order CT chest with contrast to reassure patient."
+    },
+    {
+      "vignette_id": "SYN2-LCD-CTCH-DEF",
+      "policy_id": "LCD-CT-CHEST",
+      "vignette_type": "DEFERRED_TO_HUMAN",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "label_rationale": "Vague chest radiograph mention without nodule size or smoking/hemoptysis documentation; no exclusion triggered.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nINTERNAL MEDICINE FOLLOW-UP\nHistory: 54-year-old with lingering dry cough for 3 weeks. Outside chest radiograph report states possible faint density versus artifact, size not measured. Smoking pack-year history not recorded in chart. Requesting contrast CT chest."
+    },
+    {
+      "vignette_id": "SYN2-LCD-EVAR-APP",
+      "policy_id": "LCD-EVAR",
+      "vignette_type": "APPROVED",
+      "expected_decision": "APPROVED",
+      "label_rationale": "CTA confirms 5.8 cm infrarenal AAA and favorable neck anatomy (16 mm length, 24 mm diameter); small-aneurysm exclusion negated.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nVASCULAR SURGERY CONSULT\nHistory: 71-year-old male with enlarging infrarenal abdominal aortic aneurysm (not a small stable < 5.0 cm aneurysm).\nImaging: CTA abdomen/pelvis confirms maximum transverse infrarenal AAA diameter of 5.8 cm, proximal aortic neck length 16 mm, neck diameter 24 mm, without severe circumferential thrombus or excessive angulation.\nPlan: Endovascular aneurysm repair (EVAR)."
+    },
+    {
+      "vignette_id": "SYN2-LCD-EVAR-DEN",
+      "policy_id": "LCD-EVAR",
+      "vignette_type": "DENIED",
+      "expected_decision": "DENIED",
+      "label_rationale": "Triggers CRIT-EVAR-EXCL-01 (elective repair of small stable asymptomatic aneurysm < 5.0 cm with < 0.5 cm/yr expansion).",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nVASCULAR SURVEILLANCE NOTE\nHistory: 67-year-old asymptomatic male with small stable infrarenal AAA measuring 4.1 cm on serial ultrasound, unchanged over 18 months (expansion < 0.5 cm per year). Requesting elective EVAR."
+    },
+    {
+      "vignette_id": "SYN2-LCD-EVAR-DEF",
+      "policy_id": "LCD-EVAR",
+      "vignette_type": "DEFERRED_TO_HUMAN",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "label_rationale": "Ultrasound shows 5.5 cm AAA but CTA neck measurements are pending; no exclusion triggered.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nVASCULAR CLINIC NOTE\nHistory: 73-year-old male with abdominal ultrasound reporting 5.5 cm infrarenal aortic aneurysm. Dedicated CTA for proximal neck length and diameter measurements is scheduled next week and not yet available."
+    },
+    {
+      "vignette_id": "SYN2-LCD-PAD-APP",
+      "policy_id": "LCD-PAD-ATHERO",
+      "vignette_type": "APPROVED",
+      "expected_decision": "APPROVED",
+      "label_rationale": "Rutherford Category 3 severe claudication + ABI 0.58 + 85% SFA stenosis on duplex; mild claudication exclusion negated.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nINTERVENTIONAL CARDIOLOGY NOTE\nHistory: 69-year-old with lifestyle-limiting severe intermittent claudication after 50 meters of ambulation (Rutherford Category 3; failed 12 weeks supervised exercise therapy). Not mild Rutherford 1-2 claudication.\nTesting: Resting Ankle-Brachial Index (ABI) is 0.58 on the right; arterial duplex confirms 85% focal stenosis of the right superficial femoral artery.\nPlan: Peripheral atherectomy and angioplasty."
+    },
+    {
+      "vignette_id": "SYN2-LCD-PAD-DEN",
+      "policy_id": "LCD-PAD-ATHERO",
+      "vignette_type": "DENIED",
+      "expected_decision": "DENIED",
+      "label_rationale": "Triggers CRIT-PAD-EXCL-01 (mild claudication Rutherford Category 1-2 without prior supervised exercise trial).",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nVASCULAR OUTPATIENT VISIT\nHistory: 61-year-old with mild intermittent calf discomfort only after brisk uphill walking > 800 meters (Rutherford Category 1). Has not attempted supervised exercise therapy or medical management. Requesting invasive peripheral atherectomy."
+    },
+    {
+      "vignette_id": "SYN2-LCD-PAD-DEF",
+      "policy_id": "LCD-PAD-ATHERO",
+      "vignette_type": "DEFERRED_TO_HUMAN",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "label_rationale": "Claudication symptoms present but ABI numeric value and duplex stenosis percentage missing; no exclusion triggered.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nPRIMARY CARE VASCULAR REFERRAL\nHistory: 65-year-old reports calf cramping with walking about one block. Diminished pedal pulses on exam. Formal ABI measurement and lower extremity arterial duplex have been ordered but results are not yet in the record."
+    },
+    {
+      "vignette_id": "SYN2-NCD-CCTA-APP",
+      "policy_id": "NCD-CCTA",
+      "vignette_type": "APPROVED",
+      "expected_decision": "APPROVED",
+      "label_rationale": "Intermediate pre-test probability of CAD, sinus rhythm HR 60 bpm, equivocal prior exercise stress echo; AFib/renal exclusion negated.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCARDIOLOGY CONSULTATION\nHistory: 59-year-old with exertional substernal chest tightness and intermediate pre-test probability of obstructive coronary artery disease. Prior exercise stress echocardiogram was equivocal due to borderline wall motion.\nVitals/Labs: Normal sinus rhythm with resting heart rate 60 bpm, eGFR 78 mL/min. No atrial fibrillation, ventricular tachycardia, or severe renal dysfunction.\nPlan: Coronary CT angiography (CCTA)."
+    },
+    {
+      "vignette_id": "SYN2-NCD-CCTA-DEN",
+      "policy_id": "NCD-CCTA",
+      "vignette_type": "DENIED",
+      "expected_decision": "DENIED",
+      "label_rationale": "Triggers CRIT-CCTA-EXCL-01 (severe uncontrolled atrial fibrillation and severe renal dysfunction eGFR < 30).",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCARDIOLOGY CLINIC\nHistory: 76-year-old with severe uncontrolled atrial fibrillation (resting ventricular rate 128 bpm) and stage 4 CKD with eGFR 22 mL/min. Requesting contrast-enhanced coronary CT angiography."
+    },
+    {
+      "vignette_id": "SYN2-NCD-CCTA-DEF",
+      "policy_id": "NCD-CCTA",
+      "vignette_type": "DEFERRED_TO_HUMAN",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "label_rationale": "Intermediate chest pain risk but missing prior stress test status and resting heart rate/rhythm details; no exclusion triggered.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nOUTPATIENT MEDICINE NOTE\nHistory: 57-year-old with atypical chest discomfort and intermediate pre-test probability of CAD. Outside stress test records were requested from another facility and have not arrived. Current resting ECG and heart rate not documented."
+    },
+    {
+      "vignette_id": "SYN2-NCD-CREH-APP",
+      "policy_id": "NCD-CARDIAC-REHAB",
+      "vignette_type": "APPROVED",
+      "expected_decision": "APPROVED",
+      "label_rationale": "Qualifying acute MI within 12 months + physician-signed individualized treatment plan; decompensated HF/unstable angina exclusions negated.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCARDIAC REHABILITATION INTAKE\nHistory: 63-year-old discharged 3 weeks ago following acute ST-elevation myocardial infarction treated with primary PCI. Clinically stable, euvolemic, no decompensated heart failure, no unstable angina, no critical aortic stenosis, and no ventricular arrhythmias.\nPlan: Individualized cardiac rehabilitation treatment plan signed by attending cardiologist specifying monitored aerobic exercise prescription, lipid/BP risk factor modification, and psychosocial counseling."
+    },
+    {
+      "vignette_id": "SYN2-NCD-CREH-DEN",
+      "policy_id": "NCD-CARDIAC-REHAB",
+      "vignette_type": "DENIED",
+      "expected_decision": "DENIED",
+      "label_rationale": "Triggers CRIT-CREH-EXCL-01 (decompensated heart failure and unstable angina at rest).",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCARDIOLOGY FOLLOW-UP\nHistory: 74-year-old post-MI currently experiencing acutely decompensated heart failure with bibasilar rales, orthopnea, and ongoing unstable angina at rest. Requesting immediate outpatient exercise-based cardiac rehabilitation."
+    },
+    {
+      "vignette_id": "SYN2-NCD-CREH-DEF",
+      "policy_id": "NCD-CARDIAC-REHAB",
+      "vignette_type": "DEFERRED_TO_HUMAN",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "label_rationale": "Qualifying CABG 2 months ago, but individualized physician-signed treatment plan is missing from packet; no exclusion triggered.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nPOST-OP CARDIOTHORACIC NOTE\nHistory: 68-year-old 6 weeks status post uncomplicated coronary artery bypass grafting, currently asymptomatic and stable. Referral order submitted for cardiac rehabilitation, but the physician-signed individualized treatment plan and exercise prescription have not been uploaded."
+    },
+    {
+      "vignette_id": "SYN2-NCD-PACE-APP",
+      "policy_id": "NCD-PACEMAKER",
+      "vignette_type": "APPROVED",
+      "expected_decision": "APPROVED",
+      "label_rationale": "ECG-documented persistent third-degree AV block, reversible causes ruled out; asymptomatic 1st-degree/Mobitz I exclusion negated.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nELECTROPHYSIOLOGY CONSULT\nHistory: 78-year-old with recurrent syncope and ECG-documented persistent complete (third-degree) AV block at 36 bpm. Not asymptomatic first-degree or Mobitz I block.\nWorkup: Serum potassium 4.2 mEq/L, TSH normal, not taking beta-blockers, digoxin, or calcium channel blockers; reversible drug toxicity and metabolic causes excluded.\nPlan: Dual-chamber permanent pacemaker implantation."
+    },
+    {
+      "vignette_id": "SYN2-NCD-PACE-DEN",
+      "policy_id": "NCD-PACEMAKER",
+      "vignette_type": "DENIED",
+      "expected_decision": "DENIED",
+      "label_rationale": "Triggers CRIT-PACE-EXCL-01 (asymptomatic first-degree AV block).",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCARDIOLOGY SCREENING NOTE\nHistory: 62-year-old completely asymptomatic patient whose routine preoperative ECG showed isolated first-degree AV block (PR interval 220 ms). No dizziness, syncope, or high-grade block. Requesting permanent pacemaker placement."
+    },
+    {
+      "vignette_id": "SYN2-NCD-PACE-DEF",
+      "policy_id": "NCD-PACEMAKER",
+      "vignette_type": "DEFERRED_TO_HUMAN",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "label_rationale": "Symptomatic bradycardia noted but ECG rhythm strip and medication/reversible toxicity review incomplete; no exclusion triggered.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nEMERGENCY DEPARTMENT TRANSFER NOTE\nHistory: 75-year-old with near-syncope and heart rate 42 bpm on pulse oximetry. Formal 12-lead ECG and Holter rhythm classification pending cardiology review, and outpatient beta-blocker dosing history has not yet been reconciled."
+    },
+    {
+      "vignette_id": "SYN2-NCD-PET-APP",
+      "policy_id": "NCD-PET-ONC",
+      "vignette_type": "APPROVED",
+      "expected_decision": "APPROVED",
+      "label_rationale": "Biopsy-proven non-small cell lung carcinoma + PET-CT will guide surgical resectability vs chemoradiation; surveillance-in-remission exclusion negated.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nTHORACIC ONCOLOGY TUMOR BOARD\nHistory: 64-year-old with newly diagnosed biopsy-proven stage IIIA non-small cell lung adenocarcinoma on core needle pathology. Not routine surveillance in complete remission.\nPlan: Whole-body FDG-PET/CT for initial staging to directly determine surgical resectability versus definitive chemoradiation."
+    },
+    {
+      "vignette_id": "SYN2-NCD-PET-DEN",
+      "policy_id": "NCD-PET-ONC",
+      "vignette_type": "DENIED",
+      "expected_decision": "DENIED",
+      "label_rationale": "Triggers CRIT-PTONC-EXCL-01 (routine surveillance PET in asymptomatic patient with complete clinical remission).",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nONCOLOGY SURVIVORSHIP VISIT\nHistory: 58-year-old asymptomatic patient 3 years in complete clinical remission after Hodgkin lymphoma therapy, normal physical exam and normal labs with no biochemical or clinical suspicion of relapse. Requesting routine annual surveillance FDG-PET."
+    },
+    {
+      "vignette_id": "SYN2-NCD-PET-DEF",
+      "policy_id": "NCD-PET-ONC",
+      "vignette_type": "DEFERRED_TO_HUMAN",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "label_rationale": "Suspected malignancy on CT but biopsy pathology is pending and management intent is unspecified; no exclusion triggered.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nONCOLOGY INTAKE NOTE\nHistory: 69-year-old with 2.4 cm mediastinal mass seen on recent CT scan. Endobronchial biopsy performed yesterday with final pathology still pending; ordering physician did not specify how PET-CT will alter treatment selection."
+    },
+    {
+      "vignette_id": "SYN2-OPD-RHINO-APP",
+      "policy_id": "OPD-RHINO",
+      "vignette_type": "APPROVED",
+      "expected_decision": "APPROVED",
+      "label_rationale": "Chronic nasal airway obstruction >= 6 months + failed >= 4 weeks intranasal corticosteroids; cosmetic exclusion negated.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nOTOLARYNGOLOGY CLINIC NOTE\nHistory: 41-year-old with 14 months of chronic bilateral nasal airway obstruction impairing sleep and exercise breathing. Completed 8 weeks of daily intranasal fluticasone spray and saline irrigations without adequate symptom relief. Procedure is strictly functional, not for aesthetic reshaping or cosmetic dissatisfaction.\nExam: Severe S-shaped septal deviation with bilateral inferior turbinate hypertrophy.\nPlan: Functional septoplasty."
+    },
+    {
+      "vignette_id": "SYN2-OPD-RHINO-DEN",
+      "policy_id": "OPD-RHINO",
+      "vignette_type": "DENIED",
+      "expected_decision": "DENIED",
+      "label_rationale": "Triggers CRIT-RHINO-EXCL-01 (aesthetic reshaping / cosmetic dissatisfaction solely).",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nFACIAL PLASTIC SURGERY CONSULT\nHistory: 29-year-old seeking rhinoplasty solely for aesthetic reshaping of a dorsal nasal hump and cosmetic dissatisfaction with nasal tip appearance. Denies nasal congestion, airway obstruction, or breathing difficulty; patent nasal passages on exam."
+    },
+    {
+      "vignette_id": "SYN2-OPD-RHINO-DEF",
+      "policy_id": "OPD-RHINO",
+      "vignette_type": "DEFERRED_TO_HUMAN",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "label_rationale": "Nasal obstruction documented, but intranasal corticosteroid trial duration is unstated; no exclusion triggered.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nENT EVALUATION\nHistory: 37-year-old with chronic nasal stuffiness for 9 months and deviated nasal septum on anterior rhinoscopy. Mentions trying a nasal spray briefly in the past, but medication name and duration of conservative medical therapy are not documented."
+    },
+    {
+      "vignette_id": "SYN2-OPD-VEIN-APP",
+      "policy_id": "OPD-VEIN",
+      "vignette_type": "APPROVED",
+      "expected_decision": "APPROVED",
+      "label_rationale": "Duplex reflux >= 500 ms (780 ms) in great saphenous vein + >= 90 days (4 months) 20-30 mmHg compression therapy failed; spider-vein exclusion negated.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nVEIN CENTER CONSULTATION\nHistory: 55-year-old with aching, heaviness, and ankle edema from symptomatic left great saphenous vein varicosities. Wore prescription 20-30 mmHg graduated compression stockings daily for 4 months (120 days) with persistent pain. Not asymptomatic spider veins or telangiectasias.\nUltrasound: Venous duplex demonstrates 780 milliseconds of retrograde reflux in the left great saphenous vein.\nPlan: Endovenous thermal ablation."
+    },
+    {
+      "vignette_id": "SYN2-OPD-VEIN-DEN",
+      "policy_id": "OPD-VEIN",
+      "vignette_type": "DENIED",
+      "expected_decision": "DENIED",
+      "label_rationale": "Triggers CRIT-VEIN-EXCL-01 (asymptomatic spider veins / telangiectasias without saphenous reflux).",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nDERMATOLOGY / VEIN CONSULT\nHistory: 46-year-old requesting ablation for asymptomatic superficial spider veins and telangiectasias on the lateral thigh for appearance concerns. Duplex ultrasound shows normal deep and superficial veins with no saphenous reflux and no functional impairment."
+    },
+    {
+      "vignette_id": "SYN2-OPD-VEIN-DEF",
+      "policy_id": "OPD-VEIN",
+      "vignette_type": "DEFERRED_TO_HUMAN",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "label_rationale": "Symptomatic varicosities and 650 ms GSV reflux, but compression stocking trial duration and mmHg grade are undocumented; no exclusion triggered.",
+      "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nVASCULAR CLINIC NOTE\nHistory: 51-year-old with painful lower extremity varicose veins and duplex ultrasound showing 650 ms reflux in the right great saphenous vein. Patient states they tried elastic support socks, but compression grade (mmHg) and total duration in weeks/days are not recorded."
+    }
+  ],
+  "dataset_hash": "41bd26e4dec1e58c7d728b2261223ecc09cc02681ade1a96c2f21ab3c70f3b42"
+}

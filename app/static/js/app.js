@@ -8539,7 +8539,59 @@ function switchReviewSubtab(subtab) {
     loadHumanReviewQueue();
 }
 
+async function loadTauDerivationPanel() {
+    const summaryEl = document.getElementById("tau-deriv-summary-val");
+    const bodyEl = document.getElementById("tau-derivation-body");
+    if (!bodyEl) return;
+    try {
+        const res = await fetch(`${API_BASE}/admin/tau-derivation`, { headers: getAuthHeaders() });
+        if (!res.ok) {
+            bodyEl.textContent = `Unable to load tau derivation (${res.status}).`;
+            return;
+        }
+        const d = await res.json();
+        const p = d.parameters || {};
+        const pl = d.platt_calibration || {};
+        const oof = d.oof_evaluation || {};
+        const ci = d.bootstrap_ci95 || {};
+        const fb = d.emergency_fallback || {};
+        if (summaryEl) {
+            summaryEl.textContent = `tau = ${d.derived_tau} | ${d.provisional ? "PROVISIONAL (n=" + d.dev_sample_count + ")" : "n=" + d.dev_sample_count} | ${d.validation_status}`;
+        }
+        const esc = _reviewEscapeHtml;
+        const relRows = (pl.calibrated_oof_reliability || []).map(b =>
+            `<tr><td>${esc(b.bin)}</td><td>${b.count}</td><td>${b.mean_predicted_prob}</td><td>${b.empirical_accuracy}</td></tr>`
+        ).join("");
+        const rcRows = (d.risk_coverage_curve || []).map(r =>
+            `<tr><td>${r.tau}</td><td>${r.coverage_rate}</td><td>${r.deferral_rate}</td><td>${r.false_approvals}</td><td>${r.false_denials}</td><td>${r.selective_risk}</td></tr>`
+        ).join("");
+        const sensRows = (d.sensitivity || []).slice(0, 6).map(s =>
+            `<tr><td>${s.cost_false_approval}</td><td>${s.cost_deferral}</td><td>${s.p_star}</td><td>${s.candidate_tau}</td><td>${s.coverage_rate}</td><td>${s.false_approvals}</td></tr>`
+        ).join("");
+        const acadItems = (d.academic_basis || []).map(a =>
+            `<li><strong>${esc(a.citation)}</strong> (${esc(a.topic)}): ${esc(a.role)}</li>`
+        ).join("");
+        bodyEl.innerHTML = `
+            <p><strong>Value Parameters (${esc(p.units || "CUU")}):</strong> B_correct=${p.benefit_correct}, C_FA=${p.cost_false_approval}, C_FD=${p.cost_false_denial}, C_defer=${p.cost_deferral}. ${esc(p.rationale || "")}</p>
+            <p><strong>Expected Utility:</strong> EU(decide|p) = p*B_correct - (1-p)*C_FA; EU(defer) = -C_defer =&gt; p* = (${p.cost_false_approval} - ${p.cost_deferral}) / (${p.benefit_correct} + ${p.cost_false_approval}) = <strong>${d.p_star}</strong> (logit(p*) = ${d.logit_p_star}).</p>
+            <p><strong>Calibration Provenance:</strong> ${esc(d.dev_provenance || "")} (n=${d.dev_sample_count}, homogeneous only). Platt: p = 1/(1+exp(-(a*score+b))) with a=${pl.a}, b=${pl.b}; Uncalibrated ECE=${pl.uncalibrated_ece}; OOF ECE=${pl.calibrated_oof_ece} (95% CI ${JSON.stringify(ci.calibrated_oof_ece_ci95 || [])}).</p>
+            <p><strong>Inversion:</strong> tau = (logit(p*) - b)/a = (${d.logit_p_star} - (${pl.b})) / ${pl.a} = <strong>${d.derived_tau}</strong> (safety_adjusted=${d.safety_adjusted}; emergency fallback=${fb.value || 0.85}, not derived).</p>
+            <p><strong>3-Fold Stratified OOF Evaluation (no fit/eval overlap):</strong> coverage=${oof.coverage_count}/${oof.n} (${oof.coverage_rate}), deferral=${oof.deferral_count}/${oof.n} (${oof.deferral_rate}), FA=${oof.false_approvals}, FD=${oof.false_denials}, selective_risk=${oof.selective_risk}. Bootstrap 95% CIs: cov=${JSON.stringify(ci.coverage_rate_ci95 || [])}, def=${JSON.stringify(ci.deferral_rate_ci95 || [])}, FA=${JSON.stringify(ci.false_approvals_ci95 || [])}.</p>
+            <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:10px;margin-top:8px;">
+                <div><strong>OOF Reliability Bins</strong><table style="width:100%;border-collapse:collapse;font-size:0.78rem;"><tr><th>Bin</th><th>n</th><th>Pred</th><th>Acc</th></tr>${relRows}</table></div>
+                <div><strong>Risk-Coverage Curve</strong><table style="width:100%;border-collapse:collapse;font-size:0.78rem;"><tr><th>tau</th><th>Cov</th><th>Def</th><th>FA</th><th>FD</th><th>Risk</th></tr>${rcRows}</table></div>
+                <div><strong>Cost Sensitivity (sample)</strong><table style="width:100%;border-collapse:collapse;font-size:0.78rem;"><tr><th>C_FA</th><th>C_def</th><th>p*</th><th>tau</th><th>Cov</th><th>FA</th></tr>${sensRows}</table></div>
+            </div>
+            <p style="margin-top:8px;"><strong>Academic Basis</strong> (${esc(d.academic_basis_note || "")}):</p>
+            <ul style="margin:4px 0 0 18px;">${acadItems}</ul>
+        `;
+    } catch (e) {
+        bodyEl.textContent = `Error loading tau derivation: ${e.message}`;
+    }
+}
+
 async function loadHumanReviewQueue() {
+    loadTauDerivationPanel();
     const tbody = document.getElementById("review-table-body");
     if (!tbody) return;
     const params = new URLSearchParams({ tab: currentReviewSubtab });

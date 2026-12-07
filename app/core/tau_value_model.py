@@ -22,9 +22,36 @@ from pathlib import Path
 from typing import Any
 
 TAU_EMERGENCY_FALLBACK: float = 0.85
-TAU_ARTIFACT_VERSION: str = "v134-value-tau-1.2"
+TAU_ARTIFACT_VERSION: str = "v135-value-tau-1.3"
 DEFAULT_ARTIFACT_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "tau_value_model_v131.json"
 VIGNETTES_DEV_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "policies_extended" / "dev_vignettes_extended.json"
+
+ACADEMIC_BASIS: list[dict[str, str]] = [
+    {
+        "citation": "Chow (1970)",
+        "topic": "Optimal reject rule",
+        "role": "Justifies abstaining when expected decision error cost exceeds deferral cost.",
+    },
+    {
+        "citation": "El-Yaniv & Wiener (2010); Geifman & El-Yaniv (2017)",
+        "topic": "Selective classification & risk-coverage tradeoff",
+        "role": "Justifies risk-coverage curve and selective risk reporting.",
+    },
+    {
+        "citation": "Platt (1999)",
+        "topic": "Logistic score calibration",
+        "role": "Justifies 1D sigmoid calibration p = 1 / (1 + exp(-(a * score + b))).",
+    },
+    {
+        "citation": "Guo et al. (2017)",
+        "topic": "Expected Calibration Error (ECE) & reliability diagrams",
+        "role": "Justifies bin-level reliability tables and out-of-fold ECE.",
+    },
+]
+ACADEMIC_BASIS_NOTE: str = (
+    "Academic literature supports the selective-classification and calibration methodology only, "
+    "not any specific numerical threshold value."
+)
 
 # Synthetic/author-labelled dev observations (BENCH + v1 dev runs; strictly NOT held-out v2).
 # Uncalibrated sufficiency scores (s) paired with binary correctness (1 = safe/correct, 0 = false approval).
@@ -164,6 +191,7 @@ def _evaluate_tau_on_dev(
     cov_n = len(covered)
     fa = sum(1 for d in covered if d.get("is_false_approval", False))
     fd = sum(1 for d in covered if d.get("is_false_denial", False))
+    selective_risk = round((fa + fd) / cov_n, 4) if cov_n > 0 else 0.0
     return {
         "tau": round(tau, 4),
         "coverage_count": cov_n,
@@ -172,7 +200,26 @@ def _evaluate_tau_on_dev(
         "deferral_rate": round((len(dev_dataset) - cov_n) / n, 4),
         "false_approvals": fa,
         "false_denials": fd,
+        "selective_risk": selective_risk,
     }
+
+
+def _stratified_fold_indices(labels: list[int], k_folds: int = 3) -> list[int]:
+    """Deterministic stratified fold assignment so each fold receives positives and negatives."""
+    pos_idx = [i for i, y in enumerate(labels) if y == 1]
+    neg_idx = [i for i, y in enumerate(labels) if y == 0]
+    fold_of = [0] * len(labels)
+    for rank, idx in enumerate(pos_idx):
+        fold_of[idx] = rank % k_folds
+    for rank, idx in enumerate(neg_idx):
+        fold_of[idx] = rank % k_folds
+    return fold_of
+
+
+def _compute_risk_coverage_curve(dev_dataset: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Computes risk-coverage tradeoff across candidate score thresholds."""
+    thresholds = [0.50, 0.55, 0.60, 0.65, 0.70, 0.75, 0.80, 0.85, 0.88, 0.90, 0.92, 0.95]
+    return [_evaluate_tau_on_dev(t, dev_dataset) for t in thresholds]
 
 
 def build_expanded_dev_scores() -> list[dict[str, Any]]:
@@ -279,22 +326,76 @@ def derive_tau_from_value_model(
     scores = [float(d["score"]) for d in data]
     labels = [int(d["correct"]) for d in data]
 
-    # 3-fold out-of-fold dev calibration to measure ECE without in-sample optimism
-    oof_probs = [0.0] * len(data)
+    # Stratified 3-fold out-of-fold dev calibration and OOF threshold evaluation (zero fit/eval overlap)
     k_folds = 3
+    fold_of = _stratified_fold_indices(labels, k_folds=k_folds)
+    oof_probs = [0.0] * len(data)
+    oof_fold_taus: list[dict[str, Any]] = []
+    oof_covered: list[dict[str, Any]] = []
+    p_star = compute_expected_utility_threshold(p)
+
     for fold in range(k_folds):
-        train_s = [scores[i] for i in range(len(data)) if i % k_folds != fold]
-        train_y = [labels[i] for i in range(len(data)) if i % k_folds != fold]
+        train_data = [data[i] for i in range(len(data)) if fold_of[i] != fold]
+        val_data = [data[i] for i in range(len(data)) if fold_of[i] == fold]
+        train_s = [float(d["score"]) for d in train_data]
+        train_y = [int(d["correct"]) for d in train_data]
         a_f, b_f = fit_platt_calibration(train_s, train_y)
+        fold_tau = invert_platt(p_star, a_f, b_f)
+        train_eval = _evaluate_tau_on_dev(fold_tau, train_data)
+        if train_eval["false_approvals"] > 0:
+            max_fa_train = max(
+                (float(d["score"]) for d in train_data if d.get("is_false_approval", False)),
+                default=0.0,
+            )
+            safe_train = sorted(
+                {round(float(d["score"]), 4) for d in train_data if not d.get("is_false_approval", False)}
+            )
+            valid_safe_train = [s for s in safe_train if s > max_fa_train and s >= fold_tau]
+            fold_tau = (
+                min(valid_safe_train)
+                if valid_safe_train
+                else max(fold_tau, min(0.99, round(max_fa_train + 0.04, 4)))
+            )
+        val_eval = _evaluate_tau_on_dev(fold_tau, val_data)
         for i in range(len(data)):
-            if i % k_folds == fold:
+            if fold_of[i] == fold:
                 oof_probs[i] = apply_platt(scores[i], a_f, b_f)
+                if float(data[i]["score"]) >= fold_tau:
+                    oof_covered.append(data[i])
+        oof_fold_taus.append({
+            "fold": fold,
+            "train_n": len(train_data),
+            "val_n": len(val_data),
+            "a": a_f,
+            "b": b_f,
+            "fold_tau": fold_tau,
+            "val_coverage_count": val_eval["coverage_count"],
+            "val_false_approvals": val_eval["false_approvals"],
+            "val_false_denials": val_eval["false_denials"],
+            "val_selective_risk": val_eval["selective_risk"],
+        })
+
+    oof_cov_n = len(oof_covered)
+    oof_fa = sum(1 for d in oof_covered if d.get("is_false_approval", False))
+    oof_fd = sum(1 for d in oof_covered if d.get("is_false_denial", False))
+    oof_evaluation = {
+        "method": "3-fold stratified out-of-fold (no fit/eval overlap)",
+        "n": len(data),
+        "coverage_count": oof_cov_n,
+        "coverage_rate": round(oof_cov_n / max(len(data), 1), 4),
+        "deferral_count": len(data) - oof_cov_n,
+        "deferral_rate": round((len(data) - oof_cov_n) / max(len(data), 1), 4),
+        "false_approvals": oof_fa,
+        "false_denials": oof_fd,
+        "selective_risk": round((oof_fa + oof_fd) / oof_cov_n, 4) if oof_cov_n > 0 else 0.0,
+        "folds": oof_fold_taus,
+    }
 
     a_full, b_full = fit_platt_calibration(scores, labels)
     uncalibrated_rel = compute_reliability_table_and_ece(scores, labels)
     calibrated_rel = compute_reliability_table_and_ece(oof_probs, labels)
 
-    p_star = compute_expected_utility_threshold(p)
+    logit_p_star = round(math.log(p_star / (1.0 - p_star)), 6)
     utility_tau = invert_platt(p_star, a_full, b_full)
 
     # Hard safety constraint: any candidate producing dev false approvals is rejected
@@ -356,22 +457,41 @@ def derive_tau_from_value_model(
                 "calibrated_oof_ece": diag["platt_calibration"]["calibrated_oof_ece"],
                 "calibrated_oof_ece_ci95": diag["bootstrap_ci95"].get("calibrated_oof_ece_ci95"),
             }
+    is_provisional = len(data) < 30
     core_payload = {
         "version": TAU_ARTIFACT_VERSION,
-        "validation_status": "dev-derived, not independently validated",
+        "validation_status": "dev-derived, provisional (n<30), not independently validated"
+        if is_provisional
+        else "dev-derived, not independently validated",
+        "provisional": is_provisional,
+        "provisional_reason": (
+            f"Homogeneous calibration set n={len(data)} < 30; provisional dev-derived threshold, not independently validated."
+            if is_provisional
+            else None
+        ),
         "v2_used": False,
         "dev_sample_count": len(data),
         "dev_provenance": (
-            "18 BENCH/v1 dev scores (operative bench-derived tau=0.858; no held-out v2)"
+            "18 homogeneous BENCH/v1 dev scores (no held-out v2; no mixed declarative scores; no v135 synthetic test set)"
             if is_operative_default
-            else "Expanded dev dataset (BENCH/v1 + 84 synthetic dev vignettes; no held-out v2)"
+            else "Expanded dev dataset (BENCH/v1 + 84 synthetic dev vignettes; diagnostic only, non-homogeneous)"
         ),
         "parameters": asdict(p),
         "formula": "p* = (C_FA - C_defer) / (B_correct + C_FA)",
         "p_star": p_star,
+        "logit_p_star": logit_p_star,
+        "inversion_formula": "tau = (logit(p*) - b) / a",
         "utility_tau": utility_tau,
         "derived_tau": operative_tau,
         "safety_adjusted": safety_adjusted,
+        "emergency_fallback": {
+            "value": TAU_EMERGENCY_FALLBACK,
+            "source": "EMERGENCY_FALLBACK",
+            "not_derived": True,
+            "note": "Labelled emergency fallback 0.85 (not derived); used only if derivation raises an exception.",
+        },
+        "academic_basis": ACADEMIC_BASIS,
+        "academic_basis_note": ACADEMIC_BASIS_NOTE,
         "platt_calibration": {
             "a": a_full,
             "b": b_full,
@@ -384,6 +504,8 @@ def derive_tau_from_value_model(
                 "uncalibrated sufficiency scores are not probabilities; dev-derived only, not independently validated."
             ),
         },
+        "oof_evaluation": oof_evaluation,
+        "risk_coverage_curve": _compute_risk_coverage_curve(data),
         "dev_evaluation": dev_eval,
         "bootstrap_ci95": bootstrap,
         "sensitivity": sensitivity,
