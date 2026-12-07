@@ -5,7 +5,7 @@
 
 - Baseline head: `9f48c24dd17b4dddbbc7187045e552a935a81ab0`
 - Implementation commit: `10d654f0557f2d83e32ed1eb808262c1f2e985a0`
-- Report commit: `10d654f0557f2d83e32ed1eb808262c1f2e985a0`
+- Report commit: `232db0d4baca0f3bcbe137b04a14b306097d75cd`
 
 ---
 
@@ -130,4 +130,4 @@ Pre-report full-suite run on `e41ab75` had `4` failures:
 
 - Baseline `9f48c24dd17b4dddbbc7187045e552a935a81ab0`: Run 47711425091 failure (pre-rewrite unreachable SHAs in historical report guards).
 - Implementation `10d654f0557f2d83e32ed1eb808262c1f2e985a0`: Run 47733302825 failure (pre-report `tests/test_v135_report_corrections.py` guards; prior Task 1 `52f7066` Run 47716743927, `e41ab75` Run 47731325707).
-- Report `10d654f0557f2d83e32ed1eb808262c1f2e985a0`: No runs.
+- Report `232db0d4baca0f3bcbe137b04a14b306097d75cd`: Run 47734718963 failure (Code Quality & Type Checking, Secret Scan, and Dependency Vulnerability Audit success; Unit, Integration & Fuzz Test Suite failure — exact runner log inaccessible via unauthenticated API `403 Forbidden`; Docker Build skipped). Note: fresh detached Windows clone proofs with CI env (`ABSTENTION_THRESHOLD=0.85`, no `.env`) passed (`589 passed, 20 skipped` up to `test_v135_report_corrections`, `7 passed` on `test_v135_*`, `166 passed` on tail 22%).
