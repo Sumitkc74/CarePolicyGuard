@@ -460,9 +460,7 @@ def derive_tau_from_value_model(
     is_provisional = len(data) < 30
     core_payload = {
         "version": TAU_ARTIFACT_VERSION,
-        "validation_status": "dev-derived, provisional (n<30), not independently validated"
-        if is_provisional
-        else "dev-derived, not independently validated",
+        "validation_status": "dev-derived, not independently validated",
         "provisional": is_provisional,
         "provisional_reason": (
             f"Homogeneous calibration set n={len(data)} < 30; provisional dev-derived threshold, not independently validated."
