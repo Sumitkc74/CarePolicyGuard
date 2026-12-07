@@ -22,9 +22,10 @@ from pathlib import Path
 from typing import Any
 
 TAU_EMERGENCY_FALLBACK: float = 0.85
-TAU_ARTIFACT_VERSION: str = "v135-value-tau-1.3"
+TAU_ARTIFACT_VERSION: str = "v137-value-tau-1.4"
 DEFAULT_ARTIFACT_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "tau_value_model_v131.json"
 VIGNETTES_DEV_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "policies_extended" / "dev_vignettes_extended.json"
+CALIBRATION_SCORES_PATH: Path = Path(__file__).resolve().parent.parent / "data" / "benchmarks" / "synthetic_calibration_v137_scores.json"
 
 ACADEMIC_BASIS: list[dict[str, str]] = [
     {
@@ -310,6 +311,23 @@ def _bootstrap_ci(
     return out
 
 
+def load_homogeneous_calibration_scores() -> list[dict[str, Any]]:
+    """
+    Loads the frozen n=36 homogeneous agentic calibration scores
+    (synthetic_calibration_v137_scores.json) when present, else falls back
+    to DEFAULT_DEV_SCORES (n=18).
+    """
+    if CALIBRATION_SCORES_PATH.is_file():
+        try:
+            payload = json.loads(CALIBRATION_SCORES_PATH.read_text(encoding="utf-8"))
+            rows = payload.get("rows")
+            if isinstance(rows, list) and len(rows) >= 30:
+                return rows
+        except (OSError, ValueError, KeyError):
+            pass
+    return list(DEFAULT_DEV_SCORES)
+
+
 def derive_tau_from_value_model(
     params: TauValueParameters | None = None,
     dev_dataset: list[dict[str, Any]] | None = None,
@@ -321,8 +339,8 @@ def derive_tau_from_value_model(
     enforcing the hard zero-false-approval constraint on dev data.
     """
     p = params or TauValueParameters()
-    data = dev_dataset or DEFAULT_DEV_SCORES
     is_operative_default = dev_dataset is None
+    data = dev_dataset if dev_dataset is not None else load_homogeneous_calibration_scores()
     scores = [float(d["score"]) for d in data]
     labels = [int(d["correct"]) for d in data]
 
@@ -465,14 +483,18 @@ def derive_tau_from_value_model(
         "provisional_reason": (
             f"Homogeneous calibration set n={len(data)} < 30; provisional dev-derived threshold, not independently validated."
             if is_provisional
-            else None
+            else f"Synthetic homogeneous calibration set n={len(data)} >= 30; synthetic dev-derived only, not independently clinically validated."
         ),
         "v2_used": False,
         "dev_sample_count": len(data),
         "dev_provenance": (
-            "18 homogeneous BENCH/v1 dev scores (no held-out v2; no mixed declarative scores; no v135 synthetic test set)"
-            if is_operative_default
-            else "Expanded dev dataset (BENCH/v1 + 84 synthetic dev vignettes; diagnostic only, non-homogeneous)"
+            f"{len(data)} homogeneous agentic calibration scores (synthetic_calibration_v137; balanced 12 APPROVED / 12 DENIED / 12 DEFERRED_TO_HUMAN; no held-out v2; no synthetic_independent_v135)"
+            if is_operative_default and len(data) >= 30
+            else (
+                "18 homogeneous BENCH/v1 dev scores (no held-out v2; no mixed declarative scores; no v135 synthetic test set)"
+                if is_operative_default
+                else "Explicit caller-provided dev calibration dataset"
+            )
         ),
         "parameters": asdict(p),
         "formula": "p* = (C_FA - C_defer) / (B_correct + C_FA)",

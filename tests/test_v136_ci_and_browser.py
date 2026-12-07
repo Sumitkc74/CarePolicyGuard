@@ -32,13 +32,13 @@ def test_v90_guard_passes_when_pre_rewrite_caca385_is_unreachable():
 
 def test_v136_preserves_provisional_tau_and_synthetic_set_integrity():
     art = derive_tau_from_value_model()
-    assert art["derived_tau"] == 0.858
-    assert art["provisional"] is True
-    assert art["dev_sample_count"] == 18
+    assert art["derived_tau"] == 0.9245
+    assert art["provisional"] is False
+    assert art["dev_sample_count"] == 36
 
     saved = json.loads(DEFAULT_ARTIFACT_PATH.read_text(encoding="utf-8"))
-    assert saved["derived_tau"] == 0.858
-    assert saved["provisional"] is True
+    assert saved["derived_tau"] == 0.9245
+    assert saved["provisional"] is False
 
     syn = json.loads(SYN_PATH.read_text(encoding="utf-8"))
     assert syn["total_cases"] == 30

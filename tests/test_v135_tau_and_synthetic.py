@@ -14,6 +14,7 @@ from fastapi.testclient import TestClient
 
 from app.core.tau_value_model import (
     ACADEMIC_BASIS,
+    DEFAULT_DEV_SCORES,
     TAU_ARTIFACT_VERSION,
     derive_tau_from_value_model,
 )
@@ -34,8 +35,11 @@ def test_unbiased_oof_tau_derivation_includes_full_math_and_academic_basis():
     art = derive_tau_from_value_model()
     assert art["version"] == TAU_ARTIFACT_VERSION
     assert art["v2_used"] is False
-    assert art["provisional"] is True
-    assert art["dev_sample_count"] == 18
+    assert art["provisional"] is False
+    assert art["dev_sample_count"] == 36
+    art_small = derive_tau_from_value_model(dev_dataset=DEFAULT_DEV_SCORES)
+    assert art_small["provisional"] is True
+    assert art_small["dev_sample_count"] == 18
     assert art["oof_evaluation"]["method"].startswith("3-fold stratified out-of-fold")
     assert len(art["oof_evaluation"]["folds"]) == 3
     assert art["oof_evaluation"]["false_approvals"] == 0

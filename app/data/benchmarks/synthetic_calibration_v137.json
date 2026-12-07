@@ -1,0 +1,239 @@
+{
+  "dataset_name": "synthetic_calibration_v137",
+  "synthetic": true,
+  "frozen_before_scoring": true,
+  "total_cases": 36,
+  "label_counts": {
+    "APPROVED": 12,
+    "DENIED": 12,
+    "DEFERRED_TO_HUMAN": 12
+  },
+  "policy_count": 12,
+  "leakage_check_vs_84_dev": {
+    "exact_narrative_matches": 0,
+    "max_5gram_overlap_rate": 0.1333
+  },
+  "leakage_check_vs_30_syn": {
+    "exact_narrative_matches": 0,
+    "max_5gram_overlap_rate": 0.0
+  },
+  "cases": [
+    {
+      "vignette_id": "CAL-LCD-ACI-APP",
+      "policy_id": "LCD-ACI",
+      "expected_decision": "APPROVED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nORTHOPEDIC SPORTS MEDICINE\nPatient with 3.2 sq cm Outerbridge Grade IV full-thickness cartilage defect of the medial femoral condyle. Failed 16 weeks physical therapy and prior arthroscopic microfracture. No diffuse osteoarthritis or Kellgren-Lawrence Grade 3-4 changes."
+    },
+    {
+      "vignette_id": "CAL-LCD-ACI-DEN",
+      "policy_id": "LCD-ACI",
+      "expected_decision": "DENIED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nKNEE ARTHRITIS CLINIC\nWeight-bearing radiographs reveal diffuse tricompartmental degenerative joint disease with severe Kellgren-Lawrence Grade 4 osteoarthritis across medial, lateral, and patellofemoral compartments. Requesting autologous chondrocyte implantation."
+    },
+    {
+      "vignette_id": "CAL-LCD-ACI-DEF",
+      "policy_id": "LCD-ACI",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nORTHOPEDIC CONSULT\nPatient reports focal knee pain after twisting injury; MRI mentions chondral fissuring without surface area measurement in sq cm and prior conservative therapy duration is not documented."
+    },
+    {
+      "vignette_id": "CAL-LCD-ESI-APP",
+      "policy_id": "LCD-ESI",
+      "expected_decision": "APPROVED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nINTERVENTIONAL PAIN CLINIC\nDermatomal L5 radicular pain radiating below the knee into the lateral calf with MRI-confirmed L4-L5 disc extrusion compressing the L5 nerve root. Failed 7 weeks of physical therapy and oral NSAIDs. Not generalized non-radicular axial back pain."
+    },
+    {
+      "vignette_id": "CAL-LCD-ESI-DEN",
+      "policy_id": "LCD-ESI",
+      "expected_decision": "DENIED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nPAIN MANAGEMENT NOTE\nPatient presents with generalized non-radicular axial low back pain only, without dermatomal leg radiation or neural compression on imaging. Requesting lumbar epidural steroid injection."
+    },
+    {
+      "vignette_id": "CAL-LCD-ESI-DEF",
+      "policy_id": "LCD-ESI",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nSPINE REFERRAL\nPatient has right leg sciatica for 6 weeks; lumbar MRI is scheduled for next Tuesday and conservative physical therapy records have not been received."
+    },
+    {
+      "vignette_id": "CAL-LCD-FACET-APP",
+      "policy_id": "LCD-FACET",
+      "expected_decision": "APPROVED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nSPINE PAIN CENTER\nChronic non-radicular axial lumbar pain causing functional disability for 5 months (150 days). Dual diagnostic medial branch nerve blocks under fluoroscopy achieved 85% and 90% relief of target facet pain. No radicular disc herniation, canal stenosis, or compression fracture."
+    },
+    {
+      "vignette_id": "CAL-LCD-FACET-DEN",
+      "policy_id": "LCD-FACET",
+      "expected_decision": "DENIED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nPAIN CONSULTATION\nPrimary pain is due to acute L5-S1 radicular disc herniation with severe spinal canal stenosis and acute L2 compression fracture. Requesting lumbar facet joint medial branch neurotomy."
+    },
+    {
+      "vignette_id": "CAL-LCD-FACET-DEF",
+      "policy_id": "LCD-FACET",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nPAIN FOLLOW-UP\nAxial low back pain for 4 months; only one diagnostic medial branch block was performed and percentage pain relief was not recorded."
+    },
+    {
+      "vignette_id": "CAL-LCD-HALLUX-APP",
+      "policy_id": "LCD-HALLUX",
+      "expected_decision": "APPROVED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nPODIATRY SURGERY\nWeight-bearing foot radiograph confirms hallux valgus angle (HVA) of 29 degrees and intermetatarsal angle (IMA) of 16 degrees. Failed 5 months of wide-toe-box footwear, custom orthotics, and NSAIDs with persistent disabling pain. Not cosmetic contouring."
+    },
+    {
+      "vignette_id": "CAL-LCD-HALLUX-DEN",
+      "policy_id": "LCD-HALLUX",
+      "expected_decision": "DENIED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nFOOT CLINIC\nPatient requests bunionectomy purely for cosmetic contouring to wear narrow dress shoes, in the absence of disabling pain or functional limitation."
+    },
+    {
+      "vignette_id": "CAL-LCD-HALLUX-DEF",
+      "policy_id": "LCD-HALLUX",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nPODIATRY NOTE\nPainful medial eminence over first MTP joint; weight-bearing radiographs have not been obtained to measure HVA/IMA and conservative shoe-modification duration is unstated."
+    },
+    {
+      "vignette_id": "CAL-LCD-HIP-APP",
+      "policy_id": "LCD-HIP-ARTHRO",
+      "expected_decision": "APPROVED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nADULT RECONSTRUCTION CLINIC\nWeight-bearing AP pelvis radiograph demonstrates severe hip joint space narrowing, subchondral sclerosis, and osteophytes (KL Grade 4). Failed 6 months (180 days) of physical therapy, NSAIDs, and cane use. No active hip joint sepsis, osteomyelitis, or systemic infection."
+    },
+    {
+      "vignette_id": "CAL-LCD-HIP-DEN",
+      "policy_id": "LCD-HIP-ARTHRO",
+      "expected_decision": "DENIED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nORTHOPEDIC INPATIENT\nPatient has active localized right hip joint sepsis with purulent synovial fluid and femoral head osteomyelitis plus uncontrolled bacteremia. Requesting elective total hip arthroplasty."
+    },
+    {
+      "vignette_id": "CAL-LCD-HIP-DEF",
+      "policy_id": "LCD-HIP-ARTHRO",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nORTHOPEDIC REFERRAL\nGroin pain with internal rotation; outside hip X-ray report is unavailable and duration of physical therapy trial is not documented."
+    },
+    {
+      "vignette_id": "CAL-LCD-IMRT-APP",
+      "policy_id": "LCD-IMRT",
+      "expected_decision": "APPROVED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nRADIATION ONCOLOGY\nBiopsy-proven oropharyngeal head and neck squamous cell carcinoma adjacent to parotid glands and spinal cord. Comparative dosimetric planning confirms 3D conformal radiation would exceed safe parotid gland and spinal cord dose constraints. Not uncomplicated palliative non-spinal bone metastasis."
+    },
+    {
+      "vignette_id": "CAL-LCD-IMRT-DEN",
+      "policy_id": "LCD-IMRT",
+      "expected_decision": "DENIED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nPALLIATIVE RADIATION NOTE\nIMRT requested for uncomplicated palliative irradiation of an isolated non-spinal femur bone metastasis where 3D conformal radiation achieves equivalent palliation."
+    },
+    {
+      "vignette_id": "CAL-LCD-IMRT-DEF",
+      "policy_id": "LCD-IMRT",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nRADIATION CONSULT\nNewly diagnosed base-of-tongue tumor; comparative DVH plan comparing 3D-CRT against IMRT organ-at-risk constraints has not yet been generated."
+    },
+    {
+      "vignette_id": "CAL-LCD-KART-APP",
+      "policy_id": "LCD-KNEE-ARTHRO",
+      "expected_decision": "APPROVED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nKNEE SPORTS CLINIC\nPhysical exam demonstrates true mechanical joint locking and positive McMurray sign. Diagnostic knee MRI confirms a displaced bucket-handle medial meniscal tear correlating with mechanical symptoms. No advanced end-stage Kellgren-Lawrence Grade 3-4 osteoarthritis."
+    },
+    {
+      "vignette_id": "CAL-LCD-KART-DEN",
+      "policy_id": "LCD-KNEE-ARTHRO",
+      "expected_decision": "DENIED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nORTHOPEDIC CLINIC\nArthroscopic debridement and lavage requested solely for advanced end-stage Kellgren-Lawrence Grade 4 knee osteoarthritis without displaced meniscal tear."
+    },
+    {
+      "vignette_id": "CAL-LCD-KART-DEF",
+      "policy_id": "LCD-KNEE-ARTHRO",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nPRIMARY CARE KNEE NOTE\nPatient reports medial knee soreness after jogging; no true locking documented and knee MRI has not been performed."
+    },
+    {
+      "vignette_id": "CAL-LCD-KORTH-APP",
+      "policy_id": "LCD-KNEE-ORTHOSIS",
+      "expected_decision": "APPROVED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nORTHOTICS CLINIC\nPhysical exam confirms Grade III ACL ligamentous instability on Lachman and pivot-shift testing. Anatomical justification documented that disproportionate thigh-to-calf circumference prevents an off-the-shelf prefabricated brace from fitting. Not short-term post-op immobilization < 6 weeks."
+    },
+    {
+      "vignette_id": "CAL-LCD-KORTH-DEN",
+      "policy_id": "LCD-KNEE-ORTHOSIS",
+      "expected_decision": "DENIED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nPOST-OP ORTHOPEDICS\nCustom functional knee brace requested solely for short-term post-operative immobilization of 3 weeks (< 6 weeks) where a prefabricated off-the-shelf brace is suitable."
+    },
+    {
+      "vignette_id": "CAL-LCD-KORTH-DEF",
+      "policy_id": "LCD-KNEE-ORTHOSIS",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nDME ORDER\nCustom knee orthosis ordered for chronic knee instability, but limb measurements and anatomical justification against off-the-shelf bracing are missing."
+    },
+    {
+      "vignette_id": "CAL-LCD-KYPHO-APP",
+      "policy_id": "LCD-KYPHO",
+      "expected_decision": "APPROVED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nINTERVENTIONAL SPINE\nSevere debilitating focal T12 vertebral pain rated 8/10 on NRS (pain score >= 6). STIR and T2 MRI demonstrates hyperintense bone marrow edema confirming an acute T12 vertebral compression fracture. No active osteomyelitis, discitis, epidural abscess, or healed chronic fracture."
+    },
+    {
+      "vignette_id": "CAL-LCD-KYPHO-DEN",
+      "policy_id": "LCD-KYPHO",
+      "expected_decision": "DENIED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nSPINE RADIOLOGY NOTE\nMRI shows a completely healed chronic L1 compression fracture without bone marrow edema, alongside active L2-L3 discitis and osteomyelitis. Requesting balloon kyphoplasty."
+    },
+    {
+      "vignette_id": "CAL-LCD-KYPHO-DEF",
+      "policy_id": "LCD-KYPHO",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nEMERGENCY FOLLOW-UP\nFocal mid-back pain after fall; plain X-ray suggests wedge deformity, but STIR/T2 MRI to evaluate bone marrow edema acuity is still pending."
+    },
+    {
+      "vignette_id": "CAL-LCD-LDEC-APP",
+      "policy_id": "LCD-LUMBAR-DECOMP",
+      "expected_decision": "APPROVED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nNEUROSURGERY CLINIC\nLumbar MRI confirms severe central canal stenosis at L4-L5. Patient has classic neurogenic claudication refractory to 9 weeks of physical therapy, epidural injections, and oral analgesics. Not asymptomatic or incidental stenosis."
+    },
+    {
+      "vignette_id": "CAL-LCD-LDEC-DEN",
+      "policy_id": "LCD-LUMBAR-DECOMP",
+      "expected_decision": "DENIED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nOUTPATIENT SPINE\nIncidental radiologic lumbar stenosis noted on CT performed for abdominal pain; patient is completely asymptomatic with no neurogenic claudication or radicular leg pain. Requesting lumbar laminectomy."
+    },
+    {
+      "vignette_id": "CAL-LCD-LDEC-DEF",
+      "policy_id": "LCD-LUMBAR-DECOMP",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nSPINE INTAKE\nLeg heaviness when walking; lumbar MRI was ordered yesterday and conservative therapy duration is not recorded."
+    },
+    {
+      "vignette_id": "CAL-LCD-PBT-APP",
+      "policy_id": "LCD-PROTON",
+      "expected_decision": "APPROVED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nPROTON THERAPY BOARD\nHistologically confirmed skull base chordoma abutting the brainstem and optic chiasm. Comparative dosimetric planning demonstrates conventional photon IMRT cannot deliver target curative dose without exceeding brainstem tolerance. No widespread systemic metastatic disease."
+    },
+    {
+      "vignette_id": "CAL-LCD-PBT-DEN",
+      "policy_id": "LCD-PROTON",
+      "expected_decision": "DENIED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nMEDICAL ONCOLOGY\nPatient has widespread systemic metastatic disease to liver, lungs, and bone with terminal prognosis where focal proton curative intent is not indicated. Requesting proton beam therapy."
+    },
+    {
+      "vignette_id": "CAL-LCD-PBT-DEF",
+      "policy_id": "LCD-PROTON",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nRADIATION ONCOLOGY\nSkull base mass on MRI; biopsy confirmation and comparative photon IMRT vs proton dosimetric plan are pending."
+    },
+    {
+      "vignette_id": "CAL-LCD-SBRT-APP",
+      "policy_id": "LCD-SBRT",
+      "expected_decision": "APPROVED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nTHORACIC RADIATION ONCOLOGY\nBiopsy-proven stage I early lung adenocarcinoma in a medically inoperable patient with severe COPD (FEV1 34%). Treatment plan incorporates sub-millimeter stereotactic localization, custom rigid body immobilization, and 4D-CT respiratory motion management. No diffuse polymetastatic disease."
+    },
+    {
+      "vignette_id": "CAL-LCD-SBRT-DEN",
+      "policy_id": "LCD-SBRT",
+      "expected_decision": "DENIED",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nONCOLOGY CLINIC\nPatient presents with diffuse polymetastatic disease involving 6 active hepatic, osseous, and cerebral metastases and uncontrolled primary disease. Requesting SBRT."
+    },
+    {
+      "vignette_id": "CAL-LCD-SBRT-DEF",
+      "policy_id": "LCD-SBRT",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "ehr_narrative": "[SYNTHETIC CALIBRATION DATA - NOT A REAL PATIENT RECORD]\nPULMONARY NODULE CLINIC\nMedically frail patient with spiculated 1.8 cm lung lesion; tissue biopsy result and 4D-CT stereotactic simulation plan are not yet available."
+    }
+  ],
+  "dataset_hash": "28b7f078cb896d1b5c23db141ee84a36180ecb5717c4d7b6798fc35551bdf5f6"
+}
