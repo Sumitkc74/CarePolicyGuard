@@ -1566,10 +1566,10 @@
                     </div>
 
                     <div style="display:flex;flex-direction:column;gap:10px">
-                        <button type="button" class="btn-primary" style="width:100%;padding:14px;background:#2563eb" onclick="triggerCrdHook()">
+                        <button type="button" class="btn-primary" style="width:100%;padding:14px;border-radius:var(--radius-md)" onclick="triggerCrdHook()">
                             Check coverage
                         </button>
-                        <button type="button" class="btn-side-tutorial" style="width:100%;padding:13px;background:transparent;border:1px solid #2563eb;color:#93c5fd" onclick="runDtrPopulate()">
+                        <button type="button" class="btn-secondary" style="width:100%;padding:14px;border-radius:var(--radius-md)" onclick="runDtrPopulate()">
                             Fill documentation form
                         </button>
                     </div>
@@ -1779,8 +1779,8 @@
               <div class="hr-card">History (action log)<div style="font-size:1.5rem;font-weight:700" id="review-count-audit_history">0</div></div>
             </div>
             <div style="display:flex;gap:8px;margin:14px 0">
-              <button id="review-mode-single" onclick="setReviewMode('single')" style="padding:10px 18px;border-radius:999px;border:1px solid var(--border-color);background:var(--bg-card);color:#e2e8f0;cursor:pointer">Individual Review</button>
-              <button id="review-mode-batch" onclick="setReviewMode('batch')" style="padding:10px 18px;border-radius:999px;border:1px solid var(--border-color);background:var(--border-color);color:#fff;cursor:pointer">Batch Review</button>
+              <button id="review-mode-single" onclick="setReviewMode('single')" style="padding:10px 18px;border-radius:var(--radius-md);border:1px solid var(--border-color);background:var(--bg-card);color:#e2e8f0;cursor:pointer">Individual Review</button>
+              <button id="review-mode-batch" onclick="setReviewMode('batch')" style="padding:10px 18px;border-radius:var(--radius-md);border:1px solid var(--border-color);background:var(--border-color);color:#fff;cursor:pointer">Batch Review</button>
             </div>
             <div style="display:grid;grid-template-columns:220px 1fr;gap:14px;align-items:start">
               <aside class="hr-card">
