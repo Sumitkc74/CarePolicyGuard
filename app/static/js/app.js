@@ -1273,7 +1273,7 @@ function renderMfaFactorSelectionButtons() {
         btn.type = "button";
         btn.className = "btn-side-tutorial";
         const isSelected = method === window._selectedMfaMethod;
-        btn.style.cssText = `padding: 4px 10px; font-size: 11px; border-radius: 4px; ${isSelected ? "background: #38bdf8; color: var(--bg-main); font-weight: 700; border-color: #38bdf8;" : "background: var(--bg-card); color: #cbd5e1; border-color: #475569;"}`;
+        btn.style.cssText = `padding: 4px 10px; font-size: 11px; border-radius: 4px; ${isSelected ? "background: #38bdf8; color: #0f172a; font-weight: 700; border-color: #38bdf8;" : "background: #1e293b; color: #cbd5e1; border-color: #475569;"}`;
         btn.textContent = methodLabels[method] || method;
         btn.onclick = () => switchMfaChallengeMethod(method);
         row.appendChild(btn);
@@ -1509,10 +1509,10 @@ async function loadAuthModalSecurityDetails() {
                 allFactors.forEach(factor => {
                     const isEnabled = enabledMethods.includes(factor.id);
                     const row = document.createElement("div");
-                    row.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 4px; font-size: 11px;";
+                    row.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #0f172a; border: 1px solid #334155; border-radius: 4px; font-size: 11px;";
 
                     const info = document.createElement("div");
-                    info.innerHTML = `<div><strong>${factor.name}</strong> <span style="color: ${isEnabled ? "#34d399" : "var(--text-muted)"}; margin-left: 4px; font-weight: 600;">[${isEnabled ? "Active" : "Inactive"}]</span></div><div style="font-size: 10px; color: var(--text-muted);">${factor.desc}</div>`;
+                    info.innerHTML = `<div><strong>${factor.name}</strong> <span style="color: ${isEnabled ? "#34d399" : "#94a3b8"}; margin-left: 4px; font-weight: 600;">[${isEnabled ? "Active" : "Inactive"}]</span></div><div style="font-size: 10px; color: #94a3b8;">${factor.desc}</div>`;
                     row.appendChild(info);
 
                     if (isEnabled && enabledMethods.length > 1) {
@@ -1552,18 +1552,18 @@ async function loadUserSessionsList() {
         if (res.ok) {
             const sessions = await res.json();
             if (!sessions || sessions.length === 0) {
-                container.innerHTML = '<div style="font-size: 11px; color: var(--text-muted);">No active sessions found.</div>';
+                container.innerHTML = '<div style="font-size: 11px; color: #94a3b8;">No active sessions found.</div>';
                 return;
             }
 
             container.innerHTML = "";
             sessions.forEach(s => {
                 const row = document.createElement("div");
-                row.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: var(--bg-main); border: 1px solid var(--border-color); border-radius: 4px; font-size: 11px;";
+                row.style.cssText = "display: flex; justify-content: space-between; align-items: center; padding: 6px 10px; background: #0f172a; border: 1px solid #334155; border-radius: 4px; font-size: 11px;";
 
                 const info = document.createElement("div");
                 const currentBadge = s.is_current ? '<span style="color: #38bdf8; font-weight: 700; margin-left: 4px;">[Current Session]</span>' : '';
-                info.innerHTML = `<div><strong>${s.device_name || "Web Client"}</strong> ${currentBadge}</div><div style="color: var(--text-muted); font-size: 10px;">IP: ${s.ip_address || "Unknown"} &bull; Last active: ${new Date(s.last_active_at).toLocaleTimeString()}</div>`;
+                info.innerHTML = `<div><strong>${s.device_name || "Web Client"}</strong> ${currentBadge}</div><div style="color: #94a3b8; font-size: 10px;">IP: ${s.ip_address || "Unknown"} &bull; Last active: ${new Date(s.last_active_at).toLocaleTimeString()}</div>`;
 
                 row.appendChild(info);
 
@@ -2647,7 +2647,7 @@ async function triggerMultiPolicyAutoScan() {
             <div class="featured-hero-card" style="text-align: center; padding: 36px 20px; border: 1px dashed rgba(56, 189, 248, 0.4); background: rgba(15, 23, 42, 0.65);">
                 <div style="margin: 0 auto 14px auto; width: 34px; height: 34px; border: 3px solid rgba(56, 189, 248, 0.2); border-top-color: #38bdf8; border-radius: 50%; animation: spin 0.8s linear infinite;"></div>
                 <div style="font-weight: 700; color: #f8fafc; font-size: 1.05rem; margin-bottom: 6px;">Evaluating Clinical Record Across Medicare Policies...</div>
-                <div style="color: var(--text-muted); font-size: 0.82rem;">Unified scoring (RRF + BM25 + Narrative) & criteria coverage reranking</div>
+                <div style="color: #94a3b8; font-size: 0.82rem;">Unified scoring (RRF + BM25 + Narrative) & criteria coverage reranking</div>
             </div>
         `;
     }
@@ -2706,7 +2706,7 @@ function renderPolicyShortlistResults(data) {
                         <span class="med-icon icon-lg icon-red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg></span>
                         <div>
                             <div style="font-weight: 700; color: #fca5a5; font-size: 1.1rem;">No Governing Medicare Policy Matches Note</div>
-                            <div style="color: var(--text-muted); font-size: 0.85rem;">All candidates scored below minimum relevance floor (&lt; 0.15)</div>
+                            <div style="color: #94a3b8; font-size: 0.85rem;">All candidates scored below minimum relevance floor (&lt; 0.15)</div>
                         </div>
                     </div>
                     <p style="color: #cbd5e1; font-size: 0.88rem; line-height: 1.5; margin-bottom: 12px;">
@@ -2716,7 +2716,7 @@ function renderPolicyShortlistResults(data) {
             `;
         }
         if (gridElem) {
-            gridElem.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: var(--text-muted); padding: 24px;">No candidate policies met statutory criteria.</div>`;
+            gridElem.innerHTML = `<div style="grid-column: 1/-1; text-align: center; color: #94a3b8; padding: 24px;">No candidate policies met statutory criteria.</div>`;
         }
         updatePolicyStep2Preview();
         return;
@@ -2819,7 +2819,7 @@ function renderPolicyShortlistResults(data) {
 
             const phrases = (cand.matching_phrases && cand.matching_phrases.length > 0)
                 ? `<div style="display: flex; flex-wrap: wrap; gap: 4px; margin: 6px 0;">
-                    ${cand.matching_phrases.slice(0, 2).map(p => `<span style="font-size: 0.7rem; background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 3px; padding: 1px 5px; color: var(--text-muted);">&ldquo;${p}&rdquo;</span>`).join("")}
+                    ${cand.matching_phrases.slice(0, 2).map(p => `<span style="font-size: 0.7rem; background: rgba(148, 163, 184, 0.1); border: 1px solid rgba(148, 163, 184, 0.2); border-radius: 3px; padding: 1px 5px; color: #94a3b8;">&ldquo;${p}&rdquo;</span>`).join("")}
                   </div>`
                 : "";
 
@@ -3371,7 +3371,7 @@ function renderAdjudicationResults(data, options = {}) {
                     <div style="font-size: 0.88rem; color: #e2e8f0; line-height: 1.4;">
                         <strong>Chosen Policy:</strong> <span style="color: #f8fafc; font-weight: 600;">${escapeHtml(data.policy_id)}</span> &mdash; ${escapeHtml(data.policy_title || "Medicare Directive")}
                     </div>
-                    <div style="display: flex; gap: 16px; margin-top: 6px; font-size: 0.8rem; color: var(--text-muted);">
+                    <div style="display: flex; gap: 16px; margin-top: 6px; font-size: 0.8rem; color: #94a3b8;">
                         <span><strong>Selected By:</strong> ${chooserLabel}</span>
                         <span><strong>Score Margin:</strong> ${marginStr}</span>
                         <span><strong>Runner-up:</strong> ${escapeHtml(runnerUpStr)}</span>
@@ -3640,7 +3640,7 @@ function renderPolicyClauseHtml(clause, crit) {
         : `<span style="color: #fbbf24; font-weight: 600;">Clause not independently verified${traceStatus ? ` (${escapeHtml(traceStatus)})` : ""}</span>`;
     const excerptHtml = excerpt
         ? `&ldquo;${escapeHtml(excerpt)}&rdquo;`
-        : `<span style="color: var(--text-muted);">No verbatim policy excerpt available.</span>`;
+        : `<span style="color: #94a3b8;">No verbatim policy excerpt available.</span>`;
     return `
         <div class="policy-clause-box" style="margin-top: 8px; padding: 8px 10px; background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 6px; font-size: 0.78rem; line-height: 1.4;">
             <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
@@ -3674,13 +3674,13 @@ function renderCriterionTraceHtml(tr, fallbackStatus) {
                     <div>
                         <strong style="color: #6ee7b7;">1. Evaluator Proposal:</strong>
                         <span style="color: #cbd5e1;">Quote: &ldquo;${escapeHtml(quoteText)}&rdquo;</span>
-                        <span style="color: var(--text-muted); font-size: 0.72rem;">(Chars ${escapeHtml(coords)} &bull; Gate A: ${escapeHtml(ep.gate_a_status || "NOT_CHECKED")})</span>
+                        <span style="color: #94a3b8; font-size: 0.72rem;">(Chars ${escapeHtml(coords)} &bull; Gate A: ${escapeHtml(ep.gate_a_status || "NOT_CHECKED")})</span>
                     </div>
                     <div>
                         <strong style="color: #f59e0b;">2. Verifier Audit:</strong>
                         <span style="color: #cbd5e1;">Action: ${escapeHtml(vf.action || "NONE")} &bull; Objection: ${escapeHtml(vf.objection_type || "NONE")}</span>
                         ${vf.counter_evidence_quote ? `<div style="color: #cbd5e1;">Counter: &ldquo;${escapeHtml(vf.counter_evidence_quote)}&rdquo;</div>` : ""}
-                        <span style="color: var(--text-muted); font-size: 0.72rem;">(Gate C: ${escapeHtml(vf.gate_c_concept_scope || "NOT_CHECKED")} &bull; Judge Verdict: ${escapeHtml(vf.judge_in_loop_verdict || "SKIPPED")})</span>
+                        <span style="color: #94a3b8; font-size: 0.72rem;">(Gate C: ${escapeHtml(vf.gate_c_concept_scope || "NOT_CHECKED")} &bull; Judge Verdict: ${escapeHtml(vf.judge_in_loop_verdict || "SKIPPED")})</span>
                     </div>
                     <div>
                         <strong style="color: #38bdf8;">3. Resolution:</strong>
@@ -3778,7 +3778,7 @@ function renderCriteriaCards(data) {
             `;
         } else {
             passageHtml = `
-                <div class="crit-evidence-missing" style="margin-top: 8px; font-size: 0.78rem; color: var(--text-muted);">
+                <div class="crit-evidence-missing" style="margin-top: 8px; font-size: 0.78rem; color: #94a3b8;">
                     <strong>Note Passage:</strong> Not documented in note
                 </div>
             `;
@@ -4217,7 +4217,7 @@ function filterAuditLogs(query) {
             <tr>
                 <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 36px 16px;">
                     <div style="font-size: 0.95rem; color: #f8fafc; font-weight: 600; margin-bottom: 6px;">No matching cases found</div>
-                    <div style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 12px;">No audit records match "${escapeHtml(q || decisionFilter)}"</div>
+                    <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 12px;">No audit records match "${escapeHtml(q || decisionFilter)}"</div>
                     <button type="button" class="btn-secondary" onclick="clearAuditSearch()" style="padding: 6px 14px; font-size: 0.78rem;">
                         Clear Search &amp; Filters
                     </button>
@@ -4707,7 +4707,8 @@ function renderLatestBenchmarkReport(report) {
     const cells = (row, tag) => row.map(item => "<" + tag + ">" + escapeHtml(String(item ?? "\u2014")) +
         "</" + tag + ">").join("");
     element("cards").innerHTML =
-        highlightsHtml + comparisonBarsHtml +
+        highlightsHtml +
+        comparisonBarsHtml +
         '<div class="benchmark-arm-grid">' + armCards + "</div>" +
         '<details class="benchmark-arm-details"><summary>Full 12-column arm metrics table (' +
         escapeHtml(report.artifact_filename || "artifact") + ")</summary>" +
@@ -5614,14 +5615,14 @@ function printPacketDocument() {
         }
         .header-table {
             width: 100%;
-            border-bottom: 2px solid var(--bg-main);
+            border-bottom: 2px solid #0F172A;
             padding-bottom: 12px;
             margin-bottom: 16px;
         }
         .header-title {
             font-size: 16px;
             font-weight: 800;
-            color: var(--bg-main);
+            color: #0F172A;
             letter-spacing: 0.03em;
             text-transform: uppercase;
         }
@@ -5643,7 +5644,7 @@ function printPacketDocument() {
             font-weight: 800;
             text-transform: uppercase;
             letter-spacing: 0.05em;
-            color: var(--bg-main);
+            color: #0F172A;
             border-bottom: 1px solid #111827;
             padding-bottom: 4px;
             margin-top: 18px;
@@ -7562,7 +7563,7 @@ async function triggerCrdHook() {
     const outputContainer = document.getElementById("crd-cards-output");
     if (!policyId || !narrative) { outputContainer.innerHTML = '<div style="color:#fbbf24;padding:16px;">Choose a policy and add a clinical note first.</div>'; return; }
 
-    outputContainer.innerHTML = `<div style="padding:16px;color:#e2e8f0"><strong>Analyzing clinical documentation</strong><div style="height:4px;background:var(--border-color);margin:12px 0"><div style="width:55%;height:4px;background:#3b82f6"></div></div>${["Clinical note processing","Medicare policy retrieval","Criterion evaluation","Evidence verification","Coverage recommendation"].map((x,i)=>`<div style="display:flex;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border-color)"><span>${x}</span><span style="color:${i===2?"#60a5fa":"var(--text-muted)"}">${i===2?"Processing":"Waiting"}</span></div>`).join("")}</div>`;
+    outputContainer.innerHTML = '<div style="text-align: center; padding: 20px; color: #38bdf8;">Checking coverage...</div>';
 
     const payload = {
         hook: hookType,
@@ -7599,7 +7600,7 @@ async function triggerCrdHook() {
         const cards = data.cards || [];
 
         if (cards.length === 0) {
-            outputContainer.innerHTML = '<div style="color: var(--text-muted); padding: 16px;">No decision cards returned for this scenario.</div>';
+            outputContainer.innerHTML = '<div style="color: #94a3b8; padding: 16px;">No decision cards returned for this scenario.</div>';
             return;
         }
 
@@ -7629,18 +7630,18 @@ async function triggerCrdHook() {
             }
 
             html += `
-                <details style="background: ${bgColor}; border: 1px solid ${borderColor}; border-left: 4px solid ${borderColor}; border-radius: 8px; padding: 14px; margin-bottom: 10px;"><summary style="cursor:pointer">
+                <div style="background: ${bgColor}; border: 1px solid ${borderColor}; border-left: 4px solid ${borderColor}; border-radius: 6px; padding: 14px; margin-bottom: 10px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
                         <strong style="color: #f8fafc; font-size: 13px;">${escapeHtml(card.summary)}</strong>
-                        <span style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: ${borderColor}; color: var(--bg-main);">
+                        <span style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: ${borderColor}; color: #0f172a;">
                             ${badgeLabel}
                         </span>
-                    </div></summary>
-                    <p style="font-size:11px;color:var(--text-muted);margin:12px 0 4px">AGENT REASONING</p><p style="font-size: 12px; color: #cbd5e1; margin-bottom: 6px; line-height: 1.4;">${escapeHtml(card.detail || "No sufficient supporting excerpt identified.")}</p>
-                    <div style="font-size: 11px; color: var(--text-muted);">Source: ${escapeHtml(card.source ? card.source.label : "CarePolicyGuard")}</div>
+                    </div>
+                    <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 6px; line-height: 1.4;">${escapeHtml(card.detail || "")}</p>
+                    <div style="font-size: 11px; color: #94a3b8;">Source: ${escapeHtml(card.source ? card.source.label : "CarePolicyGuard")}</div>
                     ${linksHtml}
                     ${suggestionsHtml}
-                </details>
+                </div>
             `;
         });
 
@@ -7688,7 +7689,7 @@ async function runDtrPopulate() {
 
         badge.textContent = `${percent}% filled`;
         badge.style.background = isComplete ? "#10b981" : "#f59e0b";
-        badge.style.color = "var(--bg-main)";
+        badge.style.color = "#0f172a";
 
         advisory.textContent = data.clinical_advisory;
 
@@ -7700,20 +7701,20 @@ async function runDtrPopulate() {
             const statusLabel = isDeficient ? "DEFICIENT" : (hasVal ? "ANSWERED" : "MISSING");
 
             itemsHtml += `
-                <details style="background: rgba(15, 23, 42, 0.6); border: 1px solid var(--border-color); border-radius: 8px; padding: 10px;"><summary style="cursor:pointer">
+                <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid #334155; border-radius: 6px; padding: 10px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                         <span style="font-size: 12px; font-weight: 600; color: #f1f5f9;">${escapeHtml(item.text)}</span>
                         <span style="font-size: 10px; font-weight: 700; color: ${statusColor};">${statusLabel}</span>
-                    </div></summary><p style="font-size:10px;color:var(--text-muted);margin:10px 0 4px">CLINICAL NOTE EVIDENCE</p>
-                    <div style="font-size: 11px; color: ${hasVal ? "#38bdf8" : "var(--text-muted)"}; font-family: var(--font-mono);">
+                    </div>
+                    <div style="font-size: 11px; color: ${hasVal ? "#38bdf8" : "#94a3b8"}; font-family: var(--font-mono);">
                         Value: ${hasVal ? escapeHtml(String(item.value)) : "Not found in note"}
                     </div>
                     ${item.evidence_span ? `
                         <div style="font-size: 10px; color: #64748b; margin-top: 2px;">
                             Evidence: "${escapeHtml(item.evidence_span)}"
                         </div>
-                    ` : `<div style="color:#fbbf24;font-size:11px">No sufficient supporting excerpt identified.</div>`}
-                </details>
+                    ` : ""}
+                </div>
             `;
         });
 
@@ -7767,8 +7768,6 @@ async function loadLiveTelemetry() {
             document.getElementById("telemetry-bar-abstained").style.width = "0%";
         }
 
-        document.getElementById("telemetry-p95").textContent = adj.p95_latency_ms != null ? `${adj.p95_latency_ms} ms` : "no data yet";
-        document.getElementById("telemetry-activity").innerHTML = (adj.daily_activity||[]).length ? adj.daily_activity.map(d=>`<div style="display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid var(--border-color)"><span>${escapeHtml(d.date)}</span><span>Approved ${d.approved} · Denied ${d.denied} · Deferred ${d.deferred}</span></div>`).join("") : "No assessments recorded yet.";
         document.getElementById("telemetry-total-users").textContent = (sec.total_users !== undefined && sec.total_users !== null) ? sec.total_users : "no data yet";
         document.getElementById("telemetry-revoked-sessions").textContent = sec.revoked_sessions !== undefined ? sec.revoked_sessions : 0;
         document.getElementById("telemetry-policies-count").textContent = (rules.active_policies_count !== undefined && rules.active_policies_count !== null) ? rules.active_policies_count : "no data yet";
@@ -8096,35 +8095,59 @@ function toggleBillingDetails() {
 // ADMIN USER MANAGEMENT & CLINICIAN PROVISIONING (TASK 2)
 // =============================================================================
 
-let adminUsers=[];let adminUserRole="";
-function filterUsersByRole(r){adminUserRole=r;renderAdminUsers();}
-function renderAdminUsers(){
- const tbody=document.getElementById("admin-users-table-body");if(!tbody)return;
- const q=(document.getElementById("users-search")?.value||"").toLowerCase();const st=document.getElementById("users-status")?.value||"";
- const npiCounts={};adminUsers.forEach(u=>{if(u.npi_number)npiCounts[u.npi_number]=(npiCounts[u.npi_number]||0)+1;});
- const users=adminUsers.filter(u=>(!adminUserRole||String(u.role).toUpperCase()===adminUserRole)&&(!st||(st==="active")===!!u.is_active)&&(!q||JSON.stringify(u).toLowerCase().includes(q)));
- tbody.innerHTML=users.length?users.map(u=>{
-  const clinician=String(u.role).toUpperCase()==="CLINICIAN";
-  const cred=!clinician?"N/A":(u.is_verified_medical_pro?"Verified":"Unverified")+(u.npi_number&&npiCounts[u.npi_number]>1?" · Duplicate NPI":"");
-  return `<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="padding:10px"><strong>${escapeHtml(u.email||u.username)}</strong><br><span style="color:var(--text-muted)">User #${u.id} · ${escapeHtml(u.full_name||"Not provided")}</span></td><td style="padding:10px">${escapeHtml(u.role)}</td><td style="padding:10px;color:${u.is_active?"#4ade80":"#f87171"}">● ${u.is_active?"Active":"Inactive"}</td><td style="padding:10px">${cred}</td><td style="padding:10px;white-space:nowrap"><button class="btn-secondary" onclick="showUserDetails(${u.id})">View profile</button> <button class="btn-secondary" onclick="confirmToggleUser(${u.id},${!u.is_active})" style="color:${u.is_active?"#f87171":"#4ade80"}">${u.is_active?"Deactivate":"Activate"}</button></td></tr>`;
- }).join(""):`<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--text-muted)">No matching users.</td></tr>`;
+async function loadAdminClinicians() {
+    const tbody = document.getElementById("admin-users-table-body");
+    if (!tbody) return;
+    tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 32px;">Loading clinicians from system records...</td></tr>`;
+
+    try {
+        const res = await fetch("/api/v1/admin/users", {
+            headers: currentToken ? { "Authorization": `Bearer ${currentToken}` } : {}
+        });
+        if (!res.ok) {
+            throw new Error(`Failed to load clinicians: HTTP ${res.status}`);
+        }
+        const users = await res.json();
+        if (!users || users.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 32px;">No clinicians registered in the system yet. Click "+ Invite Clinician" to provision one.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = users.map(u => {
+            const isVerified = u.is_verified_medical_pro;
+            const verifiedBadge = isVerified
+                ? `<span style="background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600;">Verified</span>`
+                : `<span style="background: rgba(245, 158, 11, 0.15); color: #fbbf24; padding: 2px 6px; border-radius: 4px; font-size: 11px; font-weight: 600;">Unverified</span>`;
+
+            const statusBadge = u.is_active
+                ? `<span style="color: #38bdf8;">Active</span>`
+                : `<span style="color: #f43f5e;">Inactive</span>`;
+
+            const toggleBtn = u.is_active
+                ? `<button type="button" class="btn-demo-chip" style="font-size: 11px; padding: 3px 8px; border-color: #f43f5e; color: #fca5a5;" onclick="toggleUserStatus(${u.id}, false)">Deactivate</button>`
+                : `<button type="button" class="btn-demo-chip" style="font-size: 11px; padding: 3px 8px; border-color: #10b981; color: #6ee7b7;" onclick="toggleUserStatus(${u.id}, true)">Activate</button>`;
+
+            return `
+                <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
+                    <td style="padding: 10px; font-family: var(--font-mono); font-size: 11px;">#${u.id}</td>
+                    <td style="padding: 10px; font-weight: 600; color: #f1f5f9;">${escapeHtml(u.email || u.username)}</td>
+                    <td style="padding: 10px;">${escapeHtml(u.full_name || '—')}</td>
+                    <td style="padding: 10px;">${escapeHtml(u.npi_number || 'Pending')} ${u.credential_title ? '(' + escapeHtml(u.credential_title) + ')' : ''}</td>
+                    <td style="padding: 10px;"><span class="badge-role-tag">${escapeHtml(u.role)}</span></td>
+                    <td style="padding: 10px;">${statusBadge}</td>
+                    <td style="padding: 10px;">${verifiedBadge}</td>
+                    <td style="padding: 10px; font-size: 11px; color: #94a3b8;">${u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}</td>
+                    <td style="padding: 10px;">${toggleBtn}</td>
+                </tr>
+            `;
+        }).join("");
+    } catch (e) {
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: #f43f5e; padding: 24px;">Failed to load user list: ${escapeHtml(e.message)}</td></tr>`;
+    }
 }
-function showUserDetails(id){const u=adminUsers.find(x=>x.id===id);if(!u)return;const clinician=String(u.role).toUpperCase()==="CLINICIAN";
- document.getElementById("user-details-body").innerHTML=`<h2>${escapeHtml(u.email||u.username)}</h2><p>User #${u.id} · ${escapeHtml(u.role)}<br><span style="color:${u.is_active?"#4ade80":"#f87171"}">${u.is_active?"Active account":"Inactive account"}</span></p><h4>Account information</h4><p>Full name: ${escapeHtml(u.full_name||"Not provided")}<br>Email: ${escapeHtml(u.email||u.username)}<br>Role: ${escapeHtml(u.role)}<br>Created: ${u.created_at?new Date(u.created_at).toLocaleDateString():"—"}</p><h4>Professional credentials</h4><p>${clinician?`NPI: ${escapeHtml(u.npi_number||"Not provided")}<br>Title: ${escapeHtml(u.credential_title||"Not provided")}<br>Verification: ${u.is_verified_medical_pro?"Verified":"Unverified"}`:"N/A"}</p><button onclick="confirmToggleUser(${u.id},${!u.is_active})" style="width:100%;padding:12px;background:${u.is_active?"#7f1d2d":"#16a34a"};color:#fff;border:0;border-radius:8px;cursor:pointer">${u.is_active?"Deactivate account":"Activate account"}</button>`;
- document.getElementById("user-details-drawer").style.display="block";}
-async function confirmToggleUser(id,activate){const u=adminUsers.find(x=>x.id===id);if(!activate){const reason=prompt(`Deactivate ${u?.email||id}? Enter reason:`);if(!reason)return;toggleUserStatus(id,false,reason);}else toggleUserStatus(id,true);}
-async function loadAdminClinicians(){
- const tbody=document.getElementById("admin-users-table-body");if(!tbody)return;
- try{const res=await fetch("/api/v1/admin/users",{headers:currentToken?{"Authorization":`Bearer ${currentToken}`}:{}});if(!res.ok)throw new Error(`HTTP ${res.status}`);
- adminUsers=await res.json();
- document.getElementById("users-total").textContent=adminUsers.length;
- document.getElementById("users-active").textContent=adminUsers.filter(u=>u.is_active).length;
- document.getElementById("users-inactive").textContent=adminUsers.filter(u=>!u.is_active).length;
- document.getElementById("users-verified").textContent=adminUsers.filter(u=>String(u.role).toUpperCase()==="CLINICIAN"&&u.is_verified_medical_pro).length;
- renderAdminUsers();}catch(e){tbody.innerHTML=`<tr><td colspan="5" style="padding:24px;color:#f43f5e">Failed to load users: ${escapeHtml(e.message)}</td></tr>`;}
-}
-async function toggleUserStatus(userId, activate, reasonText) {
-    const reason = reasonText || (activate ? "Administrative reactivation" : "Administrative deactivation");
+
+async function toggleUserStatus(userId, activate) {
+    const reason = activate ? "Administrative reactivation" : "Administrative deactivation";
     try {
         const res = await fetch(`/api/v1/admin/users/${userId}/status`, {
             method: "POST",
@@ -8509,7 +8532,6 @@ async function saveHumanAssessment() {
 // HUMAN REVIEW QUEUES UI (v131 - Admin / Auditor Only)
 // =============================================================================
 let currentReviewSubtab = "agent_packets";
-let currentReviewMode = "batch";
 let currentReviewSelectedItem = null;
 
 function _reviewEscapeHtml(val) {
@@ -8600,16 +8622,8 @@ async function loadTauDerivationPanel() {
 }
 
 function setReviewMode(mode) {
-    currentReviewMode = mode;
-    const batch = mode === "batch";
-    document.getElementById("review-batch-bar").style.display = batch ? "flex" : "none";
-    document.getElementById("review-detail-panel").style.display = batch ? "none" : "block";
-    document.getElementById("review-select-all").style.display = batch ? "" : "none";
-    document.getElementById("review-view").className = "view-panel " + (batch ? "review-batch-mode" : "review-single-mode");
-    document.getElementById("review-list-heading").firstChild.textContent = batch ? "Batch approval " : "Individual review ";
-    document.getElementById("review-mode-help").textContent = batch ? "Only eligible, undecided items can be selected. Blocked items cannot be approved." : "Click ONE item, read evidence, then approve or reject.";
-    document.getElementById("review-mode-batch").style.outline = batch ? "3px solid #fff" : "none";
-    document.getElementById("review-mode-single").style.outline = batch ? "none" : "3px solid #fff";
+    const risk = document.getElementById("review-filter-risk");
+    if (risk) risk.value = mode === "batch" ? "LOW" : "";
     loadHumanReviewQueue();
 }
 async function loadHumanReviewQueue() {
@@ -8661,17 +8675,17 @@ async function loadHumanReviewQueue() {
         const riskRank = {LOW:0, MEDIUM:1, HIGH:2};
         items = [...items].sort((a,b)=> sortVal==="id" ? String(a.item_id).localeCompare(String(b.item_id)) : sortVal==="policy" ? String(a.policy_id).localeCompare(String(b.policy_id)) : ((riskRank[a.risk]??3)-(riskRank[b.risk]??3)) || String(a.item_id).localeCompare(String(b.item_id)));
         if (items.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="padding:12px;color:var(--text-muted);">No matching review items.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4" style="padding:12px;color:#94a3b8;">No matching review items.</td></tr>`;
             return;
         }
-        const lowItems = items.filter(row => row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW" && !row.reviewer_decision);
-        const otherItems = items.filter(row => !(row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW" && !row.reviewer_decision));
-        const countEl = document.getElementById("review-list-count"); if (countEl) countEl.textContent = `(${items.length} shown)`; const elig=document.getElementById("review-eligible-count"); if(elig) elig.textContent = currentReviewMode==="batch" ? `${lowItems.length} eligible` : ""; updateReviewSelectedCount();
-        const sectionHeader = (label, count) => `<tr><td colspan="4" style="padding:12px 8px;background:var(--bg-main);color:#e2e8f0;font-weight:700;font-size:0.95rem;">${label} (${count})</td></tr>`;
+        const lowItems = items.filter(row => row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW");
+        const otherItems = items.filter(row => !(row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW"));
+        const countEl = document.getElementById("review-list-count"); if (countEl) countEl.textContent = `(${items.length} shown)`;
+        const sectionHeader = (label, count) => `<tr><td colspan="4" style="padding:12px 8px;background:#0f172a;color:#e2e8f0;font-weight:700;font-size:0.95rem;">${label} (${count})</td></tr>`;
         const renderRow = row => `
-            <tr style="border-bottom: 1px solid var(--border-color); cursor: pointer;" onclick="if(currentReviewMode==='single')selectHumanReviewRow('${_reviewEscapeHtml(row.tab)}', '${_reviewEscapeHtml(row.item_id)}', '${_reviewEscapeHtml(row.policy_id)}')">
-                <td style="padding:12px 8px;vertical-align:top;" onclick="event.stopPropagation();">${currentReviewMode === "batch" && row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW" && !row.reviewer_decision ? `<input type="checkbox" class="review-row-cb" onchange="updateReviewSelectedCount()" style="width:20px;height:20px;" data-id="${_reviewEscapeHtml(row.item_id)}" data-queue="${_reviewEscapeHtml(row.queue || row.tab)}">` : ""}</td>
-                <td style="padding:12px 8px;" colspan="3"><div style="font-size:0.98rem;font-weight:650;color:#f8fafc;">${_reviewEscapeHtml(row.term || row.title || row.item_id)}</div><div style="color:#cbd5e1;margin-top:3px;">Policy ${_reviewEscapeHtml(row.policy_id || "—")} · ${_reviewEscapeHtml(row.item_id)}</div><div style="margin-top:6px;"><span style="padding:3px 8px;border-radius:999px;background:${row.risk === "LOW" ? "#14532d" : row.risk === "MEDIUM" ? "#713f12" : "#7f1d1d"};color:#fff;font-weight:700;">${row.batch_eligible === false ? `${_reviewEscapeHtml(row.risk || "")} · blocked, cannot approve yet` : `${_reviewEscapeHtml(row.risk || "")} · can approve together`}</span></div><div style="color:var(--text-muted);margin-top:6px;">Why here: ${_reviewEscapeHtml(row.review_reason || "Needs your decision")}</div></td>
+            <tr style="border-bottom: 1px solid #334155; cursor: pointer;" onclick="selectHumanReviewRow('${_reviewEscapeHtml(row.tab)}', '${_reviewEscapeHtml(row.item_id)}', '${_reviewEscapeHtml(row.policy_id)}')">
+                <td style="padding:12px 8px;vertical-align:top;" onclick="event.stopPropagation();">${row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW" ? `<input type="checkbox" class="review-row-cb" style="width:20px;height:20px;" data-id="${_reviewEscapeHtml(row.item_id)}" data-queue="${_reviewEscapeHtml(row.queue || row.tab)}">` : ""}</td>
+                <td style="padding:12px 8px;" colspan="3"><div style="font-size:0.98rem;font-weight:650;color:#f8fafc;">${_reviewEscapeHtml(row.term || row.title || row.item_id)}</div><div style="color:#cbd5e1;margin-top:3px;">Policy ${_reviewEscapeHtml(row.policy_id || "—")} · ${_reviewEscapeHtml(row.item_id)}</div><div style="margin-top:6px;"><span style="padding:3px 8px;border-radius:999px;background:${row.risk === "LOW" ? "#14532d" : row.risk === "MEDIUM" ? "#713f12" : "#7f1d1d"};color:#fff;font-weight:700;">${row.batch_eligible === false ? `${_reviewEscapeHtml(row.risk || "")} · blocked, cannot approve yet` : `${_reviewEscapeHtml(row.risk || "")} · can approve together`}</span></div><div style="color:#94a3b8;margin-top:6px;">Why here: ${_reviewEscapeHtml(row.review_reason || "Needs your decision")}</div></td>
             </tr>
         `;
         tbody.innerHTML =
@@ -8708,11 +8722,11 @@ async function selectHumanReviewRow(tab, itemId, policyId) {
         if (bodyEl) {
             const terms = data.umls_evidence?.terms || [];
             const confirmed = terms.filter(t=>t.confirmed), unconfirmed = terms.filter(t=>!t.confirmed);
-            const list = arr => arr.length ? `<ul style="margin:4px 0;padding-left:18px;">${arr.map(t=>`<li>${_reviewEscapeHtml(t.term)}${t.cui ? ` <span style="color:var(--text-muted);">(${_reviewEscapeHtml(t.cui)})</span>` : ""}</li>`).join("")}</ul>` : "";
+            const list = arr => arr.length ? `<ul style="margin:4px 0;padding-left:18px;">${arr.map(t=>`<li>${_reviewEscapeHtml(t.term)}${t.cui ? ` <span style="color:#94a3b8;">(${_reviewEscapeHtml(t.cui)})</span>` : ""}</li>`).join("")}</ul>` : "";
             bodyEl.innerHTML = `
                 <div><strong>What to decide:</strong> Are these terms equivalent for this policy? Approve only if yes.</div>
-                ${data.grounding_excerpt ? `<div><strong>Source text:</strong><div style="background:var(--bg-main);padding:8px;border-radius:4px;margin-top:2px;">${_reviewEscapeHtml(data.grounding_excerpt)}</div></div>` : ""}
-                ${data.encoded_rule ? `<div><strong>Encoded rule:</strong><div style="background:var(--bg-main);padding:8px;border-radius:4px;margin-top:2px;">${_reviewEscapeHtml(data.encoded_rule)}</div></div>` : ""}
+                ${data.grounding_excerpt ? `<div><strong>Source text:</strong><div style="background:#0f172a;padding:8px;border-radius:4px;margin-top:2px;">${_reviewEscapeHtml(data.grounding_excerpt)}</div></div>` : ""}
+                ${data.encoded_rule ? `<div><strong>Encoded rule:</strong><div style="background:#0f172a;padding:8px;border-radius:4px;margin-top:2px;">${_reviewEscapeHtml(data.encoded_rule)}</div></div>` : ""}
                 ${terms.length ? `<div><strong>UMLS check:</strong> ${confirmed.length} of ${terms.length} terms confirmed.${confirmed.length?`<div style="color:#4ade80;">Confirmed:${list(confirmed)}</div>`:""}${unconfirmed.length?`<div style="color:#fbbf24;">Not confirmed:${list(unconfirmed)}</div>`:""}</div>` : ""}
                 ${(data.risk_reasons||[]).length ? `<div><strong>Why flagged:</strong> ${_reviewEscapeHtml(data.risk_reasons.join("; "))}</div>` : ""}
                 ${data.raw_item?.reviewer_decision ? `<div><strong>Prior decision:</strong> ${_reviewEscapeHtml(data.raw_item.reviewer_decision)} by ${_reviewEscapeHtml(data.raw_item.reviewed_by||"")} — ${_reviewEscapeHtml(data.raw_item.reviewer_notes||"")}</div>` : ""}
@@ -8792,7 +8806,6 @@ async function reEvaluateLinkedCase() {
     }
 }
 
-function updateReviewSelectedCount(){const n=document.querySelectorAll(".review-row-cb:checked").length;const e=document.getElementById("review-selected-count");if(e)e.textContent=`${n} items selected`;}
 function toggleSelectAllReviewRows(checked) {
     document.querySelectorAll(".review-row-cb").forEach(cb => { cb.checked = checked; });
 }
