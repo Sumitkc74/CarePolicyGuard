@@ -5,7 +5,7 @@
 
 - Baseline head: `6c8ffddb2675e2c7033d0cccbb5cbd06e6bee487`
 - Implementation commit: `5d1128b2231f94b0a1f97fbc411b4da330485cb0`
-- Report commit: `5d1128b2231f94b0a1f97fbc411b4da330485cb0`
+- Report commit: `3854b6de2f5c4215d3732f8ed04127878c76ec6e`
 
 ---
 
@@ -102,4 +102,4 @@ Pre-report full-suite run on `5d1128b` had 3 expected pre-report guard failures 
 
 - Baseline `6c8ffddb2675e2c7033d0cccbb5cbd06e6bee487`: Run 47787108875 success (all 5 jobs `success`).
 - Implementation `5d1128b2231f94b0a1f97fbc411b4da330485cb0`: Run 47947520993 failure (expected 3 pre-report guards in `tests/test_v138_report_corrections.py`).
-- Report `5d1128b2231f94b0a1f97fbc411b4da330485cb0`: No runs.
+- Report `3854b6de2f5c4215d3732f8ed04127878c76ec6e`: Run 47949786228 success (all 5 jobs `success`).
