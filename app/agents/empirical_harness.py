@@ -374,7 +374,7 @@ class EmpiricalResearchHarness:
         try:
             confidence = float(parsed_json.get("confidence", 0.85))
         except (ValueError, TypeError):
-            confidence = 0.50
+            confidence = 1.0
 
         # Exact character grounding check for faithfulness
         quoted_spans = parsed_json.get("quoted_evidence_spans", [])

@@ -48,7 +48,7 @@ class CriterionJudgment(BaseModel):
     status: str = Field(..., description="Judgment status: MET, NOT_MET, or MISSING")
     quoted_evidence: str = Field(default="", description="Verbatim text quote from clinical note supporting judgment")
     rationale: str = Field(..., description="One-sentence clinical explanation for the judgment")
-    confidence: float = Field(default=0.90, description="Confidence score for the judgment")
+    confidence: float = Field(default=0.0, description="Confidence score for the judgment")
     elapsed_ms: float = Field(default=0.0, description="Inference latency in milliseconds")
     status_code: str = Field(default="COMPLETED", description="Execution status")
     cited_chunk_ids: list[str] = Field(default_factory=list, description="Cited retrieved chunk IDs")
@@ -457,7 +457,7 @@ class ClinicalEquivalenceJudge:
                 status="MISSING",
                 quoted_evidence="",
                 rationale=f"Judge call budget exceeded ({self.max_calls_per_case} calls max per case); defers to human.",
-                confidence=0.50,
+                confidence=0.0,
                 elapsed_ms=0.0,
                 status_code="SKIPPED_BUDGET_EXHAUSTED"
             )
@@ -468,7 +468,7 @@ class ClinicalEquivalenceJudge:
                 status="MISSING",
                 quoted_evidence="",
                 rationale="Judge time budget exceeded (60s max per case); defers to human.",
-                confidence=0.50,
+                confidence=0.0,
                 elapsed_ms=0.0,
                 status_code="SKIPPED_BUDGET_EXHAUSTED"
             )
@@ -501,7 +501,7 @@ class ClinicalEquivalenceJudge:
                     status="MISSING",
                     quoted_evidence="",
                     rationale=f"LLM endpoint HTTP {resp.status_code}; falling back to MISSING.",
-                    confidence=0.50,
+                    confidence=0.0,
                     elapsed_ms=elapsed_ms,
                     status_code=f"HTTP_{resp.status_code}"
                 )
@@ -547,7 +547,7 @@ class ClinicalEquivalenceJudge:
                         status="MISSING",
                         quoted_evidence="",
                         rationale=cite_res.reason or "Fail-closed grounded RAG citation check failed.",
-                        confidence=0.50,
+                        confidence=1.0,
                         elapsed_ms=elapsed_ms,
                         status_code=f"FAIL_CLOSED_{cite_res.failure_code or 'CITATION'}",
                         cited_chunk_ids=cited_chunk_ids,
@@ -557,7 +557,7 @@ class ClinicalEquivalenceJudge:
                 status=raw_stat,
                 quoted_evidence=quote,
                 rationale=rationale,
-                confidence=0.92 if raw_stat == "MET" else 0.85,
+                confidence=1.0 if raw_stat in ("MET", "NOT_MET") and quote and quote in note_text else 0.0,
                 elapsed_ms=elapsed_ms,
                 status_code="COMPLETED",
                 cited_chunk_ids=cited_chunk_ids,
@@ -574,7 +574,7 @@ class ClinicalEquivalenceJudge:
                 status="MISSING",
                 quoted_evidence="",
                 rationale=f"Inference exception: {exc!s}",
-                confidence=0.50,
+                confidence=1.0,
                 elapsed_ms=elapsed_ms,
                 status_code="ERROR"
             )

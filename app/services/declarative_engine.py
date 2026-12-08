@@ -209,7 +209,7 @@ class DeclarativePolicyEngine:
         spans: List[ClinicalEvidenceSpan] = []
         status = DeterminationStatus.INSUFFICIENT_EVIDENCE
         rationale = "No documented clinical evidence matching statutory criteria."
-        raw_confidence = 0.50
+        raw_confidence = 1.0
 
         # Shared clinical core handles scope analysis, section detection, numeric cutoffs, and temporal deltas
 
@@ -282,13 +282,13 @@ class DeclarativePolicyEngine:
                             start_char=s_idx,
                             end_char=e_idx,
                             clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                            confidence=0.98
+                            confidence=1.0
                         )
                         spans.append(span_obj)
 
                         if passed:
                             status = DeterminationStatus.MET
-                            raw_confidence = 0.98
+                            raw_confidence = 1.0
                             rationale = f"Statutory metric verified: {val}{criterion.target_unit or ''} satisfies {op} {thresh} threshold."
                         elif "ahi" in [t.lower() for t in search_terms] and val >= 5.0:
                             # AHI 5-14 band comorbidity check
@@ -304,21 +304,21 @@ class DeclarativePolicyEngine:
                                         start_char=m_s.start(),
                                         end_char=m_s.end(),
                                         clinical_section=ClinicalSectionDetector.detect_section(ehr_text, m_s.start()),
-                                        confidence=0.95
+                                        confidence=1.0
                                     )
                                     spans.append(span_symp)
                                     break
                             if qualifying_symp:
                                 status = DeterminationStatus.MET
-                                raw_confidence = 0.95
+                                raw_confidence = 1.0
                                 rationale = f"Statutory metric verified: AHI of {val} events/hr (5-14 band) qualifies with documented comorbidity: '{qualifying_symp}'."
                             else:
                                 status = DeterminationStatus.NOT_MET
-                                raw_confidence = 0.95
+                                raw_confidence = 1.0
                                 rationale = f"AHI of {val} events/hr falls in 5-14 band, but required comorbidities (hypertension, stroke, excessive daytime sleepiness) are explicitly absent or not documented."
                         else:
                             status = DeterminationStatus.NOT_MET
-                            raw_confidence = 0.95
+                            raw_confidence = 1.0
                             rationale = f"Metric fails statutory threshold: {val}{criterion.target_unit or ''} does not satisfy {op} {thresh}."
                 except ValueError:
                     pass
@@ -340,17 +340,17 @@ class DeclarativePolicyEngine:
                         start_char=s_idx,
                         end_char=e_idx,
                         clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                        confidence=0.95
+                        confidence=1.0
                     )
                     spans.append(span_obj)
                     allowed = criterion.ordinal_allowed or ["II", "III", "IV"]
                     if found_rank in allowed or any(a in found_rank for a in allowed):
                         status = DeterminationStatus.MET
-                        raw_confidence = 0.95
+                        raw_confidence = 1.0
                         rationale = f"Qualifying functional/severity stage confirmed: {found_rank} in {allowed}."
                     else:
                         status = DeterminationStatus.NOT_MET
-                        raw_confidence = 0.90
+                        raw_confidence = 1.0
                         rationale = f"Non-qualifying stage: {found_rank} not in qualifying list {allowed}."
 
         elif criterion.criterion_type == CriterionType.TEMPORAL_DURATION:
@@ -389,16 +389,16 @@ class DeclarativePolicyEngine:
                         start_char=s_idx,
                         end_char=e_idx,
                         clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                        confidence=0.96
+                        confidence=1.0
                     )
                     spans.append(span_obj)
                     if days >= min_req:
                         status = DeterminationStatus.MET
-                        raw_confidence = 0.96
+                        raw_confidence = 1.0
                         rationale = f"Documented timeline/duration ({days} days) satisfies statutory minimum requirement of {min_req} days."
                     else:
                         status = DeterminationStatus.NOT_MET
-                        raw_confidence = 0.95
+                        raw_confidence = 1.0
                         rationale = f"Statutory waiting period unmet: documented timeline ({days} days) does not satisfy requirement of {min_req} days."
 
         elif criterion.criterion_type == CriterionType.EXCLUSION_SYMPTOM:
@@ -416,21 +416,21 @@ class DeclarativePolicyEngine:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 spans.append(span_obj)
 
                 if scope["is_negated"]:
                     status = DeterminationStatus.NOT_MET
-                    raw_confidence = 0.95
+                    raw_confidence = 1.0
                     rationale = f"Statutory exclusion condition ruled out: documented as absent or resolved ({scope['negation_trigger']})."
                 else:
                     status = DeterminationStatus.MET
-                    raw_confidence = 0.95
+                    raw_confidence = 1.0
                     rationale = "Active statutory exclusion identified: patient manifests disqualifying condition."
             else:
                 status = DeterminationStatus.NOT_MET
-                raw_confidence = 0.90
+                raw_confidence = 1.0
                 rationale = "No documented statutory exclusion conditions identified in EHR narrative."
 
         else:
@@ -478,30 +478,30 @@ class DeclarativePolicyEngine:
                         start_char=idx,
                         end_char=e_idx,
                         clinical_section=ClinicalSectionDetector.detect_section(ehr_text, idx),
-                        confidence=0.90
+                        confidence=1.0
                     )
                     spans.append(span_obj)
                     if scope.get("is_family_history"):
                         status = DeterminationStatus.NOT_MET
-                        raw_confidence = 0.90
+                        raw_confidence = 1.0
                         rationale = f"Documented finding was family history only, not patient condition ({term})."
                         found = True
                         break
                     elif scope.get("is_hypothetical"):
                         status = DeterminationStatus.NOT_MET
-                        raw_confidence = 0.90
+                        raw_confidence = 1.0
                         rationale = f"Documented finding is hypothetical or conditional ({term})."
                         found = True
                         break
                     elif not scope["is_negated"]:
                         status = DeterminationStatus.MET
-                        raw_confidence = 0.92
+                        raw_confidence = 1.0
                         rationale = f"Clinical finding documented: '{term}'."
                         found = True
                         break
                     else:
                         status = DeterminationStatus.NOT_MET
-                        raw_confidence = 0.90
+                        raw_confidence = 1.0
                         rationale = f"Documented finding was explicitly negated ({scope['negation_trigger']})."
                         found = True
                         break
@@ -519,11 +519,11 @@ class DeclarativePolicyEngine:
                             start_char=s_idx,
                             end_char=e_idx,
                             clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                            confidence=0.95
+                            confidence=1.0
                         )
                         spans.append(span_obj)
                         status = DeterminationStatus.NOT_MET
-                        raw_confidence = 0.95
+                        raw_confidence = 1.0
                         rationale = f"Mandatory safety finding not met: pre-procedural imaging confirmed presence of left atrial thrombus: '{span_obj.source_text}'."
                         found = True
 

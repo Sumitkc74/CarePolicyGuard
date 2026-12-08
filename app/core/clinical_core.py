@@ -312,7 +312,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="No documented left ventricular ejection fraction (LVEF) measurement found in diagnostic reports.",
-                raw_confidence=0.60
+                raw_confidence=1.0
             )
 
         val = int(lvef_match.group(3))
@@ -323,7 +323,7 @@ class ClinicalCoreEvaluator:
             start_char=start_c,
             end_char=end_c,
             clinical_section=ClinicalSectionDetector.detect_section(ehr_text, start_c),
-            confidence=0.98
+            confidence=1.0
         )
 
         mod_match = re.search(r'(?i)\b(tte|transthoracic echocardiogram|echocardiography|echocardiogram|echo|tee|transesophageal echocardiogram|cardiac mri|cmr|radionuclide ventriculography|muga|left ventriculography|ventriculogram)\b', ehr_text)
@@ -385,7 +385,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="NYHA functional heart failure class not documented in physical exam or assessment.",
-                raw_confidence=0.62
+                raw_confidence=1.0
             )
 
         cls_str = nyha_match.group(2).upper()
@@ -396,7 +396,7 @@ class ClinicalCoreEvaluator:
             start_char=start_c,
             end_char=end_c,
             clinical_section=ClinicalSectionDetector.detect_section(ehr_text, start_c),
-            confidence=0.95
+            confidence=1.0
         )
 
         if cls_str in ["II", "III", "2", "3"]:
@@ -443,7 +443,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.96
+                confidence=1.0
             )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -455,7 +455,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.MET,
                 verified_spans=[span],
                 clinical_rationale=f"Documented clinical contraindication / intolerance to guideline-directed medical therapy ({span.source_text}), satisfying CMS exception criteria.",
-                raw_confidence=0.95,
+                raw_confidence=1.0,
                 temporal_window_met=True
             )
 
@@ -467,7 +467,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.92
+                confidence=1.0
             )
 
             # Check duration in nearby context
@@ -489,7 +489,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.MET,
                         verified_spans=[med_span],
                         clinical_rationale=f"Documented medical therapy duration is {duration_val} {duration_unit} (≥90 days requirement satisfied).",
-                        raw_confidence=0.94,
+                        raw_confidence=1.0,
                         temporal_window_met=True
                     )
                 else:
@@ -503,7 +503,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.NOT_MET,
                         verified_spans=[med_span],
                         clinical_rationale=f"Documented medical therapy duration is only {duration_val} {duration_unit} (<90 days required by CMS NCD 20.4).",
-                        raw_confidence=0.93,
+                        raw_confidence=1.0,
                         temporal_window_met=False
                     )
 
@@ -539,7 +539,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[med_span],
                 clinical_rationale="Medical therapy mentioned, but duration of therapy (>=90 days) is not documented.",
-                raw_confidence=0.68,
+                raw_confidence=1.0,
                 temporal_window_met=None
             )
 
@@ -553,7 +553,7 @@ class ClinicalCoreEvaluator:
             status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
             verified_spans=[],
             clinical_rationale="No documentation of guideline-directed medical therapy (GDMT) found.",
-            raw_confidence=0.60
+            raw_confidence=1.0
         )
 
     @classmethod
@@ -573,7 +573,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.96
+                confidence=1.0
             )
             if days < 40:
                 return CriterionAssessment(
@@ -586,7 +586,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.NOT_MET,
                     verified_spans=[span],
                     clinical_rationale=f"Recent event occurred only {days} days ago. CMS NCD 20.4 mandates a 40-day waiting period post-MI and 90-day post-revascularization before ICD implantation.",
-                    raw_confidence=0.95,
+                    raw_confidence=1.0,
                     temporal_window_met=False
                 )
 
@@ -599,7 +599,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.93
+                confidence=1.0
             )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -625,7 +625,7 @@ class ClinicalCoreEvaluator:
             status=DeterminationStatus.MET,
             verified_spans=[],
             clinical_rationale="No acute MI (<40 days) or recent revascularization (<90 days) disqualifying the patient.",
-            raw_confidence=0.88,
+            raw_confidence=1.0,
             temporal_window_met=True
         )
 
@@ -648,7 +648,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.96
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -660,7 +660,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=[span],
                     clinical_rationale=f"Disqualifying exclusion criterion detected: {span.source_text}.",
-                    raw_confidence=0.96
+                    raw_confidence=1.0
                 )
 
         neg_match = re.search(r'(?i)\b(no|without|denies|negative for|absence of)\s+(?:active\s+|acute\s+)?(cardiogenic shock|terminal illness|terminal non-cardiac illness|end-stage malignancy|hospice|endocarditis|infective endocarditis)\b', ehr_text)
@@ -672,7 +672,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.96
+                confidence=1.0
             )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -684,7 +684,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.NOT_MET,
                 verified_spans=[span],
                 clinical_rationale=f"Documented absence of disqualifying exclusion: {span.source_text}.",
-                raw_confidence=0.95
+                raw_confidence=1.0
             )
 
         return CriterionAssessment(
@@ -697,7 +697,7 @@ class ClinicalCoreEvaluator:
             status=DeterminationStatus.NOT_MET,
             verified_spans=[],
             clinical_rationale="No documented disqualifying cardiogenic shock, active endocarditis, or non-cardiac disease limiting 1-year survival.",
-            raw_confidence=0.93
+            raw_confidence=1.0
         )
 
     @classmethod
@@ -723,7 +723,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.96
+                confidence=1.0
             ))
 
         if pao2_match:
@@ -735,7 +735,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.96
+                confidence=1.0
             ))
 
         if val_spo2 is not None or val_pao2 is not None:
@@ -756,7 +756,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=spans,
                     clinical_rationale=f"Documented severe resting hypoxemia on room air: {', '.join(details)}, meeting CMS NCD 240.2 threshold.",
-                    raw_confidence=0.95
+                    raw_confidence=1.0
                 )
             else:
                 return CriterionAssessment(
@@ -769,7 +769,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.NOT_MET,
                     verified_spans=spans,
                     clinical_rationale="Documented resting oxygenation does not meet severe hypoxemia threshold (requires SpO2 ≤ 88% or PaO2 ≤ 55 mmHg).",
-                    raw_confidence=0.93
+                    raw_confidence=1.0
                 )
 
         return CriterionAssessment(
@@ -782,7 +782,7 @@ class ClinicalCoreEvaluator:
             status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
             verified_spans=[],
             clinical_rationale="No documented room-air resting arterial blood gas (PaO2) or pulse oximetry (SpO2) values found.",
-            raw_confidence=0.60
+            raw_confidence=1.0
         )
 
     @classmethod
@@ -803,7 +803,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -815,7 +815,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=[span],
                     clinical_rationale=f"Documented chronic clinical stability verified: '{span.source_text}'.",
-                    raw_confidence=0.94
+                    raw_confidence=1.0
                 )
             else:
                 span = ClinicalEvidenceSpan(
@@ -823,7 +823,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -835,7 +835,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.NOT_MET,
                     verified_spans=[span],
                     clinical_rationale="Patient is not clinically stable (negated clinical stability), indicating acute decompensation.",
-                    raw_confidence=0.92
+                    raw_confidence=1.0
                 )
 
         unstable_m = re.search(r'(?i)\b(acute exacerbation|acute respiratory failure|inpatient status|acute decompensation|unstable respiratory)\b', ehr_text)
@@ -847,7 +847,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.94
+                confidence=1.0
             )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -872,7 +872,7 @@ class ClinicalCoreEvaluator:
             status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
             verified_spans=[],
             clinical_rationale="Clinical stability not documented at time of oxygen testing; deferral required.",
-            raw_confidence=0.62
+            raw_confidence=1.0
         )
 
     @classmethod
@@ -893,7 +893,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -905,7 +905,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=[span],
                     clinical_rationale=f"Active reversible etiology of hypoxemia detected: '{span.source_text}', disqualifying long-term home oxygen.",
-                    raw_confidence=0.95
+                    raw_confidence=1.0
                 )
 
         neg_m = re.search(r'(?i)\b(no|without|absence of)\s+(?:active\s+|acute\s+)?(pneumonia|bronchospasm|pulmonary edema|reversible etiology)\b', ehr_text)
@@ -917,7 +917,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.95
+                confidence=1.0
             )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -929,7 +929,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.NOT_MET,
                 verified_spans=[span],
                 clinical_rationale=f"Absence of acute reversible etiology confirmed: '{span.source_text}'.",
-                raw_confidence=0.94
+                raw_confidence=1.0
             )
 
         return CriterionAssessment(
@@ -969,7 +969,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.98
+                confidence=1.0
             ))
         if grad_m:
             s_idx = grad_m.start()
@@ -979,7 +979,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.98
+                confidence=1.0
             ))
         if vel_m:
             s_idx = vel_m.start()
@@ -989,7 +989,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.98
+                confidence=1.0
             ))
 
         if val_ava is not None or val_grad is not None or val_vel is not None:
@@ -1016,7 +1016,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=spans,
                     clinical_rationale=f"Severe aortic stenosis verified by quantified hemodynamics ({'; '.join(parts)}), satisfying NCD 20.33.",
-                    raw_confidence=0.97
+                    raw_confidence=1.0
                 )
             else:
                 return CriterionAssessment(
@@ -1029,7 +1029,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.NOT_MET,
                     verified_spans=spans,
                     clinical_rationale="Quantified aortic stenosis hemodynamics fail severe threshold (requires AVA ≤ 1.0 cm2, mean gradient ≥ 40 mmHg, or peak velocity ≥ 4.0 m/s).",
-                    raw_confidence=0.94
+                    raw_confidence=1.0
                 )
 
         # Check qualitative stenosis mention without quantified values
@@ -1042,7 +1042,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.85
+                confidence=1.0
             )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -1054,7 +1054,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[span],
                 clinical_rationale="Echocardiogram describes severe aortic stenosis in qualitative terms only; no quantified AVA (<= 1.0 cm2), mean gradient (>= 40 mmHg), or peak velocity (>= 4.0 m/s) recorded. Deferral required for quantified report.",
-                raw_confidence=0.65
+                raw_confidence=1.0
             )
 
         return CriterionAssessment(
@@ -1067,7 +1067,7 @@ class ClinicalCoreEvaluator:
             status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
             verified_spans=[],
             clinical_rationale="No documented aortic stenosis hemodynamics or echocardiography report found.",
-            raw_confidence=0.60
+            raw_confidence=1.0
         )
 
     @classmethod
@@ -1086,7 +1086,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.96
+                confidence=1.0
             )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -1098,7 +1098,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.MET,
                 verified_spans=[span],
                 clinical_rationale=f"Multidisciplinary Heart Team consultation documented: '{span.source_text}'.",
-                raw_confidence=0.95
+                raw_confidence=1.0
             )
 
         return CriterionAssessment(
@@ -1111,7 +1111,7 @@ class ClinicalCoreEvaluator:
             status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
             verified_spans=[],
             clinical_rationale="Multidisciplinary Heart Team collaborative consultation not documented.",
-            raw_confidence=0.60
+            raw_confidence=1.0
         )
 
     @classmethod
@@ -1132,7 +1132,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -1144,7 +1144,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=[span],
                     clinical_rationale=f"Prohibitive procedural contraindication detected: '{span.source_text}'.",
-                    raw_confidence=0.95
+                    raw_confidence=1.0
                 )
 
         return CriterionAssessment(
@@ -1157,7 +1157,7 @@ class ClinicalCoreEvaluator:
             status=DeterminationStatus.NOT_MET,
             verified_spans=[],
             clinical_rationale="No prohibitive anatomical or procedural contraindications documented.",
-            raw_confidence=0.92
+            raw_confidence=1.0
         )
 
     @classmethod
@@ -1179,7 +1179,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 is_symptomatic = bool(re.search(r'(?i)\b(tia|transient ischemic attack|stroke|cva|amaurosis fugax|ipsilateral)\b', ehr_text))
                 thresh = 70 if is_symptomatic else 80
@@ -1194,7 +1194,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.MET,
                         verified_spans=[span],
                         clinical_rationale=f"Documented carotid stenosis of {val}% meets CMS NCD 20.7 threshold (≥{thresh}% {'symptomatic' if is_symptomatic else 'asymptomatic'}).",
-                        raw_confidence=0.95
+                        raw_confidence=1.0
                     )
                 else:
                     return CriterionAssessment(
@@ -1207,7 +1207,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.NOT_MET,
                         verified_spans=[span],
                         clinical_rationale=f"Documented carotid stenosis of {val}% fails threshold (≥{thresh}% required).",
-                        raw_confidence=0.93
+                        raw_confidence=1.0
                     )
 
             qual_sten = re.search(r'(?i)\b(severe carotid stenosis|severe ica stenosis|high-grade stenosis|carotid stenosis)\b', ehr_text)
@@ -1219,7 +1219,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.85
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -1231,7 +1231,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                     verified_spans=[span],
                     clinical_rationale="Carotid stenosis mentioned qualitatively, but exact numeric percentage is unquantified.",
-                    raw_confidence=0.65
+                    raw_confidence=1.0
                 )
 
             return CriterionAssessment(
@@ -1244,7 +1244,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="No documented carotid stenosis evaluation.",
-                raw_confidence=0.60
+                raw_confidence=1.0
             )
 
         # High surgical risk check
@@ -1258,7 +1258,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -1270,7 +1270,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=[span],
                     clinical_rationale=f"High surgical risk for CEA documented: '{span.source_text}'.",
-                    raw_confidence=0.94
+                    raw_confidence=1.0
                 )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -1282,7 +1282,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="No documented high surgical risk features for open CEA.",
-                raw_confidence=0.62
+                raw_confidence=1.0
             )
 
         # EPD check
@@ -1296,7 +1296,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -1308,7 +1308,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=[span],
                     clinical_rationale=f"Mandatory FDA-approved embolic protection documented: '{span.source_text}'.",
-                    raw_confidence=0.95
+                    raw_confidence=1.0
                 )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -1320,7 +1320,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="Mandatory FDA-approved embolic protection system (EPD) not documented in procedure plan.",
-                raw_confidence=0.62
+                raw_confidence=1.0
             )
 
         return cls._evaluate_generic_declarative(criterion, ehr_text)
@@ -1343,7 +1343,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.96
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -1355,7 +1355,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=[span],
                     clinical_rationale=f"Face-to-face clinical evaluation documented: '{span.source_text}'.",
-                    raw_confidence=0.95
+                    raw_confidence=1.0
                 )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -1367,7 +1367,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="Face-to-face evaluation prior to sleep study not documented.",
-                raw_confidence=0.62
+                raw_confidence=1.0
             )
 
         # AHI threshold
@@ -1381,7 +1381,7 @@ class ClinicalCoreEvaluator:
                 start_char=s_idx,
                 end_char=e_idx,
                 clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=0.96
+                confidence=1.0
             )
 
             if val >= 15.0:
@@ -1395,7 +1395,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=[span],
                     clinical_rationale=f"AHI is {val} events/hr, meeting severe OSA threshold (≥15 events/hr) under LCD L33829.",
-                    raw_confidence=0.96
+                    raw_confidence=1.0
                 )
             elif 5.0 <= val < 15.0:
                 # Requires comorbidity
@@ -1411,7 +1411,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.MET,
                         verified_spans=[span],
                         clinical_rationale=f"AHI is {val} events/hr (5-14) with qualifying comorbidity ({comorb_m.group(0)}).",
-                        raw_confidence=0.92
+                        raw_confidence=1.0
                     )
                 else:
                     return CriterionAssessment(
@@ -1424,7 +1424,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                         verified_spans=[span],
                         clinical_rationale=f"AHI is {val} events/hr (borderline 5-14), but no qualifying comorbidity documented. Deferral to human review required.",
-                        raw_confidence=0.68
+                        raw_confidence=1.0
                     )
             else:
                 return CriterionAssessment(
@@ -1437,7 +1437,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.NOT_MET,
                     verified_spans=[span],
                     clinical_rationale=f"AHI is {val} events/hr (<5 events/hr threshold).",
-                    raw_confidence=0.93
+                    raw_confidence=1.0
                 )
 
         return CriterionAssessment(
@@ -1450,7 +1450,7 @@ class ClinicalCoreEvaluator:
             status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
             verified_spans=[],
             clinical_rationale="No documented diagnostic polysomnography or AHI measurement found.",
-            raw_confidence=0.60
+            raw_confidence=1.0
         )
 
     @classmethod
@@ -1472,7 +1472,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.96
+                    confidence=1.0
                 )
                 if g_str in ["3", "4", "5", "III", "IV", "V"]:
                     return CriterionAssessment(
@@ -1485,7 +1485,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.MET,
                         verified_spans=[span],
                         clinical_rationale=f"Diabetic foot ulcer staged as Wagner Grade {g_str} (≥ Grade III required under NCD 20.29).",
-                        raw_confidence=0.96
+                        raw_confidence=1.0
                     )
                 else:
                     return CriterionAssessment(
@@ -1498,7 +1498,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.NOT_MET,
                         verified_spans=[span],
                         clinical_rationale=f"Diabetic foot ulcer staged as Wagner Grade {g_str} (< Grade III fails coverage threshold).",
-                        raw_confidence=0.94
+                        raw_confidence=1.0
                     )
 
             # Check deep ulceration / probe to bone
@@ -1511,7 +1511,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -1523,7 +1523,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=[span],
                     clinical_rationale=f"Severe ulceration documented: '{span.source_text}' (consistent with Wagner Grade III+).",
-                    raw_confidence=0.93
+                    raw_confidence=1.0
                 )
 
             return CriterionAssessment(
@@ -1536,7 +1536,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="No documented Wagner Grade staging for diabetic foot ulcer.",
-                raw_confidence=0.60
+                raw_confidence=1.0
             )
 
         # Conservative care check
@@ -1550,7 +1550,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.94
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -1562,7 +1562,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=[span],
                     clinical_rationale=f"Documented conservative wound therapy failure: '{span.source_text}'.",
-                    raw_confidence=0.93
+                    raw_confidence=1.0
                 )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -1574,7 +1574,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="Documented trial of conservative wound care (≥30 days) not found.",
-                raw_confidence=0.62
+                raw_confidence=1.0
             )
 
         return cls._evaluate_generic_declarative(criterion, ehr_text)
@@ -1598,7 +1598,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.96
+                    confidence=1.0
                 )
                 if val >= 3:
                     return CriterionAssessment(
@@ -1611,7 +1611,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.MET,
                         verified_spans=[span],
                         clinical_rationale=f"Documented CHA2DS2-VASc score is {val} (≥3 requirement satisfied).",
-                        raw_confidence=0.96
+                        raw_confidence=1.0
                     )
                 else:
                     return CriterionAssessment(
@@ -1624,7 +1624,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.NOT_MET,
                         verified_spans=[span],
                         clinical_rationale=f"Documented CHA2DS2-VASc score is {val} (<3 fails coverage threshold).",
-                        raw_confidence=0.93
+                        raw_confidence=1.0
                     )
 
             return CriterionAssessment(
@@ -1637,7 +1637,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="Documented CHA2DS2-VASc score not found in clinical note.",
-                raw_confidence=0.60
+                raw_confidence=1.0
             )
 
         # HAS-BLED / Anticoagulation contraindication
@@ -1651,7 +1651,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -1663,7 +1663,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=[span],
                     clinical_rationale=f"Anticoagulation contraindication / bleeding risk documented: '{span.source_text}'.",
-                    raw_confidence=0.95
+                    raw_confidence=1.0
                 )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -1675,7 +1675,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="No documented contraindication to oral anticoagulation or elevated bleeding risk.",
-                raw_confidence=0.62
+                raw_confidence=1.0
             )
 
         # Absence of thrombus
@@ -1689,7 +1689,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.96
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -1701,7 +1701,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.MET,
                     verified_spans=[span],
                     clinical_rationale=f"Documented absence of intracardiac thrombus: '{span.source_text}'.",
-                    raw_confidence=0.96
+                    raw_confidence=1.0
                 )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -1713,7 +1713,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="Absence of left atrial appendage thrombus not verified by imaging.",
-                raw_confidence=0.60
+                raw_confidence=1.0
             )
 
         return cls._evaluate_generic_declarative(criterion, ehr_text)
@@ -1737,7 +1737,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.96
+                    confidence=1.0
                 )
                 if val <= 90:
                     return CriterionAssessment(
@@ -1750,7 +1750,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.MET,
                         verified_spans=[span],
                         clinical_rationale=f"Documented knee flexion is {val} degrees (≤90 degrees required).",
-                        raw_confidence=0.95
+                        raw_confidence=1.0
                     )
                 else:
                     return CriterionAssessment(
@@ -1763,7 +1763,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.NOT_MET,
                         verified_spans=[span],
                         clinical_rationale=f"Documented knee flexion is {val} degrees (>90 degrees fails mechanical limitation threshold).",
-                        raw_confidence=0.93
+                        raw_confidence=1.0
                     )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
@@ -1775,7 +1775,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="Knee flexion range of motion not documented.",
-                raw_confidence=0.60
+                raw_confidence=1.0
             )
 
         # Conservative therapy duration
@@ -1792,7 +1792,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 if days_eq >= 180:
                     return CriterionAssessment(
@@ -1805,7 +1805,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.MET,
                         verified_spans=[span],
                         clinical_rationale=f"Documented conservative therapy failure for {dur} {unit} (≥180 days satisfied).",
-                        raw_confidence=0.95
+                        raw_confidence=1.0
                     )
                 else:
                     return CriterionAssessment(
@@ -1818,7 +1818,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.NOT_MET,
                         verified_spans=[span],
                         clinical_rationale=f"Documented conservative therapy failure for {dur} {unit} (<180 days required).",
-                        raw_confidence=0.92
+                        raw_confidence=1.0
                     )
 
             qual_cons = re.search(r'(?i)\b(failed conservative therapy|failed physical therapy|conservative management exhausted)\b', ehr_text)
@@ -1830,7 +1830,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.88
+                    confidence=1.0
                 )
                 return CriterionAssessment(
                     criterion_id=criterion.get("id", code),
@@ -1842,7 +1842,7 @@ class ClinicalCoreEvaluator:
                     status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                     verified_spans=[span],
                     clinical_rationale="Conservative therapy failure noted, but duration (≥180 days) is unverified.",
-                    raw_confidence=0.65
+                    raw_confidence=1.0
                 )
 
             return CriterionAssessment(
@@ -1855,7 +1855,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
                 clinical_rationale="No documented trial of conservative therapy.",
-                raw_confidence=0.60
+                raw_confidence=1.0
             )
 
         # Infection exclusion
@@ -1871,7 +1871,7 @@ class ClinicalCoreEvaluator:
                         start_char=s_idx,
                         end_char=e_idx,
                         clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                        confidence=0.96
+                        confidence=1.0
                     )
                     return CriterionAssessment(
                         criterion_id=criterion.get("id", code),
@@ -1883,7 +1883,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.MET,
                         verified_spans=[span],
                         clinical_rationale=f"Active joint infection detected: '{span.source_text}'.",
-                        raw_confidence=0.96
+                        raw_confidence=1.0
                     )
 
             return CriterionAssessment(
@@ -1896,7 +1896,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.NOT_MET,
                 verified_spans=[],
                 clinical_rationale="No active joint sepsis or systemic infection documented.",
-                raw_confidence=0.93
+                raw_confidence=1.0
             )
 
         return cls._evaluate_generic_declarative(criterion, ehr_text)
@@ -1931,7 +1931,7 @@ class ClinicalCoreEvaluator:
                             start_char=s_idx,
                             end_char=e_idx,
                             clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                            confidence=0.95
+                            confidence=1.0
                         )
                         return CriterionAssessment(
                             criterion_id=criterion.get("id", code),
@@ -1943,7 +1943,7 @@ class ClinicalCoreEvaluator:
                             status=DeterminationStatus.NOT_MET,
                             verified_spans=[span],
                             clinical_rationale=f"Documented absence of exclusion: '{span.source_text}'.",
-                            raw_confidence=0.93
+                            raw_confidence=1.0
                         )
                     continue
 
@@ -1952,7 +1952,7 @@ class ClinicalCoreEvaluator:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                    confidence=0.92
+                    confidence=1.0
                 )
                 if is_excl:
                     return CriterionAssessment(
@@ -1965,7 +1965,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.MET,
                         verified_spans=[span],
                         clinical_rationale=f"Disqualifying exclusion condition detected: '{span.source_text}'.",
-                        raw_confidence=0.94
+                        raw_confidence=1.0
                     )
                 else:
                     return CriterionAssessment(
@@ -1978,7 +1978,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.MET,
                         verified_spans=[span],
                         clinical_rationale=f"Qualifying clinical evidence documented: '{span.source_text}'.",
-                        raw_confidence=0.92
+                        raw_confidence=1.0
                     )
 
         # Insufficient evidence
@@ -1992,5 +1992,5 @@ class ClinicalCoreEvaluator:
             status=DeterminationStatus.NOT_MET if is_excl else DeterminationStatus.INSUFFICIENT_EVIDENCE,
             verified_spans=[],
             clinical_rationale=f"No documented evidence matching {name or code}." if not is_excl else f"No documented {name or code} exclusion.",
-            raw_confidence=0.90 if is_excl else 0.60
+            raw_confidence=1.0
         )

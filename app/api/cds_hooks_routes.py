@@ -6,6 +6,8 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.db.models import MedicarePolicy
 from app.agents.criteria_evaluator import evaluate_patient_against_policy
+from app.api.deps import require_role
+from app.core.security import UserRole
 
 class CDSHookRequest(BaseModel):
     hook: str = Field(..., description="The hook that was triggered: 'order-sign' or 'order-select'")
@@ -71,7 +73,8 @@ def cds_services_discovery():
 def evaluate_crd_hook(
     hook_req: CDSHookRequest,
     request: Request,
-    db: Session = Depends(get_db)
+    db: Session = Depends(get_db),
+    current_admin=Depends(require_role([UserRole.ADMIN.value]))
 ):
     """
     Executes real-time prior-authorization coverage adjudication during EHR order signing.

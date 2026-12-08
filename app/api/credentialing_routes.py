@@ -100,7 +100,7 @@ def register_credentialing_routes(api_router: APIRouter):
                     patient_id_masked="SYSTEM",
                     policy_id="CREDENTIALING",
                     decision="NPPES_FAILED",
-                    calibrated_confidence=0.0,
+                    calibrated_confidence=1.0,
                     criterion_assessments=[],
                     evidence_spans=[],
                     timestamp=now

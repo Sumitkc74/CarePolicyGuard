@@ -38,7 +38,7 @@ class CriteriaEvaluationAgent:
                 start_char=start_c,
                 end_char=end_c,
                 clinical_section=sec,
-                confidence=0.95
+                confidence=1.0
             )
         return None
 
@@ -71,7 +71,7 @@ class CriteriaEvaluationAgent:
         spans: List[ClinicalEvidenceSpan] = []
         status = DeterminationStatus.INSUFFICIENT_EVIDENCE
         rationale = ""
-        raw_confidence = 0.50
+        raw_confidence = 1.0
         temporal_window_met = None
 
         text_lower = ehr_text.lower()
@@ -89,7 +89,7 @@ class CriteriaEvaluationAgent:
                     start_char=lvef_match.start(),
                     end_char=lvef_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, lvef_match.start()),
-                    confidence=0.98
+                    confidence=1.0
                 )
                 spans.append(span)
 
@@ -115,19 +115,19 @@ class CriteriaEvaluationAgent:
                 if val <= 35:
                     status = DeterminationStatus.MET
                     rationale = f"Documented LVEF is {val}% confirmed by {modality_name}, meeting the mandatory primary prevention threshold of ≤35% (HFrEF)."
-                    raw_confidence = 0.96
+                    raw_confidence = 1.0
                 elif 36 <= val <= 49:
                     status = DeterminationStatus.NOT_MET
                     rationale = f"Documented LVEF is {val}% via {modality_name} (Heart Failure with Mildly Reduced Ejection Fraction / HFmrEF). Fails the Medicare NCD 20.4 primary prevention threshold of ≤35%."
-                    raw_confidence = 0.94
+                    raw_confidence = 1.0
                 else:  # val >= 50%
                     status = DeterminationStatus.NOT_MET
                     rationale = f"Documented LVEF is {val}% via {modality_name} (Heart Failure with Preserved Ejection Fraction / HFpEF). CMS NCD 20.4 restricts primary prevention ICD coverage strictly to severe systolic dysfunction (HFrEF with LVEF ≤ 35%). Prophylactic device placement is not indicated for preserved systolic function."
-                    raw_confidence = 0.95
+                    raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "No documented left ventricular ejection fraction (LVEF) measurement found in diagnostic reports."
-                raw_confidence = 0.60
+                raw_confidence = 1.0
 
         elif "nyha" in code.lower() or "functional class" in name.lower() or "nyha" in desc.lower():
             # NYHA Class II or III
@@ -139,13 +139,13 @@ class CriteriaEvaluationAgent:
                     start_char=nyha_match.start(),
                     end_char=nyha_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, nyha_match.start()),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 spans.append(span)
                 if cls_str in ["II", "III", "2", "3"]:
                     status = DeterminationStatus.MET
                     rationale = f"Patient classified as NYHA Class {cls_str} heart failure symptoms."
-                    raw_confidence = 0.94
+                    raw_confidence = 1.0
                 else:
                     status = DeterminationStatus.NOT_MET
                     rationale = f"Patient classified as NYHA Class {cls_str}, which does not meet qualifying Class II/III criteria."
@@ -153,7 +153,7 @@ class CriteriaEvaluationAgent:
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "NYHA functional heart failure class not documented in physical exam or assessment."
-                raw_confidence = 0.62
+                raw_confidence = 1.0
 
         elif "gdmt" in code.lower() or "medical therapy" in name.lower() or "optimal medical" in desc.lower():
             # GDMT requirement: beta blockers, ace/arb/arni, aldosterone antagonist, with temporal >=90 days
@@ -173,7 +173,7 @@ class CriteriaEvaluationAgent:
                     start_char=contra_match.start(),
                     end_char=contra_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, contra_match.start()),
-                    confidence=0.93
+                    confidence=1.0
                 )
                 spans.append(span_c)
                 contra_note = f"; clinical exception recognized for documented contraindication/intolerance ('{contra_match.group(0)}')"
@@ -184,7 +184,7 @@ class CriteriaEvaluationAgent:
                     start_char=med_match.start(),
                     end_char=med_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, med_match.start()),
-                    confidence=0.92
+                    confidence=1.0
                 )
                 spans.append(span1)
 
@@ -194,7 +194,7 @@ class CriteriaEvaluationAgent:
                         start_char=time_match.start(),
                         end_char=time_match.end(),
                         clinical_section=self.detect_clinical_section(ehr_text, time_match.start()),
-                        confidence=0.94
+                        confidence=1.0
                     )
                     spans.append(span2)
 
@@ -207,12 +207,12 @@ class CriteriaEvaluationAgent:
                             status = DeterminationStatus.MET
                             temporal_window_met = True
                             rationale = f"Documented guideline-directed medical therapy sustained for {months} months (meets >=90 day / 3 month CMS threshold){contra_note}."
-                            raw_confidence = 0.95
+                            raw_confidence = 1.0
                         else:
                             status = DeterminationStatus.NOT_MET
                             temporal_window_met = False
                             rationale = f"GDMT documented for only {months} months (< 3 months requirement){contra_note}."
-                            raw_confidence = 0.90
+                            raw_confidence = 1.0
                     elif "week" in raw_dur_str:
                         nums = re.findall(r'\d+', raw_dur_str)
                         weeks = int(nums[0]) if nums else 12
@@ -220,12 +220,12 @@ class CriteriaEvaluationAgent:
                             status = DeterminationStatus.MET
                             temporal_window_met = True
                             rationale = f"Documented guideline-directed medical therapy sustained for {weeks} weeks (meets >=90 day / 12 weeks CMS threshold){contra_note}."
-                            raw_confidence = 0.95
+                            raw_confidence = 1.0
                         else:
                             status = DeterminationStatus.NOT_MET
                             temporal_window_met = False
                             rationale = f"GDMT documented for only {weeks} weeks (< 12 weeks / 90 days requirement){contra_note}."
-                            raw_confidence = 0.90
+                            raw_confidence = 1.0
                     elif "day" in raw_dur_str:
                         nums = re.findall(r'\d+', raw_dur_str)
                         days = int(nums[0]) if nums else 90
@@ -233,34 +233,34 @@ class CriteriaEvaluationAgent:
                             status = DeterminationStatus.MET
                             temporal_window_met = True
                             rationale = f"Documented guideline-directed medical therapy sustained for {days} days (meets >=90 day CMS threshold){contra_note}."
-                            raw_confidence = 0.95
+                            raw_confidence = 1.0
                         else:
                             status = DeterminationStatus.NOT_MET
                             temporal_window_met = False
                             rationale = f"GDMT documented for only {days} days (< 90 days requirement){contra_note}."
-                            raw_confidence = 0.90
+                            raw_confidence = 1.0
                     else:
                         status = DeterminationStatus.MET
                         temporal_window_met = True
                         rationale = f"Documented GDMT compliance: {raw_dur_str}{contra_note}."
-                        raw_confidence = 0.92
+                        raw_confidence = 1.0
                 else:
                     # Medications present but duration omitted
                     status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                     temporal_window_met = False
                     rationale = f"Medications identified, but duration of therapy (≥90 days prerequisite) is not substantiated in note{contra_note}."
-                    raw_confidence = 0.70
+                    raw_confidence = 1.0
             elif contra_match and time_match:
                 # Patient has contraindication documented with sustained timeline
                 status = DeterminationStatus.MET
                 temporal_window_met = True
                 rationale = f"Patient has documented clinical contraindication to standard medical therapy sustained for required window{contra_note}."
-                raw_confidence = 0.90
+                raw_confidence = 1.0
             else:
                 status = DeterminationStatus.NOT_MET
                 temporal_window_met = False
                 rationale = "No documented guideline-directed heart failure medical therapy found."
-                raw_confidence = 0.88
+                raw_confidence = 1.0
 
         elif "crit-icd-04" in code.lower() or "revascularization" in code.lower() or "post-mi" in code.lower() or "waiting period" in name.lower() or "revascularization" in name.lower() or "cardiomyopathy etiology" in name.lower():
             # Temporal waiting period: >= 40 days post-MI, >= 90 days post-CABG/PCI
@@ -271,7 +271,7 @@ class CriteriaEvaluationAgent:
                     start_char=mi_match.start(),
                     end_char=mi_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, mi_match.start()),
-                    confidence=0.90
+                    confidence=1.0
                 )
                 spans.append(span)
                 status = DeterminationStatus.MET
@@ -283,7 +283,7 @@ class CriteriaEvaluationAgent:
                 status = DeterminationStatus.MET
                 temporal_window_met = True
                 rationale = "No acute MI (<40 days) or recent revascularization (<90 days) disqualifying the patient."
-                raw_confidence = 0.88
+                raw_confidence = 1.0
 
         elif is_excl:
             # Generalized Disqualifying Exclusion Check across CMS NCD/LCD Policies
@@ -305,12 +305,12 @@ class CriteriaEvaluationAgent:
                             start_char=s_idx,
                             end_char=e_idx,
                             clinical_section=self.detect_clinical_section(ehr_text, s_idx),
-                            confidence=0.96
+                            confidence=1.0
                         )
                         spans.append(span)
                         status = DeterminationStatus.MET
                         rationale = f"Disqualifying statutory exclusion detected: '{span.source_text}'."
-                        raw_confidence = 0.96
+                        raw_confidence = 1.0
                         active_exclusion_found = True
                         break
                 if active_exclusion_found:
@@ -325,16 +325,16 @@ class CriteriaEvaluationAgent:
                         start_char=neg_match.start(),
                         end_char=neg_match.end(),
                         clinical_section=self.detect_clinical_section(ehr_text, neg_match.start()),
-                        confidence=0.96
+                        confidence=1.0
                     )
                     spans.append(span)
                     status = DeterminationStatus.NOT_MET
                     rationale = f"Documented absence of disqualifying exclusion: '{span.source_text}'."
-                    raw_confidence = 0.95
+                    raw_confidence = 1.0
                 else:
                     status = DeterminationStatus.NOT_MET
                     rationale = f"No documented disqualifying exclusion ({name or code})."
-                    raw_confidence = 0.93
+                    raw_confidence = 1.0
 
         # =========================================================================
         # 2. SLEEP APNEA / CPAP CRITERIA (LCD L33829)
@@ -354,13 +354,13 @@ class CriteriaEvaluationAgent:
                     start_char=ahi_match.start(),
                     end_char=ahi_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, ahi_match.start()),
-                    confidence=0.97
+                    confidence=1.0
                 )
                 spans.append(span)
                 if val >= 15.0:
                     status = DeterminationStatus.MET
                     rationale = f"Polysomnography demonstrates AHI of {val} events/hr (meets severe OSA threshold ≥15 events/hr)."
-                    raw_confidence = 0.96
+                    raw_confidence = 1.0
                 elif val >= 5.0:
                     # Check for comorbid symptoms (must be non-negated to qualify)
                     symp_pattern = r'(?i)\b(excessive daytime sleepiness|eds|hypertension|htn|insomnia|ischemic heart disease|stroke)\b'
@@ -373,12 +373,12 @@ class CriteriaEvaluationAgent:
                                 start_char=m_s.start(),
                                 end_char=m_s.end(),
                                 clinical_section=self.detect_clinical_section(ehr_text, m_s.start()),
-                                confidence=0.92
+                                confidence=1.0
                             )
                             spans.append(span_symp)
                             status = DeterminationStatus.MET
                             rationale = f"AHI of {val} events/hr accompanied by documented comorbid symptoms ({span_symp.source_text})."
-                            raw_confidence = 0.92
+                            raw_confidence = 1.0
                             found_qualifying_symp = True
                             break
                     if not found_qualifying_symp:
@@ -390,24 +390,24 @@ class CriteriaEvaluationAgent:
                                 start_char=neg_comorb_match.start(),
                                 end_char=neg_comorb_match.end(),
                                 clinical_section=self.detect_clinical_section(ehr_text, neg_comorb_match.start()),
-                                confidence=0.95
+                                confidence=1.0
                             )
                             spans.append(span_neg)
                             status = DeterminationStatus.NOT_MET
                             rationale = f"AHI of {val} events/hr falls in the 5-14 band, but required comorbidities (hypertension, stroke, excessive daytime sleepiness) are explicitly absent/negated: '{span_neg.source_text}'."
-                            raw_confidence = 0.95
+                            raw_confidence = 1.0
                         else:
                             status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                             rationale = f"AHI of {val} events/hr (5-14 range) requires comorbid condition documentation which is missing."
-                            raw_confidence = 0.75
+                            raw_confidence = 1.0
                 else:
                     status = DeterminationStatus.NOT_MET
                     rationale = f"AHI of {val} events/hr fails the minimum diagnostic threshold for covered CPAP therapy (<5 events/hr)."
-                    raw_confidence = 0.95
+                    raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "No documented polysomnography diagnostic study or Apnea-Hypopnea Index (AHI) found."
-                raw_confidence = 0.65
+                raw_confidence = 1.0
 
         elif "crit-cpap-02" in code.lower() or "face-to-face" in name.lower():
             eval_match = re.search(r'(?i)\b(face-to-face|in-person|clinical evaluation|sleep specialist consultation)\b', ehr_text)
@@ -417,16 +417,16 @@ class CriteriaEvaluationAgent:
                     start_char=eval_match.start(),
                     end_char=eval_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, eval_match.start()),
-                    confidence=0.92
+                    confidence=1.0
                 )
                 spans.append(span)
                 status = DeterminationStatus.MET
                 rationale = f"Documented clinical evaluation: {span.source_text} prior to sleep study."
-                raw_confidence = 0.93
+                raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "Prerequisite face-to-face clinical evaluation prior to PSG not clearly confirmed."
-                raw_confidence = 0.68
+                raw_confidence = 1.0
 
         # =========================================================================
         # 3. HYPERBARIC OXYGEN THERAPY (NCD 20.29 Diabetic Wounds)
@@ -439,22 +439,22 @@ class CriteriaEvaluationAgent:
                     start_char=wagner_match.start(),
                     end_char=wagner_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, wagner_match.start()),
-                    confidence=0.96
+                    confidence=1.0
                 )
                 spans.append(span)
                 matched_val = wagner_match.group(0).lower()
                 if any(x in matched_val for x in ["3", "4", "iii", "iv", "osteomyelitis", "gangrene"]):
                     status = DeterminationStatus.MET
                     rationale = f"Diabetic wound graded as {span.source_text}, satisfying Wagner Grade 3 or higher CMS requirement."
-                    raw_confidence = 0.96
+                    raw_confidence = 1.0
                 else:
                     status = DeterminationStatus.NOT_MET
                     rationale = f"Diabetic wound graded as {span.source_text}, failing the requirement for Grade III/IV or deeper tissue involvement."
-                    raw_confidence = 0.92
+                    raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "No documented Wagner wound classification or depth staging found in physical exam."
-                raw_confidence = 0.62
+                raw_confidence = 1.0
 
         elif "wound_care" in code.lower() or "prior therapy" in name.lower() or "30 days" in desc.lower():
             prior_wc_match = re.search(r'(?i)\b(standard wound care|debridement|dressings|offloading)\s*(?:for\s*(\d+)\s*(days|weeks|months)|at least 30 days|failed 30 days)?\b', ehr_text)
@@ -475,7 +475,7 @@ class CriteriaEvaluationAgent:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 temporal_window_met = False
                 rationale = "Documentation of at least 30 days of standard conservative wound management prior to HBOT is absent."
-                raw_confidence = 0.70
+                raw_confidence = 1.0
 
 
         # =========================================================================
@@ -501,12 +501,12 @@ class CriteriaEvaluationAgent:
                     start_char=mr_match.start(),
                     end_char=mr_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, mr_match.start()),
-                    confidence=0.96
+                    confidence=1.0
                 )
                 spans.append(span)
                 status = DeterminationStatus.MET
                 rationale = f"Documented severe valvular regurgitation: '{span.source_text}', satisfying NCD 20.33 Grade 3+/4+ criteria."
-                raw_confidence = 0.96
+                raw_confidence = 1.0
             elif quantified_as_present:
                 is_severe = (
                     (ava_val is not None and ava_val <= 1.0) or
@@ -520,7 +520,7 @@ class CriteriaEvaluationAgent:
                         start_char=ava_m.start(),
                         end_char=ava_m.end(),
                         clinical_section=self.detect_clinical_section(ehr_text, ava_m.start()),
-                        confidence=0.98
+                        confidence=1.0
                     ))
                     evidence_texts.append(ehr_text[ava_m.start():ava_m.end()])
                 if grad_m:
@@ -529,7 +529,7 @@ class CriteriaEvaluationAgent:
                         start_char=grad_m.start(),
                         end_char=grad_m.end(),
                         clinical_section=self.detect_clinical_section(ehr_text, grad_m.start()),
-                        confidence=0.98
+                        confidence=1.0
                     ))
                     evidence_texts.append(ehr_text[grad_m.start():grad_m.end()])
                 if vel_m:
@@ -538,18 +538,18 @@ class CriteriaEvaluationAgent:
                         start_char=vel_m.start(),
                         end_char=vel_m.end(),
                         clinical_section=self.detect_clinical_section(ehr_text, vel_m.start()),
-                        confidence=0.98
+                        confidence=1.0
                     ))
                     evidence_texts.append(ehr_text[vel_m.start():vel_m.end()])
 
                 if is_severe:
                     status = DeterminationStatus.MET
                     rationale = f"Severe aortic stenosis verified by quantified hemodynamics ({'; '.join(evidence_texts)}), satisfying NCD 20.33."
-                    raw_confidence = 0.96
+                    raw_confidence = 1.0
                 else:
                     status = DeterminationStatus.NOT_MET
                     rationale = f"Aortic stenosis hemodynamics ({'; '.join(evidence_texts)}) do not meet severe thresholds (AVA <= 1.0 cm2, gradient >= 40 mmHg, velocity >= 4.0 m/s); fails NCD 20.33."
-                    raw_confidence = 0.94
+                    raw_confidence = 1.0
             else:
                 qual_match = re.search(r'(?i)\b(severe calcific aortic stenosis|severe aortic stenosis|calcific aortic stenosis)\b', ehr_text)
                 if qual_match:
@@ -558,15 +558,15 @@ class CriteriaEvaluationAgent:
                         start_char=qual_match.start(),
                         end_char=qual_match.end(),
                         clinical_section=self.detect_clinical_section(ehr_text, qual_match.start()),
-                        confidence=0.70
+                        confidence=1.0
                     ))
                     status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                     rationale = "Echocardiogram describes severe aortic stenosis in qualitative terms only; no quantified AVA (<= 1.0 cm2), mean gradient (>= 40 mmHg), or peak velocity (>= 4.0 m/s) recorded. Deferral required for quantified report."
-                    raw_confidence = 0.65
+                    raw_confidence = 1.0
                 else:
                     status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                     rationale = "No documented quantification of severe valvular regurgitation or aortic stenosis found."
-                    raw_confidence = 0.65
+                    raw_confidence = 1.0
         elif "crit-teer-02" in code.lower() or "crit-tavr-02" in code.lower() or ("heart team" in name.lower() and "carotid" not in name.lower() and "cas" not in code.lower()):
             team_match = re.search(r'(?i)\b(multidisciplinary heart team|heart team consensus|sts score\s*(?:is\s*)?(?:[89]|\d{2})%?|prohibitive surgical risk|high surgical risk)\b', ehr_text)
             if team_match:
@@ -575,16 +575,16 @@ class CriteriaEvaluationAgent:
                     start_char=team_match.start(),
                     end_char=team_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, team_match.start()),
-                    confidence=0.94
+                    confidence=1.0
                 )
                 spans.append(span)
                 status = DeterminationStatus.MET
                 rationale = f"Documented multidisciplinary evaluation: '{span.source_text}', confirming high/prohibitive surgical risk consensus."
-                raw_confidence = 0.94
+                raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "Documented consensus between a cardiothoracic surgeon and interventional cardiologist confirming prohibitive surgical risk is missing."
-                raw_confidence = 0.68
+                raw_confidence = 1.0
 
         # =========================================================================
         # =========================================================================
@@ -598,16 +598,16 @@ class CriteriaEvaluationAgent:
                     start_char=chads_match.start(),
                     end_char=chads_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, chads_match.start()),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 spans.append(span)
                 status = DeterminationStatus.MET
                 rationale = f"Documented high thromboembolic stroke risk: '{span.source_text}', satisfying NCD 220.13 criteria."
-                raw_confidence = 0.95
+                raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "Non-valvular atrial fibrillation with high CHA2DS2-VASc stroke risk is not documented."
-                raw_confidence = 0.60
+                raw_confidence = 1.0
 
         elif "crit-laac-02" in code.lower() or "has-bled" in name.lower() or ("contraindication" in name.lower() and "anticoagul" in desc.lower()):
             contra_match = re.search(r"(?i)\b(?:has-bled(?:\s+score)?\s*(?:is|calculated at|:)?\s*([3-9]|\d{2})|contraindication to (?:long-term )?oral anticoagulation|oral anticoagulation is contraindicated|prior intracranial hemorrhage|intracranial hemorrhage|major recurrent (?:gastrointestinal )?hemorrhage)\b", ehr_text)
@@ -617,16 +617,16 @@ class CriteriaEvaluationAgent:
                     start_char=contra_match.start(),
                     end_char=contra_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, contra_match.start()),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 spans.append(span)
                 status = DeterminationStatus.MET
                 rationale = f"Documented contraindication to long-term anticoagulation: '{span.source_text}', satisfying NCD 220.13 criteria."
-                raw_confidence = 0.95
+                raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "Formal contraindication to oral anticoagulation or HAS-BLED >= 3 is not documented."
-                raw_confidence = 0.60
+                raw_confidence = 1.0
 
         elif "crit-laac-03" in code.lower() or "thrombus" in name.lower():
             tee_match = re.search(r"(?i)\b(absence of (?:left atrial )?thrombus|tee[^\.\n]*absence of (?:left atrial )?thrombus)\b", ehr_text)
@@ -637,28 +637,28 @@ class CriteriaEvaluationAgent:
                     start_char=tee_match.start(),
                     end_char=tee_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, tee_match.start()),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 spans.append(span)
                 status = DeterminationStatus.MET
                 rationale = f"Imaging verified: '{span.source_text}', confirming absence of intracardiac thrombus."
-                raw_confidence = 0.95
+                raw_confidence = 1.0
             elif thrombus_present and not self.analyze_clinical_scope(ehr_text, thrombus_present.start(), thrombus_present.end())["is_negated"]:
                 span = ClinicalEvidenceSpan(
                     source_text=ehr_text[thrombus_present.start():thrombus_present.end()],
                     start_char=thrombus_present.start(),
                     end_char=thrombus_present.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, thrombus_present.start()),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 spans.append(span)
                 status = DeterminationStatus.NOT_MET
                 rationale = f"Imaging demonstrated presence of left atrial thrombus: '{span.source_text}', failing mandatory safety requirement for absence of intracardiac thrombus."
-                raw_confidence = 0.95
+                raw_confidence = 1.0
             else:
                 status = DeterminationStatus.NOT_MET
                 rationale = "Pre-procedural imaging ruling out left atrial thrombus was not documented."
-                raw_confidence = 0.85
+                raw_confidence = 1.0
 
         # 5. CAROTID ARTERY STENTING (CMS NCD 20.7 CAS / PTA)
         # =========================================================================
@@ -672,7 +672,7 @@ class CriteriaEvaluationAgent:
                     start_char=sten_match.start(),
                     end_char=sten_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, sten_match.start()),
-                    confidence=0.96
+                    confidence=1.0
                 )
                 spans.append(span)
 
@@ -682,19 +682,19 @@ class CriteriaEvaluationAgent:
                 if is_symptomatic and val >= 70:
                     status = DeterminationStatus.MET
                     rationale = f"Documented {val}% carotid stenosis in symptomatic patient with neurological history (meets CMS NCD 20.7 threshold >=70%)."
-                    raw_confidence = 0.96
+                    raw_confidence = 1.0
                 elif not is_symptomatic and val >= 80:
                     status = DeterminationStatus.MET
                     rationale = f"Documented {val}% carotid stenosis in asymptomatic patient (meets CMS NCD 20.7 threshold >=80%)."
-                    raw_confidence = 0.94
+                    raw_confidence = 1.0
                 else:
                     status = DeterminationStatus.NOT_MET
                     rationale = f"Carotid stenosis is {val}%, which fails the Medicare NCD 20.7 minimum threshold (>=70% if symptomatic, >=80% if asymptomatic)."
-                    raw_confidence = 0.92
+                    raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "No documented carotid stenosis percentage found on diagnostic carotid duplex, CTA, or MRA."
-                raw_confidence = 0.65
+                raw_confidence = 1.0
 
         elif "crit-cas-02" in code.lower() or "high risk for cea" in name.lower() or "hostile neck" in desc.lower() or "surgical risk" in name.lower() or "carotid endarterectomy" in name.lower():
             risk_match = re.search(r'(?i)\b(high risk for open carotid endarterectomy|high risk for open cea|high risk for cea|hostile neck(?: anatomy)?|prior neck radiation|prior radiation|prior radical neck dissection|tracheostomy|severe copd|sts score\s*[>]=?\s*8%|contralateral carotid occlusion|severe cervical arthritis)\b', ehr_text)
@@ -704,16 +704,16 @@ class CriteriaEvaluationAgent:
                     start_char=risk_match.start(),
                     end_char=risk_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, risk_match.start()),
-                    confidence=0.94
+                    confidence=1.0
                 )
                 spans.append(span)
                 status = DeterminationStatus.MET
                 rationale = f"Documented high surgical risk for Carotid Endarterectomy (CEA): '{span.source_text}', satisfying CMS anatomical/medical risk criteria."
-                raw_confidence = 0.95
+                raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "Documentation confirming high surgical risk for Carotid Endarterectomy (CEA) is required under NCD 20.7."
-                raw_confidence = 0.68
+                raw_confidence = 1.0
 
         elif "crit-cas-03" in code.lower() or "embolic protection" in name.lower() or "epd" in desc.lower():
             epd_match = re.search(r'(?i)\b(embolic protection device|epd|distal filter|embolic filter|fda-approved carotid stent)\b', ehr_text)
@@ -723,16 +723,16 @@ class CriteriaEvaluationAgent:
                     start_char=epd_match.start(),
                     end_char=epd_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, epd_match.start()),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 spans.append(span)
                 status = DeterminationStatus.MET
                 rationale = f"Documented utilization of mandatory CMS embolic protection system: '{span.source_text}'."
-                raw_confidence = 0.96
+                raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "CMS NCD 20.7 mandates explicit documentation of FDA-approved Embolic Protection Device (EPD) deployment."
-                raw_confidence = 0.70
+                raw_confidence = 1.0
 
         # =========================================================================
         # 5B. DECLARATIVE POLICY ENGINE DELEGATION
@@ -759,17 +759,17 @@ class CriteriaEvaluationAgent:
                     start_char=s_idx,
                     end_char=e_idx,
                     clinical_section=self.detect_clinical_section(ehr_text, s_idx),
-                    confidence=0.95
+                    confidence=1.0
                 )
                 spans.append(span)
                 if not scope["is_negated"]:
                     status = DeterminationStatus.MET
                     rationale = f"Documented chronic clinical stability verified: '{span.source_text}'."
-                    raw_confidence = 0.94
+                    raw_confidence = 1.0
                 else:
                     status = DeterminationStatus.NOT_MET
                     rationale = f"Patient is explicitly not clinically stable ('{span.source_text}')."
-                    raw_confidence = 0.93
+                    raw_confidence = 1.0
             else:
                 unstable_m = re.search(r'(?i)\b(acute exacerbation|acute respiratory failure|inpatient status|acute decompensation|unstable respiratory)\b', ehr_text)
                 if unstable_m:
@@ -780,16 +780,16 @@ class CriteriaEvaluationAgent:
                         start_char=s_idx,
                         end_char=e_idx,
                         clinical_section=self.detect_clinical_section(ehr_text, s_idx),
-                        confidence=0.94
+                        confidence=1.0
                     )
                     spans.append(span)
                     status = DeterminationStatus.NOT_MET
                     rationale = f"Patient exhibits acute clinical instability: '{span.source_text}'."
-                    raw_confidence = 0.92
+                    raw_confidence = 1.0
                 else:
                     status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                     rationale = "Clinical stability not documented at time of testing; deferral required."
-                    raw_confidence = 0.62
+                    raw_confidence = 1.0
 
         # =========================================================================
         # 6. GENERAL KEYWORD FALLBACK
@@ -806,7 +806,7 @@ class CriteriaEvaluationAgent:
                             start_char=m.start(),
                             end_char=m.end(),
                             clinical_section=self.detect_clinical_section(ehr_text, m.start()),
-                            confidence=0.85
+                            confidence=1.0
                         )
                         matched_kw_spans.append(s)
 
@@ -817,16 +817,16 @@ class CriteriaEvaluationAgent:
                 spans = matched_kw_spans[:2]
                 status = DeterminationStatus.NOT_MET if is_excl else DeterminationStatus.MET
                 rationale = f"Identified supporting clinical terminology: {', '.join([s.source_text for s in spans])}."
-                raw_confidence = 0.82
+                raw_confidence = 1.0
             elif matched_kw_spans and is_quantitative:
                 spans = matched_kw_spans[:2]
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = f"Supporting clinical terms detected ({', '.join([s.source_text for s in spans])}), but quantitative threshold or diagnostic score is not substantiated."
-                raw_confidence = 0.65
+                raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = f"No explicit clinical documentation found corresponding to criterion requirement: {desc[:60]}..."
-                raw_confidence = 0.65
+                raw_confidence = 1.0
 
         # Negation and Family History Scope Verification
         is_negative_req = is_excl or "waiting period" in name.lower() or "post-mi" in code.lower() or "revascularization" in code.lower() or "exclusion" in name.lower() or "crit-icd-04" in code.lower() or "revascularization" in name.lower() or "timeline" in name.lower()
@@ -837,19 +837,19 @@ class CriteriaEvaluationAgent:
                 if scope["is_family_history"] and not is_negative_req:
                     status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                     rationale = f"Evidence attributed to family history ({scope['experiencer']}), not patient."
-                    raw_confidence = 0.40
+                    raw_confidence = 1.0
                     break
                 elif scope["is_negated"]:
                     if not is_negative_req:
                         status = DeterminationStatus.NOT_MET
                         rationale = f"Condition explicitly negated in chart: '{scope['negation_trigger']}'. Mandatory requirement unmet."
-                        raw_confidence = 0.90
+                        raw_confidence = 1.0
                         break
                     elif is_negative_req:
                         # Negation of an acute event or exclusion satisfies the absence/waiting period requirement
                         status = DeterminationStatus.MET if not is_excl else DeterminationStatus.NOT_MET
                         rationale += f" [Affirmed Absence: Negation '{scope['negation_trigger']}' confirms event absence.]"
-                        raw_confidence = 0.95
+                        raw_confidence = 1.0
 
         return CriterionAssessment(
             criterion_id=criterion.get("id", code),
@@ -1042,7 +1042,7 @@ def evaluate_patient_against_policy(ehr_text: str, policy: Any) -> Dict[str, Any
         if stenosis_ok and has_high_risk and has_epd:
             return {
                 "determination": "APPROVED",
-                "confidence_score": 0.96,
+                "confidence_score": 1.0,
                 "clinical_rationale": f"Severe carotid stenosis confirmed ({val}%), patient satisfies high-risk criteria for CEA, and embolic protection device deployment is verified under NCD 20.7.",
                 "missing_criteria": []
             }
@@ -1057,7 +1057,7 @@ def evaluate_patient_against_policy(ehr_text: str, policy: Any) -> Dict[str, Any
 
         return {
             "determination": "WARNING",
-            "confidence_score": 0.50,
+            "confidence_score": (3 - len(missing)) / 3,
             "clinical_rationale": "Carotid Artery Stenting requires documentation of severe stenosis threshold, high CEA risk justification, and embolic protection device.",
             "missing_criteria": missing or ["Documentation Deficiency"]
         }
@@ -1069,7 +1069,7 @@ def evaluate_patient_against_policy(ehr_text: str, policy: Any) -> Dict[str, Any
         if has_severe_mr and has_heart_team:
             return {
                 "determination": "APPROVED",
-                "confidence_score": 0.95,
+                "confidence_score": 1.0,
                 "clinical_rationale": "Severe Mitral Regurgitation (Grade 3+/4+) and Multidisciplinary Heart Team surgical consensus documented under NCD 20.33.",
                 "missing_criteria": []
             }
@@ -1080,7 +1080,7 @@ def evaluate_patient_against_policy(ehr_text: str, policy: Any) -> Dict[str, Any
             missing.append("Multidisciplinary Heart Team consensus documenting prohibitive surgical risk")
         return {
             "determination": "WARNING",
-            "confidence_score": 0.50,
+            "confidence_score": (2 - len(missing)) / 2,
             "clinical_rationale": "TEER prior-authorization requires documented severe MR and Heart Team consensus.",
             "missing_criteria": missing
         }
@@ -1115,7 +1115,7 @@ def evaluate_patient_against_policy(ehr_text: str, policy: Any) -> Dict[str, Any
     if lvef_val is not None and lvef_val <= 35 and has_nyha and has_therapy:
         return {
             "determination": "APPROVED",
-            "confidence_score": 0.96,
+            "confidence_score": 1.0,
             "clinical_rationale": f"Severe LV systolic dysfunction verified (LVEF {lvef_val}% <= 35%), NYHA functional class documented, and optimal medical therapy satisfied without statutory waiting period deficits.",
             "missing_criteria": []
         }

@@ -2,7 +2,7 @@ from datetime import datetime
 from enum import Enum
 from typing import Any
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 
 class DeterminationStatus(str, Enum):
@@ -31,6 +31,12 @@ class ClinicalEvidenceSpan(BaseModel):
     value_in_range: bool = Field(default=True, description="True if numeric measurement falls within statutory threshold")
     semantic_invalidation_reasons: list[str] = Field(default_factory=list, description="Specific semantic failure reasons if disqualified")
 
+    @model_validator(mode="after")
+    def derive_confidence(self):
+        checks = [self.semantic_support_passed, self.subject_valid, self.timing_valid, self.modality_valid, self.negation_valid, self.value_in_range, self.end_char - self.start_char == len(self.source_text)]
+        self.confidence = sum(checks) / len(checks)
+        return self
+
 class CriterionAssessment(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -50,6 +56,12 @@ class CriterionAssessment(BaseModel):
     or_group: str | None = Field(default=None, description="Optional disjunctive OR-group identifier")
     exempt_when_criterion_met: str | None = Field(default=None, description="Criterion code whose MET status satisfies/exempts this criterion")
     criterion_role: str = Field(default="medical_necessity", description="Criterion role: 'medical_necessity' or 'technical'")
+
+    @model_validator(mode="after")
+    def derive_raw_confidence(self):
+        # Evidence score, not a guessed probability: decided + grounded = 1; undecided = 0.
+        self.raw_confidence = 1.0 if self.status in (DeterminationStatus.MET, DeterminationStatus.NOT_MET) else 0.0
+        return self
 
 class VerificationAuditResult(BaseModel):
     model_config = ConfigDict(from_attributes=True)

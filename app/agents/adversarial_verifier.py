@@ -201,33 +201,9 @@ class AdversarialVerificationAgent:
         discordance_flag: bool = False,
         semantic_support_passed: bool = True
     ) -> float:
-        """
-        Recalibrates confidence using adversarial penalization:
-        - Hallucination: massive penalization (factor 0.20)
-        - Semantic Support Failure: severe penalization (factor 0.30)
-        - Unverified Omission: severe penalization (factor 0.45)
-        - Offset Drift: moderate penalization (factor 0.65)
-        - Discordance / Contradiction: penalization (factor 0.50)
-        - Perfect Grounding & Semantic Support: retain
-        """
-        score = raw_confidence
-
-        if hallucination_flag:
-            score *= 0.20
-        elif not semantic_support_passed:
-            score *= 0.30
-        elif offset_drift_detected:
-            score *= 0.65
-        elif not grounding_status:
-            score *= 0.50
-
-        if unverified_omission_flag:
-            score *= 0.45
-
-        if discordance_flag:
-            score *= 0.50
-
-        return round(max(0.05, min(0.99, score)), 4)
+        """Derived evidence score: raw score multiplied by passed audit checks / total checks."""
+        checks = [grounding_status, not hallucination_flag, not offset_drift_detected, not unverified_omission_flag, not discordance_flag, semantic_support_passed]
+        return round(raw_confidence * sum(checks) / len(checks), 4)
 
     def audit_assessment(
         self,

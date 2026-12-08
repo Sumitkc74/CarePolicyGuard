@@ -1154,7 +1154,7 @@ class MultiAgentVerificationPipeline:
                                         )
                                         assessment.status = DeterminationStatus.MET
                                         assessment.verified_spans = [ev_span]
-                                        assessment.raw_confidence = 0.95
+                                        assessment.raw_confidence = 1.0
                                         assessment.clinical_rationale = (
                                             f"Verified and defended against invalid {obj_type} objection: {invalid_reason}"
                                         )
@@ -1166,7 +1166,7 @@ class MultiAgentVerificationPipeline:
                                             source_text=sanitized_ehr[def_s:def_e],
                                             start_char=def_s,
                                             end_char=def_e,
-                                            confidence=0.95
+                                            confidence=1.0
                                         )
                                         board.post(
                                             agent="Agent 2: Clinical Evaluator",
@@ -1190,7 +1190,7 @@ class MultiAgentVerificationPipeline:
                                         )
                                         assessment.status = DeterminationStatus.MET
                                         assessment.verified_spans = [ev_span, def_ev_span]
-                                        assessment.raw_confidence = 0.95
+                                        assessment.raw_confidence = 1.0
                                         assessment.clinical_rationale = f"Semantic equivalence verified and defended against {obj_type} objection using '{sanitized_ehr[def_s:def_e]}'."
                                         promoted = True
                                     else:
@@ -1218,7 +1218,7 @@ class MultiAgentVerificationPipeline:
                                         )
                                         assessment.status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                                         assessment.verified_spans = []
-                                        assessment.raw_confidence = 0.50
+                                        assessment.raw_confidence = 1.0
                                         assessment.clinical_rationale = (
                                             f"Conceded challenge on {ccode}: Verifier cited specific contradiction "
                                             f"({obj_type}); Agent 2 defense failed to provide resolving evidence."
@@ -1249,7 +1249,7 @@ class MultiAgentVerificationPipeline:
                                 )
                                 assessment.status = DeterminationStatus.MET
                                 assessment.verified_spans = [ev_span]
-                                assessment.raw_confidence = 0.95
+                                assessment.raw_confidence = 1.0
                                 if gate_res.get("is_provisional"):
                                     assessment.clinical_rationale = (
                                         f"Judge-verified provisional equivalence (queued for human attestation): "
@@ -1373,7 +1373,7 @@ class MultiAgentVerificationPipeline:
                                             source_text=sanitized_ehr[adv_s:adv_e],
                                             start_char=adv_s,
                                             end_char=adv_e,
-                                            confidence=0.92
+                                            confidence=1.0
                                         )
                                         adv_gate_res = AgenticGuardrails.evaluate_gate_chain(
                                             candidate_span=adv_span,
@@ -1422,7 +1422,7 @@ class MultiAgentVerificationPipeline:
                                                 if judge_span_res.verdict == EquivalenceVerdict.EQUIVALENT:
                                                     assessment.status = DeterminationStatus.MET
                                                     assessment.verified_spans = [adv_span]
-                                                    assessment.raw_confidence = 0.92
+                                                    assessment.raw_confidence = 1.0
                                                     is_prov = adv_gate_res.get("is_provisional", False)
                                                     if is_prov:
                                                         assessment.clinical_rationale = (
@@ -1560,7 +1560,7 @@ class MultiAgentVerificationPipeline:
                         )
 
                         if judge_res.verdict == EquivalenceVerdict.EQUIVALENT:
-                            ev_span = cand.to_evidence_span(confidence=0.95)
+                            ev_span = cand.to_evidence_span(confidence=1.0)
                             gate_res = AgenticGuardrails.evaluate_gate_chain(
                                 candidate_span=ev_span,
                                 criterion=crit,
@@ -1574,7 +1574,7 @@ class MultiAgentVerificationPipeline:
                             if gate_res["passed"]:
                                 assessment.status = DeterminationStatus.MET
                                 assessment.verified_spans = [ev_span]
-                                assessment.raw_confidence = 0.95
+                                assessment.raw_confidence = 1.0
                                 assessment.clinical_rationale = f"Semantic equivalence verified: '{cand.source_text}' ({gate_res['reason']})."
                                 toolbelt.tool_attribution[ccode] = "search_spans"
                                 toolbelt.record_mind_change(
@@ -1689,7 +1689,7 @@ class MultiAgentVerificationPipeline:
                                     )
                                     toolbelt.tool_attribution[ca.criterion_code] = "defer"
                                     ca.status = DeterminationStatus.INSUFFICIENT_EVIDENCE
-                                    ca.raw_confidence = 0.50
+                                    ca.raw_confidence = 1.0
                             else:
                                 board.post(
                                     agent="Agent 2: Clinical Evaluator",
@@ -1712,7 +1712,7 @@ class MultiAgentVerificationPipeline:
                                 )
                                 toolbelt.tool_attribution[ca.criterion_code] = "defer"
                                 ca.status = DeterminationStatus.INSUFFICIENT_EVIDENCE
-                                ca.raw_confidence = 0.50
+                                ca.raw_confidence = 1.0
 
             # Task 2: Agent 4 Calibrated Abstention Gate & Decisions
             if not fast_path_activated:
@@ -2230,7 +2230,7 @@ class MultiAgentVerificationPipeline:
             patient_id_masked=patient_id_masked,
             policy_id="NONE",
             decision=decision.value,
-            calibrated_confidence=0.50,
+            calibrated_confidence=1.0,
             criterion_assessments=[],
             evidence_spans=[],
             timestamp=timestamp
@@ -2243,7 +2243,7 @@ class MultiAgentVerificationPipeline:
             policy_title="No Governing Medicare Policy Selected",
             adjudication_decision=decision,
             abstention_status=True,
-            raw_aggregate_confidence=0.50,
+            raw_aggregate_confidence=1.0,
             calibrated_aggregate_confidence=None,
             calibrated_confidence_explanation="No governing policy selected; case halted with documentation alert",
             determination_stage="PROVISIONAL",
@@ -2288,7 +2288,7 @@ class MultiAgentVerificationPipeline:
                     abstention_reason=abstention_reason,
                     calibrated_confidence=None,
                     sufficiency_score=0.0,
-                    raw_confidence=0.50,
+                    raw_confidence=1.0,
                     criterion_evaluations_json="[]",
                     evidence_spans_json="[]",
                     adversarial_audits_json="[]",

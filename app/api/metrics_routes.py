@@ -19,7 +19,7 @@ def get_prometheus_metrics(db: Session = Depends(get_db)):
 
     # Latency statistics
     logs = db.query(AdjudicationLog.execution_time_ms).filter(AdjudicationLog.execution_time_ms.isnot(None)).all()
-    avg_latency_s = (sum(l[0] for l in logs) / len(logs) / 1000.0) if logs else 0.045
+    avg_latency_s = (sum(l[0] for l in logs) / len(logs) / 1000.0) if logs else 0.0
 
     # User & Session counts
     total_users = db.query(User).count()
@@ -88,6 +88,13 @@ def get_metrics_json(db: Session = Depends(get_db)) -> Dict[str, Any]:
 
     logs = db.query(AdjudicationLog.execution_time_ms).filter(AdjudicationLog.execution_time_ms.isnot(None)).all()
     avg_latency_ms = (sum(l[0] for l in logs) / len(logs)) if logs else None
+    latencies = sorted(l[0] for l in logs)
+    p95_latency_ms = latencies[min(len(latencies)-1, int(len(latencies)*0.95))] if latencies else None
+    from collections import Counter
+    activity = Counter()
+    for created, decision in db.query(AdjudicationLog.created_at, AdjudicationLog.decision).all():
+        if created: activity[(created.date().isoformat(), decision)] += 1
+    daily_activity = [{"date": d, "approved": activity[(d,"APPROVED")], "denied": activity[(d,"DENIED")], "deferred": activity[(d,"DEFERRED_TO_HUMAN")]} for d in sorted({d for d,_ in activity})[-7:]]
 
     return {
         "adjudications": {
@@ -96,13 +103,14 @@ def get_metrics_json(db: Session = Depends(get_db)) -> Dict[str, Any]:
             "denied": denied,
             "abstained": abstained,
             "approval_rate": (approved / total_adjudications) if total_adjudications > 0 else 0.0,
-            "average_latency_ms": round(avg_latency_ms, 2) if avg_latency_ms is not None else None
+            "average_latency_ms": round(avg_latency_ms, 2) if avg_latency_ms is not None else None,
+            "p95_latency_ms": round(p95_latency_ms, 2) if p95_latency_ms is not None else None,
+            "daily_activity": daily_activity
         },
         "security": {
             "total_users": db.query(User).count(),
             "active_sessions": db.query(UserSession).filter(UserSession.is_revoked == False).count(),
-            "revoked_sessions": db.query(UserSession).filter(UserSession.is_revoked == True).count(),
-            "mfa_mandated": True
+            "revoked_sessions": db.query(UserSession).filter(UserSession.is_revoked == True).count()
         },
         "cache_and_system": policy_cache.get_metrics(),
         "clinical_rules": {

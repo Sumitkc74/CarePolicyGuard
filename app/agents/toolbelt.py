@@ -440,7 +440,7 @@ class AgentToolbelt:
                     source_text=note[s:e],
                     start_char=s,
                     end_char=e,
-                    confidence=0.92,
+                    confidence=1.0,
                 )
                 gate_res = AgenticGuardrails.evaluate_gate_chain(
                     candidate_span=evidence_span,
@@ -519,7 +519,7 @@ class AgentToolbelt:
             gate_res = {"passed": False, "failing_gate": "NONE", "reason": "Not equivalent"}
 
             if judge_res.verdict == EquivalenceVerdict.EQUIVALENT:
-                ev_span = cand.to_evidence_span(confidence=0.95)
+                ev_span = cand.to_evidence_span(confidence=1.0)
                 gate_res = AgenticGuardrails.evaluate_gate_chain(
                     candidate_span=ev_span,
                     criterion=criterion,

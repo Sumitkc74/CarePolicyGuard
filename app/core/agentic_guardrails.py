@@ -215,7 +215,7 @@ class AgenticGuardrails:
                 name=cname,
                 description=criterion.get("description", cname),
                 status=DeterminationStatus.MET,
-                raw_confidence=0.92,
+                raw_confidence=1.0,
                 clinical_rationale="Gated equivalence candidate",
                 is_exclusion=criterion.get("is_exclusion", False),
                 verified_spans=[candidate_span]

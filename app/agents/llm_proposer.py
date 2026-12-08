@@ -633,7 +633,7 @@ class LLMProposalAgent:
             start_char=s,
             end_char=e,
             clinical_section="LLM Proposer Grounded Extraction",
-            confidence=0.88,
+            confidence=1.0,
             semantic_support_passed=True,
             subject_valid=not is_family,
             timing_valid=True,
@@ -683,7 +683,7 @@ class LLMProposalAgent:
                     source_text=claimed,
                     start_char=s,
                     end_char=e,
-                    confidence=0.88
+                    confidence=1.0
                 )
                 return GateEvaluationResult(
                     proposal=proposal,
@@ -713,7 +713,7 @@ class LLMProposalAgent:
                     description=crit.get("description", crit.get("name", "")),
                     status=DeterminationStatus.MET if prop_status_str == "MET" else DeterminationStatus.NOT_MET,
                     extracted_value=claimed,
-                    raw_confidence=0.88,
+                    raw_confidence=1.0,
                     clinical_rationale=proposal.rationale,
                     is_exclusion=is_excl,
                     verified_spans=[candidate_span]
@@ -944,7 +944,7 @@ class LLMProposalAgent:
                     description=criterion.get("description", cname),
                     status=DeterminationStatus.MET,
                     extracted_value=prop.claimed_text,
-                    raw_confidence=0.88,
+                    raw_confidence=1.0,
                     clinical_rationale=prop.rationale,
                     is_exclusion=criterion.get("is_exclusion", False),
                     verified_spans=[gate_res.verified_span]

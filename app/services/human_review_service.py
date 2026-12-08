@@ -106,8 +106,15 @@ def _matches_filters(
     flag: str | None = None,
     search: str | None = None,
 ) -> bool:
-    if status and str(row.get("status", "")).upper() != status.strip().upper():
-        return False
+    if status:
+        wanted = status.strip().upper()
+        reviewed = str(row.get("status", "")).upper() != "PENDING_HUMAN_REVIEW" or bool(row.get("reviewer_decision"))
+        if wanted == "REVIEWED" and not reviewed:
+            return False
+        if wanted == "PENDING_HUMAN_REVIEW" and reviewed:
+            return False
+        if wanted not in ("REVIEWED", "PENDING_HUMAN_REVIEW") and str(row.get("status", "")).upper() != wanted:
+            return False
     if risk and str(row.get("risk", "")).upper() != risk.strip().upper():
         return False
     if recommendation and str(row.get("recommendation", "")).upper() != recommendation.strip().upper():
@@ -668,6 +675,7 @@ def batch_approve_low_risk(
         key = row.get("entry_id") if queue == "concept" else row.get("criterion_code")
         by_id.setdefault(key, []).append(row)
     targets = []
+    skipped = []
     for item_id in ids:
         pkt = packets.get((queue, item_id))
         matches = by_id.get(item_id) or []
@@ -679,12 +687,15 @@ def batch_approve_low_risk(
         if blocked or str(row.get("verification_flag") or "").upper() in ("FAIL", "NO_DOCUMENT"):
             raise arq.BatchRefused(f"Item {item_id} is blocked: source check failed or document missing")
         if row.get("status") != "PENDING_HUMAN_REVIEW" or row.get("reviewer_decision"):
-            raise arq.BatchRefused(f"Item {item_id} already has a decision")
+            skipped.append(item_id)
+            continue
         targets.append((item_id, row.get("policy_id")))
+    if not targets:
+        raise arq.BatchRefused("Selected items already have decisions; list refreshed")
     if dry_run:
-        return {"event": "batch_approve", "queue": queue, "dry_run": True, "validated": len(ids), "applied": 0, "refused": 0}
+        return {"event": "batch_approve", "queue": queue, "dry_run": True, "validated": len(targets), "applied": 0, "refused": 0, "skipped": skipped}
     for item_id, policy_id in targets:
         ok, msg, _ = record_human_decision(tab=queue, item_id=item_id, policy_id=policy_id, decision="ACCEPT", reviewer_username=reviewer_username, notes=notes, queue_dir_override=queue_dir_override)
         if not ok:
             raise arq.BatchRefused(msg)
-    return {"event": "batch_approve", "queue": queue, "dry_run": False, "validated": len(ids), "applied": len(ids), "refused": 0}
+    return {"event": "batch_approve", "queue": queue, "dry_run": False, "validated": len(targets), "applied": len(targets), "refused": 0, "skipped": skipped}

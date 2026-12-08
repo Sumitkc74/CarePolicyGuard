@@ -8,6 +8,8 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.db.models import MedicarePolicy
 from app.agents.criteria_evaluator import CriteriaEvaluationAgent
+from app.api.deps import require_role
+from app.core.security import UserRole
 
 class DTRPopulateRequest(BaseModel):
     policy_id: str = Field(..., description="CMS Policy Identifier, e.g. 'NCD-20.4', 'NCD-20.7', 'NCD-20.33'")
@@ -366,7 +368,7 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
 
     return answers
 
-def get_dtr_questionnaire_endpoint(policy_id: str, db: Session = Depends(get_db)):
+def get_dtr_questionnaire_endpoint(policy_id: str, db: Session = Depends(get_db), current_admin=Depends(require_role([UserRole.ADMIN.value]))):
     """
     HL7 Da Vinci DTR: Returns the FHIR R4 Questionnaire for a specified CMS Medicare policy.
     """
@@ -374,7 +376,7 @@ def get_dtr_questionnaire_endpoint(policy_id: str, db: Session = Depends(get_db)
     title = policy.title if policy else f"Medicare Policy {policy_id}"
     return build_questionnaire_for_policy(policy_id, title)
 
-def populate_dtr_questionnaire_endpoint(req: DTRPopulateRequest, db: Session = Depends(get_db)):
+def populate_dtr_questionnaire_endpoint(req: DTRPopulateRequest, db: Session = Depends(get_db), current_admin=Depends(require_role([UserRole.ADMIN.value]))):
     """
     HL7 Da Vinci DTR $populate Operation:
     Ingests EHR narrative and automatically pre-populates structured questionnaire responses

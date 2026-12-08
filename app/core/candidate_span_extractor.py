@@ -25,7 +25,7 @@ class CandidateSpan(BaseModel):
     overlap_score: float = Field(default=0.0, ge=0.0, description="Deterministic lexical/concept overlap score")
     matched_terms: list[str] = Field(default_factory=list, description="Terms that matched this slice")
 
-    def to_evidence_span(self, confidence: float = 0.92, section: str = "OBJECTIVE") -> ClinicalEvidenceSpan:
+    def to_evidence_span(self, confidence: float = 1.0, section: str = "OBJECTIVE") -> ClinicalEvidenceSpan:
         """Converts to a verified ClinicalEvidenceSpan contract."""
         return ClinicalEvidenceSpan(
             source_text=self.source_text,
