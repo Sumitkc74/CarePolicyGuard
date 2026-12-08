@@ -8707,15 +8707,18 @@ async function selectHumanReviewRow(tab, itemId, policyId) {
             return;
         }
         if (titleEl) titleEl.textContent = `${data.policy_id ? data.policy_id + " / " : ""}${data.item_id}`;
-        if (metaEl) metaEl.textContent = `Status: ${data.raw_item?.status || "PENDING"} | Risk: ${data.risk || "N/A"} | Rec: ${data.recommendation || "N/A"}`;
+        if (metaEl) metaEl.textContent = `Risk: ${data.risk || "—"} · Needs your decision`;
         if (bodyEl) {
+            const terms = data.umls_evidence?.terms || [];
+            const confirmed = terms.filter(t=>t.confirmed), unconfirmed = terms.filter(t=>!t.confirmed);
+            const list = arr => arr.length ? `<ul style="margin:4px 0;padding-left:18px;">${arr.map(t=>`<li>${_reviewEscapeHtml(t.term)}${t.cui ? ` <span style="color:#94a3b8;">(${_reviewEscapeHtml(t.cui)})</span>` : ""}</li>`).join("")}</ul>` : "";
             bodyEl.innerHTML = `
-                <div><strong>Grounding / Source Excerpt:</strong><div style="background:#0f172a;padding:8px;border-radius:4px;margin-top:2px;">${_reviewEscapeHtml(data.grounding_excerpt || "None")}</div></div>
-                <div><strong>Encoded Rule / Justification:</strong><div style="background:#0f172a;padding:8px;border-radius:4px;margin-top:2px;">${_reviewEscapeHtml(data.encoded_rule || "None")}</div></div>
-                <div><strong>UMLS Evidence:</strong><pre style="background:#0f172a;padding:8px;border-radius:4px;margin-top:2px;white-space:pre-wrap;">${_reviewEscapeHtml(JSON.stringify(data.umls_evidence || {}, null, 2))}</pre></div>
-                <div><strong>Risk Reasons:</strong> ${_reviewEscapeHtml((data.risk_reasons || []).join("; ") || "None")}</div>
-                <div><strong>Prior Decision:</strong> ${_reviewEscapeHtml(data.raw_item?.reviewer_decision || "None")} by ${_reviewEscapeHtml(data.raw_item?.reviewed_by || "N/A")} (${_reviewEscapeHtml(data.raw_item?.reviewer_notes || "")})</div>
-                <div><strong>Audit History:</strong> ${_reviewEscapeHtml(JSON.stringify(data.audit_history || []))}</div>
+                <div><strong>What to decide:</strong> Are these terms equivalent for this policy? Approve only if yes.</div>
+                ${data.grounding_excerpt ? `<div><strong>Source text:</strong><div style="background:#0f172a;padding:8px;border-radius:4px;margin-top:2px;">${_reviewEscapeHtml(data.grounding_excerpt)}</div></div>` : ""}
+                ${data.encoded_rule ? `<div><strong>Encoded rule:</strong><div style="background:#0f172a;padding:8px;border-radius:4px;margin-top:2px;">${_reviewEscapeHtml(data.encoded_rule)}</div></div>` : ""}
+                ${terms.length ? `<div><strong>UMLS check:</strong> ${confirmed.length} of ${terms.length} terms confirmed.${confirmed.length?`<div style="color:#4ade80;">Confirmed:${list(confirmed)}</div>`:""}${unconfirmed.length?`<div style="color:#fbbf24;">Not confirmed:${list(unconfirmed)}</div>`:""}</div>` : ""}
+                ${(data.risk_reasons||[]).length ? `<div><strong>Why flagged:</strong> ${_reviewEscapeHtml(data.risk_reasons.join("; "))}</div>` : ""}
+                ${data.raw_item?.reviewer_decision ? `<div><strong>Prior decision:</strong> ${_reviewEscapeHtml(data.raw_item.reviewer_decision)} by ${_reviewEscapeHtml(data.raw_item.reviewed_by||"")} — ${_reviewEscapeHtml(data.raw_item.reviewer_notes||"")}</div>` : ""}
             `;
         }
     } catch (e) {
