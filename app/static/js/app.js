@@ -8663,9 +8663,12 @@ async function loadHumanReviewQueue() {
             tbody.innerHTML = `<tr><td colspan="7" style="padding:12px;color:#94a3b8;">No matching review items.</td></tr>`;
             return;
         }
-        tbody.innerHTML = items.map(row => `
+        const lowItems = items.filter(row => row.risk === "LOW" && row.recommendation === "ACCEPT_CANDIDATE");
+        const otherItems = items.filter(row => !(row.risk === "LOW" && row.recommendation === "ACCEPT_CANDIDATE"));
+        const sectionHeader = (label, count) => `<tr><td colspan="7" style="padding:8px 6px;background:#0f172a;color:#e2e8f0;font-weight:600;">${label} (${count})</td></tr>`;
+        const renderRow = row => `
             <tr style="border-bottom: 1px solid #334155; cursor: pointer;" onclick="selectHumanReviewRow('${_reviewEscapeHtml(row.tab)}', '${_reviewEscapeHtml(row.item_id)}', '${_reviewEscapeHtml(row.policy_id)}')">
-                <td style="padding:6px;" onclick="event.stopPropagation();"><input type="checkbox" class="review-row-cb" data-id="${_reviewEscapeHtml(row.item_id)}" data-queue="${_reviewEscapeHtml(row.queue || row.tab)}"></td>
+                <td style="padding:6px;" onclick="event.stopPropagation();">${row.risk === "LOW" && row.recommendation === "ACCEPT_CANDIDATE" ? `<input type="checkbox" class="review-row-cb" data-id="${_reviewEscapeHtml(row.item_id)}" data-queue="${_reviewEscapeHtml(row.queue || row.tab)}">` : ""}</td>
                 <td style="padding:6px;font-family:monospace;">${_reviewEscapeHtml(row.item_id)}</td>
                 <td style="padding:6px;">${_reviewEscapeHtml(row.policy_id)}</td>
                 <td style="padding:6px;">${_reviewEscapeHtml(row.term || row.title)}</td>
@@ -8673,7 +8676,10 @@ async function loadHumanReviewQueue() {
                 <td style="padding:6px;">${_reviewEscapeHtml(row.risk)} / ${_reviewEscapeHtml(row.recommendation)}</td>
                 <td style="padding:6px;">${_reviewEscapeHtml(row.flag)}</td>
             </tr>
-        `).join("");
+        `;
+        tbody.innerHTML =
+            (lowItems.length ? sectionHeader("LOW — batch approve available", lowItems.length) + lowItems.map(renderRow).join("") : "") +
+            (otherItems.length ? sectionHeader("MEDIUM/HIGH — approve individually", otherItems.length) + otherItems.map(renderRow).join("") : "");
     } catch (e) {
         tbody.innerHTML = `<tr><td colspan="7" style="padding:12px;color:#f87171;">Failed to load queue: ${_reviewEscapeHtml(e.message)}</td></tr>`;
     }

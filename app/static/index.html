@@ -1806,6 +1806,7 @@
                     <select id="review-filter-risk" onchange="loadHumanReviewQueue()" style="padding: 6px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
                         <option value="">All Risks</option>
                         <option value="LOW">LOW</option>
+                        <option value="MEDIUM">MEDIUM</option>
                         <option value="HIGH">HIGH</option>
                     </select>
                     <select id="review-filter-recommendation" onchange="loadHumanReviewQueue()" style="padding: 6px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
@@ -1827,7 +1828,7 @@
 
                 <!-- Batch LOW ACCEPT_CANDIDATE Bar -->
                 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; background: #0f172a; padding: 10px 12px; border: 1px solid #334155; border-radius: 8px;">
-                    <strong style="color: #e2e8f0; font-size: 0.85rem;">Batch Approve (LOW ACCEPT_CANDIDATE only):</strong>
+                    <strong style="color: #e2e8f0; font-size: 0.85rem;">Batch approve works for LOW only.</strong><span style="color:#94a3b8;font-size:0.82rem;">MEDIUM/HIGH items below must be approved individually.</span>
                     <input type="text" id="review-batch-notes" placeholder="Batch audit notes (required)" style="flex: 1; min-width: 200px; padding: 6px 8px; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
                     <button id="review-btn-batch-dryrun" onclick="runHumanReviewBatch(true)" style="padding: 6px 12px; background: #475569; color: #fff; border: none; border-radius: 4px; cursor: pointer;">Dry-Run Preview</button>
                     <button id="review-btn-batch-apply" onclick="runHumanReviewBatch(false)" style="padding: 6px 12px; background: #059669; color: #fff; border: none; border-radius: 4px; cursor: pointer;">Apply Batch</button>
