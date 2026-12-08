@@ -8524,7 +8524,7 @@ async function saveHumanAssessment() {
 // =============================================================================
 // HUMAN REVIEW QUEUES UI (v131 - Admin / Auditor Only)
 // =============================================================================
-let currentReviewSubtab = "concept";
+let currentReviewSubtab = "agent_packets";
 let currentReviewSelectedItem = null;
 
 function _reviewEscapeHtml(val) {
@@ -8658,7 +8658,10 @@ async function loadHumanReviewQueue() {
         if (oEl) oEl.textContent = data.counts?.override_requests ?? 0;
         if (aEl) aEl.textContent = data.counts?.audit_history ?? 0;
 
-        const items = data.items || [];
+        let items = data.items || [];
+        const sortVal = document.getElementById("review-sort")?.value || "risk";
+        const riskRank = {LOW:0, MEDIUM:1, HIGH:2};
+        items = [...items].sort((a,b)=> sortVal==="id" ? String(a.item_id).localeCompare(String(b.item_id)) : sortVal==="policy" ? String(a.policy_id).localeCompare(String(b.policy_id)) : ((riskRank[a.risk]??3)-(riskRank[b.risk]??3)) || String(a.item_id).localeCompare(String(b.item_id)));
         if (items.length === 0) {
             tbody.innerHTML = `<tr><td colspan="7" style="padding:12px;color:#94a3b8;">No matching review items.</td></tr>`;
             return;
