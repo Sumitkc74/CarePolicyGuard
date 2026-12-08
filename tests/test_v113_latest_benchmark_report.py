@@ -127,8 +127,9 @@ def test_admin_benchmark_primary_report_is_latest_84_case():
 def test_legacy_benchmark_retained_as_labelled_diagnostic():
     html = (ROOT / "app/static/index.html").read_text(encoding="utf-8")
     js = (ROOT / "app/static/js/app.js").read_text(encoding="utf-8")
-    assert "Legacy 10-case diagnostic" in html and "not the latest benchmark" in html
-    assert 'id="benchmark-narrative">Not run</div>' in html
+    assert "Legacy 10-case diagnostic" in html and 'id="bench-panel-legacy"' in html
+    assert 'id="legacy-benchmark-results" hidden' in html
+    assert "No diagnostic results yet." in html
     for letter in "abcd":
         assert f"Config {letter.upper()}" in html
         for kind in ("abst", "faith-bar"):

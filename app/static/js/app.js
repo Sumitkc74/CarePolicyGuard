@@ -4546,272 +4546,338 @@ function copySpecificHash(hash) {
 // =============================================================================
 // 4-CONFIGURATION RESEARCH BENCHMARK LAB
 // =============================================================================
-let latestBenchmarkCases = [];
+const benchmarkArms = {
+    deterministic: "Deterministic",
+    declarative_committed: "Declarative committed",
+    declarative_merged: "Declarative merged",
+    agentic: "Agentic"
+};
+const benchmarkElement = id => document.getElementById("latest-benchmark-" + id);
+const benchmarkText = value => escapeHtml(String(value ?? "Unavailable"));
+const benchmarkDecisions = item => Object.keys(benchmarkArms).map(key => item[key + "_decision"]);
+const benchmarkDiscordant = item => benchmarkDecisions(item).some(decision => decision !== item.expected_decision);
+const benchmarkPageSize = 12;
+let latestBenchmarkReport;
+let latestBenchmarkPage = 0;
+let latestBenchmarkMatches = [];
+let latestBenchmarkCaseIndex = 0;
+
+function switchBenchmarkTab(key) {
+    for (const tab of document.querySelectorAll(".bench-tabs [role='tab']")) {
+        const selected = tab.id === "bench-tab-" + key;
+        tab.setAttribute("aria-selected", selected);
+        tab.tabIndex = selected ? 0 : -1;
+        document.getElementById(tab.getAttribute("aria-controls")).hidden = !selected;
+    }
+    if (key === "legacy") ensureLegacyBenchmarkLoaded();
+}
+
+function handleBenchmarkTabKey(event) {
+    const tabs = Array.from(event.currentTarget.querySelectorAll("[role='tab']"));
+    const index = tabs.indexOf(event.target);
+    const next = {
+        ArrowRight: (index + 1) % tabs.length,
+        ArrowLeft: (index + tabs.length - 1) % tabs.length,
+        Home: 0,
+        End: tabs.length - 1
+    }[event.key];
+    if (next === undefined || index < 0) return;
+    event.preventDefault();
+    tabs[next].click();
+    tabs[next].focus();
+}
 
 async function loadLatestBenchmarkReport() {
-    const element = id => document.getElementById("latest-benchmark-" + id);
     const refresh = document.getElementById("refresh-latest-benchmark-btn");
     if (refresh.disabled) return;
     refresh.disabled = true;
-    element("heading").textContent = "Latest committed benchmark";
-    element("status").textContent = "Loading committed report\u2026";
-    for (const id of ["provenance", "cards", "analysis", "cases-body"]) {
-        element(id).replaceChildren();
-    }
-    latestBenchmarkCases = [];
-    for (const id of ["filter", "policy-filter", "search"]) {
-        const el = element(id);
-        if (el) el.disabled = true;
-    }
-    element("filter").value = "all";
-    if (element("policy-filter")) {
-        element("policy-filter").innerHTML = '<option value="all">All policies</option>';
-    }
-    if (element("search")) element("search").value = "";
+    benchmarkElement("status").textContent = "Loading committed report...";
+    benchmarkElement("status").hidden = false;
     try {
         const token = currentToken || sessionStorage.getItem("carepolicyguard_token");
         const response = await fetch("/api/v1/benchmark/latest-report", {
             headers: token ? { Authorization: "Bearer " + token } : {}
         });
         if (!response.ok) throw new Error("HTTP " + response.status);
-        const report = await response.json();
-        renderLatestBenchmarkReport(report);
+        renderLatestBenchmarkReport(await response.json());
+        benchmarkElement("status").hidden = true;
     } catch {
-        element("heading").textContent = "Latest committed benchmark";
-        element("status").textContent = "Latest benchmark report unavailable.";
-        for (const id of ["provenance", "cards", "analysis", "cases-body"]) {
-            element(id).replaceChildren();
-        }
-        latestBenchmarkCases = [];
+        benchmarkElement("status").textContent = latestBenchmarkReport
+            ? "Refresh failed. Showing the previous report."
+            : "Latest benchmark report unavailable.";
     } finally {
         refresh.disabled = false;
     }
 }
 
-function renderLatestBenchmarkReport(report) {
-    const element = id => document.getElementById("latest-benchmark-" + id);
-    const value = item => item ?? "Unavailable";
-    element("heading").textContent = "Latest committed benchmark \u2014 " + report.cases.length + " synthetic dev cases";
-
-    const headFull = String(report.measured_git_head_full || "");
-    const headShort = headFull ? headFull.slice(0, 7) : "Unavailable";
-    const metaItems = [
-        { label: "Dataset", value: report.cases.length + " synthetic dev cases" },
-        { label: "Model", value: report.model + " · " + report.budget },
-        { label: "Commit", value: headShort, title: headFull },
-        { label: "Run date", value: String(report.execution_timestamp).slice(0,10) },
-        {
-            label: "UMLS",
-            value: value(report.umls_api_calls) + " calls \u00b7 " + value(report.umls_confirmed_by_cui) +
-                " CUI \u00b7 " + value(report.umls_resolved_by_judge) + " judge"
-        },
-        {
-            label: "Retrieval",
-            value: "Top-1 " + value(report.retrieval_top1_count) + "/" + value(report.retrieval_total_cases) +
-                " \u00b7 Top-3 " + value(report.retrieval_top3_count) + "/" + value(report.retrieval_total_cases)
-        }
-    ];
-    element("provenance").innerHTML = metaItems.map(item =>
-        '<div class="benchmark-meta-chip"' + (item.title ? ' title="' + escapeHtml(item.title) + '"' : "") + '>' +
-        '<span class="benchmark-meta-label">' + escapeHtml(item.label) + '</span>' +
-        '<span class="benchmark-meta-value">' + escapeHtml(String(item.value)) + '</span>' +
-        "</div>"
-    ).join("");
-
-    const det = report.arms.find(a => a.key === "deterministic") || report.arms[0];
-    const ag = report.arms.find(a => a.key === "agentic") || report.arms[report.arms.length - 1];
-    const concDelta = (ag.concordance_pct - det.concordance_pct).toFixed(2);
-    const defDelta = det.deferrals - ag.deferrals;
-    const defPct = det.deferrals > 0 ? ((defDelta / det.deferrals) * 100).toFixed(1) : "0.0";
-    const fdDelta = det.false_denials - ag.false_denials;
-
-    const highlightsHtml = '<div class="benchmark-highlights-grid">' +
-        '<div class="benchmark-kpi-card highlight-card">' +
-        '<span class="benchmark-kpi-label">Highest Concordance</span>' +
-        '<strong class="benchmark-kpi-value text-green">' + escapeHtml(ag.concordance_pct.toFixed(2) + "%") + "</strong>" +
-        '<span class="benchmark-kpi-delta">' + escapeHtml(ag.concordant_decisions + "/" + ag.total_cases + " \u00b7 +" + concDelta + " pp vs Deterministic") + "</span>" +
-        "</div>" +
-        '<div class="benchmark-kpi-card">' +
-        '<span class="benchmark-kpi-label">False Approvals (Safety)</span>' +
-        '<strong class="benchmark-kpi-value ' + (ag.false_approvals === 0 ? "text-green" : "text-red") + '">' + escapeHtml(String(ag.false_approvals)) + "</strong>" +
-        '<span class="benchmark-kpi-delta">Zero unsafe approvals across ' + escapeHtml(String(ag.total_cases)) + " cases</span>" +
-        "</div>" +
-        '<div class="benchmark-kpi-card">' +
-        '<span class="benchmark-kpi-label">False Denials (Access)</span>' +
-        '<strong class="benchmark-kpi-value ' + (ag.false_denials === 0 ? "text-green" : "text-amber") + '">' + escapeHtml(String(ag.false_denials)) + "</strong>" +
-        '<span class="benchmark-kpi-delta">' + escapeHtml(fdDelta > 0 ? fdDelta + " fewer than Deterministic (" + det.false_denials + ")" : "Matches zero-denial arms") + "</span>" +
-        "</div>" +
-        '<div class="benchmark-kpi-card">' +
-        '<span class="benchmark-kpi-label">Human Deferral Reduction</span>' +
-        '<strong class="benchmark-kpi-value text-cyan">' + escapeHtml(ag.deferrals + " vs " + det.deferrals) + "</strong>" +
-        '<span class="benchmark-kpi-delta">' + escapeHtml(defPct + "% fewer deferrals than Deterministic") + "</span>" +
-        "</div></div>";
-
-    const barClass = key => ({
-        deterministic: "bg-red",
-        declarative_committed: "bg-amber",
-        declarative_merged: "bg-blue",
-        agentic: "bg-green"
-    }[key] || "bg-blue");
-
-    const comparisonBarsHtml = '<div class="benchmark-bars-panel">' +
-        '<div class="benchmark-bars-col">' +
-        '<div class="chart-row-header"><span>Decision Concordance (Higher is Better)</span>' +
-        '<span class="chart-goal text-green">Best: ' + escapeHtml(ag.label + " (" + ag.concordance_pct.toFixed(2) + "%)") + "</span></div>" +
-        report.arms.map(a =>
-            '<div class="progress-bar-container">' +
-            '<div class="bar-label">' + escapeHtml(a.label) + ":</div>" +
-            '<div class="bar-track"><div class="bar-fill ' + barClass(a.key) + '" style="width:' + Math.min(100, a.concordance_pct) + '%"></div></div>' +
-            '<span class="benchmark-bar-val">' + escapeHtml(a.concordance_pct.toFixed(1) + "%") + "</span>" +
-            "</div>"
-        ).join("") +
-        "</div>" +
-        '<div class="benchmark-bars-col">' +
-        '<div class="chart-row-header"><span>Human Deferral Rate (Lower is Better)</span>' +
-        '<span class="chart-goal text-green">Best: ' + escapeHtml(ag.label + " (" + ((ag.deferrals / ag.total_cases) * 100).toFixed(1) + "%)") + "</span></div>" +
-        report.arms.map(a => {
-            const pct = (a.deferrals / a.total_cases) * 100;
-            return '<div class="progress-bar-container">' +
-                '<div class="bar-label">' + escapeHtml(a.label) + ":</div>" +
-                '<div class="bar-track"><div class="bar-fill ' + barClass(a.key) + '" style="width:' + Math.min(100, pct).toFixed(1) + '%"></div></div>' +
-                '<span class="benchmark-bar-val">' + escapeHtml(pct.toFixed(1) + "%") + "</span>" +
-                "</div>";
-        }).join("") +
-        "</div></div>";
-
-    const armCards = report.arms.map(a => {
-        const isPrimary = /agentic/i.test(a.label);
-        const faClass = a.false_approvals === 0 ? "text-green" : "text-red";
-        return '<div class="benchmark-arm-card' + (isPrimary ? " highlight-card" : "") + '">' +
-            '<div class="benchmark-arm-header">' +
-            '<span class="benchmark-arm-title">' + escapeHtml(a.label) + "</span>" +
-            '<span class="benchmark-arm-concordance">' + escapeHtml(a.concordance_pct + "%") + "</span>" +
-            "</div>" +
-            '<div class="benchmark-arm-sub">' + escapeHtml(a.concordant_decisions + "/" + a.total_cases + " concordant \u00b7 " + a.concept_map) + "</div>" +
-            '<div class="benchmark-arm-metrics">' +
-            '<div><span>False approvals</span><strong class="' + faClass + '">' + escapeHtml(String(a.false_approvals)) + "</strong></div>" +
-            '<div><span>False denials</span><strong>' + escapeHtml(String(a.false_denials)) + "</strong></div>" +
-            '<div><span>Deferrals</span><strong>' + escapeHtml(String(a.deferrals)) + "</strong></div>" +
-            '<div><span>Mean wall</span><strong>' + escapeHtml(a.mean_case_wall_time_seconds.toFixed(3) + "s") + "</strong></div>" +
-            "</div></div>";
-    }).join("");
-
-    const headers = ["Arm", "Concept map", "Concordant", "False approvals", "False denials", "Deferrals",
-        "Elapsed (s)", "Mean wall (s)", "Over 60 s", "Judge calls", "Mean judge latency (ms), artifact-reported",
-        "Budget halts, artifact-reported"];
-    const rows = report.arms.map(a => [
-        a.label, a.concept_map, a.concordant_decisions + "/" + a.total_cases + " (" + a.concordance_pct + "%)",
-        a.false_approvals, a.false_denials, a.deferrals, a.elapsed_seconds.toFixed(2),
-        a.mean_case_wall_time_seconds.toFixed(3), a.cases_over_60s, a.judge_calls, a.mean_judge_latency_ms, a.budget_halts
-    ]);
-    const cells = (row, tag) => row.map(item => "<" + tag + ">" + escapeHtml(String(item ?? "\u2014")) +
-        "</" + tag + ">").join("");
-    element("cards").innerHTML =
-        highlightsHtml +
-        comparisonBarsHtml +
-        '<div class="benchmark-arm-grid">' + armCards + "</div>" +
-        '<details class="benchmark-arm-details"><summary>Full 12-column arm metrics table (' +
-        escapeHtml(report.artifact_filename || "artifact") + ")</summary>" +
-        '<div class="table-container"><table class="audit-table benchmark-table"><thead><tr>' + cells(headers, "th") +
-        '</tr></thead><tbody>' + rows.map(row => "<tr>" + cells(row, "td") + "</tr>").join("") +
-        "</tbody></table></div></details>";
-
-    element("analysis").textContent = report.comparative_analysis;
-    latestBenchmarkCases = report.cases;
-
-    const policyFilter = element("policy-filter");
-    if (policyFilter) {
-        const policies = Array.from(new Set(report.cases.map(c => c.policy_id).filter(Boolean))).sort();
-        policyFilter.innerHTML = '<option value="all">All policies (' + policies.length + ")</option>" +
-            policies.map(p => '<option value="' + escapeHtml(p) + '">' + escapeHtml(p) + "</option>").join("");
-        policyFilter.disabled = false;
-    }
-    if (element("search")) element("search").disabled = false;
-    element("filter").disabled = false;
-    renderLatestBenchmarkCases();
+function benchmarkStats(items) {
+    return '<div class="bench-stat-grid">' + items.map(([label, value, detail]) =>
+        '<div class="bench-surface bench-stat"><span>' + benchmarkText(label) + '</span><strong>' +
+        benchmarkText(value) + '</strong>' + (detail ? '<small>' + benchmarkText(detail) + '</small>' : '') + '</div>'
+    ).join("") + '</div>';
 }
 
-function renderLatestBenchmarkCases() {
-    const filter = document.getElementById("latest-benchmark-filter").value;
-    const policyFilterEl = document.getElementById("latest-benchmark-policy-filter");
-    const policyFilter = policyFilterEl ? policyFilterEl.value : "all";
-    const searchEl = document.getElementById("latest-benchmark-search");
-    const query = searchEl ? searchEl.value.trim().toLowerCase() : "";
-    const decisions = c => [c.deterministic_decision, c.declarative_committed_decision,
-        c.declarative_merged_decision, c.agentic_decision];
-    const cases = latestBenchmarkCases.filter(c => {
-        if (policyFilter !== "all" && c.policy_id !== policyFilter) return false;
-        if (query && !c.vignette_id.toLowerCase().includes(query) && !c.policy_id.toLowerCase().includes(query)) {
-            return false;
-        }
-        const actual = decisions(c);
-        switch (filter) {
-            case "discordant": return actual.some(d => d !== c.expected_decision);
-            case "deferral": return actual.includes("DEFERRED_TO_HUMAN");
-            case "false-denial": return c.expected_decision === "APPROVED" && actual.includes("DENIED");
+function benchmarkFields(items) {
+    return '<dl class="bench-fields">' + items.map(([label, value]) =>
+        '<div><dt>' + benchmarkText(label) + '</dt><dd>' + benchmarkText(value) + '</dd></div>'
+    ).join("") + '</dl>';
+}
+
+function renderLatestBenchmarkReport(report) {
+    const arms = report.arms;
+    const cases = report.cases;
+    const policies = [...new Set(cases.map(item => item.policy_id))].sort();
+    const baseline = arms.find(arm => arm.key === "deterministic");
+    const agentic = arms.find(arm => arm.key === "agentic");
+    const highest = arms.reduce((best, arm) => arm.concordance_pct > best.concordance_pct ? arm : best);
+    const seconds = arm => arm.mean_case_wall_time_seconds;
+    const deferralRate = arm => 100 * arm.deferrals / arm.total_cases;
+    const percent = value => value.toFixed(2) + "%";
+    const maxTime = Math.max(1, Math.ceil(Math.max(...arms.map(seconds)) / 5) * 5);
+    const date = report.execution_timestamp.slice(0, 10);
+    benchmarkElement("subtitle").textContent = [date, report.measured_git_head, report.model].join(" | ");
+    const barChart = (title, caption, metric, max, format) =>
+        '<section class="bench-surface"><h4>' + title + '</h4><p>' + caption + '</p>' +
+        arms.map(arm => '<div class="bench-bar-row"><span>' + benchmarkText(benchmarkArms[arm.key]) +
+            '</span><div class="bench-bar-track" aria-hidden="true"><div class="bench-arm-' + arm.key +
+            '" style="width:' + (100 * metric(arm) / max) + '%"></div></div><strong>' +
+            format(metric(arm)) + '</strong></div>').join("") + '</section>';
+    benchmarkElement("cards").innerHTML = benchmarkStats([
+        ["Decision concordance", percent(agentic.concordance_pct), "Agentic | " + agentic.concordant_decisions + " of " + cases.length + " cases"],
+        ["False approvals", agentic.false_approvals, "Agentic | Baseline " + baseline.false_approvals],
+        ["False denials", agentic.false_denials, "Agentic | Baseline " + baseline.false_denials],
+        ["Human deferrals", agentic.deferrals + " / " + cases.length, "Agentic | Baseline " + baseline.deferrals]
+    ]) + '<div class="bench-chart-grid">' +
+        barChart("Decision concordance", "Share matching the reference decision", arm => arm.concordance_pct, 100, percent) +
+        barChart("Human deferral rate", "Share sent for human review", deferralRate, 100, percent) +
+        barChart("Mean processing time", "Wall-clock seconds per case", seconds, maxTime, value => value.toFixed(3) + " s") + '</div>';
+    benchmarkElement("analysis").innerHTML = '<section class="bench-surface"><h4>Key findings</h4><ul>' +
+        '<li>' + benchmarkText(benchmarkArms[highest.key]) + ' had the highest observed concordance (' +
+        highest.concordant_decisions + ' of ' + highest.total_cases + ' cases).</li><li>Agentic averaged ' +
+        seconds(agentic).toFixed(3) + ' s per case. Deterministic averaged ' + seconds(baseline).toFixed(3) +
+        ' s per case.</li><li>' + agentic.cases_over_60s + ' agentic cases exceeded 60 seconds of wall-clock time.</li></ul></section>';
+
+    const metrics = [
+        ["Concordance", arm => percent(arm.concordance_pct), arm => -arm.concordance_pct],
+        ["Concordant cases", arm => arm.concordant_decisions],
+        ["False approvals", arm => arm.false_approvals, arm => arm.false_approvals],
+        ["False denials", arm => arm.false_denials, arm => arm.false_denials],
+        ["Deferrals", arm => arm.deferrals, arm => arm.deferrals],
+        ["Deferral rate", arm => percent(deferralRate(arm))],
+        ["Mean wall time", arm => seconds(arm).toFixed(3) + " s", seconds]
+    ];
+    const matrixRows = metrics.map(([label, format, rank]) => {
+        const best = rank ? Math.min(...arms.map(rank)) : null;
+        const varies = rank && arms.some(arm => rank(arm) !== best);
+        return '<tr><th scope="row">' + label + '</th>' + arms.map(arm => {
+            const leader = varies && rank(arm) === best;
+            return '<td>' + (leader ? '<strong class="bench-best" title="Best observed value">' : '') +
+                benchmarkText(format(arm)) + (leader ? '</strong>' : '') + '</td>';
+        }).join("") + '</tr>';
+    }).join("");
+    const scatter = '<section class="bench-surface"><h4>Concordance vs. processing time</h4>' +
+        '<p>Decision concordance (%)</p><div class="bench-scatter-layout" aria-hidden="true">' +
+        '<div class="bench-y-axis"><span>100</span><span>75</span><span>50</span><span>25</span><span>0</span></div>' +
+        '<div class="bench-scatter">' +
+        arms.map(arm => '<span class="bench-point bench-arm-' + arm.key + '" style="left:' +
+            (100 * seconds(arm) / maxTime) + '%;bottom:' + arm.concordance_pct + '%" title="' +
+            benchmarkText(benchmarkArms[arm.key] + " | " + seconds(arm) + " s | " + percent(arm.concordance_pct)) + '"></span>').join("") +
+        '</div><div class="bench-axis"><span>0 s</span><span>' + maxTime / 2 + ' s</span><span>' + maxTime +
+        ' s</span></div></div><p>Mean wall-clock seconds per case</p></section>';
+    benchmarkElement("matrix").innerHTML = '<div class="table-container"><table class="audit-table benchmark-table">' +
+        '<thead><tr><th scope="col">Metric</th>' + arms.map(arm => '<th scope="col"><span class="bench-key bench-arm-' +
+            arm.key + '" aria-hidden="true"></span>' + benchmarkText(benchmarkArms[arm.key]) + '</th>').join("") +
+        '</tr></thead><tbody>' + matrixRows + '</tbody></table></div>' + scatter +
+        '<h4>Configuration details</h4>' + arms.map(arm =>
+            '<details class="bench-surface bench-config"><summary><strong>' + benchmarkText(benchmarkArms[arm.key]) +
+            '</strong><span>' + benchmarkText(arm.concept_map) + '</span></summary>' + benchmarkFields([
+                ["Elapsed time", arm.elapsed_seconds.toFixed(2) + " s"], ["Cases over 60 s", arm.cases_over_60s],
+                ["Judge calls", arm.judge_calls], ["Artifact-reported mean judge latency", arm.mean_judge_latency_ms == null
+                    ? null : arm.mean_judge_latency_ms + " ms"], ["Artifact-reported budget halts", arm.budget_halts]
+            ]) + '</details>').join("");
+
+    const retrieval = count => count == null || report.retrieval_total_cases == null
+        ? null : count + " / " + report.retrieval_total_cases;
+    const runGroups = [
+        ["Dataset", [["Name", report.dataset_label], ["Cases", cases.length], ["Policies", policies.length],
+            ["Evaluation arms", arms.length], ["Catalog size", report.catalog_size]]],
+        ["Model configuration", [["Model", report.model], ["Configured budget", report.budget],
+            ["Baselines reused", report.baselines_reused ? "Yes" : "No"]]],
+        ["Provenance", [["Commit", report.measured_git_head_full], ["Execution timestamp", report.execution_timestamp],
+            ["Source artifact", report.artifact_filename]]],
+        ["Terminology and retrieval", [["UMLS version", report.umls_version], ["UMLS calls", report.umls_api_calls],
+            ["Confirmed by CUI", report.umls_confirmed_by_cui], ["Resolved by judge", report.umls_resolved_by_judge],
+            ["Top-1 retrieval", retrieval(report.retrieval_top1_count)], ["Top-3 retrieval", retrieval(report.retrieval_top3_count)]]]
+    ];
+    benchmarkElement("provenance").innerHTML = '<div class="bench-run-grid">' +
+        runGroups.map(([title, fields]) => '<section class="bench-surface"><h4>' + title + '</h4>' +
+            benchmarkFields(fields) + '</section>').join("") + '</div><p class="bench-note bench-warning">' +
+        agentic.cases_over_60s + ' agentic cases exceeded 60 seconds of measured wall-clock time.</p>' +
+        '<p class="bench-note">' + benchmarkText(report.comparative_analysis) + '</p>';
+
+    const discordantCount = cases.filter(benchmarkDiscordant).length;
+    benchmarkElement("case-summary").innerHTML = benchmarkStats([
+        ["Total cases", cases.length], ["Any discordant arm", discordantCount],
+        ["Policies evaluated", policies.length]
+    ]);
+    const outcomeFilter = benchmarkElement("filter");
+    const outcomeCounts = [
+        ["all", "All cases", cases.length], ["discordant", "Discordant", discordantCount],
+        ["concordant", "Concordant", cases.length - discordantCount],
+        ["agentic-deferred", "Agentic deferred", agentic.deferrals]
+    ];
+    for (const [key, label, count] of outcomeCounts) {
+        outcomeFilter.querySelector('option[value="' + key + '"]').textContent = label + " (" + count + ")";
+    }
+    const policyFilter = benchmarkElement("policy-filter");
+    const previousPolicy = policyFilter.value;
+    policyFilter.innerHTML = '<option value="all">All policies (' + policies.length + ')</option>' +
+        policies.map(policy => '<option value="' + benchmarkText(policy) + '">' + benchmarkText(policy) + '</option>').join("");
+    policyFilter.value = policies.includes(previousPolicy) ? previousPolicy : "all";
+    for (const id of ["filter", "policy-filter", "search", "download"]) benchmarkElement(id).disabled = false;
+    latestBenchmarkReport = report;
+    renderLatestBenchmarkCases(0);
+}
+
+function benchmarkDecisionBadge(decision) {
+    const badges = {
+        APPROVED: ["met", "Approved"],
+        DENIED: ["not-met", "Denied"],
+        DEFERRED_TO_HUMAN: ["insufficient", "Deferred"]
+    };
+    if (!badges[decision]) return benchmarkText(decision);
+    const [style, label] = badges[decision];
+    return '<span class="badge-status ' + style + '">' + label + '</span>';
+}
+
+function renderLatestBenchmarkCases(page = latestBenchmarkPage) {
+    if (!latestBenchmarkReport) return;
+    const outcome = benchmarkElement("filter").value;
+    const policy = benchmarkElement("policy-filter").value;
+    const query = benchmarkElement("search").value.trim().toLowerCase();
+    latestBenchmarkMatches = latestBenchmarkReport.cases.filter(item => {
+        if (policy !== "all" && item.policy_id !== policy) return false;
+        if (query && ![item.vignette_id, item.policy_id].some(value => value.toLowerCase().includes(query))) return false;
+        const decisions = benchmarkDecisions(item);
+        switch (outcome) {
+            case "discordant": return benchmarkDiscordant(item);
+            case "concordant": return !benchmarkDiscordant(item);
+            case "agentic-deferred": return item.agentic_decision === "DEFERRED_TO_HUMAN";
+            case "deferral": return decisions.includes("DEFERRED_TO_HUMAN");
+            case "false-denial": return item.expected_decision === "APPROVED" && decisions.includes("DENIED");
             default: return true;
         }
     });
-    const badge = {
-        APPROVED: '<span class="badge-status met">Approved</span>',
-        DENIED: '<span class="badge-status not-met">Denied</span>',
-        DEFERRED_TO_HUMAN: '<span class="badge-status insufficient">Deferred</span>'
-    };
-    const cell = v => "<td>" + escapeHtml(String(v)) + "</td>";
-    document.getElementById("latest-benchmark-cases-body").innerHTML = cases.map(c => {
-        const armDecisions = decisions(c);
-        const discordant = armDecisions.some(d => d !== c.expected_decision);
-        return "<tr" + (discordant ? ' class="benchmark-row-discordant"' : "") + ">" +
-            '<td class="mono-cell">' + escapeHtml(c.vignette_id) + "</td>" +
-            '<td class="mono-cell">' + escapeHtml(c.policy_id) + "</td>" +
-            [c.expected_decision, ...armDecisions].map(d => "<td>" + (badge[d] || "\u2014") + "</td>").join("") +
-            cell(c.agentic_wall_time_seconds.toFixed(3)) + cell(c.agentic_judge_calls) + "</tr>";
-    }).join("");
-    const discordantCount = latestBenchmarkCases.filter(c => decisions(c).some(d => d !== c.expected_decision)).length;
-    document.getElementById("latest-benchmark-status").textContent =
-        "Showing " + cases.length + " of " + latestBenchmarkCases.length + " cases (" +
-        discordantCount + " with any discordant arm).";
+    const count = latestBenchmarkMatches.length;
+    latestBenchmarkPage = Math.max(0, Math.min(page, Math.ceil(count / benchmarkPageSize) - 1));
+    const start = latestBenchmarkPage * benchmarkPageSize;
+    const end = Math.min(start + benchmarkPageSize, count);
+    benchmarkElement("cases-body").innerHTML = latestBenchmarkMatches.slice(start, end).map((item, index) =>
+        '<tr><td><button type="button" class="bench-case-link" onclick="openBenchmarkCase(' + (start + index) + ')">' +
+        benchmarkText(item.vignette_id) + '</button><small>' + benchmarkText(item.policy_id) + '</small></td>' +
+        [item.expected_decision, ...benchmarkDecisions(item)].map(decision =>
+            (decision === item.expected_decision ? '<td>' : '<td class="bench-disagreement" title="Differs from reference">') +
+            benchmarkDecisionBadge(decision) + '</td>').join("") +
+        '<td>' + item.agentic_wall_time_seconds.toFixed(3) + ' s</td></tr>'
+    ).join("") || '<tr><td colspan="7">No cases match these filters.</td></tr>';
+    benchmarkElement("page-status").textContent = count ? (start + 1) + "\u2013" + end + " of " + count + " matching cases" : "0 matching cases";
+    benchmarkElement("prev").disabled = start === 0;
+    benchmarkElement("next").disabled = end === count;
 }
 
+function openBenchmarkCase(index) {
+    const item = latestBenchmarkMatches[index];
+    if (!item) return;
+    latestBenchmarkCaseIndex = index;
+    const labels = Object.values(benchmarkArms);
+    const decisions = benchmarkDecisions(item);
+    const disagreements = labels.filter((label, i) => decisions[i] !== item.expected_decision);
+    benchmarkElement("case-detail").innerHTML = '<h3 id="latest-benchmark-case-title">' + benchmarkText(item.vignette_id) +
+        '</h3><p>Policy ' + benchmarkText(item.policy_id) + '</p><section class="bench-surface"><h4>Decisions</h4>' +
+        '<dl class="bench-fields">' + ["Reference decision", ...labels].map((label, i) =>
+            '<div><dt>' + benchmarkText(label) + '</dt><dd>' +
+            benchmarkDecisionBadge([item.expected_decision, ...decisions][i]) + '</dd></div>'
+        ).join("") + '</dl><p>' + (disagreements.length
+            ? 'Differed from the reference decision: ' + benchmarkText(disagreements.join(", ")) + '.'
+            : 'All configurations matched the reference decision.') + '</p></section>' +
+        '<section class="bench-surface"><h4>Agentic execution</h4>' + benchmarkFields([
+            ["Wall time", item.agentic_wall_time_seconds.toFixed(3) + " s"], ["Judge calls", item.agentic_judge_calls]
+        ]) + '</section>';
+    benchmarkElement("case-prev").disabled = index === 0;
+    benchmarkElement("case-next").disabled = index === latestBenchmarkMatches.length - 1;
+    const drawer = benchmarkElement("drawer");
+    if (!drawer.open) drawer.showModal();
+    benchmarkElement("case-title").tabIndex = -1;
+    benchmarkElement("case-title").focus();
+}
+
+function downloadBenchmarkReport() {
+    if (!latestBenchmarkReport) return;
+    const url = URL.createObjectURL(new Blob([JSON.stringify(latestBenchmarkReport, null, 2)], {
+        type: "application/json"
+    }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "benchmark-report.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+let legacyBenchmarkRequestPending = false;
 let legacyBenchmarkLoaded = false;
 
 async function ensureLegacyBenchmarkLoaded() {
-    if (legacyBenchmarkLoaded) return;
+    if (legacyBenchmarkLoaded || legacyBenchmarkRequestPending) return;
+    const button = document.getElementById("run-bench-btn");
+    const status = document.getElementById("legacy-benchmark-status");
+    legacyBenchmarkRequestPending = true;
+    button.disabled = true;
+    status.textContent = "Checking for saved diagnostic results...";
     try {
         const token = currentToken || sessionStorage.getItem("carepolicyguard_token");
-        const res = await fetch("/api/v1/benchmark/legacy-latest", { headers: token ? { Authorization: "Bearer " + token } : {} });
-        if (res.ok) { legacyBenchmarkLoaded = true; updateBenchmarkMetrics(await res.json()); return; }
-    } catch (e) {}
-    runLiveBenchmark();
+        const response = await fetch("/api/v1/benchmark/legacy-latest", {
+            headers: token ? { Authorization: "Bearer " + token } : {}
+        });
+        if (response.status === 404) {
+            status.textContent = "No diagnostic results yet. Run the diagnostic to compare configurations.";
+            return;
+        }
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        updateBenchmarkMetrics(await response.json());
+    } catch {
+        status.textContent = "Saved diagnostic results could not be loaded.";
+    } finally {
+        legacyBenchmarkRequestPending = false;
+        button.disabled = false;
+    }
 }
 
 async function runLiveBenchmark() {
-    const btn = document.getElementById("run-bench-btn");
-    btn.disabled = true;
-    btn.innerHTML = `<span class="btn-icon">&#8987;</span> Running legacy diagnostic\u2026`;
-
+    const button = document.getElementById("run-bench-btn");
+    const status = document.getElementById("legacy-benchmark-status");
+    if (button.disabled) return;
+    button.disabled = true;
+    status.innerHTML = '<strong>Running legacy diagnostic</strong><progress aria-label="Diagnostic running"></progress>';
     try {
         const token = currentToken || sessionStorage.getItem("carepolicyguard_token");
-        const res = await fetch("/api/v1/benchmark/run", {
+        const response = await fetch("/api/v1/benchmark/run", {
             method: "POST", headers: token ? { Authorization: "Bearer " + token } : {}
         });
-        if (res.ok) {
-            const data = await res.json();
-            legacyBenchmarkLoaded = true;
-            updateBenchmarkMetrics(data);
-            showToast("Legacy diagnostic completed.");
-        } else {
-            showToast("Legacy diagnostic failed: " + res.status, true); document.querySelectorAll("[id$=-provenance]").forEach(el=>el.textContent="Failed to load ("+res.status+")");
-        }
-    } catch (e) {
-        showToast("Error running benchmark: " + e.message, true);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        updateBenchmarkMetrics(await response.json());
+    } catch (error) {
+        status.textContent = "Diagnostic failed (" + error.message + ")." +
+            (legacyBenchmarkLoaded ? " Showing the previous results." : "");
     } finally {
-        btn.disabled = false;
-        btn.innerHTML = `<span class="btn-icon">&#9881;</span> Run again`;
+        button.disabled = false;
     }
 }
 
 function updateBenchmarkMetrics(data) {
+    legacyBenchmarkLoaded = true;
+    document.getElementById("legacy-benchmark-results").hidden = false;
+    document.getElementById("legacy-benchmark-status").textContent = "Diagnostic complete";
+    document.getElementById("run-bench-btn").textContent = "Run again";
     const percent = n => (n * 100).toFixed(1) + "%";
     for (const config of data.configs) {
         const letter = config.config_name.slice(-1).toLowerCase();
@@ -8124,8 +8190,8 @@ async function loadAdminClinicians() {
                 : `<span style="color: #f43f5e;">Inactive</span>`;
 
             const toggleBtn = u.is_active
-                ? `<button type="button" class="btn-demo-chip" style="font-size: 11px; padding: 3px 8px; border-color: #f43f5e; color: #fca5a5;" onclick="toggleUserStatus(${u.id}, false)">Deactivate</button>`
-                : `<button type="button" class="btn-demo-chip" style="font-size: 11px; padding: 3px 8px; border-color: #10b981; color: #6ee7b7;" onclick="toggleUserStatus(${u.id}, true)">Activate</button>`;
+                ? `<button type="button" class="btn-demo-chip" style="font-size: 11px; padding: 3px 8px; border-color: #f43f5e; color: #fca5a5;" onclick="toggleUserStatus(${u.id}, false)">Deactivate account</button>`
+                : `<button type="button" class="btn-demo-chip" style="font-size: 11px; padding: 3px 8px; border-color: #10b981; color: #6ee7b7;" onclick="toggleUserStatus(${u.id}, true)">Activate account</button>`;
 
             return `
                 <tr style="border-bottom: 1px solid rgba(255,255,255,0.05);">
@@ -8137,7 +8203,23 @@ async function loadAdminClinicians() {
                     <td style="padding: 10px;">${statusBadge}</td>
                     <td style="padding: 10px;">${verifiedBadge}</td>
                     <td style="padding: 10px; font-size: 11px; color: #94a3b8;">${u.created_at ? new Date(u.created_at).toLocaleDateString() : '—'}</td>
-                    <td style="padding: 10px;">${toggleBtn}</td>
+                    <td class="admin-user-actions">
+                        <details>
+                            <summary aria-label="Account actions for ${escapeHtml(u.email || u.username)}">&hellip;</summary>
+                            <button type="button" class="btn-demo-chip" onclick="this.closest('td').querySelector('dialog').showModal()">View profile</button>
+                            ${toggleBtn}
+                        </details>
+                        <dialog class="bench-drawer" aria-labelledby="admin-profile-${u.id}">
+                            <form method="dialog"><button class="btn-secondary">Close</button></form>
+                            <h3 id="admin-profile-${u.id}">Account profile</h3>
+                            ${benchmarkFields([
+                                ["Account", u.email || u.username], ["Full name", u.full_name || null],
+                                ["NPI", u.npi_number || null], ["Credential", u.credential_title || null],
+                                ["Role", u.role], ["Status", u.is_active ? "Active" : "Inactive"],
+                                ["Verification", isVerified ? "Verified" : "Unverified"]
+                            ])}
+                        </dialog>
+                    </td>
                 </tr>
             `;
         }).join("");

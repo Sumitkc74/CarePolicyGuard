@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/style.css?v=20261029_03">
+    <link rel="stylesheet" href="/static/css/style.css?v=20261208_admin_ui">
 </head>
 <body class="dark-theme">
     <!-- DEDICATED FULL-SCREEN LOGIN GATE SCREEN -->
@@ -1033,63 +1033,92 @@
         <!-- ========================================== -->
         <section id="benchmark-view" class="view-panel">
             <div class="benchmark-container">
-                <section class="benchmark-vignettes-card benchmark-primary-card" aria-labelledby="latest-benchmark-heading">
-                    <div class="benchmark-header-row">
-                        <div>
-                            <h2 id="latest-benchmark-heading">Latest committed benchmark</h2>
-                            <p class="section-subtitle">Committed 4-arm evaluation across synthetic dev vignettes, provenance, and per-case decisions.</p>
-                        </div>
-                        <button type="button" class="btn-secondary" id="refresh-latest-benchmark-btn" onclick="loadLatestBenchmarkReport()">Refresh committed report</button>
+                <header class="benchmark-header-row bench-page-header">
+                    <div>
+                        <h2>Benchmark &amp; Evaluation</h2>
+                        <p class="section-subtitle">Comparative evaluation of coverage decision configurations.</p>
                     </div>
-
-                    <p id="latest-benchmark-status" class="benchmark-status-pill" role="status">Open Benchmark to load the committed report.</p>
-                    <div id="latest-benchmark-provenance" class="benchmark-provenance-grid"></div>
-                    <div id="latest-benchmark-cards" class="benchmark-arms-wrap"></div>
-                    <p id="latest-benchmark-analysis" class="benchmark-analysis-callout"></p>
-
+                    <button type="button" class="btn-secondary" id="refresh-latest-benchmark-btn" onclick="loadLatestBenchmarkReport()">Refresh report</button>
+                </header>
+                <div class="bench-tabs" role="tablist" aria-label="Benchmark sections" onkeydown="handleBenchmarkTabKey(event)">
+                    <button type="button" role="tab" id="bench-tab-overview" aria-controls="bench-panel-overview" aria-selected="true" tabindex="0" onclick="switchBenchmarkTab('overview')">Overview</button>
+                    <button type="button" role="tab" id="bench-tab-arms" aria-controls="bench-panel-arms" aria-selected="false" tabindex="-1" onclick="switchBenchmarkTab('arms')">Arm comparison</button>
+                    <button type="button" role="tab" id="bench-tab-cases" aria-controls="bench-panel-cases" aria-selected="false" tabindex="-1" onclick="switchBenchmarkTab('cases')">Case analysis</button>
+                    <button type="button" role="tab" id="bench-tab-run" aria-controls="bench-panel-run" aria-selected="false" tabindex="-1" onclick="switchBenchmarkTab('run')">Run details</button>
+                    <button type="button" role="tab" id="bench-tab-legacy" aria-controls="bench-panel-legacy" aria-selected="false" tabindex="-1" onclick="switchBenchmarkTab('legacy')">Legacy diagnostic</button>
+                </div>
+                <p id="latest-benchmark-status" class="bench-note" role="status">Open Benchmark to load the committed report.</p>
+                <section class="bench-panel" role="tabpanel" id="bench-panel-overview" aria-labelledby="bench-tab-overview" tabindex="0">
+                    <h3 id="latest-benchmark-heading">Latest committed benchmark</h3>
+                    <p id="latest-benchmark-subtitle" class="section-subtitle"></p>
+                    <div class="bench-note bench-warning"><strong>Development evaluation only</strong><br>Synthetic development cases. Clinical validation and held-out evaluation are outside this report.</div>
+                    <div id="latest-benchmark-cards"></div>
+                    <div id="latest-benchmark-analysis"></div>
+                </section>
+                <section class="bench-panel" role="tabpanel" id="bench-panel-arms" aria-labelledby="bench-tab-arms" tabindex="0" hidden>
+                    <h3>Configuration comparison</h3>
+                    <div id="latest-benchmark-matrix"></div>
+                </section>
+                <section class="bench-panel" role="tabpanel" id="bench-panel-cases" aria-labelledby="bench-tab-cases" tabindex="0" hidden>
+                    <h3>Case analysis</h3>
+                    <div id="latest-benchmark-case-summary"></div>
                     <div class="benchmark-toolbar">
                         <div class="benchmark-toolbar-group">
                             <label for="latest-benchmark-filter">Outcome filter</label>
-                            <select id="latest-benchmark-filter" onchange="renderLatestBenchmarkCases()" disabled>
+                            <select id="latest-benchmark-filter" onchange="renderLatestBenchmarkCases(0)" disabled>
                                 <option value="all">All cases</option>
-                                <option value="discordant">Any discordant arm</option>
+                                <option value="discordant">Discordant</option>
+                                <option value="concordant">Concordant</option>
+                                <option value="agentic-deferred">Agentic deferred</option>
                                 <option value="deferral">Any deferral</option>
                                 <option value="false-denial">Any false denial</option>
                             </select>
                         </div>
                         <div class="benchmark-toolbar-group">
                             <label for="latest-benchmark-policy-filter">Policy</label>
-                            <select id="latest-benchmark-policy-filter" onchange="renderLatestBenchmarkCases()" disabled>
+                            <select id="latest-benchmark-policy-filter" onchange="renderLatestBenchmarkCases(0)" disabled>
                                 <option value="all">All policies</option>
                             </select>
                         </div>
                         <div class="benchmark-toolbar-group benchmark-search-group">
                             <label for="latest-benchmark-search">Search</label>
-                            <input type="search" id="latest-benchmark-search" placeholder="Filter by vignette or policy ID…" oninput="renderLatestBenchmarkCases()" disabled>
+                            <input type="search" id="latest-benchmark-search" placeholder="Filter by vignette or policy ID…" oninput="renderLatestBenchmarkCases(0)" disabled>
                         </div>
                     </div>
 
-                    <div class="table-container benchmark-cases-scroll">
+                    <div class="table-container benchmark-case-table">
                         <table class="audit-table benchmark-table">
-                            <thead><tr><th>Vignette</th><th>Policy</th><th>Gold decision</th><th>Deterministic</th>
-                                <th>Declarative, committed</th><th>Declarative, merged</th><th>Agentic</th>
-                                <th>Agentic wall (s)</th><th>Agentic judge calls</th></tr></thead>
+                            <thead><tr><th>Vignette / Policy</th><th>Reference</th><th>DET</th>
+                                <th>DC</th><th>DM</th><th>AG</th>
+                                <th>AG time</th></tr></thead>
                             <tbody id="latest-benchmark-cases-body"></tbody>
                         </table>
                     </div>
+                    <p class="section-subtitle">DET = Deterministic &middot; DC = Declarative committed &middot; DM = Declarative merged &middot; AG = Agentic</p>
+                    <div class="bench-pagination">
+                        <span id="latest-benchmark-page-status" role="status"></span>
+                        <button type="button" class="btn-secondary" id="latest-benchmark-prev" onclick="renderLatestBenchmarkCases(latestBenchmarkPage - 1)" disabled>Previous</button>
+                        <button type="button" class="btn-secondary" id="latest-benchmark-next" onclick="renderLatestBenchmarkCases(latestBenchmarkPage + 1)" disabled>Next</button>
+                    </div>
                 </section>
-
-                <details class="benchmark-legacy-disclosure" id="legacy-benchmark-disclosure" ontoggle="if (this.open) ensureLegacyBenchmarkLoaded()">
-                    <summary class="benchmark-legacy-summary">
-                        <div class="benchmark-legacy-summary-text">
-                            <h2>Legacy 10-case diagnostic</h2>
-                            <p class="section-subtitle">
-                                Manual Config A&#8211;D evaluation on synthetic BENCH cases, not the latest benchmark.
-                            </p>
-                        </div>
-                        <span class="benchmark-legacy-toggle-hint">Show / hide diagnostic</span>
-                    </summary>
-
+                <section class="bench-panel" role="tabpanel" id="bench-panel-run" aria-labelledby="bench-tab-run" tabindex="0" hidden>
+                    <div class="benchmark-header-row">
+                        <h3>Benchmark run details</h3>
+                        <button type="button" class="btn-secondary" id="latest-benchmark-download" onclick="downloadBenchmarkReport()" disabled>Download report</button>
+                    </div>
+                    <div id="latest-benchmark-provenance"></div>
+                </section>
+                <dialog class="bench-drawer" id="latest-benchmark-drawer" aria-labelledby="latest-benchmark-case-title">
+                    <form method="dialog"><button class="btn-secondary" aria-label="Close case details">Close</button></form>
+                    <div id="latest-benchmark-case-detail"></div>
+                    <div class="bench-pagination">
+                        <button type="button" class="btn-secondary" id="latest-benchmark-case-prev" onclick="openBenchmarkCase(latestBenchmarkCaseIndex - 1)">Previous case</button>
+                        <button type="button" class="btn-secondary" id="latest-benchmark-case-next" onclick="openBenchmarkCase(latestBenchmarkCaseIndex + 1)">Next case</button>
+                    </div>
+                </dialog>
+                <section class="bench-panel" role="tabpanel" id="bench-panel-legacy" aria-labelledby="bench-tab-legacy" tabindex="0" hidden>
+                    <h3>Legacy 10-case diagnostic</h3>
+                    <p class="bench-note">Separate manual Config A&ndash;D evaluation on synthetic clinical scenarios.</p>
                     <div class="benchmark-legacy-body">
                         <div class="benchmark-header-row">
                             <p class="section-subtitle">Config A uses the available model or offline fallback when no LLM is active. Config B, C, and D faithfulness are measured directly from verified EHR character-offset span and criterion audit grounding.</p>
@@ -1097,6 +1126,8 @@
                                 <span class="btn-icon">&#9881;</span> Run legacy diagnostic
                             </button>
                         </div>
+                <p class="bench-note" id="legacy-benchmark-status" role="status">No diagnostic results yet. Run the diagnostic to compare configurations and review case outcomes.</p>
+                <div id="legacy-benchmark-results" hidden>
                 <!-- 4 ARCHITECTURE COMPARISON CARDS -->
                 <div class="benchmark-cards-grid" id="benchmark-cards-grid">
                     <!-- Config A Card -->
@@ -1303,7 +1334,8 @@
                     </div>
                 </div>
                     </div>
-                </details>
+                    </div>
+                </section>
             </div>
         </section>
 
@@ -1574,11 +1606,11 @@
                         <textarea id="crd-narrative-input" rows="7" class="login-input" style="width: 100%; font-family: var(--font-mono); font-size: 12px; line-height: 1.5; resize: vertical;" placeholder="Paste clinical consultation note..."></textarea>
                     </div>
 
-                    <div style="display: flex; gap: 10px;">
-                        <button type="button" class="btn-primary" style="flex: 1;" onclick="triggerCrdHook()">
+                    <div class="ehr-coverage-actions">
+                        <button type="button" class="btn-primary" onclick="triggerCrdHook()">
                             Check coverage
                         </button>
-                        <button type="button" class="btn-side-tutorial" style="flex: 1;" onclick="runDtrPopulate()">
+                        <button type="button" class="btn-side-tutorial" onclick="runDtrPopulate()">
                             Fill documentation form
                         </button>
                     </div>
@@ -2838,7 +2870,7 @@
     <!-- NOTIFICATION TOAST -->
     <div id="toast" class="toast hidden"></div>
 
-    <script src="/static/js/app.js?v=20261201_v113" defer></script>
+    <script src="/static/js/app.js?v=20261208_admin_ui" defer></script>
 
     <!-- GOOGLE WORKSPACE OAUTH MODAL -->
     <div class="modal-overlay hidden" id="oauth-google-modal" style="position: fixed; inset: 0; z-index: 100000; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px;" onclick="if(event.target===this)closeGoogleOAuthModal()">
