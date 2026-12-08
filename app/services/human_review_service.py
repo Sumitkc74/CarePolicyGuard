@@ -226,6 +226,11 @@ def list_review_items(
                 "reviewed_at": item.get("reviewed_at"),
             })
     elif tab == "agent_packets":
+        underlying = {}
+        for item in concept_items:
+            underlying[("concept", str(item.get("policy_id") or ""), str(item.get("entry_id") or ""))] = item
+        for item in policy_items:
+            underlying[("policy", str(item.get("policy_id") or ""), str(item.get("criterion_code") or ""))] = item
         for pkt in packets:
             iid = str(pkt.get("item_id") or pkt.get("criterion_code") or pkt.get("entry_id") or "")
             pid = str(pkt.get("policy_id") or "")
@@ -237,13 +242,15 @@ def list_review_items(
                 "criterion_code": str(pkt.get("criterion_code") or iid),
                 "term": str(pkt.get("proposed_term") or pkt.get("name") or ""),
                 "title": str(pkt.get("title") or pkt.get("policy_title") or iid),
-                "status": str(pkt.get("status") or "PENDING_HUMAN_REVIEW"),
+                "status": str((underlying.get((str(pkt.get("queue") or ""), pid, iid)) or {}).get("status") or pkt.get("status") or "PENDING_HUMAN_REVIEW"),
                 "risk": str(pkt.get("risk") or ""),
                 "recommendation": str(pkt.get("recommendation") or ""),
                 "flag": str(pkt.get("flag") or pkt.get("verbatim_check") or ""),
-                "reviewed_by": pkt.get("reviewed_by"),
-                "reviewer_decision": pkt.get("reviewer_decision"),
-                "reviewed_at": pkt.get("reviewed_at"),
+                "reviewed_by": (underlying.get((str(pkt.get("queue") or ""), pid, iid)) or {}).get("reviewed_by") or pkt.get("reviewed_by"),
+                "reviewer_decision": (underlying.get((str(pkt.get("queue") or ""), pid, iid)) or {}).get("reviewer_decision") or pkt.get("reviewer_decision"),
+                "reviewed_at": (underlying.get((str(pkt.get("queue") or ""), pid, iid)) or {}).get("reviewed_at") or pkt.get("reviewed_at"),
+                "review_reason": ", ".join(k.replace("_", " ") for k, v in (pkt.get("checks") or {}).items() if isinstance(v, dict) and v.get("result") == "fail") or "All checks passed",
+                "batch_eligible": not any(isinstance((pkt.get("checks") or {}).get(k), dict) and (pkt.get("checks") or {})[k].get("result") == "fail" for k in ("approval_gate", "verbatim")),
             })
     elif tab == "deferred_cases":
         for rec in deferred_recs:
@@ -649,14 +656,35 @@ def batch_approve_low_risk(
     """
     Delegates LOW ACCEPT_CANDIDATE batch dry-run / atomic apply to scripts/agent_review_queue.py.
     """
+    if queue not in ("concept", "policy") or not ids or len(ids) != len(set(ids)) or not notes.strip():
+        raise arq.BatchRefused("Select items from one queue and write why you are approving them")
+    if rpq.is_agent_reviewer(reviewer_username):
+        raise arq.BatchRefused("Agent self-approval is prohibited")
     paths = get_review_paths(queue_dir_override)
-    packets = _load_packets_data(paths["packets"])
-    return arq.batch_approve(
-        root=paths["root"],
-        packets=packets,
-        queue=queue,
-        ids=ids,
-        reviewer=reviewer_username,
-        notes=notes,
-        apply=not dry_run,
-    )
+    packets = {(x.get("queue"), x.get("item_id")): x for x in _load_packets_data(paths["packets"])}
+    rows = rcq.load_queue(paths["concept"]) if queue == "concept" else rpq.load_queue(paths["policy"])
+    by_id = {}
+    for row in rows:
+        key = row.get("entry_id") if queue == "concept" else row.get("criterion_code")
+        by_id.setdefault(key, []).append(row)
+    targets = []
+    for item_id in ids:
+        pkt = packets.get((queue, item_id))
+        matches = by_id.get(item_id) or []
+        if pkt is None or len(matches) != 1:
+            raise arq.BatchRefused(f"Item {item_id} is missing or ambiguous")
+        row = matches[0]
+        checks = pkt.get("checks") or {}
+        blocked = any(isinstance(checks.get(k), dict) and checks[k].get("result") == "fail" for k in ("approval_gate", "verbatim"))
+        if blocked or str(row.get("verification_flag") or "").upper() in ("FAIL", "NO_DOCUMENT"):
+            raise arq.BatchRefused(f"Item {item_id} is blocked: source check failed or document missing")
+        if row.get("status") != "PENDING_HUMAN_REVIEW" or row.get("reviewer_decision"):
+            raise arq.BatchRefused(f"Item {item_id} already has a decision")
+        targets.append((item_id, row.get("policy_id")))
+    if dry_run:
+        return {"event": "batch_approve", "queue": queue, "dry_run": True, "validated": len(ids), "applied": 0, "refused": 0}
+    for item_id, policy_id in targets:
+        ok, msg, _ = record_human_decision(tab=queue, item_id=item_id, policy_id=policy_id, decision="ACCEPT", reviewer_username=reviewer_username, notes=notes, queue_dir_override=queue_dir_override)
+        if not ok:
+            raise arq.BatchRefused(msg)
+    return {"event": "batch_approve", "queue": queue, "dry_run": False, "validated": len(ids), "applied": len(ids), "refused": 0}

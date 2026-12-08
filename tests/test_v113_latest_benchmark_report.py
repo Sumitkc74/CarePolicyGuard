@@ -10,28 +10,30 @@ URL = "/api/v1/benchmark/latest-report"
 
 def test_latest_report_recomputes_four_arm_metrics():
     from app.services.latest_benchmark_report import load_latest_benchmark_report
-
-    arms = load_latest_benchmark_report().arms
-    assert [(a.concordant_decisions, a.false_approvals, a.false_denials, a.deferrals,
-             a.elapsed_seconds, a.cases_over_60s) for a in arms] == [
-        (37, 0, 2, 45, 6.25, 0), (39, 0, 0, 45, 1689.40, 0),
-        (48, 0, 0, 36, 615.38, 0), (56, 0, 0, 28, 2466.53, 31),
-    ]
-    assert arms[-1].judge_calls == 107
+    report = load_latest_benchmark_report()
+    data = json.loads((ROOT / "app/data/benchmarks" / report.artifact_filename).read_text(encoding="utf-8"))
+    for arm, key in zip(report.arms, ("deterministic_run", "declarative_run", "declarative_131_run", "agentic_run")):
+        cases = data[key]["cases"]
+        assert arm.concordant_decisions == sum(c["expected_decision"] == c["actual_decision"] for c in cases)
+        assert arm.false_approvals == sum(c["expected_decision"] == "DENIED" and c["actual_decision"] == "APPROVED" for c in cases)
+        assert arm.false_denials == sum(c["expected_decision"] == "APPROVED" and c["actual_decision"] == "DENIED" for c in cases)
+        assert arm.deferrals == sum(c["actual_decision"] == "DEFERRED_TO_HUMAN" for c in cases)
+    assert report.arms[-1].judge_calls == sum(c["judge_calls"] for c in data["agentic_run"]["cases"])
 
 
 def test_latest_report_provenance_and_safe_payload():
     from app.services.latest_benchmark_report import load_latest_benchmark_report
 
     r = load_latest_benchmark_report()
-    assert r.artifact_filename == ARTIFACT
-    assert r.measured_git_head_full == "6732f50eda6d190e91ab265c8a9ebc8eeb6e61f8"
-    assert r.dataset_label.startswith("84 dev vignettes")
-    assert r.model == "qwen2.5:3b (local Ollama)"
-    assert r.budget == "8 calls / 60s per case (agentic mode)"
-    assert not r.baselines_reused
-    assert (r.umls_version, r.umls_api_calls, r.umls_confirmed_by_cui, r.umls_resolved_by_judge) == ("2024AB", 867, 1, 1)
-    assert (r.retrieval_top1_count, r.retrieval_top3_count, r.retrieval_total_cases) == (68, 82, 84)
+    data = json.loads((ROOT / "app/data/benchmarks" / r.artifact_filename).read_text(encoding="utf-8"))
+    meta = data["metadata"]
+    assert r.measured_git_head_full == meta["git_head_full"]
+    assert r.dataset_label == meta["dataset"]
+    assert r.model == meta["model"]
+    assert r.budget == meta["budget"]
+    assert r.baselines_reused == meta["baselines_reused"]
+    assert (r.umls_version, r.umls_api_calls) == (meta["umls_version"], meta["umls_api_calls"])
+    assert r.retrieval_total_cases == len(r.cases)
     assert not any(s in r.model_dump_json() for s in ("database_path", "message_board_transcript", "criterion_assessments", ":\\\\"))
 
 

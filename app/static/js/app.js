@@ -8621,6 +8621,11 @@ async function loadTauDerivationPanel() {
     }
 }
 
+function setReviewMode(mode) {
+    const risk = document.getElementById("review-filter-risk");
+    if (risk) risk.value = mode === "batch" ? "LOW" : "";
+    loadHumanReviewQueue();
+}
 async function loadHumanReviewQueue() {
     loadTauDerivationPanel();
     const tbody = document.getElementById("review-table-body");
@@ -8673,20 +8678,19 @@ async function loadHumanReviewQueue() {
             tbody.innerHTML = `<tr><td colspan="4" style="padding:12px;color:#94a3b8;">No matching review items.</td></tr>`;
             return;
         }
-        const lowItems = items.filter(row => row.risk === "LOW" && row.recommendation === "ACCEPT_CANDIDATE");
-        const otherItems = items.filter(row => !(row.risk === "LOW" && row.recommendation === "ACCEPT_CANDIDATE"));
-        const sectionHeader = (label, count) => `<tr><td colspan="4" style="padding:8px 6px;background:#0f172a;color:#e2e8f0;font-weight:600;">${label} (${count})</td></tr>`;
+        const lowItems = items.filter(row => row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW");
+        const otherItems = items.filter(row => !(row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW"));
+        const countEl = document.getElementById("review-list-count"); if (countEl) countEl.textContent = `(${items.length} shown)`;
+        const sectionHeader = (label, count) => `<tr><td colspan="4" style="padding:12px 8px;background:#0f172a;color:#e2e8f0;font-weight:700;font-size:0.95rem;">${label} (${count})</td></tr>`;
         const renderRow = row => `
             <tr style="border-bottom: 1px solid #334155; cursor: pointer;" onclick="selectHumanReviewRow('${_reviewEscapeHtml(row.tab)}', '${_reviewEscapeHtml(row.item_id)}', '${_reviewEscapeHtml(row.policy_id)}')">
-                <td style="padding:6px;" onclick="event.stopPropagation();">${row.risk === "LOW" && row.recommendation === "ACCEPT_CANDIDATE" ? `<input type="checkbox" class="review-row-cb" data-id="${_reviewEscapeHtml(row.item_id)}" data-queue="${_reviewEscapeHtml(row.queue || row.tab)}">` : ""}</td>
-                <td style="padding:6px;"><div>${_reviewEscapeHtml(row.term || row.title || row.item_id)}</div><div style="color:#94a3b8;font-family:monospace;font-size:0.75rem;">${_reviewEscapeHtml(row.item_id)}</div></td>
-                <td style="padding:6px;">${_reviewEscapeHtml(row.policy_id || "—")}</td>
-                <td style="padding:6px;">${_reviewEscapeHtml(row.risk || "—")}</td>
+                <td style="padding:12px 8px;vertical-align:top;" onclick="event.stopPropagation();">${row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW" ? `<input type="checkbox" class="review-row-cb" style="width:20px;height:20px;" data-id="${_reviewEscapeHtml(row.item_id)}" data-queue="${_reviewEscapeHtml(row.queue || row.tab)}">` : ""}</td>
+                <td style="padding:12px 8px;" colspan="3"><div style="font-size:0.98rem;font-weight:650;color:#f8fafc;">${_reviewEscapeHtml(row.term || row.title || row.item_id)}</div><div style="color:#cbd5e1;margin-top:3px;">Policy ${_reviewEscapeHtml(row.policy_id || "—")} · ${_reviewEscapeHtml(row.item_id)}</div><div style="margin-top:6px;"><span style="padding:3px 8px;border-radius:999px;background:${row.risk === "LOW" ? "#14532d" : row.risk === "MEDIUM" ? "#713f12" : "#7f1d1d"};color:#fff;font-weight:700;">${row.batch_eligible === false ? `${_reviewEscapeHtml(row.risk || "")} · blocked, cannot approve yet` : `${_reviewEscapeHtml(row.risk || "")} · can approve together`}</span></div><div style="color:#94a3b8;margin-top:6px;">Why here: ${_reviewEscapeHtml(row.review_reason || "Needs your decision")}</div></td>
             </tr>
         `;
         tbody.innerHTML =
-            (lowItems.length ? sectionHeader("LOW — batch approve available", lowItems.length) + lowItems.map(renderRow).join("") : "") +
-            (otherItems.length ? sectionHeader("MEDIUM/HIGH — approve individually", otherItems.length) + otherItems.map(renderRow).join("") : "");
+            (lowItems.length ? sectionHeader("Can approve together", lowItems.length) + lowItems.map(renderRow).join("") : "") +
+            (otherItems.length ? sectionHeader("Blocked or already decided", otherItems.length) + otherItems.map(renderRow).join("") : "");
     } catch (e) {
         tbody.innerHTML = `<tr><td colspan="4" style="padding:12px;color:#f87171;">Failed to load queue: ${_reviewEscapeHtml(e.message)}</td></tr>`;
     }
@@ -8814,6 +8818,7 @@ async function runHumanReviewBatch(dryRun) {
         if (statusEl) statusEl.innerHTML = `<span style="color:#f87171;">Select at least one row for batch approval.</span>`;
         return;
     }
+    if (new Set(checked.map(cb => cb.getAttribute("data-queue"))).size > 1) { if (statusEl) statusEl.innerHTML = `<span style="color:#f87171;">Tick items from one queue only, then approve. Repeat for the other queue.</span>`; return; }
     const ids = checked.map(cb => cb.getAttribute("data-id"));
     const queue = currentReviewSubtab === "agent_packets" ? (checked[0].getAttribute("data-queue") || "concept") : currentReviewSubtab;
 
@@ -8829,7 +8834,7 @@ async function runHumanReviewBatch(dryRun) {
             return;
         }
         if (statusEl) {
-            statusEl.innerHTML = `<span style="color:#4ade80;">${dryRun ? "Dry-run validated" : "Applied"}: validated=${data.validated}, applied=${data.applied}</span>`;
+            statusEl.innerHTML = `<span style="color:#4ade80;">${dryRun ? `Ready: ${data.validated} item(s) can be approved.` : `Approved ${data.applied} item(s). Removed from Needs decision list.`}</span>`;
         }
         if (!dryRun) {
             await loadHumanReviewQueue();

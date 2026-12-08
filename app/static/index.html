@@ -1780,8 +1780,12 @@
                     <div>
                         <h2 style="margin: 0; color: #f8fafc;">Review items needing your decision</h2>
                         <p style="margin: 4px 0 0; color: #94a3b8; font-size: 0.85rem;">
-                            Start with Agent packets. LOW items can be batch-approved. Everything else: click item, read evidence, approve or reject one by one.
+                            Choose one way below. You do not need to do both.
                         </p>
+                    </div>
+                    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin:16px 0;">
+                      <button onclick="setReviewMode('batch')" style="text-align:left;padding:16px;border-radius:10px;border:2px solid #22c55e;background:#052e16;color:#f8fafc;cursor:pointer;"><strong style="font-size:1rem;">A. Approve several at once</strong><br><span style="color:#bbf7d0;">Tick eligible items, write why, approve. Blocked items have no tick box.</span></button>
+                      <button onclick="setReviewMode('single')" style="text-align:left;padding:16px;border-radius:10px;border:2px solid #f59e0b;background:#451a03;color:#f8fafc;cursor:pointer;"><strong style="font-size:1rem;">B. Review one by one</strong><br><span style="color:#fde68a;">Open one item, read evidence, approve or reject. Use when unsure.</span></button>
                     </div>
                     <p style="color:#cbd5e1;font-size:0.85rem;margin:14px 0 6px;"><strong>Queue:</strong> choose what to review</p><div style="display: flex; flex-wrap: wrap; gap: 6px;">
                         <button class="nav-btn" id="review-subtab-concept" onclick="switchReviewSubtab('concept')">1. Concept drafts (<span id="review-count-concept">0</span>)</button>
@@ -1796,13 +1800,13 @@
 
 
                 <!-- Filters -->
-                <div style="margin-bottom:14px;background:#1e293b;padding:12px;border-radius:8px;"><strong style="color:#f8fafc;">Search &amp; filters</strong><p style="color:#94a3b8;font-size:0.82rem;margin:4px 0 8px;">Search narrows list below. Filters are optional.</p><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; background: #1e293b; padding: 12px; border-radius: 8px;">
+                <div style="margin-bottom:14px;background:#1e293b;padding:12px;border-radius:8px;"><strong style="color:#f8fafc;">Find an item</strong><p style="color:#94a3b8;font-size:0.82rem;margin:4px 0 8px;">Optional. Leave as-is to see everything needing a decision.</p><div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; margin-bottom: 14px; background: #1e293b; padding: 12px; border-radius: 8px;">
                     <input type="text" id="review-filter-search" placeholder="Search by ID, code, or term..." oninput="loadHumanReviewQueue()" style="padding: 6px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
                     <select id="review-filter-status" onchange="loadHumanReviewQueue()" style="padding: 6px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
-                        <option value="">Status: all</option>
-                        <option value="PENDING_HUMAN_REVIEW">PENDING_HUMAN_REVIEW</option>
-                        <option value="ACCEPTED">ACCEPTED</option>
-                        <option value="REJECTED">REJECTED</option>
+                        <option value="PENDING_HUMAN_REVIEW" selected>Show: Needs decision</option>
+                        <option value="">Show: All</option>
+                        <option value="ACCEPTED">Show: Approved</option>
+                        <option value="REJECTED">Show: Rejected</option>
                     </select>
                     <select id="review-filter-risk" onchange="loadHumanReviewQueue()" style="padding: 6px 8px; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
                         <option value="">Risk: all</option>
@@ -1830,21 +1834,21 @@
 
                 <!-- Batch LOW ACCEPT_CANDIDATE Bar -->
                 <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-bottom: 14px; background: #0f172a; padding: 10px 12px; border: 1px solid #334155; border-radius: 8px;">
-                    <strong style="color: #e2e8f0; font-size: 0.85rem;">Step 1 — Batch approve LOW items only</strong><span style="color:#94a3b8;font-size:0.82rem;">Tick LOW rows below, add notes, Dry-Run, then Apply. MEDIUM/HIGH: approve individually in Step 2 panel.</span>
-                    <input type="text" id="review-batch-notes" placeholder="Batch audit notes (required)" style="flex: 1; min-width: 200px; padding: 6px 8px; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
-                    <button id="review-btn-batch-dryrun" onclick="runHumanReviewBatch(true)" style="padding: 6px 12px; background: #475569; color: #fff; border: none; border-radius: 4px; cursor: pointer;">1. Dry-Run</button>
-                    <button id="review-btn-batch-apply" onclick="runHumanReviewBatch(false)" style="padding: 6px 12px; background: #059669; color: #fff; border: none; border-radius: 4px; cursor: pointer;">2. Apply batch</button>
+                    <strong style="color: #e2e8f0; font-size: 0.85rem;">Approve several at once</strong><span style="color:#94a3b8;font-size:0.82rem;">Tick eligible items below. One queue at a time.</span>
+                    <input type="text" id="review-batch-notes" placeholder="Why are you approving these? (required)" style="flex: 1; min-width: 200px; padding: 6px 8px; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 4px;">
+                    <button id="review-btn-batch-dryrun" onclick="runHumanReviewBatch(true)" style="padding: 6px 12px; background: #475569; color: #fff; border: none; border-radius: 4px; cursor: pointer;">1. Check first</button>
+                    <button id="review-btn-batch-apply" onclick="runHumanReviewBatch(false)" style="padding: 6px 12px; background: #059669; color: #fff; border: none; border-radius: 4px; cursor: pointer;">2. Approve selected</button>
                     <span id="review-batch-status" style="font-size: 0.82rem; color: #94a3b8;"></span>
                 </div>
 
-                <h3 style="color:#f8fafc;margin:0 0 8px;">List <span style="color:#94a3b8;font-size:0.82rem;font-weight:400;">— sorted LOW first, then MEDIUM, then HIGH. Click a row to review it on right.</span></h3>
+                <h3 style="color:#f8fafc;margin:0 0 8px;">Items needing your decision <span id="review-list-count" style="color:#94a3b8;font-size:0.82rem;font-weight:400;"></span></h3>
                 <div style="display: grid; grid-template-columns: 1.3fr 1fr; gap: 16px; align-items: start;">
                     <div style="background: #1e293b; border-radius: 8px; padding: 12px; max-height: 600px; overflow-y: auto;">
                         <table style="width: 100%; border-collapse: collapse; font-size: 0.82rem; color: #e2e8f0;">
                             <thead>
                                 <tr style="border-bottom: 1px solid #334155; text-align: left; color: #94a3b8;">
                                     <th style="padding: 6px;"><input type="checkbox" id="review-select-all" onclick="toggleSelectAllReviewRows(this.checked)"></th>
-                                    <th style="padding: 6px;">Item</th><th style="padding: 6px;">Policy</th><th style="padding: 6px;">Risk</th>
+                                    <th style="padding: 6px;">Item</th><th style="padding: 6px;">Policy</th><th style="padding: 6px;">Risk / Status</th>
                                 </tr>
                             </thead>
                             <tbody id="review-table-body"></tbody>
@@ -1852,12 +1856,12 @@
                     </div>
 
                     <div id="review-detail-panel" style="background: #1e293b; border-radius: 8px; padding: 16px; color: #e2e8f0;">
-                        <h3 style="margin-top: 0; color: #f8fafc;" id="review-detail-title">Step 2 — Click an item to review it</h3>
+                        <h3 style="margin-top: 0; color: #f8fafc;" id="review-detail-title">Click an item to review it</h3>
                         <div id="review-detail-meta" style="font-size: 0.82rem; color: #94a3b8; margin-bottom: 10px;"></div>
                         <div id="review-detail-body" style="font-size: 0.82rem; display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px;"></div>
                         <div style="border-top: 1px solid #334155; padding-top: 12px;">
-                            <label style="display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px;">Reviewer Notes (required):</label>
-                            <textarea id="review-decision-notes" rows="2" placeholder="Enter clinical/policy review rationale..." style="width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px; padding: 6px;"></textarea>
+                            <label style="display: block; font-size: 0.8rem; color: #cbd5e1; margin-bottom: 4px;">Why are you approving/rejecting? (required)</label>
+                            <textarea id="review-decision-notes" rows="2" placeholder="Write a short reason..." style="width: 100%; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 4px; padding: 6px;"></textarea>
                             <div style="margin: 8px 0; font-size: 0.8rem;">
                                 <label style="display: inline-flex; align-items: center; gap: 6px; color: #fbbf24;">
                                     <input type="checkbox" id="review-confirm-overwrite"> Confirm overwrite of existing decision
