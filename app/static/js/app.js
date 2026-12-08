@@ -4596,7 +4596,7 @@ function renderLatestBenchmarkReport(report) {
     const headFull = String(report.measured_git_head_full || "");
     const headShort = headFull ? headFull.slice(0, 7) : "Unavailable";
     const metaItems = [
-        { label: "Dataset & Catalog", value: report.dataset_label + " \u00b7 " + report.catalog_size },
+        { label: "Dataset", value: "84 synthetic dev cases · 60 CMS policies" },
         { label: "Model & Budget", value: report.model + " \u00b7 " + report.budget },
         { label: "Measured Head", value: headShort, title: headFull },
         { label: "Executed", value: report.execution_timestamp + " (Baseline reuse: " + (report.baselines_reused ? "yes" : "no") + ")" },
