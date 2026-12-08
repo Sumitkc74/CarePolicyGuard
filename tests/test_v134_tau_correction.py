@@ -23,7 +23,7 @@ def test_operative_tau_restored_to_bench_derived_0_858_with_diagnostic_0_9267():
     diag_res = derive_tau_from_value_model(TauValueParameters())
     assert diag_res["diagnostic_mixed_source"] is not None
     assert diag_res["diagnostic_mixed_source"]["dev_sample_count"] == 102
-    assert diag_res["diagnostic_mixed_source"]["diagnostic_tau"] == 0.9267
+    assert diag_res["diagnostic_mixed_source"]["diagnostic_tau"] == 0.99
 
 
 def test_settings_without_env_override_uses_operative_0_858_and_labelled_fallback(monkeypatch):

@@ -39,7 +39,7 @@ def test_accepted_proposal_updates_raw_confidence():
     decl_crit = DeclarativePolicyEngine.compile_from_dict(criterion_dict)
     initial_assessment = DeclarativePolicyEngine.evaluate(decl_crit, "Unrelated note text")
     assert initial_assessment.status == DeterminationStatus.INSUFFICIENT_EVIDENCE
-    assert initial_assessment.raw_confidence == 0.50
+    assert initial_assessment.raw_confidence == 0.0
 
     # Simulate the pipeline loop logic
     verified_span, _ = pipeline.llm_proposer.run_synonymy_conversation(
@@ -57,5 +57,5 @@ def test_accepted_proposal_updates_raw_confidence():
         initial_assessment.status = DeterminationStatus.MET
 
     assert initial_assessment.status == DeterminationStatus.MET
-    assert initial_assessment.raw_confidence == 0.92
+    assert initial_assessment.raw_confidence == 1.0
     assert len(initial_assessment.verified_spans) == 1

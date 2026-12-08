@@ -21,7 +21,7 @@ logger = logging.getLogger(__name__)
 import uuid
 import json
 from typing import List, Optional, Dict, Any
-from datetime import datetime, timezone, timedelta
+from datetime import datetime, timezone, timedelta, UTC
 from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile, File, Form, Response, Request
 from fastapi.security import OAuth2PasswordRequestForm
 from sqlalchemy import or_
@@ -1664,7 +1664,7 @@ def override_clinical_determination(
             action_required_questions=[],
             audit_hash=log.audit_hash or "RECONSTRUCTED",
             sanitized_ehr_text=log.sanitized_ehr_preview or "",
-            timestamp=log.created_at or datetime.now(timezone.utc)
+            timestamp=log.created_at or datetime.now(UTC)
         )
 
     from datetime import UTC
@@ -1849,7 +1849,7 @@ def get_determination_record(
         signed_off_at=log.signed_at.isoformat() if log and log.signed_at else dummy_packet.signed_at,
         audit_hash=dummy_packet.audit_hash,
         sanitized_ehr_text="",
-        timestamp=datetime.now(timezone.utc)
+        timestamp=datetime.now(UTC)
     )
 
 @api_router.get("/determination/{case_id}/final", response_model=FinalAdjudication, summary="Retrieve Final Released Determination")
@@ -2316,7 +2316,7 @@ def get_audit_trail(
         role = "Clinician" if l.signed_by else "Autonomous Verification Engine"
         events.append(AuditTrailEvent(
             event_id=f"AUD-EVT-{l.id:05d}",
-            timestamp=l.created_at.isoformat() if l.created_at else datetime.now(timezone.utc).isoformat(),
+            timestamp=l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat(),
             event_type=action_type,
             case_id=l.case_id,
             patient_id_masked=l.patient_id_masked,
@@ -2374,7 +2374,7 @@ def export_audit_trail_fhir_bundle(
                 }
             ],
             "action": "E",
-            "recorded": l.created_at.isoformat() if l.created_at else datetime.now(timezone.utc).isoformat(),
+            "recorded": l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat(),
             "outcome": "0" if l.decision == "APPROVED" else "4",
             "outcomeDesc": f"Adjudication Decision: {l.decision} (Confidence: {f'{l.calibrated_confidence:.1%}' if l.calibrated_confidence is not None else 'Uncalibrated'})",
             "agent": [
@@ -2457,7 +2457,7 @@ def export_audit_trail_fhir_bundle(
         "resourceType": "Bundle",
         "id": f"bundle-audit-{uuid.uuid4().hex[:8]}",
         "type": "collection",
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": datetime.now(UTC).isoformat(),
         "total": len(entries),
         "entry": entries
     }
@@ -2488,7 +2488,7 @@ def export_audit_trail_csv(
         action_type = "SUBMISSION_ACCEPTED" if l.submission_status == "SUBMITTED_TO_PAYER" else "ADJUDICATION_DECISION"
         actor = l.signed_by or "CarePolicyGuard Multi-Agent Engine"
         role = "Clinician" if l.signed_by else "Autonomous Engine"
-        ts = l.created_at.isoformat() if l.created_at else datetime.now(timezone.utc).isoformat()
+        ts = l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat()
         conf_label = f"{l.calibrated_confidence:.1%}" if l.calibrated_confidence is not None else "Uncalibrated"
         details = f"Policy {l.policy_id} - Outcome {l.decision} (Confidence {conf_label}) - Status {l.submission_status}"
         details_escaped = details.replace('"', '""')

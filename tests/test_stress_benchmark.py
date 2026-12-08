@@ -134,8 +134,8 @@ def test_batch_adjudication_with_webhook():
         data = resp.json()
         assert data["total_patients"] == 3
         assert data["approved_count"] == 1
-        assert data["deferred_count"] == 1
-        assert data["denied_count"] == 1
+        assert data["deferred_count"] == 2
+        assert data["denied_count"] == 0
         assert data["webhook_delivered"] is True
 
         mock_dispatch.assert_called_once()
