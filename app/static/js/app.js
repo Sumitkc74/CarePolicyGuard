@@ -8639,7 +8639,7 @@ async function loadHumanReviewQueue() {
         });
         if (!res.ok) {
             const err = await res.json().catch(() => ({}));
-            tbody.innerHTML = `<tr><td colspan="7" style="padding:12px;color:#f87171;">${_reviewEscapeHtml(err.detail || res.statusText)}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4" style="padding:12px;color:#f87171;">${_reviewEscapeHtml(err.detail || res.statusText)}</td></tr>`;
             return;
         }
         const data = await res.json();
@@ -8663,28 +8663,25 @@ async function loadHumanReviewQueue() {
         const riskRank = {LOW:0, MEDIUM:1, HIGH:2};
         items = [...items].sort((a,b)=> sortVal==="id" ? String(a.item_id).localeCompare(String(b.item_id)) : sortVal==="policy" ? String(a.policy_id).localeCompare(String(b.policy_id)) : ((riskRank[a.risk]??3)-(riskRank[b.risk]??3)) || String(a.item_id).localeCompare(String(b.item_id)));
         if (items.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="7" style="padding:12px;color:#94a3b8;">No matching review items.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="4" style="padding:12px;color:#94a3b8;">No matching review items.</td></tr>`;
             return;
         }
         const lowItems = items.filter(row => row.risk === "LOW" && row.recommendation === "ACCEPT_CANDIDATE");
         const otherItems = items.filter(row => !(row.risk === "LOW" && row.recommendation === "ACCEPT_CANDIDATE"));
-        const sectionHeader = (label, count) => `<tr><td colspan="7" style="padding:8px 6px;background:#0f172a;color:#e2e8f0;font-weight:600;">${label} (${count})</td></tr>`;
+        const sectionHeader = (label, count) => `<tr><td colspan="4" style="padding:8px 6px;background:#0f172a;color:#e2e8f0;font-weight:600;">${label} (${count})</td></tr>`;
         const renderRow = row => `
             <tr style="border-bottom: 1px solid #334155; cursor: pointer;" onclick="selectHumanReviewRow('${_reviewEscapeHtml(row.tab)}', '${_reviewEscapeHtml(row.item_id)}', '${_reviewEscapeHtml(row.policy_id)}')">
                 <td style="padding:6px;" onclick="event.stopPropagation();">${row.risk === "LOW" && row.recommendation === "ACCEPT_CANDIDATE" ? `<input type="checkbox" class="review-row-cb" data-id="${_reviewEscapeHtml(row.item_id)}" data-queue="${_reviewEscapeHtml(row.queue || row.tab)}">` : ""}</td>
-                <td style="padding:6px;font-family:monospace;">${_reviewEscapeHtml(row.item_id)}</td>
-                <td style="padding:6px;">${_reviewEscapeHtml(row.policy_id)}</td>
-                <td style="padding:6px;">${_reviewEscapeHtml(row.term || row.title)}</td>
-                <td style="padding:6px;">${_reviewEscapeHtml(row.status)}</td>
-                <td style="padding:6px;">${_reviewEscapeHtml(row.risk)} / ${_reviewEscapeHtml(row.recommendation)}</td>
-                <td style="padding:6px;">${_reviewEscapeHtml(row.flag)}</td>
+                <td style="padding:6px;"><div>${_reviewEscapeHtml(row.term || row.title || row.item_id)}</div><div style="color:#94a3b8;font-family:monospace;font-size:0.75rem;">${_reviewEscapeHtml(row.item_id)}</div></td>
+                <td style="padding:6px;">${_reviewEscapeHtml(row.policy_id || "—")}</td>
+                <td style="padding:6px;">${_reviewEscapeHtml(row.risk || "—")}</td>
             </tr>
         `;
         tbody.innerHTML =
             (lowItems.length ? sectionHeader("LOW — batch approve available", lowItems.length) + lowItems.map(renderRow).join("") : "") +
             (otherItems.length ? sectionHeader("MEDIUM/HIGH — approve individually", otherItems.length) + otherItems.map(renderRow).join("") : "");
     } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="7" style="padding:12px;color:#f87171;">Failed to load queue: ${_reviewEscapeHtml(e.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" style="padding:12px;color:#f87171;">Failed to load queue: ${_reviewEscapeHtml(e.message)}</td></tr>`;
     }
 }
 
