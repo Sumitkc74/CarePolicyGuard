@@ -170,7 +170,7 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
                 answered=True,
                 value=val,
                 evidence_span=narrative[lvef_m.start():lvef_m.end()],
-                confidence=0.98
+                confidence=1.0
             ))
         else:
             answers.append(DTRAnswerItem(
@@ -188,7 +188,7 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
                 answered=True,
                 value=mod_m.group(0).upper(),
                 evidence_span=narrative[mod_m.start():mod_m.end()],
-                confidence=0.95
+                confidence=1.0
             ))
         else:
             answers.append(DTRAnswerItem(
@@ -206,7 +206,7 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
                 answered=True,
                 value=f"Class {nyha_m.group(1).upper()}",
                 evidence_span=narrative[nyha_m.start():nyha_m.end()],
-                confidence=0.94
+                confidence=1.0
             ))
         else:
             answers.append(DTRAnswerItem(
@@ -226,7 +226,7 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
                 answered=True,
                 value=f"Verified: {gdmt_m.group(0)} ({time_str})",
                 evidence_span=narrative[gdmt_m.start():gdmt_m.end()],
-                confidence=0.92
+                confidence=1.0
             ))
         else:
             answers.append(DTRAnswerItem(
@@ -246,25 +246,14 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
                     answered=True,
                     value=f"DEFICIENT: Only {recent_stemi.group(1)} days elapsed (<40 days required)",
                     evidence_span=narrative[recent_stemi.start():recent_stemi.end()],
-                    confidence=0.96
+                    confidence=1.0
                 ))
+            elif re.search(r'\b(remote|in 20\d\d|>\s*\d+\s*years? ago|years? ago)\b', lower):
+                answers.append(DTRAnswerItem(linkId="crit_post_mi_waiting", text="Post-Myocardial Infarction Waiting Period", answered=True, value="Event was not recent", evidence_span=narrative[mi_m.start():mi_m.end()], confidence=1.0))
             else:
-                answers.append(DTRAnswerItem(
-                    linkId="crit_post_mi_waiting",
-                    text="Post-Myocardial Infarction Waiting Period",
-                    answered=True,
-                    value="SATISFIED: Event timeline satisfies CMS waiting periods",
-                    evidence_span=narrative[mi_m.start():mi_m.end()],
-                    confidence=0.90
-                ))
+                answers.append(DTRAnswerItem(linkId="crit_post_mi_waiting", text="Post-Myocardial Infarction Waiting Period", answered=False))
         else:
-            answers.append(DTRAnswerItem(
-                linkId="crit_post_mi_waiting",
-                text="Post-Myocardial Infarction Waiting Period",
-                answered=True,
-                value="SATISFIED: No acute ischemic events disqualifying patient",
-                confidence=0.88
-            ))
+            answers.append(DTRAnswerItem(linkId="crit_post_mi_waiting", text="Post-Myocardial Infarction Waiting Period", answered=False))
 
     elif pid == "NCD-20.7":
         # Stenosis %
@@ -277,7 +266,7 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
                 answered=True,
                 value=val,
                 evidence_span=narrative[sten_m.start():sten_m.end()],
-                confidence=0.96
+                confidence=1.0
             ))
         else:
             answers.append(DTRAnswerItem(
@@ -295,16 +284,11 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
                 answered=True,
                 value=f"Symptomatic ({symp_m.group(0).upper()})",
                 evidence_span=narrative[symp_m.start():symp_m.end()],
-                confidence=0.95
+                confidence=1.0
             ))
         else:
-            answers.append(DTRAnswerItem(
-                linkId="crit_symptom_status",
-                text="Neurological Symptom Classification",
-                answered=True,
-                value="Asymptomatic",
-                confidence=0.85
-            ))
+            asym_m = re.search(r'\basymptomatic\b', lower)
+            answers.append(DTRAnswerItem(linkId="crit_symptom_status", text="Neurological Symptom Classification", answered=bool(asym_m), value="Asymptomatic" if asym_m else None, evidence_span=narrative[asym_m.start():asym_m.end()] if asym_m else None, confidence=1.0 if asym_m else 0.0))
 
         # CEA risk
         cea_m = re.search(r'\b(high risk for cea|hostile neck|prior neck radiation|tracheostomy|severe copd|sts score\s*[>]=?\s*8%)\b', lower)
@@ -315,7 +299,7 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
                 answered=True,
                 value=f"High Risk Documented: {cea_m.group(0)}",
                 evidence_span=narrative[cea_m.start():cea_m.end()],
-                confidence=0.94
+                confidence=1.0
             ))
         else:
             answers.append(DTRAnswerItem(
@@ -333,7 +317,7 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
                 answered=True,
                 value=f"EPD Deployment Planned: {epd_m.group(0)}",
                 evidence_span=narrative[epd_m.start():epd_m.end()],
-                confidence=0.96
+                confidence=1.0
             ))
         else:
             answers.append(DTRAnswerItem(
@@ -351,7 +335,7 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
                 answered=True,
                 value="Grade 3+/4+ Severe MR",
                 evidence_span=narrative[mr_m.start():mr_m.end()],
-                confidence=0.96
+                confidence=1.0
             ))
         else:
             answers.append(DTRAnswerItem(
@@ -368,7 +352,7 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
                 answered=True,
                 value=f"Consensus Verified: {ht_m.group(0)}",
                 evidence_span=narrative[ht_m.start():ht_m.end()],
-                confidence=0.94
+                confidence=1.0
             ))
         else:
             answers.append(DTRAnswerItem(
@@ -377,20 +361,8 @@ def extract_dtr_answers(policy_id: str, narrative: str) -> List[DTRAnswerItem]:
                 answered=False
             ))
     else:
-        answers.append(DTRAnswerItem(
-            linkId="crit_primary_indication",
-            text="Primary Clinical Indication",
-            answered=True,
-            value="Evaluated under general Medicare guidelines",
-            confidence=0.80
-        ))
-        answers.append(DTRAnswerItem(
-            linkId="crit_physician_attestation",
-            text="Physician Attestation",
-            answered=True,
-            value="Signed electronically in EHR",
-            confidence=0.90
-        ))
+        answers.append(DTRAnswerItem(linkId="crit_primary_indication", text="Primary Clinical Indication", answered=False))
+        answers.append(DTRAnswerItem(linkId="crit_physician_attestation", text="Physician Attestation", answered=False))
 
     return answers
 

@@ -51,7 +51,7 @@ def cds_services_discovery():
             {
                 "hook": "order-sign",
                 "name": "medicare-crd-coverage-check",
-                "description": "CMS-0057-F Compliant Coverage Requirements Discovery for Medicare NCDs/LCDs",
+                "description": "Coverage Requirements Discovery simulation for Medicare NCDs/LCDs",
                 "id": "medicare-crd-coverage-check",
                 "prefetch": {
                     "patient": "Patient/{{context.patientId}}",
@@ -93,23 +93,23 @@ def evaluate_crd_hook(
     if "patient" in prefetch:
         clinical_narrative += f"Patient Context: {prefetch['patient']}\n"
 
-    if not clinical_narrative:
+    if not clinical_narrative.strip():
         drafts = ctx.get("draftOrders", {})
-        clinical_narrative = str(drafts) if drafts else "Cardiology clinical encounter - post-infarction evaluation."
+        clinical_narrative = str(drafts.get("description", "")) if isinstance(drafts, dict) else ""
 
-    # 2. Determine applicable CMS policy (default to NCD-20.4 ICD, NCD-20.7 CAS, or NCD-20.33 TEER)
-    target_policy_id = "NCD-20.4"
-    lower_narrative = clinical_narrative.lower()
-    if "carotid" in lower_narrative or "cas" in lower_narrative or ("stent" in lower_narrative and "endarterectomy" in lower_narrative):
-        target_policy_id = "NCD-20.7"
-    elif "mitral" in lower_narrative or "regurgitation" in lower_narrative or "teer" in lower_narrative:
-        target_policy_id = "NCD-20.33"
-    elif "sacral" in lower_narrative or "incontinence" in lower_narrative:
-        target_policy_id = "LCD-L33829"
-
-    policy = db.query(MedicarePolicy).filter(MedicarePolicy.policy_id == target_policy_id).first()
-    if not policy:
-        policy = db.query(MedicarePolicy).first()
+    # 2. Use selected policy; keyword guess only for external hook callers without one.
+    target_policy_id = str(ctx.get("policyId") or "")
+    if not target_policy_id:
+        lower_narrative = clinical_narrative.lower()
+        if "carotid" in lower_narrative or "cas" in lower_narrative:
+            target_policy_id = "NCD-20.7"
+        elif "mitral" in lower_narrative or "regurgitation" in lower_narrative or "teer" in lower_narrative:
+            target_policy_id = "NCD-20.33"
+        elif "lvef" in lower_narrative or "nyha" in lower_narrative:
+            target_policy_id = "NCD-20.4"
+    policy = db.query(MedicarePolicy).filter(MedicarePolicy.policy_id == target_policy_id).first() if target_policy_id else None
+    if not policy or not clinical_narrative.strip():
+        return CDSHookResponse(cards=[CDSCard(summary="More information needed", detail="Choose a supported policy and add a clinical note.", indicator="warning", source=CDSSource(label="CarePolicyGuard"))])
 
     # 3. Adjudicate against criteria
     eval_result = evaluate_patient_against_policy(clinical_narrative, policy)
@@ -133,67 +133,7 @@ def evaluate_crd_hook(
             ),
             links=[
                 CDSLink(
-                    label="View Official Signed CMS Clearance Packet (PDF)",
-                    url=f"{base_url}/api/v1/export/coverage-packet/demo?format=pdf",
-                    type="absolute"
-                )
-            ]
-        )
-    else:
-        missing_items = ", ".join(eval_result.get("missing_criteria", [])) or "Specific clinical timing documentation required."
-        card = CDSCard(
-            summary=f"Prior-Auth Documentation Alert: {policy_id_label} Requires Additional Clinical Evidence",
-            detail=f"EHR order for Patient {patient_id} cannot be automatically cleared. Missing criteria: {missing_items}. Recommendation: {eval_result['clinical_rationale']}",
-            indicator="warning",
-            source=CDSSource(
-                label="CarePolicyGuard CDS Rules Engine",
-                url="https://www.cms.gov/medicare-coverage-database"
-            ),
-            links=[
-                CDSLink(
-                    label="Launch CarePolicyGuard Interactive Prior-Auth Assistant",
-                    url=f"{base_url}/",
-                    type="smart",
-                    appContext=f'{{"patientId":"{patient_id}","policyId":"{policy_id_label}"}}'
-                )
-            ],
-            suggestions=[
-                CDSSuggestion(
-                    label="Attach Clinical Addendum for Documentation Deficiency",
-                    uuid=f"sugg-{patient_id[:8]}"
-                )
-            ]
-        )
-
-    return CDSHookResponse(cards=[card])
-
-def register_cds_hooks_routes(api_router: APIRouter):
-    api_router.add_api_route(
-        "/cds-services",
-        cds_services_discovery,
-        methods=["GET"],
-        summary="HL7 Da Vinci CRD Discovery Endpoint"
-    )
-    api_router.add_api_route(
-        "/cds-services/medicare-crd-coverage-check",
-        evaluate_crd_hook,
-        methods=["POST"],
-        response_model=CDSHookResponse,
-        summary="Evaluate EHR Order via HL7 Da Vinci CRD CDS Hook"
-    )
-
-    if status_label == "APPROVED":
-        card = CDSCard(
-            summary=f"Medicare Prior-Auth Clearance: {policy_id_label} Approved ({eval_result['confidence_score'] * 100:.0f}% Confidence)",
-            detail=f"Patient {patient_id} satisfies all mandatory clinical criteria under {policy_title_label}. {eval_result['clinical_rationale']}",
-            indicator="info",
-            source=CDSSource(
-                label=f"CMS {policy_id_label} Clearance Engine",
-                url="https://www.cms.gov/medicare-coverage-database"
-            ),
-            links=[
-                CDSLink(
-                    label="View Official Signed CMS Clearance Packet (PDF)",
+                    label="View demo coverage packet (PDF)",
                     url=f"{base_url}/api/v1/export/coverage-packet/demo?format=pdf",
                     type="absolute"
                 )

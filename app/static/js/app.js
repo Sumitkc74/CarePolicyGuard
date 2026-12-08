@@ -4596,12 +4596,12 @@ function renderLatestBenchmarkReport(report) {
     const headFull = String(report.measured_git_head_full || "");
     const headShort = headFull ? headFull.slice(0, 7) : "Unavailable";
     const metaItems = [
-        { label: "Dataset", value: "84 synthetic dev cases · 60 CMS policies" },
-        { label: "Model & Budget", value: report.model + " \u00b7 " + report.budget },
-        { label: "Measured Head", value: headShort, title: headFull },
-        { label: "Executed", value: report.execution_timestamp + " (Baseline reuse: " + (report.baselines_reused ? "yes" : "no") + ")" },
+        { label: "Dataset", value: report.cases.length + " synthetic dev cases" },
+        { label: "Model", value: report.model + " · " + report.budget },
+        { label: "Commit", value: headShort, title: headFull },
+        { label: "Run date", value: String(report.execution_timestamp).slice(0,10) },
         {
-            label: "UMLS Evidence (" + value(report.umls_version) + ")",
+            label: "UMLS",
             value: value(report.umls_api_calls) + " calls \u00b7 " + value(report.umls_confirmed_by_cui) +
                 " CUI \u00b7 " + value(report.umls_resolved_by_judge) + " judge"
         },
@@ -4775,10 +4775,14 @@ function renderLatestBenchmarkCases() {
 
 let legacyBenchmarkLoaded = false;
 
-function ensureLegacyBenchmarkLoaded() {
-    if (!legacyBenchmarkLoaded) {
-        runLiveBenchmark();
-    }
+async function ensureLegacyBenchmarkLoaded() {
+    if (legacyBenchmarkLoaded) return;
+    try {
+        const token = currentToken || sessionStorage.getItem("carepolicyguard_token");
+        const res = await fetch("/api/v1/benchmark/legacy-latest", { headers: token ? { Authorization: "Bearer " + token } : {} });
+        if (res.ok) { legacyBenchmarkLoaded = true; updateBenchmarkMetrics(await res.json()); return; }
+    } catch (e) {}
+    runLiveBenchmark();
 }
 
 async function runLiveBenchmark() {
@@ -4797,13 +4801,13 @@ async function runLiveBenchmark() {
             updateBenchmarkMetrics(data);
             showToast("Legacy diagnostic completed.");
         } else {
-            showToast("Benchmark execution failed", true);
+            showToast("Legacy diagnostic failed: " + res.status, true); document.querySelectorAll("[id$=-provenance]").forEach(el=>el.textContent="Failed to load ("+res.status+")");
         }
     } catch (e) {
         showToast("Error running benchmark: " + e.message, true);
     } finally {
         btn.disabled = false;
-        btn.innerHTML = `<span class="btn-icon">&#9881;</span> Run legacy diagnostic`;
+        btn.innerHTML = `<span class="btn-icon">&#9881;</span> Run again`;
     }
 }
 
@@ -7510,21 +7514,25 @@ function loadRosterItemIntoWizard(idx) {
 
 const CRD_PRESETS = {
     icd_approved: {
+        policyId: "NCD-20.4",
         patientId: "PT-CARDIOLOGY-101",
         hook: "order-sign",
         narrative: "History of anterior myocardial infarction in 2021 (>3 years ago). Echo on 01/10/2024: severe systolic dysfunction, LVEF 26%. NYHA Class III heart failure on optimal medical therapy (carvedilol and lisinopril for >6 months). No active cardiogenic shock."
     },
     cas_approved: {
+        policyId: "NCD-20.7",
         patientId: "PT-NEURO-205",
         hook: "order-sign",
         narrative: "Diagnostic carotid duplex and CTA confirm 85% severe right internal carotid artery stenosis. Patient experienced a transient ischemic attack (TIA) with left facial droop and arm weakness 2 months ago. High risk for open CEA due to prior radical neck radiation and hostile neck anatomy. Order: Percutaneous transluminal angioplasty with FDA-approved carotid stent and distal embolic protection device (EPD) filter deployment."
     },
     teer_approved: {
+        policyId: "NCD-20.33",
         patientId: "PT-VALVULAR-301",
         hook: "order-sign",
         narrative: "Transesophageal echocardiogram demonstrates severe mitral regurgitation (Grade 4+ MR) with posterior leaflet flail. Multidisciplinary Heart Team consultation with interventional cardiologist and cardiac surgeon confirms prohibitive surgical risk (STS operative mortality score 9.2%). Recommended for Transcatheter Edge-to-Edge Repair (TEER / MitraClip)."
     },
     icd_warning: {
+        policyId: "NCD-20.4",
         patientId: "PT-CARDIOLOGY-102",
         hook: "order-sign",
         narrative: "Acute anterior STEMI 10 days ago. Diagnostic echocardiogram shows LVEF 25%."
@@ -7541,6 +7549,7 @@ function initCrdSimulator() {
 function loadCrdPreset(key) {
     const preset = CRD_PRESETS[key];
     if (!preset) return;
+    document.getElementById("crd-policy-id").value = preset.policyId;
     document.getElementById("crd-patient-id").value = preset.patientId;
     document.getElementById("crd-hook-type").value = preset.hook;
     document.getElementById("crd-narrative-input").value = preset.narrative;
@@ -7550,15 +7559,18 @@ async function triggerCrdHook() {
     const patientId = document.getElementById("crd-patient-id").value.trim() || "PT-UNKNOWN";
     const hookType = document.getElementById("crd-hook-type").value;
     const narrative = document.getElementById("crd-narrative-input").value.trim();
+    const policyId = document.getElementById("crd-policy-id").value;
     const outputContainer = document.getElementById("crd-cards-output");
+    if (!policyId || !narrative) { outputContainer.innerHTML = '<div style="color:#fbbf24;padding:16px;">Choose a policy and add a clinical note first.</div>'; return; }
 
-    outputContainer.innerHTML = '<div style="text-align: center; padding: 20px; color: #38bdf8;">Evaluating EHR draft order via HL7 Da Vinci CRD CDS Hooks...</div>';
+    outputContainer.innerHTML = '<div style="text-align: center; padding: 20px; color: #38bdf8;">Checking coverage...</div>';
 
     const payload = {
         hook: hookType,
         hookInstance: "hook-" + Math.random().toString(36).substring(2, 10),
         context: {
-            userId: "Practitioner/1043256787",
+            userId: "Practitioner/example",
+            policyId: policyId,
             patientId: patientId,
             draftOrders: {
                 resourceType: "ServiceRequest",
@@ -7597,13 +7609,13 @@ async function triggerCrdHook() {
             const isApproved = card.indicator === "info";
             const borderColor = isApproved ? "#10b981" : "#f59e0b";
             const bgColor = isApproved ? "rgba(16, 185, 129, 0.08)" : "rgba(245, 158, 11, 0.08)";
-            const badgeLabel = isApproved ? "CRD Clearance Approved" : "CRD Documentation Alert";
+            const badgeLabel = isApproved ? "Evidence found" : "More evidence needed";
 
             let linksHtml = "";
             if (card.links && card.links.length > 0) {
                 linksHtml = card.links.map(l => `
-                    <a href="${l.url}" target="_blank" class="btn-demo-chip" style="display: inline-block; margin-top: 8px; text-decoration: none; font-size: 11px;">
-                        ${l.label}
+                    <a href="${escapeHtml(l.url)}" target="_blank" class="btn-demo-chip" style="display: inline-block; margin-top: 8px; text-decoration: none; font-size: 11px;">
+                        ${escapeHtml(l.label)}
                     </a>
                 `).join("");
             }
@@ -7612,7 +7624,7 @@ async function triggerCrdHook() {
             if (card.suggestions && card.suggestions.length > 0) {
                 suggestionsHtml = card.suggestions.map(s => `
                     <div style="margin-top: 8px; font-size: 11px; color: #fbbf24; background: rgba(245, 158, 11, 0.15); padding: 4px 8px; border-radius: 4px;">
-                        Suggested EHR Action: ${s.label}
+                        Suggested EHR Action: ${escapeHtml(s.label)}
                     </div>
                 `).join("");
             }
@@ -7620,13 +7632,13 @@ async function triggerCrdHook() {
             html += `
                 <div style="background: ${bgColor}; border: 1px solid ${borderColor}; border-left: 4px solid ${borderColor}; border-radius: 6px; padding: 14px; margin-bottom: 10px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
-                        <strong style="color: #f8fafc; font-size: 13px;">${card.summary}</strong>
+                        <strong style="color: #f8fafc; font-size: 13px;">${escapeHtml(card.summary)}</strong>
                         <span style="font-size: 10px; font-weight: 700; padding: 2px 6px; border-radius: 4px; background: ${borderColor}; color: #0f172a;">
                             ${badgeLabel}
                         </span>
                     </div>
-                    <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 6px; line-height: 1.4;">${card.detail || ""}</p>
-                    <div style="font-size: 11px; color: #94a3b8;">Source: ${card.source ? card.source.label : "CMS Engine"}</div>
+                    <p style="font-size: 12px; color: #cbd5e1; margin-bottom: 6px; line-height: 1.4;">${escapeHtml(card.detail || "")}</p>
+                    <div style="font-size: 11px; color: #94a3b8;">Source: ${escapeHtml(card.source ? card.source.label : "CarePolicyGuard")}</div>
                     ${linksHtml}
                     ${suggestionsHtml}
                 </div>
@@ -7647,16 +7659,11 @@ async function runDtrPopulate() {
     const badge = document.getElementById("dtr-completeness-badge");
     const advisory = document.getElementById("dtr-advisory-text");
 
-    let policyId = "NCD-20.4";
-    const lower = narrative.lower ? narrative.lower() : narrative.toLowerCase();
-    if (lower.includes("carotid") || lower.includes("cas") || lower.includes("stenosis")) {
-        policyId = "NCD-20.7";
-    } else if (lower.includes("mitral") || lower.includes("teer")) {
-        policyId = "NCD-20.33";
-    }
+    const policyId = document.getElementById("crd-policy-id").value;
+    if (!policyId || !narrative) { dtrBox.classList.remove("hidden"); itemsList.innerHTML = '<div style="color:#fbbf24;padding:10px;">Choose a policy and add a clinical note first.</div>'; return; }
 
     dtrBox.classList.remove("hidden");
-    itemsList.innerHTML = '<div style="color: #38bdf8; font-size: 12px; padding: 10px;">Executing FHIR R4 $populate operation...</div>';
+    itemsList.innerHTML = '<div style="color: #38bdf8; font-size: 12px; padding: 10px;">Filling form from note...</div>';
 
     try {
         const res = await fetch("/api/v1/dtr/populate", {
@@ -7680,7 +7687,7 @@ async function runDtrPopulate() {
         const percent = data.completeness_percent || 0;
         const isComplete = data.status === "completed";
 
-        badge.textContent = `${percent}% Complete (${data.status.toUpperCase()})`;
+        badge.textContent = `${percent}% filled`;
         badge.style.background = isComplete ? "#10b981" : "#f59e0b";
         badge.style.color = "#0f172a";
 
@@ -7696,15 +7703,15 @@ async function runDtrPopulate() {
             itemsHtml += `
                 <div style="background: rgba(15, 23, 42, 0.6); border: 1px solid #334155; border-radius: 6px; padding: 10px;">
                     <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
-                        <span style="font-size: 12px; font-weight: 600; color: #f1f5f9;">${item.text}</span>
+                        <span style="font-size: 12px; font-weight: 600; color: #f1f5f9;">${escapeHtml(item.text)}</span>
                         <span style="font-size: 10px; font-weight: 700; color: ${statusColor};">${statusLabel}</span>
                     </div>
                     <div style="font-size: 11px; color: ${hasVal ? "#38bdf8" : "#94a3b8"}; font-family: var(--font-mono);">
-                        Value: ${hasVal ? item.value : "Not documented in clinical chart"}
+                        Value: ${hasVal ? escapeHtml(String(item.value)) : "Not found in note"}
                     </div>
                     ${item.evidence_span ? `
                         <div style="font-size: 10px; color: #64748b; margin-top: 2px;">
-                            Evidence Span: "${item.evidence_span}" (Confidence: ${Math.round((item.confidence || 0.9) * 100)}%)
+                            Evidence: "${escapeHtml(item.evidence_span)}"
                         </div>
                     ` : ""}
                 </div>
@@ -8094,7 +8101,7 @@ async function loadAdminClinicians() {
     tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 32px;">Loading clinicians from system records...</td></tr>`;
 
     try {
-        const res = await fetch("/api/v1/admin/users/clinicians", {
+        const res = await fetch("/api/v1/admin/users", {
             headers: currentToken ? { "Authorization": `Bearer ${currentToken}` } : {}
         });
         if (!res.ok) {

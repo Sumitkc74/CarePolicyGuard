@@ -406,7 +406,7 @@ class ClinicalCoreEvaluator:
         else:
             status = DeterminationStatus.NOT_MET
             rationale = f"Patient classified as NYHA Class {cls_str}, which does not meet qualifying Class II/III criteria."
-            conf = 0.91
+            conf = 1.0
 
         return CriterionAssessment(
             criterion_id=criterion.get("id", code),
@@ -524,7 +524,7 @@ class ClinicalCoreEvaluator:
                         status=DeterminationStatus.MET,
                         verified_spans=[med_span],
                         clinical_rationale=f"Documented medical therapy duration is {d_val} {d_unit} (≥90 days satisfied).",
-                        raw_confidence=0.91,
+                        raw_confidence=1.0,
                         temporal_window_met=True
                     )
 
@@ -611,7 +611,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.MET,
                 verified_spans=[span],
                 clinical_rationale=f"Event timeline documented: {span.source_text}; satisfies CMS mandatory post-event waiting periods.",
-                raw_confidence=0.91,
+                raw_confidence=1.0,
                 temporal_window_met=True
             )
 
@@ -859,7 +859,7 @@ class ClinicalCoreEvaluator:
                 status=DeterminationStatus.NOT_MET,
                 verified_spans=[span],
                 clinical_rationale=f"Patient has acute instability ({span.source_text}); CMS NCD 240.2 requires testing in a chronic, clinically stable state.",
-                raw_confidence=0.91
+                raw_confidence=1.0
             )
 
         return CriterionAssessment(
@@ -942,7 +942,7 @@ class ClinicalCoreEvaluator:
             status=DeterminationStatus.NOT_MET,
             verified_spans=[],
             clinical_rationale="No documented acute reversible cause of hypoxemia.",
-            raw_confidence=0.91
+            raw_confidence=1.0
         )
 
     @classmethod

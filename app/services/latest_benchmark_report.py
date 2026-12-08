@@ -11,10 +11,18 @@ from app.schemas.contracts import (
     LatestBenchmarkReportResponse,
 )
 
-ARTIFACT_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "data/benchmarks/agentic_v112_pre_6732f50_three_mode_run.json"
-)
+BENCHMARK_DIR = Path(__file__).resolve().parents[1] / "data/benchmarks"
+
+
+def _latest_artifact_path():
+    candidates = []
+    for path in BENCHMARK_DIR.glob("agentic_v*_three_mode_run.json"):
+        match = re.match(r"agentic_v(\d+)", path.name)
+        if match:
+            candidates.append((int(match.group(1)), path))
+    if not candidates:
+        raise LatestBenchmarkReportError("Latest benchmark report unavailable")
+    return max(candidates)[1]
 ELAPSED_TOLERANCE_SECONDS = 0.10
 DECISIONS = {"APPROVED", "DENIED", "DEFERRED_TO_HUMAN"}
 ARMS = (
@@ -167,7 +175,7 @@ def _build_report(data, filename):
 
 def load_latest_benchmark_report(path: Path | None = None) -> LatestBenchmarkReportResponse:
     """Return a validated report, or reject the artifact as a whole."""
-    path = Path(path) if path is not None else ARTIFACT_PATH
+    path = Path(path) if path is not None else _latest_artifact_path()
     try:
         return _build_report(json.loads(path.read_text(encoding="utf-8")), path.name)
     except (OSError, ValueError, KeyError, TypeError, AttributeError, OverflowError, RecursionError):

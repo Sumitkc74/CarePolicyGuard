@@ -246,6 +246,10 @@ def register_admin_routes(api_router: APIRouter):
         clinicians = query.order_by(User.created_at.desc()).all()
         return clinicians
 
+    @api_router.get("/admin/users", response_model=List[UserOut], summary="List all users")
+    def admin_list_users(current_admin: User = Depends(require_role([UserRole.ADMIN.value])), db: Session = Depends(get_db)):
+        return db.query(User).order_by(User.role, User.created_at.desc()).all()
+
     @api_router.post(
         "/admin/users/{user_id}/status",
         summary="Deactivate or Suspend User Account"

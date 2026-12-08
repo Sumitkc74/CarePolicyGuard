@@ -1122,7 +1122,24 @@ def run_benchmark():
     """
     runner = BenchmarkRunner()
     results = runner.run_benchmark()
+    try:
+        import json as _json
+        from pathlib import Path as _Path
+        _path = _Path(__file__).resolve().parents[1] / "data" / "benchmarks" / "legacy_latest.json"
+        _path.write_text(_json.dumps(results, default=str), encoding="utf-8")
+    except Exception:
+        pass
     return results
+
+
+@api_router.get("/benchmark/legacy-latest", response_model=BenchmarkResponse, dependencies=[benchmark_access])
+def legacy_latest_benchmark():
+    import json as _json
+    from pathlib import Path as _Path
+    _path = _Path(__file__).resolve().parents[1] / "data" / "benchmarks" / "legacy_latest.json"
+    if not _path.exists():
+        raise HTTPException(status_code=404, detail="No saved legacy diagnostic yet")
+    return _json.loads(_path.read_text(encoding="utf-8"))
 
 # =============================================================================
 # DOCTOR'S NOTE UPLOAD & PRE-SUBMISSION COVERAGE PACKET WORKFLOW

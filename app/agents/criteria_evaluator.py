@@ -149,7 +149,7 @@ class CriteriaEvaluationAgent:
                 else:
                     status = DeterminationStatus.NOT_MET
                     rationale = f"Patient classified as NYHA Class {cls_str}, which does not meet qualifying Class II/III criteria."
-                    raw_confidence = 0.91
+                    raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "NYHA functional heart failure class not documented in physical exam or assessment."
@@ -277,7 +277,7 @@ class CriteriaEvaluationAgent:
                 status = DeterminationStatus.MET
                 temporal_window_met = True
                 rationale = f"Event timeline documented: {span.source_text}; satisfies CMS mandatory post-event waiting periods."
-                raw_confidence = 0.91
+                raw_confidence = 1.0
             else:
                 # No recent MI or revascularization implies criterion satisfied or not an exclusion
                 status = DeterminationStatus.MET
@@ -464,13 +464,13 @@ class CriteriaEvaluationAgent:
                     start_char=prior_wc_match.start(),
                     end_char=prior_wc_match.end(),
                     clinical_section=self.detect_clinical_section(ehr_text, prior_wc_match.start()),
-                    confidence=0.91
+                    confidence=1.0
                 )
                 spans.append(span)
                 status = DeterminationStatus.MET
                 temporal_window_met = True
                 rationale = f"Documented prior standard wound therapy: {span.source_text}."
-                raw_confidence = 0.91
+                raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 temporal_window_met = False

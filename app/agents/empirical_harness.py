@@ -200,8 +200,8 @@ class EmpiricalResearchHarness:
                             required_temporal_window="ABLATED",
                             status=DeterminationStatus.MET,
                             clinical_rationale="[ABLATION B]: Longitudinal timeline verification disabled.",
-                            raw_confidence=0.910,
-                            verified_spans=[ClinicalEvidenceSpan(source_text="Temporal verification ablated", start_char=0, end_char=26, clinical_section="Ablation", confidence=0.91)]
+                            raw_confidence=1.0,
+                            verified_spans=[ClinicalEvidenceSpan(source_text="Temporal verification ablated", start_char=0, end_char=26, clinical_section="Ablation", confidence=1.0)]
                         ))
                     else:
                         assessments.append(self.pipeline.evaluator_agent.evaluate_criterion(c, v["ehr"]))
@@ -353,7 +353,7 @@ class EmpiricalResearchHarness:
         if not call_success or not parsed_json:
             call_success = False
             sim_dec = vignette.get("config_a", "APPROVED")
-            sim_conf = 0.910
+            sim_conf = 1.0
             # Simulated partial/ungrounded citation
             sim_spans = [vignette["name"]]
             parsed_json = {
