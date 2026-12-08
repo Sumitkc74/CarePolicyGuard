@@ -4547,7 +4547,6 @@ function copySpecificHash(hash) {
 // 4-CONFIGURATION RESEARCH BENCHMARK LAB
 // =============================================================================
 let latestBenchmarkCases = [];
-function showBenchmarkTab(tab){["overview","arms","cases","run"].forEach(t=>{const e=document.getElementById("benchmark-tab-"+t);if(e)e.style.display=t===tab?"":"none";});const legacy=document.getElementById("legacy-benchmark-disclosure");if(legacy){legacy.style.display=tab==="legacy"?"":"none";if(tab==="legacy"){legacy.open=true;ensureLegacyBenchmarkLoaded();}}const cards=document.getElementById("latest-benchmark-cards");if(cards)cards.style.display=tab==="overview"?"":"none";const analysis=document.getElementById("latest-benchmark-analysis");if(analysis)analysis.style.display=tab==="overview"?"":"none";}
 
 async function loadLatestBenchmarkReport() {
     const element = id => document.getElementById("latest-benchmark-" + id);
@@ -4707,8 +4706,8 @@ function renderLatestBenchmarkReport(report) {
     ]);
     const cells = (row, tag) => row.map(item => "<" + tag + ">" + escapeHtml(String(item ?? "\u2014")) +
         "</" + tag + ">").join("");
-    element("cards").innerHTML = highlightsHtml + comparisonBarsHtml;
-    document.getElementById("benchmark-tab-arms").innerHTML =
+    element("cards").innerHTML =
+        highlightsHtml + comparisonBarsHtml +
         '<div class="benchmark-arm-grid">' + armCards + "</div>" +
         '<details class="benchmark-arm-details"><summary>Full 12-column arm metrics table (' +
         escapeHtml(report.artifact_filename || "artifact") + ")</summary>" +
@@ -8107,7 +8106,7 @@ function renderAdminUsers(){
  tbody.innerHTML=users.length?users.map(u=>{
   const clinician=String(u.role).toUpperCase()==="CLINICIAN";
   const cred=!clinician?"N/A":(u.is_verified_medical_pro?"Verified":"Unverified")+(u.npi_number&&npiCounts[u.npi_number]>1?" · Duplicate NPI":"");
-  return `<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="padding:10px"><strong>${escapeHtml(u.email||u.username)}</strong><br><span style="color:var(--text-muted)">User #${u.id} · ${escapeHtml(u.full_name||"Not provided")}</span></td><td style="padding:10px">${escapeHtml(u.role)}</td><td style="padding:10px;color:${u.is_active?"#4ade80":"#f87171"}">● ${u.is_active?"Active":"Inactive"}</td><td style="padding:10px">${cred}</td><td style="padding:10px"><details style="position:relative"><summary style="cursor:pointer">•••</summary><div style="position:absolute;right:0;background:var(--bg-card);border:1px solid var(--border-color);border-radius:8px;padding:8px;z-index:5;display:flex;flex-direction:column;gap:6px"><button onclick="showUserDetails(${u.id})">View profile</button><button onclick="confirmToggleUser(${u.id},${!u.is_active})" style="color:${u.is_active?"#f87171":"#4ade80"}">${u.is_active?"Deactivate account":"Activate account"}</button></div></details></td></tr>`;
+  return `<tr style="border-bottom:1px solid rgba(255,255,255,.05)"><td style="padding:10px"><strong>${escapeHtml(u.email||u.username)}</strong><br><span style="color:var(--text-muted)">User #${u.id} · ${escapeHtml(u.full_name||"Not provided")}</span></td><td style="padding:10px">${escapeHtml(u.role)}</td><td style="padding:10px;color:${u.is_active?"#4ade80":"#f87171"}">● ${u.is_active?"Active":"Inactive"}</td><td style="padding:10px">${cred}</td><td style="padding:10px;white-space:nowrap"><button class="btn-secondary" onclick="showUserDetails(${u.id})">View profile</button> <button class="btn-secondary" onclick="confirmToggleUser(${u.id},${!u.is_active})" style="color:${u.is_active?"#f87171":"#4ade80"}">${u.is_active?"Deactivate":"Activate"}</button></td></tr>`;
  }).join(""):`<tr><td colspan="5" style="padding:24px;text-align:center;color:var(--text-muted)">No matching users.</td></tr>`;
 }
 function showUserDetails(id){const u=adminUsers.find(x=>x.id===id);if(!u)return;const clinician=String(u.role).toUpperCase()==="CLINICIAN";

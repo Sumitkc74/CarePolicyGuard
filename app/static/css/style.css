@@ -1,12 +1,12 @@
 :root {
-    --bg-main: #08111F; /* Slate 900 */
-    --bg-card: #111C2E; /* Slate 800 */
-    --bg-card-secondary: #1B2A42; /* Slate 700 */
+    --bg-main: #0F172A; /* Slate 900 */
+    --bg-card: #1E293B; /* Slate 800 */
+    --bg-card-secondary: #334155; /* Slate 700 */
     --bg-hover: #475569;
     --text-primary: #F8FAFC;
     --text-secondary: #CBD5E1;
-    --text-muted: #A8B8CA;
-    --border-color: #26364F;
+    --text-muted: #94A3B8;
+    --border-color: #334155;
     --border-highlight: #38BDF8;
     --accent-blue: #2563EB;
     --accent-cyan: #38BDF8;
@@ -29,6 +29,8 @@
     margin: 0;
     padding: 0;
 }
+
+button, input, select, textarea { font: inherit; }
 
 body {
     background-color: var(--bg-main);
