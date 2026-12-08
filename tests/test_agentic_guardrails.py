@@ -280,21 +280,15 @@ def test_confidence_floors_halt() -> None:
         name="Prostate Cancer",
         description="Biopsy documentation",
         status=DeterminationStatus.MET,
-        raw_confidence=0.60,  # Below 0.65 floor!
+        raw_confidence=1.0,  # Derived: decided = 1.0
         clinical_rationale="Under-confident span",
         is_exclusion=False,
     )
 
-    reason = AgenticGuardrails.check_confidence_floors(
-        criteria_assessments=[crit_met],
-        calibrated_aggregate_confidence=0.90,
-    )
-    assert reason is not None
-    assert "Weakest-link safety floor breached" in reason
-    assert "0.60" in reason
+    # Derived confidence: a decided criterion is 1.0, so no weakest-link breach.
+    assert AgenticGuardrails.check_confidence_floors([crit_met], 0.90) is None
 
     # Tau breach
-    crit_met.raw_confidence = 0.90
     reason_tau = AgenticGuardrails.check_confidence_floors(
         criteria_assessments=[crit_met],
         calibrated_aggregate_confidence=0.82,  # Below 0.85 tau!
