@@ -428,17 +428,14 @@
                     </div>
 
                     <!-- OTHER CANDIDATE POLICIES (SMALLER CARDS) -->
-                    <div class="other-candidates-section" id="other-candidates-section">
+                    <div class="other-candidates-section" id="other-candidates-section" hidden>
                         <div class="other-candidates-header">
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <span class="other-candidates-title" id="other-candidates-title">Top 15 Closest Candidate Policies</span>
-                                <span class="count-pill" id="candidates-count-pill" style="font-size: 0.7rem; font-weight: 700; background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 999px; padding: 2px 8px;">15 Closest</span>
+                                <span class="other-candidates-title" id="other-candidates-title">Other shortlisted policies</span>
+                                <span class="count-pill" id="candidates-count-pill" style="font-size: 0.7rem; font-weight: 700; background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 999px; padding: 2px 8px;">0</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 10px;">
                                 <span class="other-candidates-hint">Click any card to select as active directive</span>
-                                <button type="button" id="btn-toggle-candidates" class="btn-toggle-candidates" onclick="toggleShowAllCandidates()">
-                                    Show All (50)
-                                </button>
                             </div>
                         </div>
                         <div class="other-policy-grid" id="policy-match-grid">
@@ -2869,7 +2866,7 @@
     <!-- NOTIFICATION TOAST -->
     <div id="toast" class="toast hidden"></div>
 
-    <script src="/static/js/app.js?v=20261208_human_review" defer></script>
+    <script src="/static/js/app.js?v=20261208_shortlist" defer></script>
 
     <!-- GOOGLE WORKSPACE OAUTH MODAL -->
     <div class="modal-overlay hidden" id="oauth-google-modal" style="position: fixed; inset: 0; z-index: 100000; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px;" onclick="if(event.target===this)closeGoogleOAuthModal()">
