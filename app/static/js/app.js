@@ -225,6 +225,7 @@ function switchMainTab(tabName) {
         const view = document.getElementById("review-view");
         if (view) view.classList.add("active");
         loadHumanReviewQueue();
+        loadTauDerivationPanel();
     } else if (tabName === "telemetry") {
         if (currentRole !== "Admin") {
             showToast("Operational Telemetry & System Health is restricted to IT Administrators.", "warning");
@@ -8615,6 +8616,37 @@ async function saveHumanAssessment() {
 // =============================================================================
 let currentReviewSubtab = "agent_packets";
 let currentReviewSelectedItem = null;
+let reviewQueueRequest;
+let reviewSearchTimer;
+
+function reviewElement(id) {
+    return document.getElementById("review-" + id);
+}
+
+function formatReviewValue(value) {
+    const labels = { PENDING_HUMAN_REVIEW: "Needs decision", ACCEPT_CANDIDATE: "Accept candidate",
+        REJECT_CANDIDATE: "Reject candidate", NEEDS_HUMAN_JUDGMENT: "Needs human judgment" };
+    return labels[value] || String(value ?? "").toLowerCase().replace(/_/g, " ").replace(/^./, letter => letter.toUpperCase());
+}
+
+function scheduleHumanReviewQueue() {
+    clearTimeout(reviewSearchTimer);
+    reviewSearchTimer = setTimeout(loadHumanReviewQueue, 250);
+}
+
+function resetReviewDetail() {
+    currentReviewSelectedItem = null;
+    reviewElement("detail-title").textContent = "Select a review item";
+    reviewElement("detail-meta").textContent = "Open an item to see its evidence and available actions.";
+    reviewElement("detail-body").replaceChildren();
+    reviewElement("action-feedback").replaceChildren();
+    reviewElement("decision-panel").hidden = true;
+    reviewElement("btn-reevaluate").style.display = "none";
+    reviewElement("decision-notes").value = "";
+    reviewElement("confirm-overwrite").checked = false;
+    reviewElement("overwrite-rationale").value = "";
+    reviewElement("confirm-overwrite").closest("details").open = false;
+}
 
 function _reviewEscapeHtml(val) {
     return String(val ?? "")
@@ -8628,11 +8660,15 @@ function switchReviewSubtab(subtab) {
     currentReviewSubtab = subtab;
     ["concept", "runtime_concepts", "policy", "agent_packets", "deferred_cases", "override_requests", "audit_history"].forEach(t => {
         const el = document.getElementById(`review-subtab-${t}`);
-        if (el) el.classList.toggle("active", t === subtab);
+        if (el) {
+            el.classList.toggle("active", t === subtab);
+            el.setAttribute("aria-pressed", t === subtab);
+        }
     });
-    currentReviewSelectedItem = null;
-    const reevalBtn = document.getElementById("review-btn-reevaluate");
-    if (reevalBtn) reevalBtn.style.display = "none";
+    resetReviewDetail();
+    reviewElement("batch-status").replaceChildren();
+    reviewElement("batch-notes").value = "";
+    reviewElement("list-heading").textContent = reviewElement("subtab-" + subtab).firstChild.textContent.trim();
     loadHumanReviewQueue();
 }
 
@@ -8703,15 +8739,16 @@ async function loadTauDerivationPanel() {
     }
 }
 
-function setReviewMode(mode) {
-    const risk = document.getElementById("review-filter-risk");
-    if (risk) risk.value = mode === "batch" ? "LOW" : "";
-    loadHumanReviewQueue();
-}
-async function loadHumanReviewQueue() {
-    loadTauDerivationPanel();
-    const tbody = document.getElementById("review-table-body");
-    if (!tbody) return;
+async function loadHumanReviewQueue(keepDecision = false) {
+    clearTimeout(reviewSearchTimer);
+    reviewQueueRequest?.abort();
+    const request = new AbortController();
+    reviewQueueRequest = request;
+    const tbody = reviewElement("table-body");
+    const countEl = reviewElement("list-count");
+    tbody.innerHTML = '<tr><td colspan="2" class="review-state">Loading queue...</td></tr>';
+    countEl.textContent = "";
+    updateReviewSelection();
     const params = new URLSearchParams({ tab: currentReviewSubtab });
     const statusVal = document.getElementById("review-filter-status")?.value || "";
     const riskVal = document.getElementById("review-filter-risk")?.value || "";
@@ -8729,14 +8766,11 @@ async function loadHumanReviewQueue() {
 
     try {
         const res = await fetch(`${API_BASE}/admin/review/queues?${params.toString()}`, {
-            headers: getAuthHeaders()
+            headers: getAuthHeaders(), signal: request.signal
         });
-        if (!res.ok) {
-            const err = await res.json().catch(() => ({}));
-            tbody.innerHTML = `<tr><td colspan="4" style="padding:12px;color:#f87171;">${_reviewEscapeHtml(err.detail || res.statusText)}</td></tr>`;
-            return;
-        }
-        const data = await res.json();
+        const data = await res.json().catch(() => ({}));
+        if (request.signal.aborted) return;
+        if (!res.ok) throw new Error(data.detail || res.statusText);
         const cEl = document.getElementById("review-count-concept");
         const rEl = document.getElementById("review-count-runtime_concepts");
         const pEl = document.getElementById("review-count-policy");
@@ -8756,66 +8790,98 @@ async function loadHumanReviewQueue() {
         const sortVal = document.getElementById("review-sort")?.value || "risk";
         const riskRank = {LOW:0, MEDIUM:1, HIGH:2};
         items = [...items].sort((a,b)=> sortVal==="id" ? String(a.item_id).localeCompare(String(b.item_id)) : sortVal==="policy" ? String(a.policy_id).localeCompare(String(b.policy_id)) : ((riskRank[a.risk]??3)-(riskRank[b.risk]??3)) || String(a.item_id).localeCompare(String(b.item_id)));
-        if (items.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="4" style="padding:12px;color:#94a3b8;">No matching review items.</td></tr>`;
-            return;
-        }
-        const lowItems = items.filter(row => row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW");
-        const otherItems = items.filter(row => !(row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW"));
-        const countEl = document.getElementById("review-list-count"); if (countEl) countEl.textContent = `(${items.length} shown)`;
-        const sectionHeader = (label, count) => `<tr><td colspan="4" style="padding:12px 8px;background:#0f172a;color:#e2e8f0;font-weight:700;font-size:0.95rem;">${label} (${count})</td></tr>`;
-        const renderRow = row => `
-            <tr style="border-bottom: 1px solid #334155; cursor: pointer;" onclick="selectHumanReviewRow('${_reviewEscapeHtml(row.tab)}', '${_reviewEscapeHtml(row.item_id)}', '${_reviewEscapeHtml(row.policy_id)}')">
-                <td style="padding:12px 8px;vertical-align:top;" onclick="event.stopPropagation();">${row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW" ? `<input type="checkbox" class="review-row-cb" style="width:20px;height:20px;" data-id="${_reviewEscapeHtml(row.item_id)}" data-queue="${_reviewEscapeHtml(row.queue || row.tab)}">` : ""}</td>
-                <td style="padding:12px 8px;" colspan="3"><div style="font-size:0.98rem;font-weight:650;color:#f8fafc;">${_reviewEscapeHtml(row.term || row.title || row.item_id)}</div><div style="color:#cbd5e1;margin-top:3px;">Policy ${_reviewEscapeHtml(row.policy_id || "—")} · ${_reviewEscapeHtml(row.item_id)}</div><div style="margin-top:6px;"><span style="padding:3px 8px;border-radius:999px;background:${row.risk === "LOW" ? "#14532d" : row.risk === "MEDIUM" ? "#713f12" : "#7f1d1d"};color:#fff;font-weight:700;">${row.batch_eligible === false ? `${_reviewEscapeHtml(row.risk || "")} · blocked, cannot approve yet` : `${_reviewEscapeHtml(row.risk || "")} · can approve together`}</span></div><div style="color:#94a3b8;margin-top:6px;">Why here: ${_reviewEscapeHtml(row.review_reason || "Needs your decision")}</div></td>
-            </tr>
-        `;
-        tbody.innerHTML =
-            (lowItems.length ? sectionHeader("Can approve together", lowItems.length) + lowItems.map(renderRow).join("") : "") +
-            (otherItems.length ? sectionHeader("Blocked or already decided", otherItems.length) + otherItems.map(renderRow).join("") : "");
-    } catch (e) {
-        tbody.innerHTML = `<tr><td colspan="4" style="padding:12px;color:#f87171;">Failed to load queue: ${_reviewEscapeHtml(e.message)}</td></tr>`;
+        countEl.textContent = items.length + (items.length === 1 ? " item" : " items");
+        const active = currentReviewSelectedItem;
+        const matchesActive = row => active && row.tab === active.tab && row.item_id === active.itemId &&
+            (row.policy_id || "") === active.policyId;
+        if (active && !keepDecision && !items.some(matchesActive)) resetReviewDetail();
+        tbody.innerHTML = items.map(row => {
+            const title = _reviewEscapeHtml(row.term || row.title || row.item_id);
+            const meta = [row.policy_id, row.item_id].filter(Boolean).map(_reviewEscapeHtml).join(" &middot; ");
+            const eligible = row.batch_eligible !== false && row.status === "PENDING_HUMAN_REVIEW" &&
+                row.risk === "LOW" && row.recommendation === "ACCEPT_CANDIDATE" &&
+                ["concept", "policy"].includes(row.queue || row.tab);
+            const riskClass = { LOW: "low", MEDIUM: "medium", HIGH: "high" }[row.risk] || "";
+            return `
+                <tr class="${matchesActive(row) ? "review-row-active" : ""}">
+                    <td>${eligible ? `<input type="checkbox" class="review-row-cb" aria-label="Select ${title}"
+                        data-id="${_reviewEscapeHtml(row.item_id)}" data-queue="${_reviewEscapeHtml(row.queue || row.tab)}"
+                        onchange="updateReviewSelection()">` : ""}</td>
+                    <td>
+                        <button type="button" class="review-item-link" aria-pressed="${Boolean(matchesActive(row))}"
+                            data-tab="${_reviewEscapeHtml(row.tab)}" data-id="${_reviewEscapeHtml(row.item_id)}"
+                            data-policy="${_reviewEscapeHtml(row.policy_id)}" data-queue="${_reviewEscapeHtml(row.queue)}"
+                            onclick="openHumanReviewItem(this)">${title}</button>
+                        <div class="review-item-meta">${meta}</div>
+                        <div class="review-tags">
+                            ${row.risk ? `<span class="review-tag ${riskClass}">${_reviewEscapeHtml(formatReviewValue(row.risk))} risk</span>` : ""}
+                            ${row.status ? `<span class="review-tag">${_reviewEscapeHtml(formatReviewValue(row.status))}</span>` : ""}
+                            ${eligible ? '<span class="review-tag">Batch eligible</span>' : ""}
+                        </div>
+                        ${row.review_reason ? `<p class="review-item-meta">${_reviewEscapeHtml(row.review_reason)}</p>` : ""}
+                    </td>
+                </tr>`;
+        }).join("") || '<tr><td colspan="2" class="review-state">No items match these filters.</td></tr>';
+        updateReviewSelection();
+    } catch (error) {
+        if (request.signal.aborted) return;
+        tbody.innerHTML = `<tr><td colspan="2" class="review-state review-reject" role="alert">Unable to load queue. ${_reviewEscapeHtml(error.message)}</td></tr>`;
     }
 }
 
-async function selectHumanReviewRow(tab, itemId, policyId) {
-    currentReviewSelectedItem = { tab, itemId, policyId };
-    const titleEl = document.getElementById("review-detail-title");
-    const metaEl = document.getElementById("review-detail-meta");
-    const bodyEl = document.getElementById("review-detail-body");
-    const fbEl = document.getElementById("review-action-feedback");
-    if (fbEl) fbEl.textContent = "";
+function openHumanReviewItem(button) {
+    const {tab, id, policy, queue} = button.dataset;
+    for (const item of reviewElement("table-body").querySelectorAll(".review-item-link")) {
+        item.setAttribute("aria-pressed", item === button);
+        item.closest("tr").classList.toggle("review-row-active", item === button);
+    }
+    selectHumanReviewRow(tab, id, policy, queue);
+    reviewElement("detail-title").focus();
+}
 
+async function selectHumanReviewRow(tab, itemId, policyId, queue, preserveFeedback = false) {
+    if (!preserveFeedback) resetReviewDetail();
+    const selection = { tab, itemId, policyId, queue };
+    currentReviewSelectedItem = selection;
+    const title = reviewElement("detail-title");
+    const meta = reviewElement("detail-meta");
+    const body = reviewElement("detail-body");
+    const decisionPanel = reviewElement("decision-panel");
+    title.textContent = itemId;
+    meta.textContent = "Loading evidence...";
+    decisionPanel.hidden = true;
     const params = new URLSearchParams({ tab, item_id: itemId });
     if (policyId) params.set("policy_id", policyId);
 
     try {
-        const res = await fetch(`${API_BASE}/admin/review/detail?${params.toString()}`, {
-            headers: getAuthHeaders()
-        });
+        const res = await fetch(`${API_BASE}/admin/review/detail?${params.toString()}`, { headers: getAuthHeaders() });
         const data = await res.json();
-        if (!res.ok) {
-            if (titleEl) titleEl.textContent = "Error loading detail";
-            if (bodyEl) bodyEl.innerHTML = `<div style="color:#f87171;">${_reviewEscapeHtml(data.detail || res.statusText)}</div>`;
-            return;
+        if (currentReviewSelectedItem !== selection) return;
+        if (!res.ok) throw new Error(data.detail || res.statusText);
+        const raw = data.raw_item || {};
+        title.textContent = data.item_id;
+        meta.textContent = [data.policy_id, data.risk && formatReviewValue(data.risk) + " risk",
+            formatReviewValue(raw.status), formatReviewValue(data.recommendation)].filter(Boolean).join(" | ");
+        const terms = data.umls_evidence?.terms || [];
+        const section = (label, value) => value ? `<section><h4>${label}</h4><p>${_reviewEscapeHtml(value)}</p></section>` : "";
+        body.innerHTML = [
+            section("Source evidence", data.grounding_excerpt),
+            section("Encoded rule", data.encoded_rule),
+            terms.length ? `<section><h4>UMLS terminology check</h4><ul>${terms.map(term =>
+                `<li>${_reviewEscapeHtml(term.term)}${term.cui ? " (" + _reviewEscapeHtml(term.cui) + ")" : ""} &middot;
+                    ${term.confirmed ? "Confirmed" : "Unconfirmed"}</li>`).join("")}</ul></section>` : "",
+            section("Why flagged", (data.risk_reasons || []).join(", ")),
+            section("Prior decision", [raw.reviewer_decision, raw.reviewed_by, raw.reviewer_notes].filter(Boolean).join(" | "))
+        ].join("") || '<p class="review-item-meta">No supporting evidence was returned for this item.</p>';
+        decisionPanel.hidden = tab === "audit_history";
+        if (data.re_evaluate_available && data.case_id) {
+            reviewElement("btn-reevaluate").dataset.caseId = data.case_id;
+            reviewElement("btn-reevaluate").style.display = "inline-block";
         }
-        if (titleEl) titleEl.textContent = `${data.policy_id ? data.policy_id + " / " : ""}${data.item_id}`;
-        if (metaEl) metaEl.textContent = `Risk: ${data.risk || "—"} · Needs your decision`;
-        if (bodyEl) {
-            const terms = data.umls_evidence?.terms || [];
-            const confirmed = terms.filter(t=>t.confirmed), unconfirmed = terms.filter(t=>!t.confirmed);
-            const list = arr => arr.length ? `<ul style="margin:4px 0;padding-left:18px;">${arr.map(t=>`<li>${_reviewEscapeHtml(t.term)}${t.cui ? ` <span style="color:#94a3b8;">(${_reviewEscapeHtml(t.cui)})</span>` : ""}</li>`).join("")}</ul>` : "";
-            bodyEl.innerHTML = `
-                <div><strong>What to decide:</strong> Are these terms equivalent for this policy? Approve only if yes.</div>
-                ${data.grounding_excerpt ? `<div><strong>Source text:</strong><div style="background:#0f172a;padding:8px;border-radius:4px;margin-top:2px;">${_reviewEscapeHtml(data.grounding_excerpt)}</div></div>` : ""}
-                ${data.encoded_rule ? `<div><strong>Encoded rule:</strong><div style="background:#0f172a;padding:8px;border-radius:4px;margin-top:2px;">${_reviewEscapeHtml(data.encoded_rule)}</div></div>` : ""}
-                ${terms.length ? `<div><strong>UMLS check:</strong> ${confirmed.length} of ${terms.length} terms confirmed.${confirmed.length?`<div style="color:#4ade80;">Confirmed:${list(confirmed)}</div>`:""}${unconfirmed.length?`<div style="color:#fbbf24;">Not confirmed:${list(unconfirmed)}</div>`:""}</div>` : ""}
-                ${(data.risk_reasons||[]).length ? `<div><strong>Why flagged:</strong> ${_reviewEscapeHtml(data.risk_reasons.join("; "))}</div>` : ""}
-                ${data.raw_item?.reviewer_decision ? `<div><strong>Prior decision:</strong> ${_reviewEscapeHtml(data.raw_item.reviewer_decision)} by ${_reviewEscapeHtml(data.raw_item.reviewed_by||"")} — ${_reviewEscapeHtml(data.raw_item.reviewer_notes||"")}</div>` : ""}
-            `;
-        }
-    } catch (e) {
-        if (bodyEl) bodyEl.innerHTML = `<div style="color:#f87171;">${_reviewEscapeHtml(e.message)}</div>`;
+    } catch (error) {
+        if (currentReviewSelectedItem !== selection) return;
+        meta.textContent = "Unable to load item details.";
+        body.textContent = error.message;
     }
 }
 
@@ -8825,7 +8891,8 @@ async function submitHumanReviewDecision(decision) {
         if (fbEl) fbEl.innerHTML = `<span style="color:#f87171;">Select a queue item first.</span>`;
         return;
     }
-    const targetTab = currentReviewSelectedItem.tab === "agent_packets" ? (currentReviewSelectedItem.queue || "concept") : currentReviewSelectedItem.tab;
+    const selected = currentReviewSelectedItem;
+    const targetTab = selected.tab === "agent_packets" ? (selected.queue || "concept") : selected.tab;
     const notes = document.getElementById("review-decision-notes")?.value || "";
     const confirmOverwrite = Boolean(document.getElementById("review-confirm-overwrite")?.checked);
     const overwriteRationale = document.getElementById("review-overwrite-rationale")?.value || "";
@@ -8849,6 +8916,7 @@ async function submitHumanReviewDecision(decision) {
             if (fbEl) fbEl.innerHTML = `<span style="color:#f87171;">Refused: ${_reviewEscapeHtml(data.detail || res.statusText)}</span>`;
             return;
         }
+        if (currentReviewSelectedItem !== selected) return;
         if (fbEl) fbEl.innerHTML = `<span style="color:#4ade80;">${_reviewEscapeHtml(data.message)}</span>`;
         const reevalBtn = document.getElementById("review-btn-reevaluate");
         if (reevalBtn) {
@@ -8859,8 +8927,14 @@ async function submitHumanReviewDecision(decision) {
                 reevalBtn.style.display = "none";
             }
         }
-        await loadHumanReviewQueue();
-        await selectHumanReviewRow(currentReviewSelectedItem.tab, currentReviewSelectedItem.itemId, currentReviewSelectedItem.policyId);
+        reviewElement("decision-notes").value = "";
+        reviewElement("confirm-overwrite").checked = false;
+        reviewElement("overwrite-rationale").value = "";
+        reviewElement("confirm-overwrite").closest("details").open = false;
+        await Promise.all([
+            selectHumanReviewRow(selected.tab, selected.itemId, selected.policyId, selected.queue, true),
+            loadHumanReviewQueue(true)
+        ]);
     } catch (e) {
         if (fbEl) fbEl.innerHTML = `<span style="color:#f87171;">Error: ${_reviewEscapeHtml(e.message)}</span>`;
     }
@@ -8890,6 +8964,20 @@ async function reEvaluateLinkedCase() {
 
 function toggleSelectAllReviewRows(checked) {
     document.querySelectorAll(".review-row-cb").forEach(cb => { cb.checked = checked; });
+    updateReviewSelection();
+}
+
+function updateReviewSelection() {
+    const rows = Array.from(document.querySelectorAll(".review-row-cb"));
+    const count = rows.filter(row => row.checked).length;
+    const all = reviewElement("select-all");
+    all.disabled = rows.length === 0;
+    all.checked = count > 0 && count === rows.length;
+    all.indeterminate = count > 0 && count < rows.length;
+    reviewElement("batch-count").textContent = count + " selected";
+    reviewElement("btn-batch-dryrun").disabled = count === 0;
+    reviewElement("btn-batch-apply").disabled = count === 0;
+    if (count) reviewElement("batch-count").closest("details").open = true;
 }
 
 async function runHumanReviewBatch(dryRun) {
