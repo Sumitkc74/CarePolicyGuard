@@ -1122,6 +1122,8 @@ def run_benchmark():
     """
     runner = BenchmarkRunner()
     results = runner.run_benchmark()
+    if any("simulated" in (c.metric_provenance or "").lower() for c in results.configs):
+        raise HTTPException(status_code=503, detail="Legacy diagnostic NOT_MEASURED: local model unavailable; simulated results are not saved")
     try:
         import json as _json
         from pathlib import Path as _Path
@@ -1139,7 +1141,10 @@ def legacy_latest_benchmark():
     _path = _Path(__file__).resolve().parents[1] / "data" / "benchmarks" / "legacy_latest.json"
     if not _path.exists():
         raise HTTPException(status_code=404, detail="No saved legacy diagnostic yet")
-    return _json.loads(_path.read_text(encoding="utf-8"))
+    saved = _json.loads(_path.read_text(encoding="utf-8"))
+    if not isinstance(saved, dict) or any("simulated" in str(c.get("metric_provenance", "")).lower() for c in saved.get("configs", [])):
+        raise HTTPException(status_code=404, detail="No valid saved legacy diagnostic yet")
+    return saved
 
 # =============================================================================
 # DOCTOR'S NOTE UPLOAD & PRE-SUBMISSION COVERAGE PACKET WORKFLOW
