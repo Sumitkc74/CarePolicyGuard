@@ -40,6 +40,7 @@ from app.core.security import (
 from app.db.session import get_db
 from app.db.models import User, MedicarePolicy, AdjudicationLog, EvaluationRun, HumanAssessmentRecord
 from app.services.latest_benchmark_report import LatestBenchmarkReportError, load_latest_benchmark_report
+from app.services.legacy_benchmark_store import load_latest_legacy_run, save_legacy_run
 from app.services.trace_service import build_criterion_agent_trace
 from app.schemas.contracts import HumanAssessmentCreate, HumanAssessmentOut, EvaluationRunOut
 from app.schemas.contracts import (
@@ -1124,25 +1125,14 @@ def run_benchmark():
     results = runner.run_benchmark()
     if any("simulated" in (c.metric_provenance or "").lower() for c in results.configs):
         raise HTTPException(status_code=503, detail="Legacy diagnostic NOT_MEASURED: local model unavailable; simulated results are not saved")
-    try:
-        import json as _json
-        from pathlib import Path as _Path
-        _path = _Path(__file__).resolve().parents[1] / "data" / "benchmarks" / "legacy_latest.json"
-        _path.write_text(_json.dumps(results.model_dump(mode="json")), encoding="utf-8")
-    except Exception:
-        pass
+    save_legacy_run(results.model_dump(mode="json"))
     return results
 
 
 @api_router.get("/benchmark/legacy-latest", response_model=BenchmarkResponse, dependencies=[benchmark_access])
 def legacy_latest_benchmark():
-    import json as _json
-    from pathlib import Path as _Path
-    _path = _Path(__file__).resolve().parents[1] / "data" / "benchmarks" / "legacy_latest.json"
-    if not _path.exists():
-        raise HTTPException(status_code=404, detail="No saved legacy diagnostic yet")
-    saved = _json.loads(_path.read_text(encoding="utf-8"))
-    if not isinstance(saved, dict) or any("simulated" in str(c.get("metric_provenance", "")).lower() for c in saved.get("configs", [])):
+    saved = load_latest_legacy_run()
+    if saved is None:
         raise HTTPException(status_code=404, detail="No valid saved legacy diagnostic yet")
     return saved
 
