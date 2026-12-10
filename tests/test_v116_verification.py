@@ -44,7 +44,8 @@ def test_frontend_no_stray_async_and_legacy_collapsed_by_default():
     js = (ROOT / "app/static/js/app.js").read_text(encoding="utf-8")
     html = (ROOT / "app/static/index.html").read_text(encoding="utf-8")
     assert not re.search(r"(?m)^\s*async\s*//", js)
-    match = re.search(r'<details\b[^>]*id="legacy-benchmark-disclosure"[^>]*>', html)
+    match = re.search(r'<section\b[^>]*id="bench-panel-legacy"[^>]*>', html)
     assert match is not None
-    assert "open" not in match.group(0).split()
-    assert "ensureLegacyBenchmarkLoaded()" in match.group(0)
+    assert match.group(0).rstrip(">").split()[-1] == "hidden"
+    assert 'id="bench-tab-legacy"' in html
+    assert "ensureLegacyBenchmarkLoaded()" in js
