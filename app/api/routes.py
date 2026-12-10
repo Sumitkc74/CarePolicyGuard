@@ -1126,7 +1126,7 @@ def run_benchmark():
         import json as _json
         from pathlib import Path as _Path
         _path = _Path(__file__).resolve().parents[1] / "data" / "benchmarks" / "legacy_latest.json"
-        _path.write_text(_json.dumps(results, default=str), encoding="utf-8")
+        _path.write_text(_json.dumps(results.model_dump(mode="json")), encoding="utf-8")
     except Exception:
         pass
     return results
