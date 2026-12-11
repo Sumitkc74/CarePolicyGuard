@@ -3184,13 +3184,24 @@ function animateStep(stepName, statusText, className) {
     }
 }
 
-window.handleClinicalSignOff = async function() {
+function isDeterminationReleased(data) {
+    return data?.determination_stage === "FINAL" &&
+        data.is_releasable === true &&
+        ["SIGNED_OFF", "OVERRIDDEN_FINAL"].includes(data.human_sign_off_status);
+}
+
+window.handleClinicalSignOff = async function(checkboxEl) {
+    if (!checkboxEl?.checked) return;
     const caseId = (window._LAST_ADJUDICATION_DATA && window._LAST_ADJUDICATION_DATA.case_id);
-    if (!caseId) return;
+    if (!caseId) {
+        if (checkboxEl) checkboxEl.checked = false;
+        showToast("No active case found to sign off.", "error");
+        return;
+    }
     try {
         const res = await fetch(`/api/v1/determination/${caseId}/sign-off`, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
+            headers: getAuthHeaders({ "Content-Type": "application/json" }),
             body: JSON.stringify({
                 signed_by: "Dr. Attending Physician, MD",
                 clinician_credentials: "MD, Board Certified",
@@ -3207,9 +3218,16 @@ window.handleClinicalSignOff = async function() {
                 window._LAST_ADJUDICATION_DATA.signed_off_at = data.signed_off_at;
                 renderAdjudicationResults(window._LAST_ADJUDICATION_DATA);
             }
+            showToast("Determination signed off and finalized.", "success");
+        } else {
+            if (checkboxEl) checkboxEl.checked = false;
+            const err = await res.json().catch(() => ({}));
+            showToast(err.detail || `Sign-off failed (${res.status})`, "error");
         }
     } catch (e) {
+        if (checkboxEl) checkboxEl.checked = false;
         console.error("Clinical sign-off failed", e);
+        showToast("Sign-off failed: " + e.message, "error");
     }
 };
 
@@ -3222,15 +3240,16 @@ function renderAdjudicationResults(data, options = {}) {
     if (stepperLat) stepperLat.textContent = `Pipeline Latency: ${data.execution_time_ms} ms`;
 
     // Task 1: Update Scope & Clinical Sign-off Gate UI Elements
-    const isFinal = (data.determination_stage === "FINAL" || data.human_sign_off_status === "SIGNED_OFF");
+    const isFinal = isDeterminationReleased(data);
     const stageBadge = document.getElementById("determination-stage-badge");
     if (stageBadge) {
         stageBadge.textContent = isFinal ? "FINAL (RELEASED)" : "PROVISIONAL (ADVISORY - NOT RELEASABLE)";
         stageBadge.style.color = isFinal ? "#10b981" : "#f59e0b";
     }
-    const signoffBtn = document.getElementById("btn-clinical-signoff");
-    if (signoffBtn) {
-        signoffBtn.style.display = isFinal ? "none" : "inline-block";
+    const signoffChk = document.getElementById("chk-clinical-signoff");
+    if (signoffChk) {
+        signoffChk.checked = isFinal;
+        signoffChk.disabled = isFinal;
     }
     const signoffBadge = document.getElementById("human-signoff-badge");
     if (signoffBadge) {
@@ -4966,9 +4985,10 @@ function showToast(message, type = false) {
     }
     toast.classList.remove("hidden");
     if (window._toastTimeout) clearTimeout(window._toastTimeout);
+    const durationMs = (type === true || type === "error" || type === "warning") ? 9000 : 3800;
     window._toastTimeout = setTimeout(() => {
         toast.classList.add("hidden");
-    }, 3800);
+    }, durationMs);
 }
 
 function escapeHtml(string) {
@@ -5291,6 +5311,13 @@ function submitPacketToInsurance() {
         return;
     }
 
+    const determination = window._LAST_ADJUDICATION_DATA;
+    if (!isDeterminationReleased(determination) || determination.case_id !== currentCoveragePacket.case_id) {
+        document.getElementById("chk-clinical-signoff")?.scrollIntoView({ behavior: "smooth", block: "center" });
+        showToast("Please complete 'Sign Off & Release' below the form before submitting.", "error");
+        return;
+    }
+
     if (lastAdjudicationResult && lastAdjudicationResult.adjudication_decision === "DENIED") {
         showToast("Submission Blocked: This patient's condition is excluded under Medicare policy. Excluded treatments cannot be submitted for prior authorization.", "error");
         return;
@@ -5540,7 +5567,10 @@ async function executePacketSubmission() {
         showToast("Clinician PIN authenticated. Packet successfully signed and submitted to Medicare!", "success");
     } catch (e) {
         console.error("Submission failed:", e);
-        showToast("Submission failed: " + e.message, "error");
+        const msg = (e.message && (e.message.includes("Sign Off & Release") || e.message.includes("PROVISIONAL")))
+            ? "Please tick 'Sign Off & Release' below the form/PDF before submitting."
+            : ("Submission failed: " + e.message);
+        showToast(msg, "error");
     } finally {
         if (submitBtn) {
             submitBtn.disabled = false;

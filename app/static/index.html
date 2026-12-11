@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/style.css?v=20261208_human_review">
+    <link rel="stylesheet" href="/static/css/style.css?v=20261210_case_consent">
 </head>
 <body class="dark-theme">
     <!-- DEDICATED FULL-SCREEN LOGIN GATE SCREEN -->
@@ -390,7 +390,7 @@
                     <input type="hidden" id="tau-input" value="0.85">
 
                     <!-- CASE SUBMISSION CONSENT -->
-                    <div class="attestation-checkbox-group" style="margin: 10px 0 6px 0;">
+                    <div class="attestation-checkbox-group case-consent">
                         <label class="attestation-label">
                             <input type="checkbox" id="case-consent-check" checked>
                             <span>I confirm this case contains synthetic or de-identified parameters and consent to processing under the <a href="/privacy" target="_blank" rel="noopener">Privacy Policy</a> and <a href="/terms" target="_blank" rel="noopener">Terms</a>.</span>
@@ -470,9 +470,6 @@
                             <div style="font-size: 0.85rem; color: #f8fafc; font-weight: 600;">
                                 <span>Lifecycle: <span id="determination-stage-badge" style="color: #f59e0b; font-weight: 700;">PROVISIONAL (ADVISORY - NOT RELEASABLE)</span></span> &bull; <span id="human-signoff-badge" style="color: #38bdf8;">PENDING CLINICAL SIGN-OFF</span> &bull; <span id="research-prototype-badge" style="color: #f43f5e; font-weight: 700;">RESEARCH PROTOTYPE &mdash; NOT FOR REAL PATIENT USE</span>
                             </div>
-                            <button id="btn-clinical-signoff" onclick="handleClinicalSignOff()" style="background: #0284c7; color: white; border: none; border-radius: 4px; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; cursor: pointer;">
-                                Sign Off &amp; Release
-                            </button>
                         </div>
                         <p style="font-size: 0.78rem; color: #94a3b8; margin: 0; line-height: 1.4;" id="plain-language-disclaimer-text">
                             <strong>What was checked:</strong> Curated statutory CMS criteria. <strong>What was not checked:</strong> Plan-specific rules, member eligibility, network authorization.
@@ -827,6 +824,13 @@
                     </div>
 
                     <!-- NAVIGATION -->
+                    <div id="clinical-signoff-checklist" style="margin: 14px 0 10px 0; padding: 12px 16px; background: rgba(245, 158, 11, 0.12); border: 2px solid #f59e0b; border-radius: 8px; display: flex; align-items: center; gap: 12px;">
+                        <input type="checkbox" id="chk-clinical-signoff" onchange="handleClinicalSignOff(this)" style="width: 20px; height: 20px; accent-color: #10b981; cursor: pointer;">
+                        <label for="chk-clinical-signoff" style="color: #fef3c7; font-size: 0.95rem; font-weight: 700; cursor: pointer; margin: 0;">
+                            <span style="background: #f59e0b; color: #0f172a; font-size: 0.72rem; padding: 2px 6px; border-radius: 4px; margin-right: 6px;">REQUIRED</span>
+                            Sign Off &amp; Release <span style="color: #cbd5e1; font-weight: 400; font-size: 0.84rem;">(tick to finalize determination before submitting)</span>
+                        </label>
+                    </div>
                     <div class="wizard-nav-footer">
                         <button class="btn-secondary" onclick="goToWizardScreen(3)">
                             <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg></span>
@@ -839,10 +843,6 @@
                         <button class="btn-secondary" onclick="printPacketDocument()">
                             <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg></span>
                             Print Form
-                        </button>
-                        <button class="btn-secondary" onclick="exportFhirBundle()" title="Export standard HL7 FHIR R4 Da Vinci PAS Bundle">
-                            <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></span>
-                            Export FHIR
                         </button>
                         <button class="btn-secondary btn-appeal-action" id="btn-step4-appeal" onclick="openPeerToPeerAppealModal()" title="Generate Peer-to-Peer Medical Reconsideration Letter">
                             <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path></svg></span>
@@ -899,8 +899,8 @@
                         </div>
                     </div>
 
-                    <div class="wizard-nav-footer centered">
-                        <button class="btn-secondary" onclick="downloadPacketPdf()" title="Download Official Signed Receipt and Coverage Packet as PDF">
+                    <div class="wizard-nav-footer centered" style="flex-wrap: wrap; gap: 10px; justify-content: center;">
+                        <button class="btn-secondary" style="white-space: nowrap;" onclick="downloadPacketPdf()" title="Download Official Signed Receipt and Coverage Packet as PDF">
                             <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></span>
                             Download Signed PDF
                         </button>
@@ -908,11 +908,11 @@
                             <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"></polyline><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8"></rect></svg></span>
                             Print Receipt
                         </button>
-                        <button class="btn-secondary" onclick="exportFhirBundle()">
+                        <button class="btn-secondary" hidden style="display: none;" onclick="exportFhirBundle()">
                             <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="16 18 22 12 16 6"></polyline><polyline points="8 6 2 12 8 18"></polyline></svg></span>
                             Export FHIR Bundle
                         </button>
-                        <button class="btn-secondary btn-ehr-action" id="btn-step5-ehr-sync" onclick="pushToHospitalEhr(true)" title="Re-synchronize with Hospital EHR">
+                        <button class="btn-secondary btn-ehr-action" id="btn-step5-ehr-sync" hidden style="display: none;" onclick="pushToHospitalEhr(true)" title="Re-synchronize with Hospital EHR">
                             <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"></path><polyline points="16 6 12 2 8 6"></polyline><line x1="12" y1="2" x2="12" y2="15"></line></svg></span>
                             Re-sync EHR
                         </button>
@@ -920,31 +920,6 @@
                             <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><line x1="12" y1="5" x2="12" y2="19"></line><line x1="5" y1="12" x2="19" y2="12"></line></svg></span>
                             Start Another Patient Case
                         </button>
-                    </div>
-                </div>
-                <div class="card-base" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; grid-column: span 2; margin-top: 14px;">
-                    <h3 style="font-size: 15px; font-weight: 600; color: #f1f5f9; margin-bottom: 14px;">System Design: Cache-Aside &amp; Idempotency Telemetry</h3>
-                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px;">
-                        <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 6px; border: 1px solid #334155;">
-                            <div style="font-size: 11px; color: #94a3b8;">Cache Hit Ratio</div>
-                            <div id="telemetry-cache-ratio" style="font-size: 20px; font-weight: 700; color: #10b981;">0.0%</div>
-                            <div style="font-size: 10px; color: #64748b; margin-top: 2px;">In-Memory Engine</div>
-                        </div>
-                        <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 6px; border: 1px solid #334155;">
-                            <div style="font-size: 11px; color: #94a3b8;">Cache Hits / Misses</div>
-                            <div id="telemetry-cache-hits-misses" style="font-size: 20px; font-weight: 700; color: #38bdf8;">0 / 0</div>
-                            <div style="font-size: 10px; color: #64748b; margin-top: 2px;">Policy &amp; Criteria</div>
-                        </div>
-                        <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 6px; border: 1px solid #334155;">
-                            <div style="font-size: 11px; color: #94a3b8;">Active Cached Rules</div>
-                            <div id="telemetry-cache-keys" style="font-size: 20px; font-weight: 700; color: #c084fc;">0 keys</div>
-                            <div style="font-size: 10px; color: #64748b; margin-top: 2px;">TTL: 3600s</div>
-                        </div>
-                        <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 6px; border: 1px solid #334155;">
-                            <div style="font-size: 11px; color: #94a3b8;">Idempotency Guard</div>
-                            <div id="telemetry-idempotency-status" style="font-size: 20px; font-weight: 700; color: #34d399;">Active</div>
-                            <div style="font-size: 10px; color: #64748b; margin-top: 2px;">IETF Replay Defense</div>
-                        </div>
                     </div>
                 </div>
             </div>
@@ -1797,6 +1772,31 @@
                             <span style="color: #94a3b8;">Active policies:</span>
                             <strong id="telemetry-policies-count" style="color: #f8fafc;">0</strong>
                         </div>
+                    </div>
+                </div>
+            </div>
+            <div class="card-base" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 20px; grid-column: span 2; margin-top: 14px;">
+                <h3 style="font-size: 15px; font-weight: 600; color: #f1f5f9; margin-bottom: 14px;">System Design: Cache-Aside &amp; Idempotency Telemetry</h3>
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 14px;">
+                    <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 6px; border: 1px solid #334155;">
+                        <div style="font-size: 11px; color: #94a3b8;">Cache Hit Ratio</div>
+                        <div id="telemetry-cache-ratio" style="font-size: 20px; font-weight: 700; color: #10b981;">0.0%</div>
+                        <div style="font-size: 10px; color: #64748b; margin-top: 2px;">In-Memory Engine</div>
+                    </div>
+                    <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 6px; border: 1px solid #334155;">
+                        <div style="font-size: 11px; color: #94a3b8;">Cache Hits / Misses</div>
+                        <div id="telemetry-cache-hits-misses" style="font-size: 20px; font-weight: 700; color: #38bdf8;">0 / 0</div>
+                        <div style="font-size: 10px; color: #64748b; margin-top: 2px;">Policy &amp; Criteria</div>
+                    </div>
+                    <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 6px; border: 1px solid #334155;">
+                        <div style="font-size: 11px; color: #94a3b8;">Active Cached Rules</div>
+                        <div id="telemetry-cache-keys" style="font-size: 20px; font-weight: 700; color: #c084fc;">0 keys</div>
+                        <div style="font-size: 10px; color: #64748b; margin-top: 2px;">TTL: 3600s</div>
+                    </div>
+                    <div style="background: rgba(15, 23, 42, 0.6); padding: 12px; border-radius: 6px; border: 1px solid #334155;">
+                        <div style="font-size: 11px; color: #94a3b8;">Idempotency Guard</div>
+                        <div id="telemetry-idempotency-status" style="font-size: 20px; font-weight: 700; color: #34d399;">Active</div>
+                        <div style="font-size: 10px; color: #64748b; margin-top: 2px;">IETF Replay Defense</div>
                     </div>
                 </div>
             </div>

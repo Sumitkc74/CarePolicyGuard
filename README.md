@@ -12,6 +12,8 @@
 
 By replacing monolithic, hallucination-prone Large Language Models with a **verifiable 4-stage multi-agent pipeline**, byte-for-byte character grounding, and **calibrated abstention gates ($\tau = 0.85$)**, CarePolicyGuard eliminates dangerous false approvals and ungrounded claim denials while routing contentious medical edge cases to human clinical auditors.
 
+**AI-assisted development.** AI tools helped run and analyze multi-agent evaluations, iterate across project versions, and develop and execute tests.
+
 ---
 
 ## Table of Contents

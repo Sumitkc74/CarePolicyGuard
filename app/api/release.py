@@ -54,7 +54,10 @@ def require_releasable_determination(
         missing_str = "; ".join(missing)
         raise HTTPException(
             status_code=status.HTTP_412_PRECONDITION_FAILED,
-            detail=f"Determination is PROVISIONAL and cannot be released or exported as final without recorded human sign-off. Missing release conditions: {missing_str}."
+            detail=(
+                "Tick 'Sign Off & Release' below the form/PDF before submitting or exporting. "
+                f"Missing release conditions: {missing_str}."
+            ),
         )
 
 

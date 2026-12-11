@@ -1,0 +1,12 @@
+[
+  {
+    "concept_id": "CONCEPT-HUMAN-CERVICAL-DISC-HERNIATION-OR-OSTE",
+    "criterion_term": "Cervical Disc Herniation or Osteophyte",
+    "proposed_span": "",
+    "policy_id": "LCD-ACDF",
+    "domain": "general",
+    "source_reason": "Reviewed",
+    "reviewed_by": "admin@carepolicyguard.med",
+    "accepted_at": "2026-12-10T23:55:44.143605+00:00"
+  }
+]
