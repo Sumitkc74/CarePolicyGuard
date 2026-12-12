@@ -92,10 +92,46 @@ def test_latest_report_endpoint_role_access(role_client):
         assert len(response.json()["cases"]) == 84
 
 
-def test_legacy_benchmark_endpoint_requires_admin_or_auditor(role_client, monkeypatch):
-    from app.agents.empirical_harness import EmpiricalResearchHarness
+def _fake_benchmark_runner(provenance):
+    from app.schemas.contracts import BenchmarkConfigMetrics, BenchmarkResponse
 
-    monkeypatch.setattr(EmpiricalResearchHarness, "_resolve_llm_endpoint", lambda *args: None, raising=False)
+    result = BenchmarkResponse(
+        dataset_size=1,
+        total_evaluations=4,
+        abstention_threshold=0.85,
+        configs=[
+            BenchmarkConfigMetrics(
+                config_name=f"Config {letter}",
+                label=f"Config {letter}",
+                description="test double",
+                accuracy=0.8,
+                evidence_faithfulness=1.0 if letter == "D" else 0.6,
+                expected_calibration_error=0.05,
+                abstention_rate=0.1,
+                latency_ms=1.0,
+                clinical_safety_score=0.9,
+                metric_provenance=provenance,
+            )
+            for letter in "ABCD"
+        ],
+        comparative_analysis="test double",
+    )
+
+    class FakeBenchmarkRunner:
+        def run_benchmark(self):
+            return result
+
+    return FakeBenchmarkRunner
+
+
+def test_legacy_benchmark_endpoint_requires_admin_or_auditor(role_client, monkeypatch):
+    # Mock the runner: measured results return 200, simulated results fail
+    # NOT_MEASURED. Neither depends on a local Ollama model being available.
+    monkeypatch.setattr(
+        "app.api.routes.BenchmarkRunner",
+        _fake_benchmark_runner("Measured span grounding: 1/1 spans verified."),
+    )
+    monkeypatch.setattr("app.api.routes.save_legacy_run", lambda payload: None)
     client, role = role_client
     url = "/api/v1/benchmark/run"
     role("Clinician")
@@ -104,11 +140,21 @@ def test_legacy_benchmark_endpoint_requires_admin_or_auditor(role_client, monkey
     from main import app
     app.dependency_overrides.pop(get_current_user)
     assert client.post(url).status_code == 401
+    for allowed in ("Admin", "Auditor"):
+        role(allowed)
+        response = client.post(url)
+        assert response.status_code == 200
+        assert len(response.json()["configs"]) == 4
+        assert all(c["metric_provenance"] for c in response.json()["configs"])
+
+    monkeypatch.setattr(
+        "app.api.routes.BenchmarkRunner",
+        _fake_benchmark_runner("Simulated fallback: local model unavailable."),
+    )
     role("Admin")
     response = client.post(url)
-    assert response.status_code == 200
-    assert len(response.json()["configs"]) == 4
-    assert all(c["metric_provenance"] for c in response.json()["configs"])
+    assert response.status_code == 503
+    assert "NOT_MEASURED" in response.json()["detail"]
 
 
 def test_admin_benchmark_primary_report_is_latest_84_case():

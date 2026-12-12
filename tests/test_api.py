@@ -155,7 +155,47 @@ def test_adjudicate_endpoint_qualifying_scenario():
     assert len(data["criterion_assessments"]) >= 4
     assert len(data["verification_audits"]) >= 4
 
-def test_benchmark_endpoint():
+def _fake_benchmark_runner(provenance):
+    from app.schemas.contracts import BenchmarkConfigMetrics, BenchmarkResponse
+
+    configs = [
+        BenchmarkConfigMetrics(
+            config_name=f"Config {letter}",
+            label=f"Config {letter}",
+            description="test double",
+            accuracy=0.8,
+            evidence_faithfulness=1.0 if letter == "D" else 0.6,
+            expected_calibration_error=0.05,
+            abstention_rate=0.1,
+            latency_ms=1.0,
+            clinical_safety_score=0.9,
+            metric_provenance=provenance,
+        )
+        for letter in "ABCD"
+    ]
+    result = BenchmarkResponse(
+        dataset_size=1,
+        total_evaluations=4,
+        abstention_threshold=0.85,
+        configs=configs,
+        comparative_analysis="test double",
+    )
+
+    class FakeBenchmarkRunner:
+        def run_benchmark(self):
+            return result
+
+    return FakeBenchmarkRunner
+
+
+def test_benchmark_endpoint(monkeypatch):
+    # Measured (non-simulated) results return 200. Mock the runner so the
+    # test does not depend on a local Ollama model being available.
+    monkeypatch.setattr(
+        "app.api.routes.BenchmarkRunner",
+        _fake_benchmark_runner("Measured span grounding: 1/1 spans verified."),
+    )
+    monkeypatch.setattr("app.api.routes.save_legacy_run", lambda payload: None)
     res = client.post("/api/v1/benchmark/run", headers=_get_admin_headers())
     assert res.status_code == 200
     data = res.json()
@@ -164,10 +204,19 @@ def test_benchmark_endpoint():
     config_names = [c["config_name"] for c in data["configs"]]
     assert "Config A" in config_names
     assert "Config D" in config_names
-    # Config D must have highest safety and faithfulness
     config_d = next(c for c in data["configs"] if c["config_name"] == "Config D")
     assert config_d["evidence_faithfulness"] == 1.0
     assert config_d["expected_calibration_error"] <= 0.08
+
+    # Simulated results (local model unavailable) fail NOT_MEASURED and are
+    # never saved or returned as a measured run.
+    monkeypatch.setattr(
+        "app.api.routes.BenchmarkRunner",
+        _fake_benchmark_runner("Simulated fallback: local model unavailable."),
+    )
+    res = client.post("/api/v1/benchmark/run", headers=_get_admin_headers())
+    assert res.status_code == 503
+    assert "NOT_MEASURED" in res.json()["detail"]
 
 def test_upload_note_and_submit_to_insurance():
     # 1. Doctor uploads clinical note
