@@ -14,7 +14,9 @@ V78_ARTIFACT = ROOT / "app/data/benchmarks/agentic_v78_three_mode_run.json"
 
 def test_concept_queue_load_filter_and_scratch_record_decision(tmp_path, monkeypatch, capsys):
     scratch = tmp_path / "draft_concept_entries.json"
-    shutil.copy2(CONCEPT_QUEUE, scratch)
+    rows = json.loads(CONCEPT_QUEUE.read_text(encoding="utf-8"))
+    for r in rows: r.update(status="PENDING_HUMAN_REVIEW", reviewer_decision=None, reviewed_by=None, reviewed_at=None, reviewer_notes=None)
+    scratch.write_text(json.dumps(rows), encoding="utf-8")
     monkeypatch.setattr(review_concept_queue, "QUEUE_FILE", scratch)
 
     items = review_concept_queue.load_queue()
@@ -33,12 +35,14 @@ def test_concept_queue_load_filter_and_scratch_record_decision(tmp_path, monkeyp
     # Real queue remains untouched
     real_items = json.loads(CONCEPT_QUEUE.read_text(encoding="utf-8"))
     assert len(real_items) == 126
-    assert all(x.get("status") == "PENDING_HUMAN_REVIEW" for x in real_items)
+    assert all(x.get("status") == "ACCEPTED" for x in real_items)
 
 
 def test_policy_queue_load_filter_and_scratch_record_decision(tmp_path, capsys):
     scratch = tmp_path / "policy_verification_records.json"
-    shutil.copy2(POLICY_QUEUE, scratch)
+    rows = json.loads(POLICY_QUEUE.read_text(encoding="utf-8"))
+    for r in rows: r.update(status="PENDING_HUMAN_REVIEW", reviewer_decision=None, reviewed_by=None, reviewed_at=None, reviewer_notes=None)
+    scratch.write_text(json.dumps(rows), encoding="utf-8")
 
     items = review_policy_queue.load_queue(scratch)
     assert len(items) == 183
@@ -70,7 +74,8 @@ def test_policy_queue_load_filter_and_scratch_record_decision(tmp_path, capsys):
     # Real queue remains untouched
     real_items = json.loads(POLICY_QUEUE.read_text(encoding="utf-8"))
     assert len(real_items) == 183
-    assert all(x.get("status") == "PENDING_HUMAN_REVIEW" for x in real_items)
+    assert sum(x.get("status") == "ACCEPTED" for x in real_items) == 146
+    assert sum(x.get("status") == "PENDING_HUMAN_REVIEW" for x in real_items) == 37
 
 
 def test_agent_review_packets_match_queues_and_separate_low_candidates():

@@ -27,7 +27,9 @@ def test_policy_queue_load_queue_fails_closed_on_malformed_and_non_list_json(tmp
 
 def test_policy_queue_record_review_parity_notes_overwrite_and_cpap(tmp_path):
     scratch = tmp_path / "policy_verification_records.json"
-    shutil.copy2(POLICY_QUEUE, scratch)
+    rows = json.loads(POLICY_QUEUE.read_text(encoding="utf-8"))
+    for r in rows: r.update(status="PENDING_HUMAN_REVIEW", reviewer_decision=None, reviewed_by=None, reviewed_at=None, reviewer_notes=None)
+    scratch.write_text(json.dumps(rows), encoding="utf-8")
 
     # Empty notes refused
     ok_notes, msg_notes = review_policy_queue.record_review(
@@ -58,7 +60,8 @@ def test_policy_queue_record_review_parity_notes_overwrite_and_cpap(tmp_path):
     # Real queue remains untouched
     real_items = json.loads(POLICY_QUEUE.read_text(encoding="utf-8"))
     assert len(real_items) == 183
-    assert all(x.get("status") == "PENDING_HUMAN_REVIEW" for x in real_items)
+    assert sum(x.get("status") == "ACCEPTED" for x in real_items) == 146
+    assert sum(x.get("status") == "PENDING_HUMAN_REVIEW" for x in real_items) == 37
 
 
 def test_agent_review_batch_approve_rejects_malformed_or_non_list_queue_with_batch_refused(tmp_path):

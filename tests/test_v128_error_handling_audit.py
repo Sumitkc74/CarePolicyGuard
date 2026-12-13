@@ -22,7 +22,9 @@ CONCEPT_QUEUE = ROOT / "app/data/concept_map/draft_concept_entries.json"
 
 def test_concept_queue_record_review_refuses_empty_notes_and_overwrite(tmp_path, monkeypatch):
     scratch = tmp_path / "draft_concept_entries.json"
-    shutil.copy2(CONCEPT_QUEUE, scratch)
+    rows = json.loads(CONCEPT_QUEUE.read_text(encoding="utf-8"))
+    for r in rows: r.update(status="PENDING_HUMAN_REVIEW", reviewer_decision=None, reviewed_by=None, reviewed_at=None, reviewer_notes=None)
+    scratch.write_text(json.dumps(rows), encoding="utf-8")
     monkeypatch.setattr(review_concept_queue, "QUEUE_FILE", scratch)
 
     items = review_concept_queue.load_queue()
@@ -49,7 +51,7 @@ def test_concept_queue_record_review_refuses_empty_notes_and_overwrite(tmp_path,
     # Real queue remains untouched
     real_items = json.loads(CONCEPT_QUEUE.read_text(encoding="utf-8"))
     assert len(real_items) == 126
-    assert all(x.get("status") == "PENDING_HUMAN_REVIEW" for x in real_items)
+    assert all(x.get("status") == "ACCEPTED" for x in real_items)
 
 
 def test_concept_queue_load_queue_fails_closed_on_malformed_json(tmp_path, monkeypatch):

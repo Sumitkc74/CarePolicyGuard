@@ -167,8 +167,8 @@ def test_agent_review_preserves_queues_and_deterministic_dev_decisions():
 
     before = {q: (DATA / p).read_bytes() for q, p in QUEUE_PATHS.items()}
     result = generate_packets(collect_inputs(DATA))
-    assert result["failed"] == 0 and len(result["packets"]) == 309
-    assert len({(p["queue"], p["item_id"]) for p in result["packets"]}) == 309
+    assert result["failed"] == 0 and len(result["packets"]) == 37
+    assert len({(p["queue"], p["item_id"]) for p in result["packets"]}) == 37
     assert all(p["human_decision"] is None for p in result["packets"])
     assert before == {q: (DATA / p).read_bytes() for q, p in QUEUE_PATHS.items()}
     expected = json.loads((DATA / "agent_review_v115.json").read_text(encoding="utf-8"))["metadata"]["deterministic_dev_snapshot"]

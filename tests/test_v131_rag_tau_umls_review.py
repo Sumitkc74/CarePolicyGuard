@@ -176,6 +176,10 @@ def test_web_review_api_rbac_disambiguation_decisions_and_batch(tmp_path: Path, 
         if p.get("risk") == "LOW" and p.get("recommendation") == "ACCEPT_CANDIDATE"
     )
     policy_rows = json.loads((tmp_path / "policy_verification_records.json").read_text(encoding="utf-8"))
+    for r in policy_rows:
+        if r.get("criterion_code") == low_pkt["criterion_code"] and r.get("policy_id") == low_pkt["policy_id"]:
+            r.update(status="PENDING_HUMAN_REVIEW", reviewer_decision=None, reviewed_by=None, reviewed_at=None, reviewer_notes=None)
+    (tmp_path / "policy_verification_records.json").write_text(json.dumps(policy_rows), encoding="utf-8")
     fail_row = next(
         r for r in policy_rows
         if str(r.get("verbatim_check", "")).strip().upper() in ("FAIL", "NO_DOCUMENT")
