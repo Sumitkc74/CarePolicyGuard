@@ -8,5 +8,1185 @@
     "source_reason": "Reviewed",
     "reviewed_by": "admin@carepolicyguard.med",
     "accepted_at": "2026-12-10T23:55:44.143605+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-LUMBAR-RADICULAR-PAIN",
+    "criterion_term": "Lumbar Radicular Pain",
+    "proposed_span": "",
+    "policy_id": "LCD-ESI",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:43.926483+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-INDIVIDUALIZED-EXERCISE-PLAN",
+    "criterion_term": "Individualized Exercise Plan",
+    "proposed_span": "",
+    "policy_id": "NCD-CARDIAC-REHAB",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:43.962561+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SEVERE-SPEECH-IMPAIRMENT",
+    "criterion_term": "Severe Speech Impairment",
+    "proposed_span": "",
+    "policy_id": "NCD-SGD",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:43.999684+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-VISUAL-FIELD-RESTRICTION",
+    "criterion_term": "Visual Field Restriction",
+    "proposed_span": "",
+    "policy_id": "OPD-BLEPH",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.037418+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-CHRONIC-MIGRAINE",
+    "criterion_term": "Chronic Migraine",
+    "proposed_span": "",
+    "policy_id": "OPD-BOTOX",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.075892+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-CONSERVATIVE-THERAPY-TRIAL-FAILU",
+    "criterion_term": "Conservative Therapy Trial Failure",
+    "proposed_span": "",
+    "policy_id": "LCD-ACDF",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.114935+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-NECK-PAIN-ONLY-ACDF",
+    "criterion_term": "Neck Pain Only ACDF",
+    "proposed_span": "",
+    "policy_id": "LCD-ACDF",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.159840+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-FOCAL-CHONDRAL-DEFECT-AREA-1-5-1",
+    "criterion_term": "Focal Chondral Defect Area 1.5-10.0 cm\u00b2",
+    "proposed_span": "",
+    "policy_id": "LCD-ACI",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.211391+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-PRIOR-DEBRIDEMENT-OR-MARROW-STIM",
+    "criterion_term": "Prior Debridement or Marrow Stimulation Failure",
+    "proposed_span": "",
+    "policy_id": "LCD-ACI",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.251130+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SEVERE-TRICOMPARTMENTAL-OSTEOART",
+    "criterion_term": "Severe Tricompartmental Osteoarthritis",
+    "proposed_span": "",
+    "policy_id": "LCD-ACI",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.289458+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SOLITARY-NODULE-6-MM-OR-MASS",
+    "criterion_term": "Solitary Nodule > 6 mm or Mass",
+    "proposed_span": "",
+    "policy_id": "LCD-CT-CHEST",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.332625+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-HEMOPTYSIS-OR-INTERSTITIAL-LUNG-",
+    "criterion_term": "Hemoptysis or Interstitial Lung Disease Evaluation",
+    "proposed_span": "",
+    "policy_id": "LCD-CT-CHEST",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.377434+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ACUTE-BRONCHITIS-WITHOUT-CHEST-X",
+    "criterion_term": "Acute Bronchitis Without Chest X-Ray",
+    "proposed_span": "",
+    "policy_id": "LCD-CT-CHEST",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.472037+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-LCD-ESI-CRIT-ESI-02",
+    "criterion_term": "LCD-ESI.CRIT-ESI-02",
+    "proposed_span": "",
+    "policy_id": "LCD-ESI",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.535579+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-NON-RADICULAR-AXIAL-BACK-PAIN",
+    "criterion_term": "Non-radicular Axial Back Pain",
+    "proposed_span": "",
+    "policy_id": "LCD-ESI",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.597485+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ABDOMINAL-AORTIC-ANEURYSM-DIAMET",
+    "criterion_term": "Abdominal Aortic Aneurysm Diameter >= 5.5 cm in Men or >= 5.0 cm in Women",
+    "proposed_span": "",
+    "policy_id": "LCD-EVAR",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.654643+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SUITABLE-PROXIMAL-NECK-FOR-EVAR",
+    "criterion_term": "Suitable Proximal Neck for EVAR",
+    "proposed_span": "",
+    "policy_id": "LCD-EVAR",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.777508+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SMALL-STABLE-AAA",
+    "criterion_term": "Small Stable AAA",
+    "proposed_span": "",
+    "policy_id": "LCD-EVAR",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.839581+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-FACET-PAIN-RELIEF",
+    "criterion_term": "Facet Pain Relief",
+    "proposed_span": "",
+    "policy_id": "LCD-FACET",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.899966+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-CHRONIC-AXIAL-PAIN-DURATION-3-MO",
+    "criterion_term": "Chronic Axial Pain Duration >= 3 Months",
+    "proposed_span": "",
+    "policy_id": "LCD-FACET",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:44.967418+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-RADICULOPATHY",
+    "criterion_term": "Radiculopathy or Acute Fracture",
+    "proposed_span": "",
+    "policy_id": "LCD-FACET",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.025275+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-HALLUX-VALGUS-ANGLE-15-DEGREES",
+    "criterion_term": "Hallux Valgus Angle > 15 Degrees",
+    "proposed_span": "",
+    "policy_id": "LCD-HALLUX",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.087503+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-CONSERVATIVE-FOOTWEAR-AND-ORTHOT",
+    "criterion_term": "Conservative Footwear and Orthotic Trial Failure",
+    "proposed_span": "",
+    "policy_id": "LCD-HALLUX",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.146853+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ASYMPTOMATIC-COSMETIC-BUNIONECTO",
+    "criterion_term": "Asymptomatic Cosmetic Bunionectomy",
+    "proposed_span": "",
+    "policy_id": "LCD-HALLUX",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.212987+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ADVANCED-RADIOGRAPHIC-HIP-OSTEOA",
+    "criterion_term": "Advanced Radiographic Hip Osteoarthritis",
+    "proposed_span": "",
+    "policy_id": "LCD-HIP-ARTHRO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.278734+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-CONSERVATIVE-HIP-THERAPY-TRIAL",
+    "criterion_term": "Conservative Hip Therapy Trial",
+    "proposed_span": "",
+    "policy_id": "LCD-HIP-ARTHRO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.344025+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ACTIVE-HIP-INFECTION",
+    "criterion_term": "Active Hip Infection",
+    "proposed_span": "",
+    "policy_id": "LCD-HIP-ARTHRO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.404214+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-FAI-WITH-ALPHA-ANGLE-55",
+    "criterion_term": "FAI with alpha angle > 55",
+    "proposed_span": "",
+    "policy_id": "LCD-HIP-SCOOP",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.469269+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-CONSERVATIVE-PT-FAILURE",
+    "criterion_term": "Conservative PT Failure",
+    "proposed_span": "",
+    "policy_id": "LCD-HIP-SCOOP",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.527530+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ADVANCED-HIP-OSTEOARTHRITIS",
+    "criterion_term": "Advanced Hip Osteoarthritis",
+    "proposed_span": "",
+    "policy_id": "LCD-HIP-SCOOP",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.587758+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-MALIGNANCY-NEAR-CRITICAL-ORGANS",
+    "criterion_term": "Malignancy Near Critical Organs",
+    "proposed_span": "",
+    "policy_id": "LCD-IMRT",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.653629+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-3D-CONFORMAL-RADIATION-EXCEEDS-T",
+    "criterion_term": "3D Conformal Radiation Exceeds Tolerance",
+    "proposed_span": "",
+    "policy_id": "LCD-IMRT",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.714576+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-PALLIATIVE-BONE-METASTASIS-WITHO",
+    "criterion_term": "Palliative Bone Metastasis Without Complex Treatment",
+    "proposed_span": "",
+    "policy_id": "LCD-IMRT",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.775782+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-MECHANICAL-KNEE-SYMPTOMS",
+    "criterion_term": "Mechanical Knee Symptoms",
+    "proposed_span": "",
+    "policy_id": "LCD-KNEE-ARTHRO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.835834+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-UNSTABLE-MENISCAL-TEAR-MRI-CONFI",
+    "criterion_term": "Unstable Meniscal Tear MRI Confirmation",
+    "proposed_span": "",
+    "policy_id": "LCD-KNEE-ARTHRO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.903824+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ADVANCED-OSTEOARTHRITIS-DEBRIDEM",
+    "criterion_term": "Advanced Osteoarthritis Debridement",
+    "proposed_span": "",
+    "policy_id": "LCD-KNEE-ARTHRO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:45.990972+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-LIGAMENTOUS-INSTABILITY-OF-KNEE",
+    "criterion_term": "ligamentous instability of knee",
+    "proposed_span": "",
+    "policy_id": "LCD-KNEE-ORTHOSIS",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.073163+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ANATOMICAL-JUSTIFICATION-FOR-CUS",
+    "criterion_term": "Anatomical Justification for Custom Orthosis",
+    "proposed_span": "",
+    "policy_id": "LCD-KNEE-ORTHOSIS",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.136394+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-POST-OPERATIVE-IMMOBILIZER",
+    "criterion_term": "Post-Operative Immobilizer",
+    "proposed_span": "",
+    "policy_id": "LCD-KNEE-ORTHOSIS",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.210161+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SEVERE-VERTEBRAL-PAIN",
+    "criterion_term": "Severe Vertebral Pain",
+    "proposed_span": "",
+    "policy_id": "LCD-KYPHO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.272014+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ACUTE-VERTEBRAL-EDEMA",
+    "criterion_term": "Acute Vertebral Edema",
+    "proposed_span": "",
+    "policy_id": "LCD-KYPHO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.337427+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ACTIVE-SPINAL-INFECTION-OR-CHRON",
+    "criterion_term": "Active Spinal Infection or Chronic Healed Fracture",
+    "proposed_span": "",
+    "policy_id": "LCD-KYPHO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.395680+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-MODERATE-TO-SEVERE-LUMBAR-STENOS",
+    "criterion_term": "Moderate to Severe Lumbar Stenosis",
+    "proposed_span": "",
+    "policy_id": "LCD-LUMBAR-DECOMP",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.454604+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-LUMBAR-STENOSIS-WITHOUT-SYMPTOMS",
+    "criterion_term": "Lumbar Stenosis Without Symptoms",
+    "proposed_span": "",
+    "policy_id": "LCD-LUMBAR-DECOMP",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.550261+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-DEGENERATIVE-SPONDYLOLISTHESIS-A",
+    "criterion_term": "Degenerative Spondylolisthesis and Instability",
+    "proposed_span": "",
+    "policy_id": "LCD-LUMBAR-FUSION",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.610088+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-CONSERVATIVE-NON-OPERATIVE-CARE-",
+    "criterion_term": "Conservative Non-Operative Care Trial",
+    "proposed_span": "",
+    "policy_id": "LCD-LUMBAR-FUSION",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.669115+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-LOW-BACK-PAIN-WITHOUT-INSTABILIT",
+    "criterion_term": "Low Back Pain Without Instability",
+    "proposed_span": "",
+    "policy_id": "LCD-LUMBAR-FUSION",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.724983+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-NEUROLOGICAL-DEFICIT-OR-SEIZURE",
+    "criterion_term": "Neurological Deficit or Seizure",
+    "proposed_span": "",
+    "policy_id": "LCD-MRI-BRAIN",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.786904+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-PROGRESSIVE-HEADACHE-WITH-RED-FL",
+    "criterion_term": "Progressive Headache with Red Flags",
+    "proposed_span": "",
+    "policy_id": "LCD-MRI-BRAIN",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.895894+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-LONG-STANDING-TYPICAL-HEADACHE-W",
+    "criterion_term": "Long-standing typical headache without red flags",
+    "proposed_span": "",
+    "policy_id": "LCD-MRI-BRAIN",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:46.954121+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-PRECEDING-LUMBAR-RADIOGRAPH",
+    "criterion_term": "Preceding Lumbar Radiograph",
+    "proposed_span": "",
+    "policy_id": "LCD-MRI-LUMBAR",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:47.048537+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ACUTE-LOW-BACK-PAIN-WITHOUT-NEUR",
+    "criterion_term": "Acute Low Back Pain Without Neurological Symptoms",
+    "proposed_span": "",
+    "policy_id": "LCD-MRI-LUMBAR",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:47.106545+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SEVERE-CLAUDICATION-OR-CRITICAL-",
+    "criterion_term": "Severe Claudication or Critical Limb Ischemia",
+    "proposed_span": "",
+    "policy_id": "LCD-PAD-ATHERO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:47.178973+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-LOWER-EXTREMITY-ARTERIAL-STENOSI",
+    "criterion_term": "Lower Extremity Arterial Stenosis",
+    "proposed_span": "",
+    "policy_id": "LCD-PAD-ATHERO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:47.239317+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-MILD-CLAUDICATION-PAD",
+    "criterion_term": "mild claudication PAD",
+    "proposed_span": "",
+    "policy_id": "LCD-PAD-ATHERO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:47.305672+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-EPICARDIAL-CORONARY-STENOSIS-70",
+    "criterion_term": "Epicardial Coronary Stenosis >= 70%",
+    "proposed_span": "",
+    "policy_id": "LCD-PCI",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:47.378696+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-REFRACTORY-ANGINA-DESPITE-MEDICA",
+    "criterion_term": "Refractory Angina Despite Medical Therapy",
+    "proposed_span": "",
+    "policy_id": "LCD-PCI",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:47.503655+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-PCI-ON-HEMODYNAMICALLY-INSIGNIFI",
+    "criterion_term": "PCI on hemodynamically insignificant lesion",
+    "proposed_span": "",
+    "policy_id": "LCD-PCI",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:47.687129+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SEVERE-MOBILITY-LIMITATION-DUE-T",
+    "criterion_term": "Severe Mobility Limitation Due to Neurologic or Myopathic Condition",
+    "proposed_span": "",
+    "policy_id": "LCD-POWER-WC",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:47.781969+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SPECIALTY-PT-OT-AND-ATP-EVALUATI",
+    "criterion_term": "Specialty PT/OT and ATP Evaluation",
+    "proposed_span": "",
+    "policy_id": "LCD-POWER-WC",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:47.883545+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-POWER-WHEELCHAIR-OUTDOOR-USE-ONL",
+    "criterion_term": "Power Wheelchair Outdoor Use Only",
+    "proposed_span": "",
+    "policy_id": "LCD-POWER-WC",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:47.952603+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SKULL-BASE-SPINE-OR-CRITICAL-STR",
+    "criterion_term": "Skull Base, Spine, or Critical Structure Proximity",
+    "proposed_span": "",
+    "policy_id": "LCD-PROTON",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.022973+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-PROTON-BEAM-RADIOTHERAPY-DOSIMET",
+    "criterion_term": "Proton Beam Radiotherapy Dosimetric Comparison",
+    "proposed_span": "",
+    "policy_id": "LCD-PROTON",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.098320+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-WIDESPREAD-METASTATIC-DISEASE",
+    "criterion_term": "Widespread Metastatic Disease",
+    "proposed_span": "",
+    "policy_id": "LCD-PROTON",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.171209+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-DAYTIME-HYPERCAPNIA",
+    "criterion_term": "Daytime Hypercapnia",
+    "proposed_span": "",
+    "policy_id": "LCD-RAD-NIV",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.233916+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-NON-INVASIVE-VENTILATION-FAILURE",
+    "criterion_term": "Non-Invasive Ventilation Failure",
+    "proposed_span": "",
+    "policy_id": "LCD-RAD-NIV",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.298589+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-SLEEP-APNEA",
+    "criterion_term": "Simple Obstructive Sleep Apnea Without Hypercapnia",
+    "proposed_span": "",
+    "policy_id": "LCD-RAD-NIV",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.358115+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ROTATOR-CUFF-TEAR-MRI",
+    "criterion_term": "Rotator Cuff Tear MRI",
+    "proposed_span": "",
+    "policy_id": "LCD-ROTATOR-CUFF",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.419896+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ROTATOR-CUFF-CONSERVATIVE-THERAP",
+    "criterion_term": "Rotator Cuff Conservative Therapy Failure",
+    "proposed_span": "",
+    "policy_id": "LCD-ROTATOR-CUFF",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.482519+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SEVERE-ROTATOR-CUFF-FATTY-DEGENE",
+    "criterion_term": "Severe Rotator Cuff Fatty Degeneration",
+    "proposed_span": "",
+    "policy_id": "LCD-ROTATOR-CUFF",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.547239+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-LUNG-CANCER",
+    "criterion_term": "Early-Stage NSCLC or Oligometastases",
+    "proposed_span": "",
+    "policy_id": "LCD-SBRT",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.607924+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-STEREOTACTIC-BODY-RADIATION-THER",
+    "criterion_term": "Stereotactic Body Radiation Therapy Immobilization and Motion Management Plan",
+    "proposed_span": "",
+    "policy_id": "LCD-SBRT",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.670141+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-POLYMETASTATIC-DISEASE-3-LESIONS",
+    "criterion_term": "Polymetastatic Disease > 3 Lesions",
+    "proposed_span": "",
+    "policy_id": "LCD-SBRT",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.733551+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ADVANCED-GLENOHUMERAL-ARTHROPATH",
+    "criterion_term": "Advanced Glenohumeral Arthropathy",
+    "proposed_span": "",
+    "policy_id": "LCD-SHOULDER-ARTHRO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.794751+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-REVERSE-SHOULDER-ARTHROPLASTY-DE",
+    "criterion_term": "Reverse Shoulder Arthroplasty Deltoid Function Exclusion",
+    "proposed_span": "",
+    "policy_id": "LCD-SHOULDER-ARTHRO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.893762+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-DIABETIC-ULCER",
+    "criterion_term": "Stage III/IV Pressure Ulcer, Diabetic Foot Ulcer, or Dehisced Wound",
+    "proposed_span": "",
+    "policy_id": "LCD-WOUND-VAC",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:48.960491+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-WOUND-CARE-FAILURE",
+    "criterion_term": "Wound Care Failure",
+    "proposed_span": "",
+    "policy_id": "LCD-WOUND-VAC",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.019026+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-OSTEOMYELITIS-OR-NECROTIC-ESCHAR",
+    "criterion_term": "Osteomyelitis or Necrotic Eschar",
+    "proposed_span": "",
+    "policy_id": "LCD-WOUND-VAC",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.082075+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-NCD-CARDIAC-REHAB-CRIT-CREH-01",
+    "criterion_term": "NCD-CARDIAC-REHAB.CRIT-CREH-01",
+    "proposed_span": "",
+    "policy_id": "NCD-CARDIAC-REHAB",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.144647+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-UNSTABLE-HIGH-RISK-CARDIAC-CONDI",
+    "criterion_term": "Unstable High-Risk Cardiac Condition",
+    "proposed_span": "",
+    "policy_id": "NCD-CARDIAC-REHAB",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.218774+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-CATARACT-LENS-OPACITY",
+    "criterion_term": "Cataract Visual Acuity 20/50 or Worse",
+    "proposed_span": "",
+    "policy_id": "NCD-CATARACT",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.275082+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-VISUAL-IMPAIRMENT",
+    "criterion_term": "Visual Impairment ADLs",
+    "proposed_span": "",
+    "policy_id": "NCD-CATARACT",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.336516+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-INTERMEDIATE-CAD-PROBABILITY-AND",
+    "criterion_term": "Intermediate CAD Probability and Stable Heart Rate",
+    "proposed_span": "",
+    "policy_id": "NCD-CCTA",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.429561+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-INCONCLUSIVE-OR-EQUIVOCAL-PRIOR-",
+    "criterion_term": "Inconclusive or equivocal prior stress testing",
+    "proposed_span": "",
+    "policy_id": "NCD-CCTA",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.537164+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SEVERE-TACHYARRHYTHMIA-OR-SEVERE",
+    "criterion_term": "Severe Tachyarrhythmia or Severe Renal Impairment",
+    "proposed_span": "",
+    "policy_id": "NCD-CCTA",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.599124+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-INTERMEDIATE-TO-HIGH-PRE-TEST-CA",
+    "criterion_term": "Intermediate-to-High Pre-Test CAD Probability",
+    "proposed_span": "",
+    "policy_id": "NCD-MPI-PET",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.666780+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SUBOPTIMAL-SPECT-OR-SEVERE-OBESI",
+    "criterion_term": "Suboptimal SPECT or Severe Obesity",
+    "proposed_span": "",
+    "policy_id": "NCD-MPI-PET",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.731915+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-LOW-RISK-ASYMPTOMATIC-CARDIAC-PE",
+    "criterion_term": "Low Risk Asymptomatic Cardiac PET Screening",
+    "proposed_span": "",
+    "policy_id": "NCD-MPI-PET",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.803360+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-HIGH-GRADE-AV-BLOCK-OR-SYMPTOMAT",
+    "criterion_term": "High-Grade AV Block or Symptomatic Sinus Pauses",
+    "proposed_span": "",
+    "policy_id": "NCD-PACEMAKER",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.860721+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-NO-REVERSIBLE-CAUSES-OF-BRADYCAR",
+    "criterion_term": "No Reversible Causes of Bradycardia",
+    "proposed_span": "",
+    "policy_id": "NCD-PACEMAKER",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.923131+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-FIRST-DEGREE-AV-BLOCK-WITHOUT-SY",
+    "criterion_term": "First-Degree AV Block Without Symptoms",
+    "proposed_span": "",
+    "policy_id": "NCD-PACEMAKER",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:49.982438+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-HISTOLOGICALLY-CONFIRMED-MALIGNA",
+    "criterion_term": "Histologically Confirmed Malignancy or High-Probability Solitary Nodule",
+    "proposed_span": "",
+    "policy_id": "NCD-PET-ONC",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.046291+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-PET-CT-FINDINGS-GUIDE-TREATMENT",
+    "criterion_term": "PET-CT findings guide treatment",
+    "proposed_span": "",
+    "policy_id": "NCD-PET-ONC",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.102800+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-PET-FOR-REMISSION-SURVEILLANCE",
+    "criterion_term": "PET for remission surveillance",
+    "proposed_span": "",
+    "policy_id": "NCD-PET-ONC",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.165782+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-POSITIVE-INTRATHECAL-TRIAL-RESPO",
+    "criterion_term": "Positive Intrathecal Trial Response",
+    "proposed_span": "",
+    "policy_id": "NCD-PUMP",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.228084+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-INTRACTABLE-PAIN-UNRESPONSIVE-TO",
+    "criterion_term": "Intractable Pain Unresponsive to Systemic Analgesics",
+    "proposed_span": "",
+    "policy_id": "NCD-PUMP",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.284332+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ACTIVE-SYSTEMIC-INFECTION",
+    "criterion_term": "Active Systemic Infection",
+    "proposed_span": "",
+    "policy_id": "NCD-PUMP",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.341551+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-TEMPORARY-SCS-TRIAL-PAIN-RELIEF",
+    "criterion_term": "Temporary SCS Trial Pain Relief",
+    "proposed_span": "",
+    "policy_id": "NCD-SCS",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.402183+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-PSYCHOLOGICAL-EVALUATION-FOR-SCS",
+    "criterion_term": "Psychological Evaluation for SCS",
+    "proposed_span": "",
+    "policy_id": "NCD-SCS",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.460322+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ACTIVE-SUBSTANCE-ABUSE-OR-UNTREA",
+    "criterion_term": "Active Substance Abuse or Untreated Psychosis Exclusion",
+    "proposed_span": "",
+    "policy_id": "NCD-SCS",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.522298+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SPEECH-LANGUAGE-PATHOLOGIST-EVAL",
+    "criterion_term": "Speech-Language Pathologist Evaluation for AAC Device",
+    "proposed_span": "",
+    "policy_id": "NCD-SGD",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.583260+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SPEECH-SOFTWARE-ON-GENERAL-DEVIC",
+    "criterion_term": "Speech Software on General Device",
+    "proposed_span": "",
+    "policy_id": "NCD-SGD",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.642552+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-MRD1-2-0-MM",
+    "criterion_term": "MRD1 <= 2.0 mm",
+    "proposed_span": "",
+    "policy_id": "OPD-BLEPH",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.700825+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-PURELY-COSMETIC-EYELID-SURGERY",
+    "criterion_term": "Purely Cosmetic Eyelid Surgery",
+    "proposed_span": "",
+    "policy_id": "OPD-BLEPH",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.764412+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-FAILED-ORAL-PREVENTIVE-MEDICATIO",
+    "criterion_term": "Failed Oral Preventive Medication for Migraine",
+    "proposed_span": "",
+    "policy_id": "OPD-BOTOX",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.823291+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-CERVICAL-CONSERVATIVE-THERAPY-FA",
+    "criterion_term": "Cervical Conservative Therapy Failure",
+    "proposed_span": "",
+    "policy_id": "OPD-CERV-DISC",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:50.978239+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SEVERE-CERVICAL-FACET-DEGENERATI",
+    "criterion_term": "Severe Cervical Facet Degeneration",
+    "proposed_span": "",
+    "policy_id": "OPD-CERV-DISC",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:51.038453+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SEVERE-ABDOMINAL-PANNUS-BELOW-PU",
+    "criterion_term": "Severe Abdominal Pannus Below Pubis",
+    "proposed_span": "",
+    "policy_id": "OPD-PANNI",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:51.103046+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-CHRONIC-INTERTRIGO-AND-MACERATIO",
+    "criterion_term": "Chronic Intertrigo and Maceration",
+    "proposed_span": "",
+    "policy_id": "OPD-PANNI",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:51.162759+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-BODY-CONTOURING-SURGERY",
+    "criterion_term": "Body Contouring Surgery",
+    "proposed_span": "",
+    "policy_id": "OPD-PANNI",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:51.225041+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-CHRONIC-NASAL-AIRWAY-OBSTRUCTION",
+    "criterion_term": "Chronic Nasal Airway Obstruction",
+    "proposed_span": "",
+    "policy_id": "OPD-RHINO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:51.303910+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-RHINOPLASTY-AND-SEPTOPLASTY-CONS",
+    "criterion_term": "Rhinoplasty and Septoplasty Conservative Medical Therapy Failure",
+    "proposed_span": "",
+    "policy_id": "OPD-RHINO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:51.375265+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-AESTHETIC-RHINOPLASTY",
+    "criterion_term": "Aesthetic Rhinoplasty",
+    "proposed_span": "",
+    "policy_id": "OPD-RHINO",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:51.439841+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-SI-JOINT-PAIN-RELIEF",
+    "criterion_term": "SI Joint Pain Relief",
+    "proposed_span": "",
+    "policy_id": "OPD-SI-FUSION",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:51.500640+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-POSITIVE-SI-JOINT-PROVOCATION-TE",
+    "criterion_term": "Positive SI Joint Provocation Tests",
+    "proposed_span": "",
+    "policy_id": "OPD-SI-FUSION",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:51.562351+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-VENOUS-REFLUX-DURATION-500-MS",
+    "criterion_term": "Venous Reflux Duration >= 500 ms",
+    "proposed_span": "",
+    "policy_id": "OPD-VEIN",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:51.683668+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-GRADUATED-COMPRESSION-THERAPY-FO",
+    "criterion_term": "Graduated Compression Therapy for Varicose Veins",
+    "proposed_span": "",
+    "policy_id": "OPD-VEIN",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:51.727722+00:00"
+  },
+  {
+    "concept_id": "CONCEPT-HUMAN-ASYMPTOMATIC-SPIDER-VEIN-TELANGI",
+    "criterion_term": "Asymptomatic Spider Vein Telangiectasias",
+    "proposed_span": "",
+    "policy_id": "OPD-VEIN",
+    "domain": "general",
+    "source_reason": "Approved by Sumit K C in group review Dec 12, 2026; blocked FAIL/NO_DOCUMENT items excluded.",
+    "reviewed_by": "Sumit K C",
+    "accepted_at": "2026-12-13T03:03:51.770806+00:00"
   }
 ]
