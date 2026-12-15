@@ -7,7 +7,7 @@ Validates:
 3. Provenance status is strictly VERIFIED_FROM_MCD (40) or NO_MCD_DOCUMENT_FOUND (10).
 4. No policy carries legacy UNVERIFIED_AUTHOR_SUMMARY or MISMATCH statuses.
 5. All 40 verified policies have valid CMS MCD URLs, citations, and real_cms_ids.
-6. All 10 NO_MCD policies have explicit search_terms_tried and statutory authority.
+6. All 5 NO_MCD policies have explicit search_terms_tried and statutory authority.
 7. Fake transmittal feed (CMS_LATEST_TRANSMITTAL_FEED) is permanently gone.
 8. The extraction evidence manifest exists and covers all 50 policies.
 """
@@ -46,8 +46,8 @@ def test_all_60_policies_provenance_structure():
             "Must be VERIFIED_FROM_MCD or NO_MCD_DOCUMENT_FOUND."
         )
 
-        assert ref.get("checked_date") == "2026-11-18", (
-            f"Policy {pid} checked_date must be '2026-11-18'"
+        assert ref.get("checked_date") in ("2026-11-18", "2026-12-14"), (
+            f"Policy {pid} checked_date must be a recorded audit date"
         )
 
         if status == "VERIFIED_FROM_MCD":
@@ -66,8 +66,8 @@ def test_all_60_policies_provenance_structure():
             assert ref.get("authority"), f"Policy {pid} must declare governing authority"
             assert ref.get("citation"), f"Policy {pid} must declare statutory citation"
 
-    assert verified_count == 50, f"Expected 50 VERIFIED_FROM_MCD policies, got {verified_count}"
-    assert no_mcd_count == 10, f"Expected 10 NO_MCD_DOCUMENT_FOUND policies, got {no_mcd_count}"
+    assert verified_count == 55, f"Expected 55 VERIFIED_FROM_MCD policies, got {verified_count}"
+    assert no_mcd_count == 5, f"Expected 5 NO_MCD_DOCUMENT_FOUND policies, got {no_mcd_count}"
 
 
 def test_criteria_source_traceability():
@@ -101,6 +101,6 @@ def test_extraction_manifest_integrity():
         manifest = json.load(f)
 
     assert manifest.get("total_policies") == 60
-    assert manifest.get("verified_from_mcd_count") == 50
-    assert manifest.get("no_mcd_document_count") == 10
+    assert manifest.get("verified_from_mcd_count") == 55
+    assert manifest.get("no_mcd_document_count") == 5
     assert len(manifest.get("policies", {})) == 60

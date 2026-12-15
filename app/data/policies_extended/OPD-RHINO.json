@@ -44,11 +44,11 @@
         "chronic nasal obstruction",
         "difficulty nasal breathing"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "LCD L38914 (MCD lcdid=38914)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
       "source_paragraph": "Paragraph 1: Symptom Duration",
       "source_traceability_status": "STATUTORY_RULE",
-      "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+      "source_text_excerpt": "Septal deformity/deviation causing nasal airway obstruction that has proved unresponsive to a recent trial of conservative medical management (e.g., topical nasal corticosteroids, nasal decongestants, nasal dilators)."
     },
     {
       "criterion_code": "CRIT-RHINO-02",
@@ -79,11 +79,11 @@
         "nasal steroid spray trial",
         "medical management trial"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "LCD L38914 (MCD lcdid=38914)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
       "source_paragraph": "Paragraph 2: Medical Therapy",
       "source_traceability_status": "STATUTORY_RULE",
-      "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+      "source_text_excerpt": "Septal deformity/deviation causing nasal airway obstruction that has proved unresponsive to a recent trial of conservative medical management (e.g., topical nasal corticosteroids, nasal decongestants, nasal dilators)."
     },
     {
       "criterion_code": "CRIT-RHINO-EXCL-01",
@@ -114,28 +114,23 @@
         "aesthetic rhinoplasty only",
         "no airway obstruction"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "LCD L38914 (MCD lcdid=38914)",
+      "source_section": "Limitations",
       "source_paragraph": "Paragraph 1: Cosmetic Exclusion",
       "source_traceability_status": "STATUTORY_RULE",
-      "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+      "source_text_excerpt": "The following procedures will be considered cosmetic (which is not a covered Medicare benefit) or not medically reasonable and necessary when performed for the reasons listed below:"
     }
   ],
   "statutory_waiting_periods": [],
   "cms_reference": {
-    "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-    "checked_date": "2026-11-18",
-    "notes": "No active NCD or LCD exists in MCD. Hospital Outpatient Department procedure governed directly by Prior Authorization under 42 CFR \u00a7 419.80 - 419.89.",
-    "real_cms_id": "NONE",
-    "authority": "Hospital Outpatient Department (OPD) Prior Authorization (42 CFR \u00a7 419.80)",
-    "document_title": "Rhinoplasty and Septoplasty",
-    "citation": "42 CFR \u00a7 419.80 - 419.89; CMS Outpatient Prospective Payment System (OPPS) Final Rule",
-    "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-419/subpart-H/section-419.80",
-    "search_terms_tried": [
-      "rhinoplasty",
-      "septoplasty",
-      "nasal obstruction"
-    ]
+    "provenance_status": "VERIFIED_FROM_MCD",
+    "checked_date": "2026-12-14",
+    "notes": "Corrected 2026-12-14: prior NO_MCD_DOCUMENT_FOUND claim was wrong; document retrieved via CMS Coverage API and cached in mcd_cache. See PROVENANCE.md for criterion-level caveats.",
+    "real_cms_id": "LCD L38914 (MCD lcdid=38914)",
+    "authority": "Palmetto GBA",
+    "document_title": "Cosmetic and Reconstructive Surgery",
+    "citation": "LCD L38914 (MCD lcdid=38914) Cosmetic and Reconstructive Surgery",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=38914"
   },
   "status": "ACTIVE"
 }

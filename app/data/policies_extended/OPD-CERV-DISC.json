@@ -44,11 +44,11 @@
         "nerve root compression",
         "cervical disc herniation on mri"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "LCD L38033 (MCD lcdid=38033)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
       "source_paragraph": "Paragraph 1: Clinical Presentation",
       "source_traceability_status": "STATUTORY_RULE",
-      "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+      "source_text_excerpt": "Intractable cervical radicular pain or myelopathy which has failed at least 6 weeks of conservative non-operative treatment"
     },
     {
       "criterion_code": "CRIT-CERV-02",
@@ -79,11 +79,11 @@
         "conservative therapy trial",
         "analgesic trial"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "LCD L38033 (MCD lcdid=38033)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
       "source_paragraph": "Paragraph 2: Conservative Therapy",
       "source_traceability_status": "STATUTORY_RULE",
-      "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+      "source_text_excerpt": "Intractable cervical radicular pain or myelopathy which has failed at least 6 weeks of conservative non-operative treatment, including physician-directed pain management"
     },
     {
       "criterion_code": "CRIT-CERV-EXCL-01",
@@ -114,28 +114,23 @@
         "cervical instability",
         "segmental kyphosis"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "LCD L38033 (MCD lcdid=38033)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
       "source_paragraph": "Paragraph 1: Contraindications",
       "source_traceability_status": "STATUTORY_RULE",
-      "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+      "source_text_excerpt": "Moderate to severe facet joint arthropathy at the involved level"
     }
   ],
   "statutory_waiting_periods": [],
   "cms_reference": {
-    "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-    "checked_date": "2026-11-18",
-    "notes": "No active NCD or LCD exists in MCD (NCD 150.10 exists solely for Lumbar Artificial Disc). Previously cited NCD 311 was Nesiritide. Governed directly by OPD Prior Authorization under 42 CFR \u00a7 419.80.",
-    "real_cms_id": "NONE",
-    "authority": "Hospital Outpatient Department (OPD) Prior Authorization (42 CFR \u00a7 419.80)",
-    "document_title": "Cervical Artificial Disc Arthroplasty",
-    "citation": "42 CFR \u00a7 419.80 - 419.89; CMS Outpatient Prospective Payment System (OPPS) Final Rule",
-    "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-419/subpart-H/section-419.80",
-    "search_terms_tried": [
-      "cervical artificial disc",
-      "disc arthroplasty",
-      "cervical disc"
-    ]
+    "provenance_status": "VERIFIED_FROM_MCD",
+    "checked_date": "2026-12-14",
+    "notes": "Corrected 2026-12-14: prior NO_MCD_DOCUMENT_FOUND claim was wrong; document retrieved via CMS Coverage API and cached in mcd_cache. See PROVENANCE.md for criterion-level caveats.",
+    "real_cms_id": "LCD L38033 (MCD lcdid=38033)",
+    "authority": "Palmetto GBA",
+    "document_title": "Cervical Disc Replacement",
+    "citation": "LCD L38033 (MCD lcdid=38033) Cervical Disc Replacement",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=38033"
   },
   "status": "ACTIVE"
 }

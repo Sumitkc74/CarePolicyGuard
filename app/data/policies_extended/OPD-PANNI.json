@@ -44,11 +44,11 @@
         "abdominal apron below pubis",
         "grade 2 pannus or higher"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "LCD L38914 (MCD lcdid=38914)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
       "source_paragraph": "Paragraph 1: Anatomical Severity",
       "source_traceability_status": "STATUTORY_RULE",
-      "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+      "source_text_excerpt": "Abdominal lipectomy/panniculectomy is considered medically reasonable and necessary when the pannus or panniculus hangs below the level of the symphysis pubis"
     },
     {
       "criterion_code": "CRIT-PANNI-02",
@@ -81,11 +81,11 @@
         "antifungal therapy trial",
         "topical medical therapy"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "LCD L38914 (MCD lcdid=38914)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
       "source_paragraph": "Paragraph 2: Refractory Infection",
       "source_traceability_status": "STATUTORY_RULE",
-      "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+      "source_text_excerpt": "Chronic intertrigo that consistently remains refractory to appropriate medical therapy (e.g., topical antifungals, corticosteroids, antibiotics) over a period of three months."
     },
     {
       "criterion_code": "CRIT-PANNI-EXCL-01",
@@ -116,28 +116,23 @@
         "aesthetic appearance only",
         "lack of chronic infection"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "LCD L38914 (MCD lcdid=38914)",
+      "source_section": "Limitations",
       "source_paragraph": "Paragraph 1: Cosmetic Exclusion",
       "source_traceability_status": "STATUTORY_RULE",
-      "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+      "source_text_excerpt": "The following procedures will be considered cosmetic (which is not a covered Medicare benefit) or not medically reasonable and necessary when performed for the reasons listed below:"
     }
   ],
   "statutory_waiting_periods": [],
   "cms_reference": {
-    "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-    "checked_date": "2026-11-18",
-    "notes": "No active NCD or LCD exists in MCD. Hospital Outpatient Department procedure governed directly by Prior Authorization under 42 CFR \u00a7 419.80 - 419.89.",
-    "real_cms_id": "NONE",
-    "authority": "Hospital Outpatient Department (OPD) Prior Authorization (42 CFR \u00a7 419.80)",
-    "document_title": "Panniculectomy and Abdominoplasty",
-    "citation": "42 CFR \u00a7 419.80 - 419.89; CMS Outpatient Prospective Payment System (OPPS) Final Rule",
-    "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-419/subpart-H/section-419.80",
-    "search_terms_tried": [
-      "panniculectomy",
-      "abdominoplasty",
-      "pannus"
-    ]
+    "provenance_status": "VERIFIED_FROM_MCD",
+    "checked_date": "2026-12-14",
+    "notes": "Corrected 2026-12-14: prior NO_MCD_DOCUMENT_FOUND claim was wrong; document retrieved via CMS Coverage API and cached in mcd_cache. See PROVENANCE.md for criterion-level caveats.",
+    "real_cms_id": "LCD L38914 (MCD lcdid=38914)",
+    "authority": "Palmetto GBA",
+    "document_title": "Cosmetic and Reconstructive Surgery",
+    "citation": "LCD L38914 (MCD lcdid=38914) Cosmetic and Reconstructive Surgery",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=38914"
   },
   "status": "ACTIVE"
 }

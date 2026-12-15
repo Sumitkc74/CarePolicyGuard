@@ -74,8 +74,8 @@ def test_policy_queue_load_filter_and_scratch_record_decision(tmp_path, capsys):
     # Real queue remains untouched
     real_items = json.loads(POLICY_QUEUE.read_text(encoding="utf-8"))
     assert len(real_items) == 183
-    assert sum(x.get("status") == "ACCEPTED" for x in real_items) == 146
-    assert sum(x.get("status") == "PENDING_HUMAN_REVIEW" for x in real_items) == 37
+    assert sum(x.get("status") == "ACCEPTED" for x in real_items) == 159
+    assert sum(x.get("status") == "PENDING_HUMAN_REVIEW" for x in real_items) == 24
 
 
 def test_agent_review_packets_match_queues_and_separate_low_candidates():

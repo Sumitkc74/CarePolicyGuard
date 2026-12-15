@@ -58,10 +58,10 @@
       "required_temporal_window": "Prior to procedure",
       "min_score": 0.8,
       "cms_document": "NCD 20.32 (MCD ncdid=355)",
-      "source_section": "Indications and Limitations of Coverage",
+      "source_section": "Nationally Covered Indications",
       "source_paragraph": "Paragraph 2: Multidisciplinary Heart Team Collaboration",
       "source_traceability_status": "VERIFIED_FROM_MCD",
-      "source_text_excerpt": "The heart team's interventional cardiologist(s) and cardiac surgeon(s) must jointly participate in the intra-operative technical aspects of TAVR."
+      "source_text_excerpt": "Heart Team: The patient (preoperatively and postoperatively) is under the care of a heart team: a cohesive, multi-disciplinary team of medical professionals with a specialized focus in cardiac care."
     },
     {
       "criterion_code": "CRIT-TAVR-EXCL-01",

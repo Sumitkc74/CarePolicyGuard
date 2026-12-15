@@ -59,8 +59,8 @@ def test_policy_queue_disambiguates_duplicate_criterion_codes_and_fails_closed(t
     # Real queue remains untouched
     real_items = json.loads(POLICY_QUEUE.read_text(encoding="utf-8"))
     assert len(real_items) == 183
-    assert sum(x.get("status") == "ACCEPTED" for x in real_items) == 146
-    assert sum(x.get("status") == "PENDING_HUMAN_REVIEW" for x in real_items) == 37
+    assert sum(x.get("status") == "ACCEPTED" for x in real_items) == 159
+    assert sum(x.get("status") == "PENDING_HUMAN_REVIEW" for x in real_items) == 24
 
 
 def test_show_criterion_respects_policy_id_and_fails_closed_on_ambiguity(tmp_path, capsys):

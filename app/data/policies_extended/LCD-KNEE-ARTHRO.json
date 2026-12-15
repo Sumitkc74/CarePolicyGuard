@@ -44,11 +44,11 @@
         "mechanical knee symptoms",
         "positive mcmurray test"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "NCD 150.9 (MCD ncdid=285)",
+      "source_section": "Other",
       "source_paragraph": "Paragraph 1: Mechanical Symptoms",
       "source_traceability_status": "BENEFIT_STATUTE",
-      "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
+      "source_text_excerpt": "mechanical symptoms that include, but are not limited to, locking, snapping, or popping"
     },
     {
       "criterion_code": "CRIT-KART-02",
@@ -112,28 +112,23 @@
         "severe tricompartmental osteoarthritis",
         "debridement for osteoarthritis only"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "NCD 150.9 (MCD ncdid=285)",
+      "source_section": "Nationally Noncovered Indications",
       "source_paragraph": "Paragraph 1: Osteoarthritis Debridement Exclusion",
       "source_traceability_status": "BENEFIT_STATUTE",
-      "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
+      "source_text_excerpt": "Arthroscopic debridement and lavage, with or without debridement, for patients presenting with severe osteoarthritis (Severe osteoarthritis is defined in the Outerbridge classification scale, grades III and IV."
     }
   ],
   "statutory_waiting_periods": [],
   "cms_reference": {
-    "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-    "checked_date": "2026-11-18",
-    "notes": "No active NCD or LCD exists in MCD. Covered under Medicare reasonable and necessary standard for orthopedic arthroscopy.",
-    "real_cms_id": "NONE",
-    "authority": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A)",
-    "document_title": "Knee Arthroscopy and Meniscectomy",
-    "citation": "Social Security Act \u00a7 1862(a)(1)(A); Medicare Claims Processing Manual Chapter 12",
-    "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-411",
-    "search_terms_tried": [
-      "knee arthroscopy",
-      "meniscectomy",
-      "meniscus"
-    ]
+    "provenance_status": "VERIFIED_FROM_MCD",
+    "checked_date": "2026-12-14",
+    "notes": "Corrected 2026-12-14: prior NO_MCD_DOCUMENT_FOUND claim was wrong; document retrieved via CMS Coverage API and cached in mcd_cache. See PROVENANCE.md for criterion-level caveats.",
+    "real_cms_id": "NCD 150.9 (MCD ncdid=285)",
+    "authority": "CMS National Coverage Determination",
+    "document_title": "Arthroscopic Lavage and Arthroscopic Debridement for the Osteoarthritic Knee",
+    "citation": "NCD 150.9 (MCD ncdid=285) Arthroscopic Lavage and Arthroscopic Debridement for the Osteoarthritic Knee",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=285"
   },
   "status": "ACTIVE"
 }

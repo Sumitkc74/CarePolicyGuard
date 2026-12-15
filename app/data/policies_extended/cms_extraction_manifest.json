@@ -1,8 +1,8 @@
 {
   "generated_date": "2026-11-18",
   "total_policies": 60,
-  "verified_from_mcd_count": 50,
-  "no_mcd_document_count": 10,
+  "verified_from_mcd_count": 55,
+  "no_mcd_document_count": 5,
   "policies": {
     "LCD-L33829": {
       "policy_id": "LCD-L33829",
@@ -118,7 +118,7 @@
           "name": "Heart Team Consultation",
           "source_traceability_status": "VERIFIED_FROM_MCD",
           "cms_document": "NCD 20.32 (MCD ncdid=355)",
-          "source_text_excerpt": "The heart team's interventional cardiologist(s) and cardiac surgeon(s) must jointly participate in the intra-operative technical aspects of TAVR."
+          "source_text_excerpt": "Heart Team: The patient (preoperatively and postoperatively) is under the care of a heart team: a cohesive, multi-disciplinary team of medical professionals with a specialized focus in cardiac care."
         },
         {
           "criterion_code": "CRIT-TAVR-EXCL-01",
@@ -605,12 +605,12 @@
     },
     "LCD-IMRT": {
       "policy_id": "LCD-IMRT",
-      "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-      "real_cms_id": "NONE",
-      "document_title": "Intensity-Modulated Radiation Therapy (IMRT)",
-      "authority": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A)",
+      "provenance_status": "VERIFIED_FROM_MCD",
+      "real_cms_id": "LCD L39553 (MCD lcdid=39553)",
+      "document_title": "Radiation Therapies",
+      "authority": "Palmetto GBA",
       "citation": "Social Security Act \u00a7 1862(a)(1)(A); Medicare Benefit Policy Manual Chapter 15 \u00a7 80",
-      "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-411",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=39553",
       "effective_date": "N/A (Statutory Authority)",
       "search_terms_tried": [
         "intensity-modulated",
@@ -621,34 +621,34 @@
         {
           "criterion_code": "CRIT-IMRT-01",
           "name": "Head and Neck, Prostate, or CNS Malignancy Near Critical Organs",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L39553 (MCD lcdid=39553)",
+          "source_text_excerpt": "disease sites that may support the use of IMRT include the following: Primary, metastatic or benign tumors of the central nervous system (CNS) including the brain, the brain stem, and spinal cord"
         },
         {
           "criterion_code": "CRIT-IMRT-02",
           "name": "Dosimetric Proof of 3D Conformal Inadequacy",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L39553 (MCD lcdid=39553)",
+          "source_text_excerpt": "A narrative statement documenting the special need for IMRT rather than conventional or 3D RT relating to the individual specific beneficiary"
         },
         {
           "criterion_code": "CRIT-IMRT-EXCL-01",
           "name": "Simple Palliative Bone Metastases Exclusion",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L39553 (MCD lcdid=39553)",
+          "source_text_excerpt": "For palliative treatment of metastatic disease where the prescribed dose does not approach normal tissue tolerances"
         }
       ]
     },
     "LCD-KNEE-ARTHRO": {
       "policy_id": "LCD-KNEE-ARTHRO",
-      "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-      "real_cms_id": "NONE",
-      "document_title": "Knee Arthroscopy and Meniscectomy",
-      "authority": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A)",
+      "provenance_status": "VERIFIED_FROM_MCD",
+      "real_cms_id": "NCD 150.9 (MCD ncdid=285)",
+      "document_title": "Arthroscopic Lavage and Arthroscopic Debridement for the Osteoarthritic Knee",
+      "authority": "CMS National Coverage Determination",
       "citation": "Social Security Act \u00a7 1862(a)(1)(A); Medicare Claims Processing Manual Chapter 12",
-      "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-411",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=285",
       "effective_date": "N/A (Statutory Authority)",
       "search_terms_tried": [
         "knee arthroscopy",
@@ -659,9 +659,9 @@
         {
           "criterion_code": "CRIT-KART-01",
           "name": "Documented Mechanical Symptoms (Locking or Catching)",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "NCD 150.9 (MCD ncdid=285)",
+          "source_text_excerpt": "mechanical symptoms that include, but are not limited to, locking, snapping, or popping"
         },
         {
           "criterion_code": "CRIT-KART-02",
@@ -673,9 +673,9 @@
         {
           "criterion_code": "CRIT-KART-EXCL-01",
           "name": "Advanced End-Stage Osteoarthritis Exclusion (Debridement Only)",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "NCD 150.9 (MCD ncdid=285)",
+          "source_text_excerpt": "Arthroscopic debridement and lavage, with or without debridement, for patients presenting with severe osteoarthritis (Severe osteoarthritis is defined in the Outerbridge classification scale, grades III and IV."
         }
       ]
     },
@@ -1544,12 +1544,12 @@
     },
     "OPD-CERV-DISC": {
       "policy_id": "OPD-CERV-DISC",
-      "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-      "real_cms_id": "NONE",
-      "document_title": "Cervical Artificial Disc Arthroplasty",
-      "authority": "Hospital Outpatient Department (OPD) Prior Authorization (42 CFR \u00a7 419.80)",
+      "provenance_status": "VERIFIED_FROM_MCD",
+      "real_cms_id": "LCD L38033 (MCD lcdid=38033)",
+      "document_title": "Cervical Disc Replacement",
+      "authority": "Palmetto GBA",
       "citation": "42 CFR \u00a7 419.80 - 419.89; CMS Outpatient Prospective Payment System (OPPS) Final Rule",
-      "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-419/subpart-H/section-419.80",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=38033",
       "effective_date": "N/A (Statutory Authority)",
       "search_terms_tried": [
         "cervical artificial disc",
@@ -1560,34 +1560,34 @@
         {
           "criterion_code": "CRIT-CERV-01",
           "name": "Symptomatic Cervical Radiculopathy or Myelopathy",
-          "source_traceability_status": "STATUTORY_RULE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L38033 (MCD lcdid=38033)",
+          "source_text_excerpt": "Intractable cervical radicular pain or myelopathy which has failed at least 6 weeks of conservative non-operative treatment"
         },
         {
           "criterion_code": "CRIT-CERV-02",
           "name": "Conservative Therapy Trial Failure (>= 6 Weeks)",
-          "source_traceability_status": "STATUTORY_RULE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L38033 (MCD lcdid=38033)",
+          "source_text_excerpt": "Intractable cervical radicular pain or myelopathy which has failed at least 6 weeks of conservative non-operative treatment, including physician-directed pain management"
         },
         {
           "criterion_code": "CRIT-CERV-EXCL-01",
           "name": "Severe Facet Joint Spondylosis Exclusion",
-          "source_traceability_status": "STATUTORY_RULE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L38033 (MCD lcdid=38033)",
+          "source_text_excerpt": "Moderate to severe facet joint arthropathy at the involved level"
         }
       ]
     },
     "OPD-PANNI": {
       "policy_id": "OPD-PANNI",
-      "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-      "real_cms_id": "NONE",
-      "document_title": "Panniculectomy and Abdominoplasty",
-      "authority": "Hospital Outpatient Department (OPD) Prior Authorization (42 CFR \u00a7 419.80)",
+      "provenance_status": "VERIFIED_FROM_MCD",
+      "real_cms_id": "LCD L38914 (MCD lcdid=38914)",
+      "document_title": "Cosmetic and Reconstructive Surgery",
+      "authority": "Palmetto GBA",
       "citation": "42 CFR \u00a7 419.80 - 419.89; CMS Outpatient Prospective Payment System (OPPS) Final Rule",
-      "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-419/subpart-H/section-419.80",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=38914",
       "effective_date": "N/A (Statutory Authority)",
       "search_terms_tried": [
         "panniculectomy",
@@ -1598,34 +1598,34 @@
         {
           "criterion_code": "CRIT-PANNI-01",
           "name": "Severe Apron/Pannus (Hanging Below Pubis Symphysis)",
-          "source_traceability_status": "STATUTORY_RULE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L38914 (MCD lcdid=38914)",
+          "source_text_excerpt": "Abdominal lipectomy/panniculectomy is considered medically reasonable and necessary when the pannus or panniculus hangs below the level of the symphysis pubis"
         },
         {
           "criterion_code": "CRIT-PANNI-02",
           "name": "Refractory Intertrigo / Dermatitis (>= 3 Months Medical Therapy)",
-          "source_traceability_status": "STATUTORY_RULE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L38914 (MCD lcdid=38914)",
+          "source_text_excerpt": "Chronic intertrigo that consistently remains refractory to appropriate medical therapy (e.g., topical antifungals, corticosteroids, antibiotics) over a period of three months."
         },
         {
           "criterion_code": "CRIT-PANNI-EXCL-01",
           "name": "Cosmetic Body Contouring Exclusion",
-          "source_traceability_status": "STATUTORY_RULE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L38914 (MCD lcdid=38914)",
+          "source_text_excerpt": "The following procedures will be considered cosmetic (which is not a covered Medicare benefit) or not medically reasonable and necessary when performed for the reasons listed below:"
         }
       ]
     },
     "OPD-RHINO": {
       "policy_id": "OPD-RHINO",
-      "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-      "real_cms_id": "NONE",
-      "document_title": "Rhinoplasty and Septoplasty",
-      "authority": "Hospital Outpatient Department (OPD) Prior Authorization (42 CFR \u00a7 419.80)",
+      "provenance_status": "VERIFIED_FROM_MCD",
+      "real_cms_id": "LCD L38914 (MCD lcdid=38914)",
+      "document_title": "Cosmetic and Reconstructive Surgery",
+      "authority": "Palmetto GBA",
       "citation": "42 CFR \u00a7 419.80 - 419.89; CMS Outpatient Prospective Payment System (OPPS) Final Rule",
-      "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-419/subpart-H/section-419.80",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=38914",
       "effective_date": "N/A (Statutory Authority)",
       "search_terms_tried": [
         "rhinoplasty",
@@ -1636,23 +1636,23 @@
         {
           "criterion_code": "CRIT-RHINO-01",
           "name": "Chronic Nasal Airway Obstruction (>= 6 Months)",
-          "source_traceability_status": "STATUTORY_RULE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+          "source_traceability_status": "FAIL_DURATION_UNSUPPORTED",
+          "cms_document": "LCD L38914 (MCD lcdid=38914)",
+          "source_text_excerpt": "Septal deformity/deviation causing nasal airway obstruction that has proved unresponsive to a recent trial of conservative medical management (e.g., topical nasal corticosteroids, nasal decongestants, nasal dilators)."
         },
         {
           "criterion_code": "CRIT-RHINO-02",
           "name": "Conservative Medical Therapy Trial Failure (>= 4 Weeks)",
-          "source_traceability_status": "STATUTORY_RULE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+          "source_traceability_status": "FAIL_DURATION_UNSUPPORTED",
+          "cms_document": "LCD L38914 (MCD lcdid=38914)",
+          "source_text_excerpt": "Septal deformity/deviation causing nasal airway obstruction that has proved unresponsive to a recent trial of conservative medical management (e.g., topical nasal corticosteroids, nasal decongestants, nasal dilators)."
         },
         {
           "criterion_code": "CRIT-RHINO-EXCL-01",
           "name": "Cosmetic Nasal Reshaping Exclusion",
-          "source_traceability_status": "STATUTORY_RULE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Hospital Outpatient Department (OPD) services subject to prior authorization under 42 CFR \u00a7 419.80 - 419.89. Medicare requires documented medical necessity to establish that the service is functional/reconstructive rather than cosmetic."
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L38914 (MCD lcdid=38914)",
+          "source_text_excerpt": "The following procedures will be considered cosmetic (which is not a covered Medicare benefit) or not medically reasonable and necessary when performed for the reasons listed below:"
         }
       ]
     },

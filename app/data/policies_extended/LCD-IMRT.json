@@ -53,11 +53,11 @@
         "brainstem",
         "salivary gland"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "LCD L39553 (MCD lcdid=39553)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
       "source_paragraph": "Paragraph 1: Tumor Sites",
       "source_traceability_status": "BENEFIT_STATUTE",
-      "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
+      "source_text_excerpt": "disease sites that may support the use of IMRT include the following: Primary, metastatic or benign tumors of the central nervous system (CNS) including the brain, the brain stem, and spinal cord"
     },
     {
       "criterion_code": "CRIT-IMRT-02",
@@ -86,11 +86,11 @@
         "dosimetric normal tissue constraint",
         "imrt necessary for organ sparing"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "LCD L39553 (MCD lcdid=39553)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
       "source_paragraph": "Paragraph 2: Dosimetric Justification",
       "source_traceability_status": "BENEFIT_STATUTE",
-      "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
+      "source_text_excerpt": "A narrative statement documenting the special need for IMRT rather than conventional or 3D RT relating to the individual specific beneficiary"
     },
     {
       "criterion_code": "CRIT-IMRT-EXCL-01",
@@ -117,28 +117,23 @@
         "simple palliative bone metastasis",
         "uncomplicated bone palliation"
       ],
-      "cms_document": "NONE (Statutory Authority)",
-      "source_section": "Governing Federal Regulation / Benefit Standard",
+      "cms_document": "LCD L39553 (MCD lcdid=39553)",
+      "source_section": "Limitations of Coverage",
       "source_paragraph": "Paragraph 1: Simple Palliation Exclusion",
       "source_traceability_status": "BENEFIT_STATUTE",
-      "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
+      "source_text_excerpt": "For palliative treatment of metastatic disease where the prescribed dose does not approach normal tissue tolerances"
     }
   ],
   "statutory_waiting_periods": [],
   "cms_reference": {
-    "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-    "checked_date": "2026-11-18",
-    "notes": "No active NCD or LCD exists in MCD. Radiation therapy policies exist for SBRT (L35076) and SRT, but pure IMRT is governed under general radiation oncology benefit.",
-    "real_cms_id": "NONE",
-    "authority": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A)",
-    "document_title": "Intensity-Modulated Radiation Therapy (IMRT)",
-    "citation": "Social Security Act \u00a7 1862(a)(1)(A); Medicare Benefit Policy Manual Chapter 15 \u00a7 80",
-    "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-411",
-    "search_terms_tried": [
-      "intensity-modulated",
-      "imrt",
-      "intensity modulated radiation therapy"
-    ]
+    "provenance_status": "VERIFIED_FROM_MCD",
+    "checked_date": "2026-12-14",
+    "notes": "Corrected 2026-12-14: prior NO_MCD_DOCUMENT_FOUND claim was wrong; document retrieved via CMS Coverage API and cached in mcd_cache. See PROVENANCE.md for criterion-level caveats.",
+    "real_cms_id": "LCD L39553 (MCD lcdid=39553)",
+    "authority": "Palmetto GBA",
+    "document_title": "Radiation Therapies",
+    "citation": "LCD L39553 (MCD lcdid=39553) Radiation Therapies",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=39553"
   },
   "status": "ACTIVE"
 }
