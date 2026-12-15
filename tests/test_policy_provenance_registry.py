@@ -70,8 +70,8 @@ def test_all_52_extended_policies_have_valid_mcd_provenance_status():
                 f"Policy {slug} criterion {crit.get('criterion_code')} invalid traceability status: {st}"
             )
 
-    assert status_counts["VERIFIED_FROM_MCD"] == 42
-    assert status_counts["NO_MCD_DOCUMENT_FOUND"] == 10
+    assert status_counts["VERIFIED_FROM_MCD"] == 47
+    assert status_counts["NO_MCD_DOCUMENT_FOUND"] == 5
     assert status_counts["MISMATCH"] == 0
     assert status_counts["UNVERIFIED_AUTHOR_SUMMARY"] == 0
 
