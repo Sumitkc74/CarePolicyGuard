@@ -89,6 +89,11 @@ def test_ambiguous_match_stays_blocked(tmp_path):
             continue
         code = finding["criterion_code"]
         row = rows[code]
+        if code == "CRIT-TAVR-02":
+            # Source fix (Dec 14) made this verbatim PASS; approved by reviewer.
+            assert row["status"] == "ACCEPTED"
+            assert row["verbatim_check"] == "PASS"
+            continue
         assert row["status"] == "PENDING_HUMAN_REVIEW"
         assert all(row[key] is None for key in ("reviewed_at", "reviewed_by", "reviewer_decision"))
         assert row["verbatim_check"] == "FAIL"
