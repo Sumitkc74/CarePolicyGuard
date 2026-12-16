@@ -46,7 +46,7 @@ def test_all_60_policies_provenance_structure():
             "Must be VERIFIED_FROM_MCD or NO_MCD_DOCUMENT_FOUND."
         )
 
-        assert ref.get("checked_date") in ("2026-11-18", "2026-12-14"), (
+        assert ref.get("checked_date") in ("2026-11-18", "2026-12-14", "2026-12-15", "2026-12-16"), (
             f"Policy {pid} checked_date must be a recorded audit date"
         )
 
@@ -66,8 +66,8 @@ def test_all_60_policies_provenance_structure():
             assert ref.get("authority"), f"Policy {pid} must declare governing authority"
             assert ref.get("citation"), f"Policy {pid} must declare statutory citation"
 
-    assert verified_count == 55, f"Expected 55 VERIFIED_FROM_MCD policies, got {verified_count}"
-    assert no_mcd_count == 5, f"Expected 5 NO_MCD_DOCUMENT_FOUND policies, got {no_mcd_count}"
+    assert verified_count == 60, f"Expected 60 VERIFIED_FROM_MCD policies, got {verified_count}"
+    assert no_mcd_count == 0, f"Expected 0 NO_MCD_DOCUMENT_FOUND policies, got {no_mcd_count}"
 
 
 def test_criteria_source_traceability():
@@ -101,6 +101,6 @@ def test_extraction_manifest_integrity():
         manifest = json.load(f)
 
     assert manifest.get("total_policies") == 60
-    assert manifest.get("verified_from_mcd_count") == 55
-    assert manifest.get("no_mcd_document_count") == 5
+    assert manifest.get("verified_from_mcd_count") == 60
+    assert manifest.get("no_mcd_document_count") == 0
     assert len(manifest.get("policies", {})) == 60

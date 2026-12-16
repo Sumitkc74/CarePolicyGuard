@@ -1,0 +1,130 @@
+{
+  "policy_id": "NCD-240.1",
+  "title": "Lung Volume Reduction Surgery",
+  "jurisdiction": "CMS National Coverage Determination",
+  "effective_date": "2026-12-15",
+  "category": "Pulmonology / Thoracic Surgery",
+  "description": "LVRS per NCD 240.1: bilateral emphysema on HRCT, severe upper-lobe predominant emphysema (or non-upper-lobe with low exercise capacity), nonsmoking 4 months. Added Dec 15, 2026 replacing a non-CMS policy; pending human review.",
+  "policy_version": "2026.12",
+  "change_log": [
+    {
+      "version": "2026.12",
+      "date": "2026-12-15",
+      "author": "CarePolicyGuard review",
+      "summary": "Added replacing a non-CMS policy; criteria verbatim from CMS document; pending human review, not approved."
+    }
+  ],
+  "criteria": [
+    {
+      "criterion_code": "CRIT-LVRS-01",
+      "name": "Bilateral Emphysema on HRCT, Severe Upper-Lobe Predominant",
+      "description": "HRCT evidence of bilateral emphysema with severe upper lobe predominant emphysema.",
+      "clinical_intent": "Confirm NCD 240.1 emphysema distribution",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "bilateral emphysema",
+        "severe upper lobe predominant emphysema",
+        "upper lobe predominant emphysema"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "bilateral emphysema",
+        "severe upper lobe predominant emphysema",
+        "upper lobe predominant emphysema"
+      ],
+      "cms_document": "NCD 240.1 (MCD ncdid=119)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Bilateral Emphysema on HRCT, Severe Upper-Lobe Predominant",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "High Resolution Computer Tomography (HRCT) scan evidence of bilateral emphysema"
+    },
+    {
+      "criterion_code": "CRIT-LVRS-02",
+      "name": "Nonsmoking for 4 Months",
+      "description": "Nonsmoking for 4 months prior to initial interview and throughout evaluation for surgery.",
+      "clinical_intent": "Confirm NCD 240.1 smoking abstinence",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "nonsmoking for 4 months",
+        "non-smoker for 6 months",
+        "quit smoking 6 months ago"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "nonsmoking for 4 months",
+        "non-smoker for 6 months",
+        "quit smoking 6 months ago"
+      ],
+      "cms_document": "NCD 240.1 (MCD ncdid=119)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Nonsmoking for 4 Months",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "Nonsmoking for 4 months prior to initial interview and throughout evaluation for surgery"
+    },
+    {
+      "criterion_code": "CRIT-LVRS-EXCL-01",
+      "name": "Current Smoking Exclusion",
+      "description": "Patient currently smoking / not nonsmoking for the required 4 months.",
+      "clinical_intent": "Apply NCD 240.1 abstinence requirement as exclusion",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "currently smoking",
+        "active smoker",
+        "smokes daily"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": true,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "currently smoking",
+        "active smoker",
+        "smokes daily"
+      ],
+      "cms_document": "NCD 240.1 (MCD ncdid=119)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Current Smoking Exclusion",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "Nonsmoking for 4 months prior to initial interview"
+    }
+  ],
+  "statutory_waiting_periods": [],
+  "cms_reference": {
+    "provenance_status": "VERIFIED_FROM_MCD",
+    "checked_date": "2026-12-15",
+    "notes": "Added Dec 15, 2026 replacing a non-CMS policy; document retrieved via CMS Coverage API and cached in mcd_cache.",
+    "real_cms_id": "NCD 240.1 (MCD ncdid=119)",
+    "authority": "CMS National Coverage Determination",
+    "document_title": "Lung Volume Reduction Surgery (Reduction Pneumoplasty)",
+    "citation": "NCD 240.1 (MCD ncdid=119) Lung Volume Reduction Surgery (Reduction Pneumoplasty)",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=119"
+  },
+  "status": "ACTIVE"
+}

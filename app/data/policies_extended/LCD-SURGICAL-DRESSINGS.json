@@ -1,0 +1,130 @@
+{
+  "policy_id": "LCD-SURGICAL-DRESSINGS",
+  "title": "Surgical Dressings",
+  "jurisdiction": "DME MAC",
+  "effective_date": "2026-12-16",
+  "category": "DME / Supplies",
+  "description": "Surgical dressings per LCD L33831. Added Dec 16, 2026 replacing LCD-KNEE-ARTHRO (invented meniscal criterion, no CMS source); pending human review.",
+  "policy_version": "2026.12",
+  "change_log": [
+    {
+      "version": "2026.12",
+      "date": "2026-12-16",
+      "author": "CarePolicyGuard review",
+      "summary": "Added replacing LCD-KNEE-ARTHRO; criteria verbatim from CMS LCD L33831; pending human review, not approved."
+    }
+  ],
+  "criteria": [
+    {
+      "criterion_code": "CRIT-DRESS-01",
+      "name": "Alginate Dressing for Exudative Full Thickness Wound",
+      "description": "Alginate or other fiber gelling dressing covers covered for moderately to highly exudative full thickness wounds.",
+      "clinical_intent": "Confirm LCD L33831: Alginate Dressing for Exudative Full Thickness Wound",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "alginate dressing",
+        "moderately to highly exudative",
+        "full thickness wound"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "alginate dressing",
+        "moderately to highly exudative",
+        "full thickness wound"
+      ],
+      "cms_document": "LCD L33831 (MCD lcdid=33831)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Alginate Dressing for Exudative Full Thickness Wound",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "Alginate or other fiber gelling dressing covers are covered for moderately to highly exudative full thickness wounds (e.g., stage 3 or 4 ulcers)"
+    },
+    {
+      "criterion_code": "CRIT-DRESS-02",
+      "name": "Foam Dressing for Full Thickness Wound with Exudate",
+      "description": "Foam dressings covered on full thickness wounds with moderate to heavy exudate.",
+      "clinical_intent": "Confirm LCD L33831: Foam Dressing for Full Thickness Wound with Exudate",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "foam dressing",
+        "full thickness wound",
+        "moderate to heavy exudate"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "foam dressing",
+        "full thickness wound",
+        "moderate to heavy exudate"
+      ],
+      "cms_document": "LCD L33831 (MCD lcdid=33831)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Foam Dressing for Full Thickness Wound with Exudate",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "Foam dressings are covered when used on full thickness wounds (e.g., stage 3 or 4 ulcers) with moderate to heavy exudate"
+    },
+    {
+      "criterion_code": "CRIT-DRESS-EXCL-01",
+      "name": "Alginate on Dry or Eschar-Covered Wound Exclusion",
+      "description": "Alginate dressings not reasonable and necessary on dry wounds or wounds covered with eschar.",
+      "clinical_intent": "Confirm LCD L33831: Alginate on Dry or Eschar-Covered Wound Exclusion",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "dry wound",
+        "wound covered with eschar",
+        "eschar"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": true,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "dry wound",
+        "wound covered with eschar",
+        "eschar"
+      ],
+      "cms_document": "LCD L33831 (MCD lcdid=33831)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Alginate on Dry or Eschar-Covered Wound Exclusion",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "They are not reasonable and necessary on dry wounds or wounds covered with eschar"
+    }
+  ],
+  "statutory_waiting_periods": [],
+  "cms_reference": {
+    "provenance_status": "VERIFIED_FROM_MCD",
+    "checked_date": "2026-12-16",
+    "notes": "Added Dec 16, 2026 replacing LCD-KNEE-ARTHRO; document retrieved via CMS Coverage API and cached in mcd_cache.",
+    "real_cms_id": "LCD L33831 (MCD lcdid=33831)",
+    "authority": "DME MAC",
+    "document_title": "Surgical Dressings",
+    "citation": "LCD L33831 (MCD lcdid=33831) Surgical Dressings",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33831"
+  },
+  "status": "ACTIVE"
+}

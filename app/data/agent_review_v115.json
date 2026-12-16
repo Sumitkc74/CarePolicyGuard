@@ -908,20 +908,20 @@
         "terms_checked": [
           "aci/ maci indication",
           "cartilage defect area",
-          "focal chondral defect area 1.5-10.0 cm²",
+          "focal chondral defect area 1.5-10.0 cm\u00b2",
           "focal chondral defect size",
-          "focal chondral lesion 1.5-10.0 cm²",
-          "full-thickness cartilage defect 1.5-10.0 cm²",
+          "focal chondral lesion 1.5-10.0 cm\u00b2",
+          "full-thickness cartilage defect 1.5-10.0 cm\u00b2",
           "outerbridge grade iv lesion area"
         ],
         "terms_confirmed": [],
         "terms_unconfirmed": [
           "aci/ maci indication",
           "cartilage defect area",
-          "focal chondral defect area 1.5-10.0 cm²",
+          "focal chondral defect area 1.5-10.0 cm\u00b2",
           "focal chondral defect size",
-          "focal chondral lesion 1.5-10.0 cm²",
-          "full-thickness cartilage defect 1.5-10.0 cm²",
+          "focal chondral lesion 1.5-10.0 cm\u00b2",
+          "full-thickness cartilage defect 1.5-10.0 cm\u00b2",
           "outerbridge grade iv lesion area"
         ],
         "distinct_cuis": [],
@@ -11646,216 +11646,6 @@
     },
     {
       "queue": "policy",
-      "item_id": "CRIT-ACI-01",
-      "policy_id": "LCD-ACI",
-      "criterion_code": "CRIT-ACI-01",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-ACI.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "pass",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "12e5abb447ba7f383267f14c45206734bc10e0ca8a4df7ec6ad4e5d45d889ab6",
-      "generated_at": "2026-12-02T10:15:27.942056+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-ACI-02",
-      "policy_id": "LCD-ACI",
-      "criterion_code": "CRIT-ACI-02",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-ACI.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "pass",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "576c59176e49babb9d407693b6694ddc8ae2649a4058cf2740a261367f62f25f",
-      "generated_at": "2026-12-02T10:15:27.942056+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-ACI-EXCL-01",
-      "policy_id": "LCD-ACI",
-      "criterion_code": "CRIT-ACI-EXCL-01",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-ACI.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "fail",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "f1c2bf7b3623bd660863eda0821e072aec4b71391f5ffa0443293341f745d812",
-      "generated_at": "2026-12-02T10:15:27.943055+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
       "item_id": "CRIT-CTCH-01",
       "policy_id": "LCD-CT-CHEST",
       "criterion_code": "CRIT-CTCH-01",
@@ -12318,216 +12108,6 @@
     },
     {
       "queue": "policy",
-      "item_id": "CRIT-EVAR-01",
-      "policy_id": "LCD-EVAR",
-      "criterion_code": "CRIT-EVAR-01",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-EVAR.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "pass",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "e87f1503d8b85598ec5059d8893ed6fb714cf5be23e47d4b7b922470705a5d53",
-      "generated_at": "2026-12-02T10:15:27.943055+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-EVAR-02",
-      "policy_id": "LCD-EVAR",
-      "criterion_code": "CRIT-EVAR-02",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-EVAR.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "pass",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "cc13b901fbd200aaebfa0b4fa7e81e0dbe84e8014c31a253b7896d491f6d8daf",
-      "generated_at": "2026-12-02T10:15:27.943055+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-EVAR-EXCL-01",
-      "policy_id": "LCD-EVAR",
-      "criterion_code": "CRIT-EVAR-EXCL-01",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-EVAR.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "fail",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "58e3e7c1012e8e56b10b1567dab7b4c778e8e9503a45cd568a5e24e3eff425a9",
-      "generated_at": "2026-12-02T10:15:27.943055+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
       "item_id": "CRIT-FACET-01",
       "policy_id": "LCD-FACET",
       "criterion_code": "CRIT-FACET-01",
@@ -12754,216 +12334,6 @@
       },
       "input_hash": "7418ded0257ecffe6d8910a14a7cbbe9996974da9795b0400b7df465ee119cdc",
       "generated_at": "2026-12-02T10:15:27.943055+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-HAL-01",
-      "policy_id": "LCD-HALLUX",
-      "criterion_code": "CRIT-HAL-01",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-HALLUX.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "pass",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "89c9833e304ada0a7883165558822cfb0839571bd82a07037db15a57b6f3f7f8",
-      "generated_at": "2026-12-02T10:15:27.944068+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-HAL-02",
-      "policy_id": "LCD-HALLUX",
-      "criterion_code": "CRIT-HAL-02",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-HALLUX.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "pass",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "5ebd9eea26d53e7734a763ed5ba9a38cf0d76fdbe5be495f82b586eaa972d0f8",
-      "generated_at": "2026-12-02T10:15:27.944068+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-HAL-EXCL-01",
-      "policy_id": "LCD-HALLUX",
-      "criterion_code": "CRIT-HAL-EXCL-01",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-HALLUX.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "pass",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "fail",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "95ff97c534d8aca79dbca10f1f96ea72c8fff70ed5a1dc317400d10d22c25759",
-      "generated_at": "2026-12-02T10:15:27.944068+00:00",
       "provenance": "deterministic",
       "human_decision": null
     },
@@ -13200,216 +12570,6 @@
     },
     {
       "queue": "policy",
-      "item_id": "CRIT-FAI-01",
-      "policy_id": "LCD-HIP-SCOOP",
-      "criterion_code": "CRIT-FAI-01",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-HIP-SCOOP.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "pass",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "91f781c21c1c3981438f650ffef1f3be247d4fdf053381d4bb3c178b07c0e061",
-      "generated_at": "2026-12-02T10:15:27.944068+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-FAI-02",
-      "policy_id": "LCD-HIP-SCOOP",
-      "criterion_code": "CRIT-FAI-02",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-HIP-SCOOP.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "pass",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "2ecb1feb8281babc5da17f2d5671fae61d1bbe4f8005c5eaaf31941c295c2589",
-      "generated_at": "2026-12-02T10:15:27.944068+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-FAI-EXCL-01",
-      "policy_id": "LCD-HIP-SCOOP",
-      "criterion_code": "CRIT-FAI-EXCL-01",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-HIP-SCOOP.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "fail",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "44665649cafb4556b45b44f9760ac942472c84aaa7c2585885067f8c97a57017",
-      "generated_at": "2026-12-02T10:15:27.944068+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
       "item_id": "CRIT-IMRT-01",
       "policy_id": "LCD-IMRT",
       "criterion_code": "CRIT-IMRT-01",
@@ -13615,216 +12775,6 @@
       },
       "input_hash": "ef370026f4870207d7e312da79e5725fb9c24e013b91a009d640b6cfae727d04",
       "generated_at": "2026-12-02T10:15:27.944068+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-KART-01",
-      "policy_id": "LCD-KNEE-ARTHRO",
-      "criterion_code": "CRIT-KART-01",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-KNEE-ARTHRO.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "pass",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "pass",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "a7bd8225a1b397d46578d4ba7840c2dfc9a8aaa352adaac4c9df4a4014c148e0",
-      "generated_at": "2026-12-02T10:15:27.944068+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-KART-02",
-      "policy_id": "LCD-KNEE-ARTHRO",
-      "criterion_code": "CRIT-KART-02",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-KNEE-ARTHRO.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "pass",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "c8b7cd769a06f9e15d057892f199b314ab1814c0f5dcb6b5cc11dcf47bcc227d",
-      "generated_at": "2026-12-02T10:15:27.945077+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-KART-EXCL-01",
-      "policy_id": "LCD-KNEE-ARTHRO",
-      "criterion_code": "CRIT-KART-EXCL-01",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-KNEE-ARTHRO.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "fail",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "174c73fc4c1fe14560f5ae98413c96f921239368a2f72194ec86c343d92f8a1d",
-      "generated_at": "2026-12-02T10:15:27.945077+00:00",
       "provenance": "deterministic",
       "human_decision": null
     },
@@ -16525,216 +15475,6 @@
       },
       "input_hash": "1572cff7e956b1dd04b1d1c12288ff4c57dbbeb1efe4509d90add9edc839e6c2",
       "generated_at": "2026-12-02T10:15:27.947068+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-RC-01",
-      "policy_id": "LCD-ROTATOR-CUFF",
-      "criterion_code": "CRIT-RC-01",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-ROTATOR-CUFF.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "pass",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "98d111b3d056282e1143435cbc9348fc90a662d135f6750965c9e951358522ac",
-      "generated_at": "2026-12-02T10:15:27.947068+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-RC-02",
-      "policy_id": "LCD-ROTATOR-CUFF",
-      "criterion_code": "CRIT-RC-02",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-ROTATOR-CUFF.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "pass",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "5a11a85ab1b445b73ec949a79c59191b47134edc71ca439657ee17a3dd08909a",
-      "generated_at": "2026-12-02T10:15:27.948068+00:00",
-      "provenance": "deterministic",
-      "human_decision": null
-    },
-    {
-      "queue": "policy",
-      "item_id": "CRIT-RC-EXCL-01",
-      "policy_id": "LCD-ROTATOR-CUFF",
-      "criterion_code": "CRIT-RC-EXCL-01",
-      "references": {
-        "queue": "policy_verification_records.json",
-        "policy_criterion": "policies_extended/LCD-ROTATOR-CUFF.json"
-      },
-      "checks": {
-        "verbatim": {
-          "result": "fail",
-          "reason": "NO_DOCUMENT"
-        },
-        "source_identity": {
-          "result": "fail",
-          "reason": "Queue citation must match a source document; cache supplies version and date when present"
-        },
-        "source_conflict": {
-          "result": "pass",
-          "reason": "Encoded source mismatch requires human review"
-        },
-        "encoded_rule": {
-          "result": "pass",
-          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
-        },
-        "threshold_window_combination": {
-          "result": "fail",
-          "reason": "Explicit numeric, temporal or combination judgments require human review"
-        },
-        "v114_reconciliation": {
-          "result": "not_applicable",
-          "reason": "Outside the v114 findings"
-        },
-        "approval_gate": {
-          "result": "fail",
-          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
-        },
-        "non_exclusion": {
-          "result": "fail",
-          "reason": "Exclusions and missing flags require human review"
-        },
-        "unique": {
-          "result": "pass",
-          "reason": "No duplicate keys"
-        },
-        "pending": {
-          "result": "pass",
-          "reason": "Queue record must be pending and undecided"
-        }
-      },
-      "evidence_summary": {},
-      "source": null,
-      "reconciliation": null,
-      "recommendation": "UNRESOLVED",
-      "risk": "HIGH",
-      "rationale": "A human reviewer must assess the failed deterministic checks.",
-      "reviewer": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "challenge": {
-        "status": "not_run",
-        "reason": "Deterministic-only packet"
-      },
-      "input_hash": "812578921f22e4b7ecb134609630d038e49eb33ba6e6566d5420a906c55eb594",
-      "generated_at": "2026-12-02T10:15:27.948068+00:00",
       "provenance": "deterministic",
       "human_decision": null
     },
@@ -25373,6 +24113,1398 @@
       },
       "input_hash": "cbfe0c474249db53f0f09af9b4159ce68f7ca8c3d4b7ee3a802af21b07a42bda",
       "generated_at": "2026-12-02T10:15:27.957070+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-GLU-01",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "criterion_code": "CRIT-GLU-01",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/LCD-GLUCOSE-MONITOR.json",
+        "mcd_cache": "policies_extended/mcd_cache/LCD-GLUCOSE-MONITOR.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "pass",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "33822",
+        "version": 70,
+        "effective_date": "10/01/2024",
+        "reference": "policies_extended/mcd_cache/LCD-GLUCOSE-MONITOR.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "ACCEPT_CANDIDATE",
+      "risk": "LOW",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "b563322ebbcf1c625cc64a91574365d1f9a14c523b3c59e497ddd2b00e00157b",
+      "generated_at": "2026-12-16T05:00:55.731360+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-GLU-02",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "criterion_code": "CRIT-GLU-02",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/LCD-GLUCOSE-MONITOR.json",
+        "mcd_cache": "policies_extended/mcd_cache/LCD-GLUCOSE-MONITOR.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "pass",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "33822",
+        "version": 70,
+        "effective_date": "10/01/2024",
+        "reference": "policies_extended/mcd_cache/LCD-GLUCOSE-MONITOR.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "ACCEPT_CANDIDATE",
+      "risk": "LOW",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "68ca48a22e70f53f65d04131a4718ccd0c83ce3e4388d9d4f5be8057374aa666",
+      "generated_at": "2026-12-16T05:00:55.731427+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-GLU-EXCL-01",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "criterion_code": "CRIT-GLU-EXCL-01",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/LCD-GLUCOSE-MONITOR.json",
+        "mcd_cache": "policies_extended/mcd_cache/LCD-GLUCOSE-MONITOR.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "fail",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "33822",
+        "version": 70,
+        "effective_date": "10/01/2024",
+        "reference": "policies_extended/mcd_cache/LCD-GLUCOSE-MONITOR.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "UNRESOLVED",
+      "risk": "HIGH",
+      "rationale": "A human reviewer must assess the failed deterministic checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "9a9379bbeb0df28036f07ed7d7d294f6c70d798131b9ffb5041432599fa3d9ae",
+      "generated_at": "2026-12-16T05:00:55.731482+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-LVRS-01",
+      "policy_id": "NCD-240.1",
+      "criterion_code": "CRIT-LVRS-01",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/NCD-240.1.json",
+        "mcd_cache": "policies_extended/mcd_cache/NCD-240.1.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "pass",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "119",
+        "manual_section": "240.1",
+        "version": 3,
+        "effective_date": "11/17/2005",
+        "reference": "policies_extended/mcd_cache/NCD-240.1.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "ACCEPT_CANDIDATE",
+      "risk": "LOW",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "aa4ecfa37cf56de42ec51eac8ef5666048b69bd0c734564715dee0bfddca2405",
+      "generated_at": "2026-12-16T05:00:55.731536+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-LVRS-02",
+      "policy_id": "NCD-240.1",
+      "criterion_code": "CRIT-LVRS-02",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/NCD-240.1.json",
+        "mcd_cache": "policies_extended/mcd_cache/NCD-240.1.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "pass",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "119",
+        "manual_section": "240.1",
+        "version": 3,
+        "effective_date": "11/17/2005",
+        "reference": "policies_extended/mcd_cache/NCD-240.1.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "ACCEPT_CANDIDATE",
+      "risk": "LOW",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "dfdc5ae529b4f4cf0be845209f60db7524c5779211a0cb574c4833254088fec1",
+      "generated_at": "2026-12-16T05:00:55.731588+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-LVRS-EXCL-01",
+      "policy_id": "NCD-240.1",
+      "criterion_code": "CRIT-LVRS-EXCL-01",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/NCD-240.1.json",
+        "mcd_cache": "policies_extended/mcd_cache/NCD-240.1.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "fail",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "119",
+        "manual_section": "240.1",
+        "version": 3,
+        "effective_date": "11/17/2005",
+        "reference": "policies_extended/mcd_cache/NCD-240.1.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "UNRESOLVED",
+      "risk": "HIGH",
+      "rationale": "A human reviewer must assess the failed deterministic checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "594eeab339bc596a22e1ba8deee2cb8efa11cb4069b279c2373a3d2def63fbdc",
+      "generated_at": "2026-12-16T05:00:55.731659+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-BPROS-01",
+      "policy_id": "LCD-BREAST-PROSTHESIS",
+      "criterion_code": "CRIT-BPROS-01",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/LCD-BREAST-PROSTHESIS.json",
+        "mcd_cache": "policies_extended/mcd_cache/LCD-BREAST-PROSTHESIS.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "pass",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "33317",
+        "version": 44,
+        "effective_date": "12/20/2026",
+        "reference": "policies_extended/mcd_cache/LCD-BREAST-PROSTHESIS.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "ACCEPT_CANDIDATE",
+      "risk": "LOW",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "bdff44f3103949a5c112f911bbca3be64339a1aa41d8fb1a5b7d80dc88342ed8",
+      "generated_at": "2026-12-16T05:00:55.731706+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-BPROS-02",
+      "policy_id": "LCD-BREAST-PROSTHESIS",
+      "criterion_code": "CRIT-BPROS-02",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/LCD-BREAST-PROSTHESIS.json",
+        "mcd_cache": "policies_extended/mcd_cache/LCD-BREAST-PROSTHESIS.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "pass",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "33317",
+        "version": 44,
+        "effective_date": "12/20/2026",
+        "reference": "policies_extended/mcd_cache/LCD-BREAST-PROSTHESIS.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "ACCEPT_CANDIDATE",
+      "risk": "LOW",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "3cb9cf756683ca3e07439b12d4627c4b3ce5c9e77d7af2cb3f2e6b47420409f6",
+      "generated_at": "2026-12-16T05:00:55.731759+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-BPROS-EXCL-01",
+      "policy_id": "LCD-BREAST-PROSTHESIS",
+      "criterion_code": "CRIT-BPROS-EXCL-01",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/LCD-BREAST-PROSTHESIS.json",
+        "mcd_cache": "policies_extended/mcd_cache/LCD-BREAST-PROSTHESIS.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "fail",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "33317",
+        "version": 44,
+        "effective_date": "12/20/2026",
+        "reference": "policies_extended/mcd_cache/LCD-BREAST-PROSTHESIS.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "UNRESOLVED",
+      "risk": "HIGH",
+      "rationale": "A human reviewer must assess the failed deterministic checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "391aa5f6d42e4a6ff7ccc09ac6cfc03a2307d4d3717d27adb363a61caac1c19c",
+      "generated_at": "2026-12-16T05:00:55.731811+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-PANC-01",
+      "policy_id": "NCD-260.3",
+      "criterion_code": "CRIT-PANC-01",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/NCD-260.3.json",
+        "mcd_cache": "policies_extended/mcd_cache/NCD-260.3.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "pass",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "107",
+        "manual_section": "260.3",
+        "version": 3,
+        "effective_date": "04/26/2006",
+        "reference": "policies_extended/mcd_cache/NCD-260.3.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "ACCEPT_CANDIDATE",
+      "risk": "LOW",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "65d7fea443c23ecf7128af807ee0782f9e208c63d102aba83c060d5e4712c460",
+      "generated_at": "2026-12-16T05:00:55.731858+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-PANC-02",
+      "policy_id": "NCD-260.3",
+      "criterion_code": "CRIT-PANC-02",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/NCD-260.3.json",
+        "mcd_cache": "policies_extended/mcd_cache/NCD-260.3.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "pass",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "107",
+        "manual_section": "260.3",
+        "version": 3,
+        "effective_date": "04/26/2006",
+        "reference": "policies_extended/mcd_cache/NCD-260.3.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "ACCEPT_CANDIDATE",
+      "risk": "LOW",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "8e6679db993b29da32e65722e09cae1507b4472db7bdb12abe4d8f18d3a85adc",
+      "generated_at": "2026-12-16T05:00:55.731907+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-PANC-EXCL-01",
+      "policy_id": "NCD-260.3",
+      "criterion_code": "CRIT-PANC-EXCL-01",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/NCD-260.3.json",
+        "mcd_cache": "policies_extended/mcd_cache/NCD-260.3.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "fail",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "107",
+        "manual_section": "260.3",
+        "version": 3,
+        "effective_date": "04/26/2006",
+        "reference": "policies_extended/mcd_cache/NCD-260.3.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "UNRESOLVED",
+      "risk": "HIGH",
+      "rationale": "A human reviewer must assess the failed deterministic checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "ce85d56362fcf61a9d5d22cfc175e172f679ba26412a5206edd346d13dde0855",
+      "generated_at": "2026-12-16T05:00:55.731969+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-OST-01",
+      "policy_id": "LCD-OSTOMY",
+      "criterion_code": "CRIT-OST-01",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/LCD-OSTOMY.json",
+        "mcd_cache": "policies_extended/mcd_cache/LCD-OSTOMY.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "pass",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "33828",
+        "version": 27,
+        "effective_date": "01/01/2024",
+        "reference": "policies_extended/mcd_cache/LCD-OSTOMY.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "ACCEPT_CANDIDATE",
+      "risk": "LOW",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "872836e2f1d343feb3ccab13cf872ccfae25c7ebd46acd79aa6bde38335b1489",
+      "generated_at": "2026-12-16T05:00:55.732027+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-OST-02",
+      "policy_id": "LCD-OSTOMY",
+      "criterion_code": "CRIT-OST-02",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/LCD-OSTOMY.json",
+        "mcd_cache": "policies_extended/mcd_cache/LCD-OSTOMY.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "pass",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "33828",
+        "version": 27,
+        "effective_date": "01/01/2024",
+        "reference": "policies_extended/mcd_cache/LCD-OSTOMY.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "ACCEPT_CANDIDATE",
+      "risk": "LOW",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "186702fb2156fd2319a1936ce1eda9810c75f4da9eb71a7c6a615ef05c338733",
+      "generated_at": "2026-12-16T05:00:55.732076+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-OST-EXCL-01",
+      "policy_id": "LCD-OSTOMY",
+      "criterion_code": "CRIT-OST-EXCL-01",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/LCD-OSTOMY.json",
+        "mcd_cache": "policies_extended/mcd_cache/LCD-OSTOMY.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "fail",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "33828",
+        "version": 27,
+        "effective_date": "01/01/2024",
+        "reference": "policies_extended/mcd_cache/LCD-OSTOMY.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "UNRESOLVED",
+      "risk": "HIGH",
+      "rationale": "A human reviewer must assess the failed deterministic checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "a2513fa7b57e7baf15711dcaabf341f670d452d884f0f61408fab78fdd4e2211",
+      "generated_at": "2026-12-16T05:00:55.732130+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-DRESS-01",
+      "policy_id": "LCD-SURGICAL-DRESSINGS",
+      "criterion_code": "CRIT-DRESS-01",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/LCD-SURGICAL-DRESSINGS.json",
+        "mcd_cache": "policies_extended/mcd_cache/LCD-SURGICAL-DRESSINGS.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "pass",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "33831",
+        "version": 48,
+        "effective_date": "2026-12-16",
+        "reference": "policies_extended/mcd_cache/LCD-SURGICAL-DRESSINGS.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "ACCEPT_CANDIDATE",
+      "risk": "LOW",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "872836e2f1d343feb3ccab13cf872ccfae25c7ebd46acd79aa6bde38335b1489",
+      "generated_at": "2026-12-16T05:00:55.732027+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-DRESS-02",
+      "policy_id": "LCD-SURGICAL-DRESSINGS",
+      "criterion_code": "CRIT-DRESS-02",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/LCD-SURGICAL-DRESSINGS.json",
+        "mcd_cache": "policies_extended/mcd_cache/LCD-SURGICAL-DRESSINGS.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "pass",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "33831",
+        "version": 48,
+        "effective_date": "2026-12-16",
+        "reference": "policies_extended/mcd_cache/LCD-SURGICAL-DRESSINGS.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "ACCEPT_CANDIDATE",
+      "risk": "LOW",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "872836e2f1d343feb3ccab13cf872ccfae25c7ebd46acd79aa6bde38335b1489",
+      "generated_at": "2026-12-16T05:00:55.732027+00:00",
+      "provenance": "deterministic",
+      "human_decision": null
+    },
+    {
+      "queue": "policy",
+      "item_id": "CRIT-DRESS-EXCL-01",
+      "policy_id": "LCD-SURGICAL-DRESSINGS",
+      "criterion_code": "CRIT-DRESS-EXCL-01",
+      "references": {
+        "queue": "policy_verification_records.json",
+        "policy_criterion": "policies_extended/LCD-SURGICAL-DRESSINGS.json",
+        "mcd_cache": "policies_extended/mcd_cache/LCD-SURGICAL-DRESSINGS.json"
+      },
+      "checks": {
+        "verbatim": {
+          "result": "pass",
+          "reason": "PASS"
+        },
+        "source_identity": {
+          "result": "pass",
+          "reason": "Queue citation must match a source document; cache supplies version and date when present"
+        },
+        "source_conflict": {
+          "result": "pass",
+          "reason": "Encoded source mismatch requires human review"
+        },
+        "encoded_rule": {
+          "result": "pass",
+          "reason": "Compare description, terms, minimum score and exclusion flag to the policy"
+        },
+        "threshold_window_combination": {
+          "result": "pass",
+          "reason": "Explicit numeric, temporal or combination judgments require human review"
+        },
+        "v114_reconciliation": {
+          "result": "not_applicable",
+          "reason": "Outside the v114 findings"
+        },
+        "approval_gate": {
+          "result": "pass",
+          "reason": "FAIL, NO_DOCUMENT and unresolved findings block batch approval"
+        },
+        "non_exclusion": {
+          "result": "fail",
+          "reason": "Exclusions and missing flags require human review"
+        },
+        "unique": {
+          "result": "pass",
+          "reason": "No duplicate keys"
+        },
+        "pending": {
+          "result": "pass",
+          "reason": "Queue record must be pending and undecided"
+        }
+      },
+      "evidence_summary": {},
+      "source": {
+        "document_id": "33831",
+        "version": 48,
+        "effective_date": "2026-12-16",
+        "reference": "policies_extended/mcd_cache/LCD-SURGICAL-DRESSINGS.json",
+        "matches_citation": true
+      },
+      "reconciliation": null,
+      "recommendation": "UNRESOLVED",
+      "risk": "HIGH",
+      "rationale": "Recorded evidence satisfies the deterministic candidate checks.",
+      "reviewer": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "challenge": {
+        "status": "not_run",
+        "reason": "Deterministic-only packet"
+      },
+      "input_hash": "872836e2f1d343feb3ccab13cf872ccfae25c7ebd46acd79aa6bde38335b1489",
+      "generated_at": "2026-12-16T05:00:55.732027+00:00",
       "provenance": "deterministic",
       "human_decision": null
     }

@@ -1,0 +1,130 @@
+{
+  "policy_id": "LCD-BREAST-PROSTHESIS",
+  "title": "External Breast Prostheses",
+  "jurisdiction": "DME MAC",
+  "effective_date": "2026-12-15",
+  "category": "DME / Prosthetics",
+  "description": "External breast prosthesis per LCD L33317: covered for a beneficiary who has had a mastectomy; one per side for useful lifetime. Added Dec 15, 2026 replacing a non-CMS policy; pending human review.",
+  "policy_version": "2026.12",
+  "change_log": [
+    {
+      "version": "2026.12",
+      "date": "2026-12-15",
+      "author": "CarePolicyGuard review",
+      "summary": "Added replacing a non-CMS policy; criteria verbatim from CMS document; pending human review, not approved."
+    }
+  ],
+  "criteria": [
+    {
+      "criterion_code": "CRIT-BPROS-01",
+      "name": "Prior Mastectomy",
+      "description": "Beneficiary has had a mastectomy.",
+      "clinical_intent": "Confirm LCD L33317 qualifying surgery",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "mastectomy",
+        "status post mastectomy",
+        "bilateral mastectomies"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "mastectomy",
+        "status post mastectomy",
+        "bilateral mastectomies"
+      ],
+      "cms_document": "LCD L33317 (MCD lcdid=33317)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Prior Mastectomy",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "A breast prosthesis is covered for a beneficiary who has had a mastectomy"
+    },
+    {
+      "criterion_code": "CRIT-BPROS-02",
+      "name": "One Prosthesis Per Side, Useful Lifetime",
+      "description": "One breast prosthesis per side for the useful lifetime of the prosthesis (two for bilateral mastectomies).",
+      "clinical_intent": "Confirm LCD L33317 quantity limit",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "one breast prosthesis",
+        "right breast prosthesis",
+        "useful lifetime"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "one breast prosthesis",
+        "right breast prosthesis",
+        "useful lifetime"
+      ],
+      "cms_document": "LCD L33317 (MCD lcdid=33317)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "One Prosthesis Per Side, Useful Lifetime",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "The Medicare program will cover one breast prosthesis per side for the useful lifetime of the prosthesis"
+    },
+    {
+      "criterion_code": "CRIT-BPROS-EXCL-01",
+      "name": "More Than One Prosthesis Per Side Exclusion",
+      "description": "More than one external breast prosthesis per side, denied as not reasonable and necessary.",
+      "clinical_intent": "Apply LCD L33317 quantity denial",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "second prosthesis same side",
+        "more than one prosthesis per side",
+        "additional spare prosthesis"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": true,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "second prosthesis same side",
+        "more than one prosthesis per side",
+        "additional spare prosthesis"
+      ],
+      "cms_document": "LCD L33317 (MCD lcdid=33317)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "More Than One Prosthesis Per Side Exclusion",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "More than one external breast prosthesis per side will be denied as not reasonable and necessary"
+    }
+  ],
+  "statutory_waiting_periods": [],
+  "cms_reference": {
+    "provenance_status": "VERIFIED_FROM_MCD",
+    "checked_date": "2026-12-15",
+    "notes": "Added Dec 15, 2026 replacing a non-CMS policy; document retrieved via CMS Coverage API and cached in mcd_cache.",
+    "real_cms_id": "LCD L33317 (MCD lcdid=33317)",
+    "authority": "DME MAC",
+    "document_title": "External Breast Prostheses",
+    "citation": "LCD L33317 (MCD lcdid=33317) External Breast Prostheses",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33317"
+  },
+  "status": "ACTIVE"
+}

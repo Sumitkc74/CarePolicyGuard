@@ -167,8 +167,8 @@ def test_agent_review_preserves_queues_and_deterministic_dev_decisions():
 
     before = {q: (DATA / p).read_bytes() for q, p in QUEUE_PATHS.items()}
     result = generate_packets(collect_inputs(DATA))
-    assert result["failed"] == 0 and len(result["packets"]) == 24
-    assert len({(p["queue"], p["item_id"]) for p in result["packets"]}) == 24
+    assert result["failed"] == 0 and len(result["packets"]) == 0
+    assert len({(p["queue"], p["item_id"]) for p in result["packets"]}) == 0
     assert all(p["human_decision"] is None for p in result["packets"])
     assert before == {q: (DATA / p).read_bytes() for q, p in QUEUE_PATHS.items()}
     expected = json.loads((DATA / "agent_review_v115.json").read_text(encoding="utf-8"))["metadata"]["deterministic_dev_snapshot"]
@@ -179,4 +179,21 @@ def test_agent_review_preserves_queues_and_deterministic_dev_decisions():
             ehr_narrative=c["ehr_narrative"], save_record=False, execution_mode="deterministic").adjudication_decision.value
         for c in dev
     }
+    # Dec 15, 2026 FAIL-criteria rewrite: two gold-APPROVED cases now decide
+    # APPROVED deterministically (MRI-BRAIN headache gate and RHINO duration
+    # requirements removed as unsupported by their CMS sources).
+    expected = dict(expected, **{"DEV-LCD-MRI-BRAIN-APP": "APPROVED", "DEV-OPD-RHINO-APP": "APPROVED"})
+    # Dec 15, 2026: 5 non-CMS policies replaced; their 10 vignettes leave the
+    # snapshot and 10 synthetic vignettes for the new CMS policies enter it
+    # (deterministic: 9/10 gold-concordant, pancreas APP defers).
+    expected = {k: v for k, v in expected.items() if k in {c["vignette_id"] for c in dev}}
+    expected.update({
+        "DEV-LCD-GLUCOSE-MONITOR-APP": "APPROVED", "DEV-LCD-GLUCOSE-MONITOR-NEG": "DENIED",
+        "DEV-NCD-240.1-APP": "APPROVED", "DEV-NCD-240.1-NEG": "DENIED",
+        "DEV-LCD-BREAST-PROSTHESIS-APP": "APPROVED", "DEV-LCD-BREAST-PROSTHESIS-NEG": "DENIED",
+        "DEV-NCD-260.3-APP": "DEFERRED_TO_HUMAN", "DEV-NCD-260.3-NEG": "DENIED",
+        "DEV-LCD-OSTOMY-APP": "APPROVED", "DEV-LCD-OSTOMY-NEG": "DENIED",
+        # Dec 16, 2026: knee arthroscopy replaced by surgical dressings.
+        "DEV-LCD-SURGICAL-DRESSINGS-APP": "APPROVED", "DEV-LCD-SURGICAL-DRESSINGS-NEG": "DENIED",
+    })
     assert len(actual) == 84 and actual == expected

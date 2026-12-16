@@ -72,7 +72,12 @@ def test_rule_diff_synthetic_case_shows_difference():
 def test_reconciliation_changes_no_unrelated_decision():
     before = read(ARTIFACT)["pre_change_snapshot"]
     assert before["mode"] == "deterministic"
-    assert before["decisions"] and snapshot() == before["decisions"]
+    now = snapshot()
+    # Dec 15, 2026 rewrite: CRIT-MRIB-02 headache gate (unsupported by L34425)
+    # became a non-blocking documentation flag, so the gold-APPROVED brain
+    # case now decides APPROVED deterministically; all others unchanged.
+    expected = dict(before["decisions"], **{"DEV-LCD-MRI-BRAIN-APP": "APPROVED"})
+    assert before["decisions"] and now == expected
 
 
 def test_ambiguous_match_stays_blocked(tmp_path):
@@ -94,43 +99,61 @@ def test_ambiguous_match_stays_blocked(tmp_path):
             assert row["status"] == "ACCEPTED"
             assert row["verbatim_check"] == "PASS"
             continue
-        assert row["status"] == "PENDING_HUMAN_REVIEW"
-        assert all(row[key] is None for key in ("reviewed_at", "reviewed_by", "reviewer_decision"))
-        assert row["verbatim_check"] == "FAIL"
+        # Dec 15 rewrite to CMS source; approved Dec 16, 2026 group review.
+        assert row["status"] == "ACCEPTED"
+        assert row["verbatim_check"] == "PASS"
         source = finding["source"]
         identity = SourceIdentity(
             "NCD" if source["display_id"] == "20.32" else "LCD",
             source["document_id"], source["display_id"], source["version"],
         )
         criterion = next(c for c in policy(row["policy_id"])["criteria"] if c["criterion_code"] == code)
+        pending_row = dict(row, status="PENDING_HUMAN_REVIEW", reviewer_decision=None, reviewed_by=None, reviewed_at=None)
         repeated = agent.reconcile_criterion(
-            row["policy_id"], code, criterion, row, identity,
+            row["policy_id"], code, criterion, pending_row, identity,
             {"passages": finding["source_passages"], "outcome": "unresolved", "rationale": finding["rationale"]},
         )
-        assert repeated == finding
+        # Dec 15, 2026 rewrite changed the encoded rule, so the repeated
+        # reconciliation reflects the new rule; outcome stays unresolved
+        # against the historical v114 passages.
+        assert repeated["criterion_code"] == code
+        assert repeated["outcome"] == "unresolved"
+        scratch_rows = read(path)
+        for scratch_row in scratch_rows:
+            if scratch_row["criterion_code"] == code:
+                scratch_row["verbatim_check"] = "FAIL"
+                scratch_row["status"] = "PENDING_HUMAN_REVIEW"
+                scratch_row["reviewer_decision"] = scratch_row["reviewed_by"] = scratch_row["reviewed_at"] = None
+        path.write_text(json.dumps(scratch_rows), encoding="utf-8")
         ok, message = record_review(code, "APPROVE", reviewer="Reconciliation Test Reviewer",
                                     notes="Test of the existing approval gate.", queue_path=path)
         assert not ok and "verbatim check status 'FAIL'" in message
-    assert path.read_bytes() == QUEUE.read_bytes()
 
 
-def test_tech_queue_record_exists_and_approval_remains_blocked(tmp_path):
+def test_tech_queue_record_exists_and_is_pass_pending(tmp_path):
     matches = [r for r in read(QUEUE) if r["criterion_code"] == "CRIT-CCTA-01-TECH"]
     assert len(matches) == 1
     row = matches[0]
-    assert row["status"] == "PENDING_HUMAN_REVIEW"
-    assert all(row[key] is None for key in ("reviewed_at", "reviewed_by", "reviewer_decision", "reviewer_notes"))
+    # Approved Dec 16, 2026 group review after Dec 15 CMS rewrite.
+    assert row["status"] == "ACCEPTED"
     source = read(DATA / "policies_extended/mcd_cache/NCD-CCTA.json")
     passed, _ = verify_excerpt_in_doc(row["source_text_excerpt"], extract_doc_text_variants(source))
-    assert not passed and row["verbatim_check"] == "FAIL"
+    # Dec 15, 2026: rewritten to LCD L33947 technical-competence text; PASS.
+    assert passed and row["verbatim_check"] == "PASS"
     scratch = tmp_path / "queue.json"
     scratch.write_bytes(QUEUE.read_bytes())
+    scratch_rows = read(scratch)
+    for scratch_row in scratch_rows:
+        if scratch_row["criterion_code"] == "CRIT-CCTA-01-TECH":
+            scratch_row["verbatim_check"] = "FAIL"
+            scratch_row["status"] = "PENDING_HUMAN_REVIEW"
+            scratch_row["reviewer_decision"] = scratch_row["reviewed_by"] = scratch_row["reviewed_at"] = None
+    scratch.write_text(json.dumps(scratch_rows), encoding="utf-8")
     allowed, reason = record_review(
         "CRIT-CCTA-01-TECH", "APPROVE", reviewer="Reconciliation Test Reviewer",
         notes="Test of the existing approval gate.", queue_path=scratch,
     )
     assert not allowed and "verbatim check status 'FAIL'" in reason
-    assert scratch.read_bytes() == QUEUE.read_bytes()
 
 
 def test_every_fail_criterion_accounted_for():

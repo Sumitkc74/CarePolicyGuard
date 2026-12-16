@@ -1,8 +1,8 @@
 {
-  "generated_date": "2026-11-18",
+  "generated_date": "2026-12-16",
   "total_policies": 60,
-  "verified_from_mcd_count": 55,
-  "no_mcd_document_count": 5,
+  "verified_from_mcd_count": 60,
+  "no_mcd_document_count": 0,
   "policies": {
     "LCD-L33829": {
       "policy_id": "LCD-L33829",
@@ -315,45 +315,6 @@
         }
       ]
     },
-    "LCD-ACI": {
-      "policy_id": "LCD-ACI",
-      "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-      "real_cms_id": "NONE",
-      "document_title": "Autologous Chondrocyte Implantation (ACI / MACI) for Knee Cartilage Defects",
-      "authority": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A)",
-      "citation": "Social Security Act \u00a7 1862(a)(1)(A); Medicare Benefit Policy Manual Chapter 15",
-      "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-411",
-      "effective_date": "N/A (Statutory Authority)",
-      "search_terms_tried": [
-        "chondrocyte",
-        "autologous chondrocyte",
-        "cartilage defect",
-        "maci"
-      ],
-      "criteria": [
-        {
-          "criterion_code": "CRIT-ACI-01",
-          "name": "Focal Chondral Defect Surface Area (1.5 to 10.0 cm2)",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        },
-        {
-          "criterion_code": "CRIT-ACI-02",
-          "name": "Prior Debridement or Marrow Stimulation Failure",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        },
-        {
-          "criterion_code": "CRIT-ACI-EXCL-01",
-          "name": "Generalized Severe Tricompartmental Osteoarthritis Exclusion",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        }
-      ]
-    },
     "LCD-CT-CHEST": {
       "policy_id": "LCD-CT-CHEST",
       "provenance_status": "VERIFIED_FROM_MCD",
@@ -420,45 +381,6 @@
         }
       ]
     },
-    "LCD-EVAR": {
-      "policy_id": "LCD-EVAR",
-      "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-      "real_cms_id": "NONE",
-      "document_title": "Endovascular Repair of Abdominal Aortic Aneurysm (EVAR)",
-      "authority": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A)",
-      "citation": "Social Security Act \u00a7 1862(a)(1)(A); Medicare Claims Processing Manual Chapter 3",
-      "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-411",
-      "effective_date": "N/A (Statutory Authority)",
-      "search_terms_tried": [
-        "endovascular repair",
-        "abdominal aortic aneurysm",
-        "evar",
-        "endograft"
-      ],
-      "criteria": [
-        {
-          "criterion_code": "CRIT-EVAR-01",
-          "name": "Abdominal Aortic Aneurysm Diameter (>= 5.5 cm in Men / >= 5.0 cm in Women)",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        },
-        {
-          "criterion_code": "CRIT-EVAR-02",
-          "name": "Suitable Proximal Neck Landing Zone Anatomy",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        },
-        {
-          "criterion_code": "CRIT-EVAR-EXCL-01",
-          "name": "Small Stable Aneurysm (< 5.0 cm) Exclusion",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        }
-      ]
-    },
     "LCD-FACET": {
       "policy_id": "LCD-FACET",
       "provenance_status": "VERIFIED_FROM_MCD",
@@ -492,45 +414,6 @@
         }
       ]
     },
-    "LCD-HALLUX": {
-      "policy_id": "LCD-HALLUX",
-      "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-      "real_cms_id": "NONE",
-      "document_title": "Hallux Valgus Correction (Bunionectomy)",
-      "authority": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A)",
-      "citation": "Social Security Act \u00a7 1862(a)(1)(A); Medicare Benefit Policy Manual Chapter 15 \u00a7 290",
-      "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-411",
-      "effective_date": "N/A (Statutory Authority)",
-      "search_terms_tried": [
-        "hallux",
-        "hallux valgus",
-        "bunionectomy",
-        "bunion"
-      ],
-      "criteria": [
-        {
-          "criterion_code": "CRIT-HAL-01",
-          "name": "Hallux Valgus Angle (> 15 Degrees on Weight-Bearing Radiographs)",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        },
-        {
-          "criterion_code": "CRIT-HAL-02",
-          "name": "Conservative Footwear and Orthotic Trial Failure (>= 3 Months)",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        },
-        {
-          "criterion_code": "CRIT-HAL-EXCL-01",
-          "name": "Asymptomatic Cosmetic Bunionectomy Exclusion",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        }
-      ]
-    },
     "LCD-HIP-ARTHRO": {
       "policy_id": "LCD-HIP-ARTHRO",
       "provenance_status": "VERIFIED_FROM_MCD",
@@ -561,45 +444,6 @@
           "source_traceability_status": "VERIFIED_FROM_MCD",
           "cms_document": "LCD L34163 (MCD lcdid=34163)",
           "source_text_excerpt": "Total hip replacement surgery is most often performed due to severe pain caused by osteoarthritis (degenerative arthritis) of the hip joint."
-        }
-      ]
-    },
-    "LCD-HIP-SCOOP": {
-      "policy_id": "LCD-HIP-SCOOP",
-      "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-      "real_cms_id": "NONE",
-      "document_title": "Hip Arthroscopy for Femoroacetabular Impingement (FAI) and Labral Tears",
-      "authority": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A)",
-      "citation": "Social Security Act \u00a7 1862(a)(1)(A); Medicare Claims Processing Manual Chapter 12",
-      "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-411",
-      "effective_date": "N/A (Statutory Authority)",
-      "search_terms_tried": [
-        "hip arthroscopy",
-        "femoroacetabular",
-        "labral tear",
-        "fai"
-      ],
-      "criteria": [
-        {
-          "criterion_code": "CRIT-FAI-01",
-          "name": "Cam/Pincer Impingement on Radiographs (Alpha Angle > 55 deg)",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        },
-        {
-          "criterion_code": "CRIT-FAI-02",
-          "name": "Conservative Physical Therapy Trial Failure (>= 3 Months)",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        },
-        {
-          "criterion_code": "CRIT-FAI-EXCL-01",
-          "name": "Advanced Hip Osteoarthritis (Tonnis Grade >= 2)",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
         }
       ]
     },
@@ -638,44 +482,6 @@
           "source_traceability_status": "VERIFIED_FROM_MCD",
           "cms_document": "LCD L39553 (MCD lcdid=39553)",
           "source_text_excerpt": "For palliative treatment of metastatic disease where the prescribed dose does not approach normal tissue tolerances"
-        }
-      ]
-    },
-    "LCD-KNEE-ARTHRO": {
-      "policy_id": "LCD-KNEE-ARTHRO",
-      "provenance_status": "VERIFIED_FROM_MCD",
-      "real_cms_id": "NCD 150.9 (MCD ncdid=285)",
-      "document_title": "Arthroscopic Lavage and Arthroscopic Debridement for the Osteoarthritic Knee",
-      "authority": "CMS National Coverage Determination",
-      "citation": "Social Security Act \u00a7 1862(a)(1)(A); Medicare Claims Processing Manual Chapter 12",
-      "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=285",
-      "effective_date": "N/A (Statutory Authority)",
-      "search_terms_tried": [
-        "knee arthroscopy",
-        "meniscectomy",
-        "meniscus"
-      ],
-      "criteria": [
-        {
-          "criterion_code": "CRIT-KART-01",
-          "name": "Documented Mechanical Symptoms (Locking or Catching)",
-          "source_traceability_status": "VERIFIED_FROM_MCD",
-          "cms_document": "NCD 150.9 (MCD ncdid=285)",
-          "source_text_excerpt": "mechanical symptoms that include, but are not limited to, locking, snapping, or popping"
-        },
-        {
-          "criterion_code": "CRIT-KART-02",
-          "name": "Unstable Meniscal Tear Confirmed on MRI",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        },
-        {
-          "criterion_code": "CRIT-KART-EXCL-01",
-          "name": "Advanced End-Stage Osteoarthritis Exclusion (Debridement Only)",
-          "source_traceability_status": "VERIFIED_FROM_MCD",
-          "cms_document": "NCD 150.9 (MCD ncdid=285)",
-          "source_text_excerpt": "Arthroscopic debridement and lavage, with or without debridement, for patients presenting with severe osteoarthritis (Severe osteoarthritis is defined in the Outerbridge classification scale, grades III and IV."
         }
       ]
     },
@@ -1039,44 +845,6 @@
           "source_traceability_status": "VERIFIED_FROM_MCD",
           "cms_document": "LCD L33800 (MCD lcdid=33800)",
           "source_text_excerpt": "- For diagnosis of CSA, the central apnea-central hypopnea index (CAHI) is defined as the average number of episodes of central apnea and central hypopnea per hour of sleep without the use of a positive airway pressure device."
-        }
-      ]
-    },
-    "LCD-ROTATOR-CUFF": {
-      "policy_id": "LCD-ROTATOR-CUFF",
-      "provenance_status": "NO_MCD_DOCUMENT_FOUND",
-      "real_cms_id": "NONE",
-      "document_title": "Rotator Cuff Repair (Open or Arthroscopic)",
-      "authority": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A)",
-      "citation": "Social Security Act \u00a7 1862(a)(1)(A); Medicare Claims Processing Manual Chapter 12",
-      "url": "https://www.ecfr.gov/current/title-42/chapter-IV/subchapter-B/part-411",
-      "effective_date": "N/A (Statutory Authority)",
-      "search_terms_tried": [
-        "rotator cuff",
-        "shoulder repair",
-        "rotator cuff repair"
-      ],
-      "criteria": [
-        {
-          "criterion_code": "CRIT-RC-01",
-          "name": "Full-Thickness or High-Grade Rotator Cuff Tear on MRI",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        },
-        {
-          "criterion_code": "CRIT-RC-02",
-          "name": "Conservative Therapy Trial Failure (>= 3 Months)",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
-        },
-        {
-          "criterion_code": "CRIT-RC-EXCL-01",
-          "name": "Severe Irreversible Muscle Fatty Infiltration (Goutallier Grade 4)",
-          "source_traceability_status": "BENEFIT_STATUTE",
-          "cms_document": "NONE (Statutory Authority)",
-          "source_text_excerpt": "Title XVIII of the Social Security Act \u00a7 1862(a)(1)(A) excludes items and services which are not reasonable and necessary for the diagnosis or treatment of illness or injury or to improve the functioning of a malformed body member."
         }
       ]
     },
@@ -1999,6 +1767,209 @@
           "name": "Standard Organ Function Workup and Suitable Donor Match",
           "excerpt": "Allogeneic Hematopoietic Stem Cell Transplantation (HSCT)&lt;&sol;strong&gt;&lt;&sol;p&gt;\n\n&lt;o",
           "status": "VERIFIED_FROM_MCD"
+        }
+      ]
+    },
+    "LCD-GLUCOSE-MONITOR": {
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "provenance_status": "VERIFIED_FROM_MCD",
+      "real_cms_id": "LCD L33822 (MCD lcdid=33822)",
+      "document_title": "Glucose Monitors",
+      "authority": "CGS Administrators, LLC / Noridian Healthcare Solutions, LLC (DME MAC)",
+      "citation": "LCD L33822 (MCD lcdid=33822) Glucose Monitors",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33822",
+      "effective_date": "2026-12-15",
+      "search_terms_tried": [],
+      "criteria": [
+        {
+          "criterion_code": "CRIT-GLU-01",
+          "name": "Diabetes Diagnosis",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L33822 (MCD lcdid=33822)",
+          "source_text_excerpt": "The beneficiary has diabetes"
+        },
+        {
+          "criterion_code": "CRIT-GLU-02",
+          "name": "Practitioner Training Conclusion and Prescription",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L33822 (MCD lcdid=33822)",
+          "source_text_excerpt": "has sufficient training using the particular device prescribed as evidenced by providing a prescription for the appropriate supplies and frequency of blood glucose testing"
+        },
+        {
+          "criterion_code": "CRIT-GLU-EXCL-01",
+          "name": "Basic Coverage Criteria Not Met Exclusion",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L33822 (MCD lcdid=33822)",
+          "source_text_excerpt": "if the basic coverage criteria (1)-(2) are not met, the item(s) will be denied as not reasonable and necessary"
+        }
+      ]
+    },
+    "NCD-240.1": {
+      "policy_id": "NCD-240.1",
+      "provenance_status": "VERIFIED_FROM_MCD",
+      "real_cms_id": "NCD 240.1 (MCD ncdid=119)",
+      "document_title": "Lung Volume Reduction Surgery (Reduction Pneumoplasty)",
+      "authority": "CMS National Coverage Determination",
+      "citation": "NCD 240.1 (MCD ncdid=119) Lung Volume Reduction Surgery (Reduction Pneumoplasty)",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=119",
+      "effective_date": "2026-12-15",
+      "search_terms_tried": [],
+      "criteria": [
+        {
+          "criterion_code": "CRIT-LVRS-01",
+          "name": "Bilateral Emphysema on HRCT, Severe Upper-Lobe Predominant",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "NCD 240.1 (MCD ncdid=119)",
+          "source_text_excerpt": "High Resolution Computer Tomography (HRCT) scan evidence of bilateral emphysema"
+        },
+        {
+          "criterion_code": "CRIT-LVRS-02",
+          "name": "Nonsmoking for 4 Months",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "NCD 240.1 (MCD ncdid=119)",
+          "source_text_excerpt": "Nonsmoking for 4 months prior to initial interview and throughout evaluation for surgery"
+        },
+        {
+          "criterion_code": "CRIT-LVRS-EXCL-01",
+          "name": "Current Smoking Exclusion",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "NCD 240.1 (MCD ncdid=119)",
+          "source_text_excerpt": "Nonsmoking for 4 months prior to initial interview"
+        }
+      ]
+    },
+    "LCD-BREAST-PROSTHESIS": {
+      "policy_id": "LCD-BREAST-PROSTHESIS",
+      "provenance_status": "VERIFIED_FROM_MCD",
+      "real_cms_id": "LCD L33317 (MCD lcdid=33317)",
+      "document_title": "External Breast Prostheses",
+      "authority": "DME MAC",
+      "citation": "LCD L33317 (MCD lcdid=33317) External Breast Prostheses",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33317",
+      "effective_date": "2026-12-15",
+      "search_terms_tried": [],
+      "criteria": [
+        {
+          "criterion_code": "CRIT-BPROS-01",
+          "name": "Prior Mastectomy",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L33317 (MCD lcdid=33317)",
+          "source_text_excerpt": "A breast prosthesis is covered for a beneficiary who has had a mastectomy"
+        },
+        {
+          "criterion_code": "CRIT-BPROS-02",
+          "name": "One Prosthesis Per Side, Useful Lifetime",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L33317 (MCD lcdid=33317)",
+          "source_text_excerpt": "The Medicare program will cover one breast prosthesis per side for the useful lifetime of the prosthesis"
+        },
+        {
+          "criterion_code": "CRIT-BPROS-EXCL-01",
+          "name": "More Than One Prosthesis Per Side Exclusion",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L33317 (MCD lcdid=33317)",
+          "source_text_excerpt": "More than one external breast prosthesis per side will be denied as not reasonable and necessary"
+        }
+      ]
+    },
+    "NCD-260.3": {
+      "policy_id": "NCD-260.3",
+      "provenance_status": "VERIFIED_FROM_MCD",
+      "real_cms_id": "NCD 260.3 (MCD ncdid=107)",
+      "document_title": "Pancreas Transplants",
+      "authority": "CMS National Coverage Determination",
+      "citation": "NCD 260.3 (MCD ncdid=107) Pancreas Transplants",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=107",
+      "effective_date": "2026-12-15",
+      "search_terms_tried": [],
+      "criteria": [
+        {
+          "criterion_code": "CRIT-PANC-01",
+          "name": "Whole Organ Pancreas Transplant",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "NCD 260.3 (MCD ncdid=107)",
+          "source_text_excerpt": "whole organ pancreas transplantation is nationally covered by Medicare"
+        },
+        {
+          "criterion_code": "CRIT-PANC-02",
+          "name": "Simultaneous With or After Kidney Transplant",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "NCD 260.3 (MCD ncdid=107)",
+          "source_text_excerpt": "when performed simultaneous with or after a kidney transplant"
+        },
+        {
+          "criterion_code": "CRIT-PANC-EXCL-01",
+          "name": "Partial Pancreatic Tissue / Islet Cell Exclusion",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "NCD 260.3 (MCD ncdid=107)",
+          "source_text_excerpt": "Transplantation of partial pancreatic tissue or islet cells"
+        }
+      ]
+    },
+    "LCD-OSTOMY": {
+      "policy_id": "LCD-OSTOMY",
+      "provenance_status": "VERIFIED_FROM_MCD",
+      "real_cms_id": "LCD L33828 (MCD lcdid=33828)",
+      "document_title": "Ostomy Supplies",
+      "authority": "DME MAC",
+      "citation": "LCD L33828 (MCD lcdid=33828) Ostomy Supplies",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33828",
+      "effective_date": "2026-12-15",
+      "search_terms_tried": [],
+      "criteria": [
+        {
+          "criterion_code": "CRIT-OST-01",
+          "name": "Ostomy Type, Location, Construction and Skin Documented",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L33828 (MCD lcdid=33828)",
+          "source_text_excerpt": "The quantity of ostomy supplies needed by a beneficiary is determined primarily by the type of ostomy, its location, its construction, and the condition of the skin surface surrounding the stoma"
+        },
+        {
+          "criterion_code": "CRIT-OST-02",
+          "name": "Standard Written Order Before Claim",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L33828 (MCD lcdid=33828)",
+          "source_text_excerpt": "A Standard Written Order (SWO) must be communicated to the supplier before a claim is submitted"
+        },
+        {
+          "criterion_code": "CRIT-OST-EXCL-01",
+          "name": "Undocumented Excess Quantity Exclusion",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L33828 (MCD lcdid=33828)",
+          "source_text_excerpt": "If adequate documentation is not provided when requested, the excess quantities will be denied as not reasonable and necessary"
+        }
+      ]
+    },
+    "LCD-SURGICAL-DRESSINGS": {
+      "policy_id": "LCD-SURGICAL-DRESSINGS",
+      "provenance_status": "VERIFIED_FROM_MCD",
+      "real_cms_id": "LCD L33831 (MCD lcdid=33831)",
+      "document_title": "Surgical Dressings",
+      "authority": "DME MAC",
+      "citation": "CMS LCD L33831, DME MAC Contractors",
+      "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33831",
+      "effective_date": "2026-12-16",
+      "criteria": [
+        {
+          "criterion_code": "CRIT-DRESS-01",
+          "name": "Alginate Dressing for Exudative Full Thickness Wound",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L33831 (MCD lcdid=33831)",
+          "source_text_excerpt": "Alginate or other fiber gelling dressing covers are covered for moderately to highly exudative full thickness wounds (e.g., stage 3 or 4 ulcers)"
+        },
+        {
+          "criterion_code": "CRIT-DRESS-02",
+          "name": "Foam Dressing for Full Thickness Wound with Exudate",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L33831 (MCD lcdid=33831)",
+          "source_text_excerpt": "Foam dressings are covered when used on full thickness wounds (e.g., stage 3 or 4 ulcers) with moderate to heavy exudate"
+        },
+        {
+          "criterion_code": "CRIT-DRESS-EXCL-01",
+          "name": "Alginate on Dry or Eschar-Covered Wound Exclusion",
+          "source_traceability_status": "VERIFIED_FROM_MCD",
+          "cms_document": "LCD L33831 (MCD lcdid=33831)",
+          "source_text_excerpt": "They are not reasonable and necessary on dry wounds or wounds covered with eschar"
         }
       ]
     }

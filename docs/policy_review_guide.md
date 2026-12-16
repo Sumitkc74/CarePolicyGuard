@@ -46,4 +46,4 @@ The reviewer records an explicit decision using `python scripts/review_policy_qu
    - Overwriting an existing decision requires an explicit `--overwrite` flag accompanied by a comprehensive explanatory justification.
 3. **Policy Activation Gate**:
    - A newly onboarded policy cannot be activated (`--activate-policy <POLICY_ID>`) until **100% of its criteria** (including all exclusions) have achieved `ACCEPTED` status in the verification queue.
-   - Existing catalog policies (60 policies, 182 criteria) remain in grandfathered `ACTIVE` status to preserve baseline stability, while their provenance records remain transparently auditable in `app/data/policy_verification_records.json`.
+   - Existing catalog policies (60 policies, 183 criteria) remain in grandfathered `ACTIVE` status to preserve baseline stability, while their provenance records remain transparently auditable in `app/data/policy_verification_records.json`.

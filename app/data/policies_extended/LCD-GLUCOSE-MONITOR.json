@@ -1,0 +1,130 @@
+{
+  "policy_id": "LCD-GLUCOSE-MONITOR",
+  "title": "Home Blood Glucose Monitors",
+  "jurisdiction": "CGS Administrators, LLC / Noridian Healthcare Solutions, LLC (DME MAC)",
+  "effective_date": "2026-12-15",
+  "category": "Diabetes / DME",
+  "description": "Home blood glucose monitors per LCD L33822: beneficiary has diabetes and treating practitioner concluded sufficient training, evidenced by prescription. Added Dec 15, 2026 replacing a non-CMS policy; pending human review.",
+  "policy_version": "2026.12",
+  "change_log": [
+    {
+      "version": "2026.12",
+      "date": "2026-12-15",
+      "author": "CarePolicyGuard review",
+      "summary": "Added replacing a non-CMS policy; criteria verbatim from CMS document; pending human review, not approved."
+    }
+  ],
+  "criteria": [
+    {
+      "criterion_code": "CRIT-GLU-01",
+      "name": "Diabetes Diagnosis",
+      "description": "The beneficiary has diabetes.",
+      "clinical_intent": "Confirm LCD L33822 basic criterion 1",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "diabetes",
+        "type 2 diabetes",
+        "type 1 diabetes"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "diabetes",
+        "type 2 diabetes",
+        "type 1 diabetes"
+      ],
+      "cms_document": "LCD L33822 (MCD lcdid=33822)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Diabetes Diagnosis",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "The beneficiary has diabetes"
+    },
+    {
+      "criterion_code": "CRIT-GLU-02",
+      "name": "Practitioner Training Conclusion and Prescription",
+      "description": "Treating practitioner concluded beneficiary/caregiver has sufficient training using the device, evidenced by prescription for supplies and testing frequency.",
+      "clinical_intent": "Confirm LCD L33822 basic criterion 2",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "sufficient training",
+        "prescription for blood glucose testing",
+        "treating practitioner prescription"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "sufficient training",
+        "prescription for blood glucose testing",
+        "treating practitioner prescription"
+      ],
+      "cms_document": "LCD L33822 (MCD lcdid=33822)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Practitioner Training Conclusion and Prescription",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "has sufficient training using the particular device prescribed as evidenced by providing a prescription for the appropriate supplies and frequency of blood glucose testing"
+    },
+    {
+      "criterion_code": "CRIT-GLU-EXCL-01",
+      "name": "Basic Coverage Criteria Not Met Exclusion",
+      "description": "Basic coverage criteria (1)-(2) are not met; item denied as not reasonable and necessary.",
+      "clinical_intent": "Apply LCD L33822 denial rule",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "no diabetes",
+        "basic coverage criteria not met",
+        "no prescription"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": true,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "no diabetes",
+        "basic coverage criteria not met",
+        "no prescription"
+      ],
+      "cms_document": "LCD L33822 (MCD lcdid=33822)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Basic Coverage Criteria Not Met Exclusion",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "if the basic coverage criteria (1)-(2) are not met, the item(s) will be denied as not reasonable and necessary"
+    }
+  ],
+  "statutory_waiting_periods": [],
+  "cms_reference": {
+    "provenance_status": "VERIFIED_FROM_MCD",
+    "checked_date": "2026-12-15",
+    "notes": "Added Dec 15, 2026 replacing a non-CMS policy; document retrieved via CMS Coverage API and cached in mcd_cache.",
+    "real_cms_id": "LCD L33822 (MCD lcdid=33822)",
+    "authority": "CGS Administrators, LLC / Noridian Healthcare Solutions, LLC (DME MAC)",
+    "document_title": "Glucose Monitors",
+    "citation": "LCD L33822 (MCD lcdid=33822) Glucose Monitors",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33822"
+  },
+  "status": "ACTIVE"
+}

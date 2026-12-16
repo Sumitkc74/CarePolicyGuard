@@ -16,6 +16,10 @@ def test_concept_queue_load_filter_and_scratch_record_decision(tmp_path, monkeyp
     scratch = tmp_path / "draft_concept_entries.json"
     rows = json.loads(CONCEPT_QUEUE.read_text(encoding="utf-8"))
     for r in rows: r.update(status="PENDING_HUMAN_REVIEW", reviewer_decision=None, reviewed_by=None, reviewed_at=None, reviewer_notes=None)
+    # CRIT-CCTA-01-TECH is verbatim PASS since the Dec 15, 2026 rewrite;
+    # flip it on the scratch copy to keep FAIL-gate coverage.
+    for r in rows:
+        if r["criterion_code"] == "CRIT-CCTA-01-TECH": r["verbatim_check"] = "FAIL"
     scratch.write_text(json.dumps(rows), encoding="utf-8")
     monkeypatch.setattr(review_concept_queue, "QUEUE_FILE", scratch)
 
@@ -42,6 +46,10 @@ def test_policy_queue_load_filter_and_scratch_record_decision(tmp_path, capsys):
     scratch = tmp_path / "policy_verification_records.json"
     rows = json.loads(POLICY_QUEUE.read_text(encoding="utf-8"))
     for r in rows: r.update(status="PENDING_HUMAN_REVIEW", reviewer_decision=None, reviewed_by=None, reviewed_at=None, reviewer_notes=None)
+    # CRIT-CCTA-01-TECH is verbatim PASS since the Dec 15, 2026 rewrite;
+    # flip it on the scratch copy to keep FAIL-gate coverage.
+    for r in rows:
+        if r["criterion_code"] == "CRIT-CCTA-01-TECH": r["verbatim_check"] = "FAIL"
     scratch.write_text(json.dumps(rows), encoding="utf-8")
 
     items = review_policy_queue.load_queue(scratch)
@@ -74,8 +82,8 @@ def test_policy_queue_load_filter_and_scratch_record_decision(tmp_path, capsys):
     # Real queue remains untouched
     real_items = json.loads(POLICY_QUEUE.read_text(encoding="utf-8"))
     assert len(real_items) == 183
-    assert sum(x.get("status") == "ACCEPTED" for x in real_items) == 159
-    assert sum(x.get("status") == "PENDING_HUMAN_REVIEW" for x in real_items) == 24
+    assert sum(x.get("status") == "ACCEPTED" for x in real_items) == 183
+    assert sum(x.get("status") == "PENDING_HUMAN_REVIEW" for x in real_items) == 0
 
 
 def test_agent_review_packets_match_queues_and_separate_low_candidates():
@@ -98,8 +106,8 @@ def test_agent_review_packets_match_queues_and_separate_low_candidates():
 
     low = [p for p in packets if p["risk"] == "LOW"]
     non_low = [p for p in packets if p["risk"] != "LOW"]
-    assert len(low) == 15
-    assert len(non_low) == 294
+    assert len(low) == 27  # 15 original + 12 new-policy packets Dec 15-16, 2026
+    assert len(non_low) == 282
     assert all(p["recommendation"] == "ACCEPT_CANDIDATE" for p in low)
     assert all(p["recommendation"] == "UNRESOLVED" for p in non_low)
 

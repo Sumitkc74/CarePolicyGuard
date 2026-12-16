@@ -4,7 +4,7 @@
   "jurisdiction": "CMS Hospital Outpatient Prior Authorization (42 CFR \u00a7 419.80)",
   "effective_date": "2020-07-01",
   "category": "Otolaryngology / Facial Plastic Surgery",
-  "description": "CMS prior authorization for functional rhinoplasty. Requires documented structural nasal airway obstruction causing persistent continuous obstruction for >= 6 months, failure of conservative medical management (intranasal steroids, antihistamines), and objective examination confirming nasal valve collapse or severe septal deviation.",
+  "description": "Functional rhinoplasty/septoplasty per LCD L38914: septal deformity/deviation causing nasal airway obstruction unresponsive to a recent trial of conservative medical management; cosmetic reshaping excluded (rewritten Dec 15, 2026; pending human review).",
   "policy_version": "2024.1",
   "change_log": [
     {
@@ -12,19 +12,26 @@
       "date": "2024-01-01",
       "author": "CMS MCD",
       "summary": "OPD Prior Authorization guidelines."
+    },
+    {
+      "version": "2026-12-15",
+      "date": "2026-12-15",
+      "author": "CarePolicyGuard review",
+      "summary": "Rewrote FAIL criteria to match CMS source verbatim; semantics changes flagged in criterion descriptions; pending human review, not approved."
     }
   ],
   "criteria": [
     {
       "criterion_code": "CRIT-RHINO-01",
-      "name": "Chronic Nasal Airway Obstruction (>= 6 Months)",
-      "description": "Documented chronic symptomatic nasal airway obstruction significantly impairing breathing for >= 6 months.",
-      "clinical_intent": "Establish chronic functional airway obstruction",
+      "name": "Septal Deformity/Deviation Causing Nasal Airway Obstruction",
+      "description": "Septal deformity/deviation causing nasal airway obstruction. LCD L38914 states no minimum symptom duration; the prior >= 6 months requirement was removed (semantics change, Dec 15 2026).",
+      "clinical_intent": "Establish structural septal cause of nasal airway obstruction per LCD L38914",
       "criterion_type": "TEMPORAL_DURATION",
       "entity_names": [
-        "nasal obstruction",
+        "septal deviation",
+        "septal deformity",
         "nasal airway obstruction",
-        "chronic nasal obstruction",
+        "nasal obstruction",
         "difficulty nasal breathing"
       ],
       "operator": ">=",
@@ -34,33 +41,34 @@
       "min_duration_days": 180,
       "is_exclusion": false,
       "negation_sensitive": true,
-      "required_temporal_window": ">= 6 months duration",
+      "required_temporal_window": "Current presentation",
       "icd10_preconditions": [],
       "cpt_preconditions": [],
       "min_score": 0.85,
       "keywords": [
-        "nasal obstruction",
-        "nasal airway obstruction",
-        "chronic nasal obstruction",
-        "difficulty nasal breathing"
+        "septal deviation",
+        "septal deformity",
+        "nasal airway obstruction"
       ],
       "cms_document": "LCD L38914 (MCD lcdid=38914)",
       "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
-      "source_paragraph": "Paragraph 1: Symptom Duration",
-      "source_traceability_status": "STATUTORY_RULE",
-      "source_text_excerpt": "Septal deformity/deviation causing nasal airway obstruction that has proved unresponsive to a recent trial of conservative medical management (e.g., topical nasal corticosteroids, nasal decongestants, nasal dilators)."
+      "source_paragraph": "Septoplasty indications: septal deformity/deviation",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "Septal deformity/deviation causing nasal airway obstruction"
     },
     {
       "criterion_code": "CRIT-RHINO-02",
-      "name": "Conservative Medical Therapy Trial Failure (>= 4 Weeks)",
-      "description": "Documented trial and failure of conservative medical management including intranasal corticosteroids for >= 4 weeks.",
-      "clinical_intent": "Confirm trial of conservative pharmacotherapy",
+      "name": "Unresponsive to Recent Trial of Conservative Medical Management",
+      "description": "Nasal airway obstruction that has proved unresponsive to a recent trial of conservative medical management (e.g., topical nasal corticosteroids, nasal decongestants, nasal dilators). LCD L38914 states no minimum trial duration; the prior >= 4 weeks requirement was removed (semantics change, Dec 15 2026).",
+      "clinical_intent": "Establish failure of conservative management per LCD L38914",
       "criterion_type": "TEMPORAL_DURATION",
       "entity_names": [
         "intranasal steroids",
         "fluticasone",
         "nasal steroid spray trial",
-        "medical management trial"
+        "medical management trial",
+        "conservative medical management",
+        "topical nasal corticosteroids"
       ],
       "operator": ">=",
       "threshold": null,
@@ -69,21 +77,20 @@
       "min_duration_days": 28,
       "is_exclusion": false,
       "negation_sensitive": true,
-      "required_temporal_window": ">= 4 weeks duration",
+      "required_temporal_window": "Recent trial",
       "icd10_preconditions": [],
       "cpt_preconditions": [],
       "min_score": 0.8,
       "keywords": [
+        "conservative medical management",
         "intranasal steroids",
-        "fluticasone",
-        "nasal steroid spray trial",
-        "medical management trial"
+        "fluticasone"
       ],
       "cms_document": "LCD L38914 (MCD lcdid=38914)",
       "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
-      "source_paragraph": "Paragraph 2: Medical Therapy",
-      "source_traceability_status": "STATUTORY_RULE",
-      "source_text_excerpt": "Septal deformity/deviation causing nasal airway obstruction that has proved unresponsive to a recent trial of conservative medical management (e.g., topical nasal corticosteroids, nasal decongestants, nasal dilators)."
+      "source_paragraph": "Septoplasty indications: conservative management trial",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "that has proved unresponsive to a recent trial of conservative medical management (e.g., topical nasal corticosteroids, nasal decongestants, nasal dilators)"
     },
     {
       "criterion_code": "CRIT-RHINO-EXCL-01",

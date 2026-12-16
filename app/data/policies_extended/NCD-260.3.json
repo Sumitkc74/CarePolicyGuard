@@ -1,0 +1,128 @@
+{
+  "policy_id": "NCD-260.3",
+  "title": "Pancreas Transplants",
+  "jurisdiction": "CMS National Coverage Determination",
+  "effective_date": "2026-12-15",
+  "category": "Transplantation",
+  "description": "Whole organ pancreas transplantation per NCD 260.3 when performed simultaneous with or after a kidney transplant; partial/islet transplant non-covered outside clinical trial. Added Dec 15, 2026 replacing a non-CMS policy; pending human review.",
+  "policy_version": "2026.12",
+  "change_log": [
+    {
+      "version": "2026.12",
+      "date": "2026-12-15",
+      "author": "CarePolicyGuard review",
+      "summary": "Added replacing a non-CMS policy; criteria verbatim from CMS document; pending human review, not approved."
+    }
+  ],
+  "criteria": [
+    {
+      "criterion_code": "CRIT-PANC-01",
+      "name": "Whole Organ Pancreas Transplant",
+      "description": "Whole organ pancreas transplantation.",
+      "clinical_intent": "Confirm NCD 260.3 covered procedure",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "whole organ pancreas transplantation",
+        "whole organ pancreas transplant"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "whole organ pancreas transplantation",
+        "whole organ pancreas transplant"
+      ],
+      "cms_document": "NCD 260.3 (MCD ncdid=107)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Whole Organ Pancreas Transplant",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "whole organ pancreas transplantation is nationally covered by Medicare"
+    },
+    {
+      "criterion_code": "CRIT-PANC-02",
+      "name": "Simultaneous With or After Kidney Transplant",
+      "description": "Pancreas transplant performed simultaneous with or after a kidney transplant.",
+      "clinical_intent": "Confirm NCD 260.3 timing requirement",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "simultaneous kidney transplant",
+        "after kidney transplant",
+        "simultaneous pancreas kidney"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "simultaneous kidney transplant",
+        "after kidney transplant",
+        "simultaneous pancreas kidney"
+      ],
+      "cms_document": "NCD 260.3 (MCD ncdid=107)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Simultaneous With or After Kidney Transplant",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "when performed simultaneous with or after a kidney transplant"
+    },
+    {
+      "criterion_code": "CRIT-PANC-EXCL-01",
+      "name": "Partial Pancreatic Tissue / Islet Cell Exclusion",
+      "description": "Transplantation of partial pancreatic tissue or islet cells, not reasonable and necessary except in a clinical trial.",
+      "clinical_intent": "Apply NCD 260.3 non-covered indication",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "islet cell transplantation",
+        "partial pancreatic tissue",
+        "islet cells"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": true,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "islet cell transplantation",
+        "partial pancreatic tissue",
+        "islet cells"
+      ],
+      "cms_document": "NCD 260.3 (MCD ncdid=107)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Partial Pancreatic Tissue / Islet Cell Exclusion",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "Transplantation of partial pancreatic tissue or islet cells"
+    }
+  ],
+  "statutory_waiting_periods": [],
+  "cms_reference": {
+    "provenance_status": "VERIFIED_FROM_MCD",
+    "checked_date": "2026-12-15",
+    "notes": "Added Dec 15, 2026 replacing a non-CMS policy; document retrieved via CMS Coverage API and cached in mcd_cache.",
+    "real_cms_id": "NCD 260.3 (MCD ncdid=107)",
+    "authority": "CMS National Coverage Determination",
+    "document_title": "Pancreas Transplants",
+    "citation": "NCD 260.3 (MCD ncdid=107) Pancreas Transplants",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=107"
+  },
+  "status": "ACTIVE"
+}

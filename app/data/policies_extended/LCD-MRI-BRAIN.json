@@ -18,6 +18,12 @@
       "date": "2026-11-28",
       "author": "v92 Task 0 audit",
       "summary": "v92 OR-group reading NOT applied. Task 0 verdict: NOT SUPPORTED \u2014 cached LCD L34425 indication text covers MRI of the orbit, face, and/or neck and does not support MRIB-01/MRIB-02 as alternative MRI brain indications."
+    },
+    {
+      "version": "2026-12-15",
+      "date": "2026-12-15",
+      "author": "CarePolicyGuard review",
+      "summary": "Rewrote FAIL criteria to match CMS source verbatim; semantics changes flagged in criterion descriptions; pending human review, not approved."
     }
   ],
   "criteria": [
@@ -60,15 +66,17 @@
     },
     {
       "criterion_code": "CRIT-MRIB-02",
-      "name": "Progressive Headache with Red Flags or Abnormal Exam",
-      "description": "Headache with progressive severity, nocturnal awakening, papilledema on fundoscopy, or worsening with Valsalva maneuver.",
-      "clinical_intent": "Establish red-flag headache criteria",
+      "name": "Orbit/Face/Neck Pathology Indication (Documentation, Non-Blocking)",
+      "description": "Documentation flag only, not a coverage gate: LCD L34425 covers MRI of the orbit, face and/or neck to diagnose and characterize pathology of the eye, nasopharynx, oropharynx, and neck. It contains no headache red-flag criterion; the prior mandatory headache criterion was removed (semantics change, Dec 15 2026).",
+      "clinical_intent": "Record orbit/face/neck indication documented in LCD L34425 without gating brain MRI on unsupported headache criteria",
       "criterion_type": "FINDING_PRESENCE",
       "entity_names": [
-        "headache with papilledema",
-        "valsalva worsening headache",
-        "progressive severe headache",
-        "headache with focal signs"
+        "orbital pathology",
+        "suspected orbital infection",
+        "nasopharynx pathology",
+        "neck mass",
+        "sinus MRI",
+        "osteomyelitis"
       ],
       "operator": null,
       "threshold": null,
@@ -82,16 +90,16 @@
       "cpt_preconditions": [],
       "min_score": 0.8,
       "keywords": [
-        "headache with papilledema",
-        "valsalva worsening headache",
-        "progressive severe headache",
-        "headache with focal signs"
+        "orbital pathology",
+        "sinus MRI",
+        "neck mass"
       ],
       "cms_document": "LCD L34425 (MCD lcdid=34425)",
       "source_section": "Indications and Limitations of Coverage",
-      "source_paragraph": "Paragraph 2: Headache Red Flags",
+      "source_paragraph": "MRI of the orbit, face and/or neck indications",
       "source_traceability_status": "VERIFIED_FROM_MCD",
-      "source_text_excerpt": "Sinus MRI may be required to detect abnormalities and conditions such as rhinosinusitis with suspicion of fungal infections, clinical suspicion of orbital or intracranial complications, suspected mass based upon exam, nasal endoscopy or previous imaging and for conditions such as anosmia or osteomyelitis."
+      "source_text_excerpt": "MRI of the orbit, face and/or neck may be considered medically reasonable and necessary when used to diagnose and characterize pathology of the eye, nasopharynx, oropharynx, and neck including tumors, infection, soft tissue pathologies, and congenital abnormalities.",
+      "criterion_role": "technical"
     },
     {
       "criterion_code": "CRIT-MRIB-EXCL-01",

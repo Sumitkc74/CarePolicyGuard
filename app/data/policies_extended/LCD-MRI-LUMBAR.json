@@ -18,6 +18,12 @@
       "date": "2026-11-28",
       "author": "v92 Task 0 audit",
       "summary": "v92 red-flag exemption on CRIT-MRIL-02 NOT applied. Task 0 verdict: PARTIAL \u2014 LCD L34220 defines red flags to include progressive neurologic deficit / clinically significant motor weakness and waives the 4-week conservative-management waiting period, not a plain-radiograph requirement."
+    },
+    {
+      "version": "2026-12-15",
+      "date": "2026-12-15",
+      "author": "CarePolicyGuard review",
+      "summary": "Rewrote FAIL criteria to match CMS source verbatim; semantics changes flagged in criterion descriptions; pending human review, not approved."
     }
   ],
   "criteria": [
@@ -60,14 +66,17 @@
     },
     {
       "criterion_code": "CRIT-MRIL-02",
-      "name": "Preceding Plain Lumbar Radiograph Evaluation",
-      "description": "Recent plain radiographs of the lumbar spine performed prior to or in conjunction with advanced imaging request (unless red flag).",
-      "clinical_intent": "Verify baseline bony radiographic screening",
+      "name": "One-Month Symptom Duration or Red-Flag Condition",
+      "description": "For a non-red-flag condition, lumbar MRI may be appropriate after 1 month of symptoms; spinal imaging is not generally necessary during the first month except when a red flag is noted. LCD L34220 states no preceding plain-radiograph requirement; that criterion was replaced (semantics change, Dec 15 2026).",
+      "clinical_intent": "Apply LCD L34220 symptom-duration/red-flag timing instead of unsupported radiograph prerequisite",
       "criterion_type": "FINDING_PRESENCE",
       "entity_names": [
-        "plain lumbar radiographs performed",
-        "lumbar x-ray completed",
-        "preceding x-ray"
+        "one month of symptoms",
+        "1 month of symptoms",
+        "symptoms for 6 weeks",
+        "symptoms for 7 weeks",
+        "red flag",
+        "progressive neurologic deficit"
       ],
       "operator": null,
       "threshold": null,
@@ -76,20 +85,20 @@
       "min_duration_days": null,
       "is_exclusion": false,
       "negation_sensitive": true,
-      "required_temporal_window": "Within past 12 months",
+      "required_temporal_window": "Symptoms >= 1 month, or red flag at any duration",
       "icd10_preconditions": [],
       "cpt_preconditions": [],
       "min_score": 0.75,
       "keywords": [
-        "plain lumbar radiographs performed",
-        "lumbar x-ray completed",
-        "preceding x-ray"
+        "one month of symptoms",
+        "red flag",
+        "progressive neurologic deficit"
       ],
       "cms_document": "LCD L34220 (MCD lcdid=34220)",
       "source_section": "Indications and Limitations of Coverage",
-      "source_paragraph": "Paragraph 2: Plain Film Radiography",
+      "source_paragraph": "First-month imaging limitation and red-flag exception",
       "source_traceability_status": "VERIFIED_FROM_MCD",
-      "source_text_excerpt": "Typically, this will be the MRI interpretation and report that is performed simultaneously with the evaluation and management of the patient."
+      "source_text_excerpt": "spinal imaging tests are not generally necessary during the first month of symptoms except when a \"red flag\" (suggesting a medically emergent condition) is noted on the medical history and physical examination. For a \"non-red flag\" condition, the MRI may be appropriate after 1 month of symptoms."
     },
     {
       "criterion_code": "CRIT-MRIL-EXCL-01",

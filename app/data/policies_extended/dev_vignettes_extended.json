@@ -16,22 +16,6 @@
     "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Spine Surgery Clinic\nSUBJECTIVE: 44-year-old presenting with generalized dull ache across posterior neck. Patient reports neck pain only for 10 days. No radiation into upper extremities. Conservative management tried for only 1 week.\nOBJECTIVE: Full motor strength 5/5 bilaterally, reflexes 2+. Cervical MRI shows mild muscular strain without cervical disc herniation or cord compression.\nASSESSMENT & PLAN: Acute uncomplicated axial neck pain without radiculopathy. Surgical intervention is not clinically indicated."
   },
   {
-    "vignette_id": "DEV-LCD-ACI-APP",
-    "policy_id": "LCD-ACI",
-    "vignette_type": "APPROVED",
-    "title": "Focal femoral condyle chondral defect post-microfracture failure",
-    "expected_decision": "APPROVED",
-    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Orthopedic Sports Medicine\nSUBJECTIVE: 31-year-old active runner with persistent medial right knee pain. Underwent knee arthroscopy with microfracture 14 months ago with recurrent focal weight-bearing pain. No generalized diffuse osteoarthritis.\nOBJECTIVE: Diagnostic knee arthroscopy and cartilage sizing reveals isolated focal cartilage defect area of 3.2 cm2 on medial femoral condyle. Kellgren-Lawrence grade 0 in lateral and patellofemoral compartments. Prior microfracture failure confirmed.\nASSESSMENT & PLAN: Isolated Outerbridge grade IV chondral defect medial femoral condyle following failed marrow stimulation. Plan: Autologous chondrocyte implantation staged cartilage repair."
-  },
-  {
-    "vignette_id": "DEV-LCD-ACI-NEG",
-    "policy_id": "LCD-ACI",
-    "vignette_type": "NEGATIVE_FRAMED",
-    "title": "Severe tricompartmental osteoarthritis with sub-threshold lesion",
-    "expected_decision": "DENIED",
-    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Orthopedic Sports Medicine\nSUBJECTIVE: 68-year-old presenting with chronic diffuse bilateral knee stiffness and deep aching pain.\nOBJECTIVE: Standing knee series demonstrates severe diffuse osteoarthritis with tricompartmental joint space collapse (Kellgren-Lawrence grade 4). Cartilage defect area measured at 0.6 cm2. No previous microfracture was attempted.\nASSESSMENT & PLAN: Advanced end-stage tricompartmental knee arthrosis. Focal chondrocyte implantation is contraindicated in setting of generalized degenerative joint disease."
-  },
-  {
     "vignette_id": "DEV-LCD-CT-CHEST-APP",
     "policy_id": "LCD-CT-CHEST",
     "vignette_type": "APPROVED",
@@ -64,22 +48,6 @@
     "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Interventional Spine Clinic\nSUBJECTIVE: 48-year-old presenting with non-radicular pain and muscular tightness localized to lower lumbar midline after moving heavy boxes 5 days ago. No leg radiation. No prior physical therapy.\nOBJECTIVE: Negative straight leg raise bilaterally. Normal lower extremity sensation and reflexes. Tenderness over lumbar erector spinae muscles.\nASSESSMENT & PLAN: Acute non-radicular mechanical muscular back strain. Epidural spinal injection is contraindicated for localized axial back pain without radiculopathy."
   },
   {
-    "vignette_id": "DEV-LCD-EVAR-APP",
-    "policy_id": "LCD-EVAR",
-    "vignette_type": "APPROVED",
-    "title": "Infrarenal AAA diameter 5.8 cm with adequate proximal aortic neck",
-    "expected_decision": "APPROVED",
-    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Vascular Surgery Clinic\nSUBJECTIVE: 73-year-old male evaluated for enlarging infrarenal abdominal aortic aneurysm identified on surveillance duplex. Patient is asymptomatic.\nOBJECTIVE: CTA of the abdominal aorta reveals fusiform infrarenal aneurysm with maximum aaa diameter of 5.8 cm. Proximal infrarenal aortic neck length is 16 mm with minimal angulation (suitable proximal neck landing zone). Iliac access vessels are patent.\nASSESSMENT & PLAN: Expanding infrarenal aortic aneurysm exceeding 5.5 cm threshold with suitable anatomy for endograft fixation. Plan: Elective endovascular abdominal aortic aneurysm repair."
-  },
-  {
-    "vignette_id": "DEV-LCD-EVAR-NEG",
-    "policy_id": "LCD-EVAR",
-    "vignette_type": "NEGATIVE_FRAMED",
-    "title": "Small stable infrarenal aneurysm measuring 3.8 cm",
-    "expected_decision": "DENIED",
-    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Vascular Surgery Clinic\nSUBJECTIVE: 69-year-old male with history of hypertension presents for follow-up ultrasound evaluation.\nOBJECTIVE: Computed tomography angiography demonstrates small stable aneurysm measuring maximum diameter 3.8 cm, unchanged from imaging 12 months ago. Aortic neck anatomy unremarkable.\nASSESSMENT & PLAN: Small infrarenal aneurysm well below interventional threshold. Endovascular stent-graft placement is not clinically indicated; continue ultrasound surveillance in 12 months."
-  },
-  {
     "vignette_id": "DEV-LCD-FACET-APP",
     "policy_id": "LCD-FACET",
     "vignette_type": "APPROVED",
@@ -94,22 +62,6 @@
     "title": "Acute radicular sciatica with negative diagnostic facet block",
     "expected_decision": "DENIED",
     "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Interventional Pain Management\nSUBJECTIVE: 40-year-old presenting with sharp electric shock pain radiating into right foot after acute disc herniation 2 weeks ago (primary radiculopathy).\nOBJECTIVE: Straight leg raise positive on right at 30 degrees. Diagnostic medial branch block produced only 15% pain reduction.\nASSESSMENT & PLAN: Acute radiculopathy secondary to disc pathology. Facet neurotomy is contraindicated given primary radiculopathy and lack of diagnostic facet block response."
-  },
-  {
-    "vignette_id": "DEV-LCD-HALLUX-APP",
-    "policy_id": "LCD-HALLUX",
-    "vignette_type": "APPROVED",
-    "title": "Painful hallux valgus deformity failing 16 weeks orthotics",
-    "expected_decision": "APPROVED",
-    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Podiatric Surgery Clinic\nSUBJECTIVE: 54-year-old woman presenting with severe pain and burning over the medial eminence of the first metatarsophalangeal joint during ambulation. Symptoms present for 2 years. Patient has worn wide toe box footwear and custom functional orthotics consistently for 16 weeks without pain reduction. Denies requesting cosmetic bunionectomy.\nOBJECTIVE: Weight-bearing AP foot radiography demonstrates a hallux valgus angle of 26 degrees and intermetatarsal angle of 14 degrees. Erythema over medial bunion prominence.\nASSESSMENT & PLAN: Symptomatic moderate hallux valgus deformity with significant functional impairment refractory to 4 months of conservative orthotics. Plan: First metatarsal osteotomy bunionectomy."
-  },
-  {
-    "vignette_id": "DEV-LCD-HALLUX-NEG",
-    "policy_id": "LCD-HALLUX",
-    "vignette_type": "NEGATIVE_FRAMED",
-    "title": "Painless cosmetic complaint with minimal 10 degree deviation",
-    "expected_decision": "DENIED",
-    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Podiatric Surgery Clinic\nSUBJECTIVE: 27-year-old presenting because she dislikes the aesthetic appearance of her left big toe in narrow dress shoes. She reports zero pain with ambulation and no difficulty walking. No conservative shoe modifications attempted.\nOBJECTIVE: Weight-bearing radiographs show a normal hallux valgus angle of 10 degrees. No medial bunion bursitis.\nASSESSMENT & PLAN: Asymptomatic mild toe contour; request is for purely cosmetic bunionectomy. Corrective osteotomy surgery is not clinically indicated."
   },
   {
     "vignette_id": "DEV-LCD-HIP-ARTHRO-APP",
@@ -128,22 +80,6 @@
     "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Adult Reconstruction Orthopedics\nSUBJECTIVE: 50-year-old presenting with 2 weeks of lateral hip discomfort after yard work. Concurrently receiving intravenous antibiotics for active cellulitis of the ipsilateral groin.\nOBJECTIVE: AP pelvis and frog-leg views demonstrate preserved joint space with minimal sclerosis. Significant purulent erythema over right thigh indicating active infection.\nASSESSMENT & PLAN: Mild trochanteric bursitis complicated by active soft tissue infection. Joint replacement arthroplasty is strictly contraindicated in the presence of active infection."
   },
   {
-    "vignette_id": "DEV-LCD-HIP-SCOOP-APP",
-    "policy_id": "LCD-HIP-SCOOP",
-    "vignette_type": "APPROVED",
-    "title": "Femoroacetabular impingement with acetabular labral tear on MRI",
-    "expected_decision": "APPROVED",
-    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Orthopedic Sports Medicine\nSUBJECTIVE: 28-year-old soccer player with deep anterior groin catching and sharp pain with hip flexion for 6 months. Completed 14 weeks of focused physical therapy and diagnostic intra-articular lidocaine injection. No advanced osteoarthritis.\nOBJECTIVE: Positive anterior impingement sign (FADIR test). Hip MR arthrogram demonstrates anterosuperior labral tear on mri with cam deformity (alpha angle 68 degrees). Preserved cartilage space (Tonnis grade 0).\nASSESSMENT & PLAN: Symptomatic cam-type femoroacetabular impingement and labral tear refractory to 14 weeks non-operative management. Plan: Right hip arthroscopy with labral repair and femoroplasty."
-  },
-  {
-    "vignette_id": "DEV-LCD-HIP-SCOOP-NEG",
-    "policy_id": "LCD-HIP-SCOOP",
-    "vignette_type": "NEGATIVE_FRAMED",
-    "title": "Advanced degenerative hip arthritis with joint space obliteration",
-    "expected_decision": "DENIED",
-    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Orthopedic Sports Medicine\nSUBJECTIVE: 71-year-old presenting with deep groin stiffness and severe limitation in walking for 2 years.\nOBJECTIVE: Radiographs reveal advanced osteoarthritis with Tonnis grade 3 joint space obliteration, diffuse bone-on-bone contact, and femoral head flattening.\nASSESSMENT & PLAN: Severe degenerative joint disease of the hip. Arthroscopic joint debridement is ineffective and contraindicated in advanced osteoarthritis."
-  },
-  {
     "vignette_id": "DEV-LCD-IMRT-APP",
     "policy_id": "LCD-IMRT",
     "vignette_type": "APPROVED",
@@ -158,22 +94,6 @@
     "title": "Palliative treatment of painful diffuse bone metastasis",
     "expected_decision": "DENIED",
     "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Radiation Oncology\nSUBJECTIVE: 78-year-old with metastatic lung cancer presenting with focal thoracic vertebral body metastasis causing localized aching pain.\nOBJECTIVE: Solitary mid-thoracic spinous process lesion without spinal cord compromise. Goal of therapy is simple pain palliation.\nASSESSMENT & PLAN: Widespread metastatic disease requiring short-course pain relief. Complex inverse intensity-modulated delivery is not indicated; simple palliative treatment of bone metastasis with standard 3D field is appropriate."
-  },
-  {
-    "vignette_id": "DEV-LCD-KNEE-ARTHRO-APP",
-    "policy_id": "LCD-KNEE-ARTHRO",
-    "vignette_type": "APPROVED",
-    "title": "Mechanical bucket-handle meniscal tear with persistent knee locking",
-    "expected_decision": "APPROVED",
-    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Orthopedic Surgery\nSUBJECTIVE: 39-year-old with sudden onset of acute knee catching and true joint locking episodes after twisting injury 8 weeks ago. Patient has participated in 7 weeks of supervised physical therapy and rest without resolution of mechanical symptoms.\nOBJECTIVE: Joint line tenderness over medial meniscus, positive McMurray test with audible click, inability to fully extend terminal 10 degrees. Knee MRI confirms unstable meniscal tear on mri (displaced medial bucket-handle fragment). Normal cartilage contours.\nASSESSMENT & PLAN: Mechanically unstable medial meniscal tear with persistent locking refractory to 7 weeks conservative therapy. Plan: Right knee arthroscopy with partial meniscectomy."
-  },
-  {
-    "vignette_id": "DEV-LCD-KNEE-ARTHRO-NEG",
-    "policy_id": "LCD-KNEE-ARTHRO",
-    "vignette_type": "NEGATIVE_FRAMED",
-    "title": "Bone-on-bone knee osteoarthritis without discrete mechanical tear",
-    "expected_decision": "DENIED",
-    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Orthopedic Surgery\nSUBJECTIVE: 74-year-old with chronic bilateral knee aching and stiffness for 5 years. No mechanical locking or acute injury.\nOBJECTIVE: Weight-bearing knee films demonstrate diffuse bone-on-bone medial and patellofemoral joint space obliteration consistent with advanced osteoarthritis (kellgren-lawrence grade 4).\nASSESSMENT & PLAN: End-stage degenerative knee arthrosis. Arthroscopic meniscectomy or joint lavage is ineffective and contraindicated for primary advanced osteoarthritic debridement."
   },
   {
     "vignette_id": "DEV-LCD-KNEE-ORTHOSIS-APP",
@@ -350,22 +270,6 @@
     "title": "Uncomplicated obstructive sleep apnea with normal daytime carbon dioxide",
     "expected_decision": "DENIED",
     "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Pulmonary Sleep Medicine\nSUBJECTIVE: 46-year-old with daytime somnolence and heavy snoring.\nOBJECTIVE: Polysomnography reveals uncomplicated obstructive sleep apnea with AHI 22 events/hr. Daytime arterial blood gas shows completely normal PaCO2 of 38 mmHg without hypoventilation.\nASSESSMENT & PLAN: Moderate obstructive sleep apnea without respiratory failure. Advanced non-invasive ventilator with backup rate is contraindicated for uncomplicated sleep apnea; standard CPAP is indicated."
-  },
-  {
-    "vignette_id": "DEV-LCD-ROTATOR-CUFF-APP",
-    "policy_id": "LCD-ROTATOR-CUFF",
-    "vignette_type": "APPROVED",
-    "title": "Full-thickness supraspinatus tear failing 16 weeks physical therapy",
-    "expected_decision": "APPROVED",
-    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Shoulder and Elbow Orthopedic Surgery\nSUBJECTIVE: 55-year-old male presenting with severe lateral shoulder weakness and night pain for 5 months. Has completed 16 weeks of structured rotator cuff physical therapy and an ultrasound-guided subacromial corticosteroid injection without functional improvement.\nOBJECTIVE: Significant weakness on empty-can testing (3/5) and positive drop arm sign. Shoulder MRI reveals complete full-thickness rotator cuff tear of the supraspinatus tendon with 1.8 cm retraction. Plain films confirm well-preserved glenohumeral joint space without arthropathy.\nASSESSMENT & PLAN: Symptomatic full-thickness supraspinatus tendon tear refractory to 4 months of conservative management. Plan: Right arthroscopic rotator cuff repair with subacromial decompression."
-  },
-  {
-    "vignette_id": "DEV-LCD-ROTATOR-CUFF-NEG",
-    "policy_id": "LCD-ROTATOR-CUFF",
-    "vignette_type": "NEGATIVE_FRAMED",
-    "title": "Severe cuff tear arthropathy with bone-on-bone glenohumeral collapse",
-    "expected_decision": "DENIED",
-    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Shoulder and Elbow Orthopedic Surgery\nSUBJECTIVE: 78-year-old presenting with chronic shoulder immobility and grating pain for 4 years.\nOBJECTIVE: Shoulder radiographs demonstrate superior humeral head migration with complete articulation against the acromion, severe glenoid erosion, and bone-on-bone arthritis (Hamada grade 4 rotator cuff arthropathy).\nASSESSMENT & PLAN: End-stage rotator cuff tear arthropathy. Isolated soft tissue rotator cuff repair is ineffective and contraindicated in the setting of severe glenohumeral arthritis."
   },
   {
     "vignette_id": "DEV-LCD-SBRT-APP",
@@ -670,5 +574,101 @@
     "title": "Isolated spider veins without axial reflux or compression trial",
     "expected_decision": "DENIED",
     "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE: Vascular Surgery Outpatient Clinic\nSUBJECTIVE: 30-year-old presenting requesting laser therapy for spider veins on the lateral thighs before summer vacation. Patient denies leg heaviness, swelling, or pain.\nOBJECTIVE: Lower extremity examination reveals small superficial telangiectasias and spider veins only. Bilateral standing duplex ultrasound demonstrates normal valvular competence with venous reflux under 150 ms in all deep and superficial veins.\nASSESSMENT & PLAN: Asymptomatic superficial telangiectasias without pathological venous reflux. Endovenous thermal ablation is contraindicated for cosmetic spider veins."
+  },
+  {
+    "vignette_id": "DEV-LCD-GLUCOSE-MONITOR-APP",
+    "policy_id": "LCD-GLUCOSE-MONITOR",
+    "vignette_type": "APPROVED",
+    "title": "Diabetes with practitioner training and testing prescription",
+    "expected_decision": "APPROVED",
+    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE\n68-year-old with type 2 diabetes. Treating practitioner concluded the beneficiary has sufficient training using the prescribed home blood glucose monitor, evidenced by providing a prescription for the appropriate supplies and frequency of blood glucose testing. Plan: home blood glucose monitor and supplies."
+  },
+  {
+    "vignette_id": "DEV-LCD-GLUCOSE-MONITOR-NEG",
+    "policy_id": "LCD-GLUCOSE-MONITOR",
+    "vignette_type": "NEGATIVE_FRAMED",
+    "title": "No diabetes, wellness glucose monitoring request",
+    "expected_decision": "DENIED",
+    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE\n45-year-old without diabetes requesting a home blood glucose monitor for general wellness tracking. No diabetes diagnosis and no practitioner prescription. Basic coverage criteria not met."
+  },
+  {
+    "vignette_id": "DEV-NCD-240.1-APP",
+    "policy_id": "NCD-240.1",
+    "vignette_type": "APPROVED",
+    "title": "Severe upper-lobe emphysema, nonsmoking",
+    "expected_decision": "APPROVED",
+    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE\n71-year-old with HRCT evidence of bilateral emphysema, severe upper lobe predominant emphysema on CT. Nonsmoking for 4 months prior to initial interview and throughout evaluation; quit smoking 6 months ago. Plan: lung volume reduction surgery evaluation."
+  },
+  {
+    "vignette_id": "DEV-NCD-240.1-NEG",
+    "policy_id": "NCD-240.1",
+    "vignette_type": "NEGATIVE_FRAMED",
+    "title": "Emphysema with continued daily smoking",
+    "expected_decision": "DENIED",
+    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE\n66-year-old with bilateral emphysema who is currently smoking, smokes daily, and has not stopped. Requesting lung volume reduction surgery."
+  },
+  {
+    "vignette_id": "DEV-LCD-BREAST-PROSTHESIS-APP",
+    "policy_id": "LCD-BREAST-PROSTHESIS",
+    "vignette_type": "APPROVED",
+    "title": "Post-mastectomy external breast prosthesis",
+    "expected_decision": "APPROVED",
+    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE\n62-year-old status post right mastectomy requesting one breast prosthesis for the right side, first prosthesis within its useful lifetime."
+  },
+  {
+    "vignette_id": "DEV-LCD-BREAST-PROSTHESIS-NEG",
+    "policy_id": "LCD-BREAST-PROSTHESIS",
+    "vignette_type": "NEGATIVE_FRAMED",
+    "title": "Second spare prosthesis same side",
+    "expected_decision": "DENIED",
+    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE\n58-year-old with a covered right breast prosthesis requesting a second prosthesis same side as an additional spare prosthesis."
+  },
+  {
+    "vignette_id": "DEV-NCD-260.3-APP",
+    "policy_id": "NCD-260.3",
+    "vignette_type": "APPROVED",
+    "title": "Simultaneous pancreas-kidney transplant",
+    "expected_decision": "APPROVED",
+    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE\n54-year-old with type 1 diabetes and end-stage renal disease planned for whole organ pancreas transplantation simultaneous with a kidney transplant (simultaneous pancreas kidney)."
+  },
+  {
+    "vignette_id": "DEV-NCD-260.3-NEG",
+    "policy_id": "NCD-260.3",
+    "vignette_type": "NEGATIVE_FRAMED",
+    "title": "Islet cell transplantation request",
+    "expected_decision": "DENIED",
+    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE\n49-year-old requesting islet cell transplantation with partial pancreatic tissue outside any clinical trial."
+  },
+  {
+    "vignette_id": "DEV-LCD-OSTOMY-APP",
+    "policy_id": "LCD-OSTOMY",
+    "vignette_type": "APPROVED",
+    "title": "Colostomy supplies with written order",
+    "expected_decision": "APPROVED",
+    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE\n70-year-old with a permanent colostomy; stoma location and construction documented, peristomal skin intact. Standard written order communicated to the supplier before claim submission for monthly ostomy supplies."
+  },
+  {
+    "vignette_id": "DEV-LCD-OSTOMY-NEG",
+    "policy_id": "LCD-OSTOMY",
+    "vignette_type": "NEGATIVE_FRAMED",
+    "title": "Undocumented excess ostomy supplies",
+    "expected_decision": "DENIED",
+    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE\n65-year-old with an ileostomy requesting double the usual maximum ostomy supplies, excess quantities without documentation or explanation in the medical record."
+  },
+  {
+    "vignette_id": "DEV-LCD-SURGICAL-DRESSINGS-APP",
+    "policy_id": "LCD-SURGICAL-DRESSINGS",
+    "vignette_type": "APPROVED",
+    "title": "Alginate and foam dressings for exudative stage 4 ulcer",
+    "expected_decision": "APPROVED",
+    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE\n72-year-old with a stage 4 sacral ulcer, a moderately to highly exudative full thickness wound with moderate to heavy exudate. Plan: alginate dressing cover and foam dressing, changed daily."
+  },
+  {
+    "vignette_id": "DEV-LCD-SURGICAL-DRESSINGS-NEG",
+    "policy_id": "LCD-SURGICAL-DRESSINGS",
+    "vignette_type": "NEGATIVE_FRAMED",
+    "title": "Alginate requested for dry eschar-covered wound",
+    "expected_decision": "DENIED",
+    "ehr_narrative": "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\nCLINICAL PROGRESS NOTE\n68-year-old with a dry wound covered with eschar, no exudate. Alginate dressing requested; not reasonable and necessary on dry wounds or wounds covered with eschar."
   }
 ]

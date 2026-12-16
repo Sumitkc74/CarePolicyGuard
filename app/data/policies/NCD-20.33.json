@@ -11,35 +11,41 @@
       "date": "2024-01-15",
       "author": "CarePolicyGuard Regulatory Informatics",
       "summary": "Statutory citation mapping against CMS Pub 100-03 Manual Section 20.33."
+    },
+    {
+      "version": "2026-12-15",
+      "date": "2026-12-15",
+      "author": "CarePolicyGuard review",
+      "summary": "Rewrote FAIL criteria to match CMS source verbatim; semantics changes flagged in criterion descriptions; pending human review, not approved."
     }
   ],
-  "description": "CMS coverage for TAVR in patients with severe symptomatic native aortic stenosis. Requires documented AVA <= 1.0 cm2 or mean gradient >= 40 mmHg, NYHA functional Class >= II, formal multidisciplinary Heart Team consultation, and absence of procedural futility or prohibitive surgical/anatomical contraindications.",
+  "description": "CMS coverage for TAVR in symptomatic severe aortic stenosis under an FDA-approved indication, with formal multidisciplinary Heart Team consultation. Current NCD 20.32 lists Non-Covered Indications as N/A (rewritten Dec 15, 2026; pending human review).",
   "scope_note": "Curated benchmark criterion schema targeting primary statutory indications, exclusions, and waiting periods; not an exhaustive legal transcription of full multi-page CMS coverage manuals.",
   "criteria": [
     {
       "criterion_code": "CRIT-TAVR-01",
-      "name": "Severe Aortic Stenosis Hemodynamic Threshold",
-      "description": "Aortic valve area (AVA) <= 1.0 cm2 or mean aortic gradient >= 40 mmHg or peak velocity >= 4.0 m/s on echocardiography.",
-      "clinical_intent": "Confirm statutory hemodynamic threshold for severe AS",
-      "criterion_type": "NUMERIC_THRESHOLD",
+      "name": "Symptomatic Severe Aortic Stenosis, FDA-Approved Indication",
+      "description": "Symptomatic severe aortic stenosis (AS), with TAVR furnished with a complete aortic valve and implantation system that has FDA premarket approval for that system's FDA-approved indication. NCD 20.32 states no AVA/gradient/velocity thresholds; those were removed (semantics change, Dec 15 2026).",
+      "clinical_intent": "Confirm NCD 20.32 patient criterion: symptomatic severe AS under FDA-approved indication",
+      "criterion_type": "FINDING_PRESENCE",
       "entity_names": [
-        "aortic valve area",
-        "AVA",
-        "mean gradient",
-        "peak velocity"
+        "severe aortic stenosis",
+        "symptomatic severe AS",
+        "severe AS",
+        "aortic stenosis"
       ],
-      "operator": "<=",
-      "threshold": 1.0,
-      "target_unit": "cm2",
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
       "is_exclusion": false,
       "negation_sensitive": true,
       "required_temporal_window": "Within past 6 months",
       "min_score": 0.85,
       "cms_document": "NCD 20.32 (MCD ncdid=355)",
       "source_section": "Indications and Limitations of Coverage",
-      "source_paragraph": "Paragraph 1: Severe Symptomatic Aortic Stenosis",
+      "source_paragraph": "Nationally Covered Indications: patient criteria",
       "source_traceability_status": "VERIFIED_FROM_MCD",
-      "source_text_excerpt": "TAVR is covered for the treatment of symptomatic aortic valve stenosis when furnished according to a Food and Drug Administration (FDA)-approved indication and when all of the following conditions are met:"
+      "source_text_excerpt": "The Centers for Medicare & Medicaid Services (CMS) covers transcatheter aortic valve replacement (TAVR) for severe aortic valve stenosis (or aortic stenosis (AS)) when furnished with a complete aortic valve and implantation system that has received Food and Drug Administration (FDA) premarket approval (PMA) for that system's FDA-approved indication"
     },
     {
       "criterion_code": "CRIT-TAVR-02",
@@ -65,10 +71,10 @@
     },
     {
       "criterion_code": "CRIT-TAVR-EXCL-01",
-      "name": "Procedural Futility Exclusion",
-      "description": "TAVR is excluded when intervention is futile due to active infective endocarditis, metastatic malignancy, hospice care, or severe non-cardiac comorbidity with life expectancy < 1 year.",
-      "clinical_intent": "Exclude non-beneficial device placement under futile clinical conditions",
-      "criterion_type": "EXCLUSION_SYMPTOM",
+      "name": "No Futility Exclusion in Current NCD (Documentation, Non-Blocking)",
+      "description": "Documentation flag only, not an exclusion: current NCD 20.32 lists Non-Covered Indications as N/A and contains no procedural-futility exclusion (removed in the Sept 2026 reconsideration). The prior futility exclusion was removed (semantics change, Dec 15 2026); futility-related findings are flagged for heart-team review, not auto-denied.",
+      "clinical_intent": "Flag futility-related findings for heart-team review without an unsupported auto-exclusion",
+      "criterion_type": "FINDING_PRESENCE",
       "entity_names": [
         "infective endocarditis",
         "active endocarditis",
@@ -80,38 +86,40 @@
         "life expectancy less than 1 year",
         "procedural futility"
       ],
-      "is_exclusion": true,
+      "is_exclusion": false,
       "negation_sensitive": true,
       "required_temporal_window": "Current pre-procedure evaluation",
       "min_score": 0.9,
       "cms_document": "NCD 20.32 (MCD ncdid=355)",
       "source_section": "Indications and Limitations of Coverage",
-      "source_paragraph": "Paragraph 1: Procedural Futility",
+      "source_paragraph": "Non-Covered Indications",
       "source_traceability_status": "VERIFIED_FROM_MCD",
-      "source_text_excerpt": "As a fully-described, written part of its protocol, the clinical research study must critically evaluate not only each patient's quality of life pre- and post-TAVR (minimum of 1 year), but must also address at least one of the following questions:"
+      "source_text_excerpt": "Non-Covered Indications N/A",
+      "criterion_role": "technical"
     },
     {
       "criterion_code": "CRIT-TAVR-EXCL-02",
-      "name": "Prohibitive Surgical or Anatomical Contraindication Exclusion",
-      "description": "TAVR is excluded when the patient has prohibitive anatomical barriers or prohibitive procedural contraindications (e.g. prohibitive aortic root anatomy, active uncontrolled sepsis/bacteremia, or severe uncorrectable bleeding diathesis).",
-      "clinical_intent": "Exclude patients with prohibitive anatomical or procedural contraindications",
-      "criterion_type": "EXCLUSION_SYMPTOM",
+      "name": "Anatomical/Procedural Suitability Evaluation Documented (Documentation, Non-Blocking)",
+      "description": "Documentation flag only, not an exclusion: NCD 20.32 requires suitability for SAVR, TAVR, close surveillance, and palliative care to be evaluated based on individual clinical, anatomical, and procedural characteristics. It contains no prohibitive-anatomy/sepsis/bleeding exclusion; that exclusion was removed (semantics change, Dec 15 2026).",
+      "clinical_intent": "Flag documented anatomical/procedural suitability evaluation per NCD 20.32",
+      "criterion_type": "FINDING_PRESENCE",
       "entity_names": [
-        "prohibitive aortic root",
+        "anatomical characteristics",
+        "procedural characteristics",
+        "suitability for TAVR",
         "prohibitive anatomy",
-        "anatomical contraindication",
-        "prohibitive surgical contraindication",
-        "active bacteremia"
+        "anatomical contraindication"
       ],
-      "is_exclusion": true,
+      "is_exclusion": false,
       "negation_sensitive": true,
       "required_temporal_window": "Current pre-procedure evaluation",
       "min_score": 0.85,
       "cms_document": "NCD 20.32 (MCD ncdid=355)",
       "source_section": "Indications and Limitations of Coverage",
-      "source_paragraph": "Paragraph 2: Prohibitive Surgical and Anatomical Contraindications",
+      "source_paragraph": "Physician and Heart Team Criteria: patient evaluation",
       "source_traceability_status": "VERIFIED_FROM_MCD",
-      "source_text_excerpt": "independently examined the patient face-to-face, evaluated the patient\u2019s suitability for surgical aortic valve replacement (SAVR), TAVR or medical or palliative therapy;"
+      "source_text_excerpt": "Suitability for surgical aortic valve replacement (SAVR), TAVR, close surveillance, and palliative care must be evaluated based on individual clinical, anatomical, and procedural characteristics, lifetime management considerations, and estimated patient life expectancy.",
+      "criterion_role": "technical"
     }
   ],
   "statutory_waiting_periods": [],

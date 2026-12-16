@@ -1,0 +1,128 @@
+{
+  "policy_id": "LCD-OSTOMY",
+  "title": "Ostomy Supplies",
+  "jurisdiction": "DME MAC",
+  "effective_date": "2026-12-15",
+  "category": "DME / Supplies",
+  "description": "Ostomy supplies per LCD L33828: quantity determined by ostomy type/location/construction and peristomal skin; excess quantities need documented explanation. Added Dec 15, 2026 replacing a non-CMS policy; pending human review.",
+  "policy_version": "2026.12",
+  "change_log": [
+    {
+      "version": "2026.12",
+      "date": "2026-12-15",
+      "author": "CarePolicyGuard review",
+      "summary": "Added replacing a non-CMS policy; criteria verbatim from CMS document; pending human review, not approved."
+    }
+  ],
+  "criteria": [
+    {
+      "criterion_code": "CRIT-OST-01",
+      "name": "Ostomy Type, Location, Construction and Skin Documented",
+      "description": "Quantity determined primarily by type of ostomy, its location, its construction, and condition of skin surrounding the stoma.",
+      "clinical_intent": "Confirm LCD L33828 quantity basis",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "colostomy",
+        "ileostomy",
+        "stoma",
+        "peristomal skin"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "colostomy",
+        "ileostomy",
+        "stoma",
+        "peristomal skin"
+      ],
+      "cms_document": "LCD L33828 (MCD lcdid=33828)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Ostomy Type, Location, Construction and Skin Documented",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "The quantity of ostomy supplies needed by a beneficiary is determined primarily by the type of ostomy, its location, its construction, and the condition of the skin surface surrounding the stoma"
+    },
+    {
+      "criterion_code": "CRIT-OST-02",
+      "name": "Standard Written Order Before Claim",
+      "description": "Standard Written Order communicated to supplier before claim submitted.",
+      "clinical_intent": "Confirm LCD L33828 order requirement",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "standard written order",
+        "written order prior to delivery"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": false,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "standard written order",
+        "written order prior to delivery"
+      ],
+      "cms_document": "LCD L33828 (MCD lcdid=33828)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Standard Written Order Before Claim",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "A Standard Written Order (SWO) must be communicated to the supplier before a claim is submitted"
+    },
+    {
+      "criterion_code": "CRIT-OST-EXCL-01",
+      "name": "Undocumented Excess Quantity Exclusion",
+      "description": "Excess quantities without adequate documented explanation, denied as not reasonable and necessary.",
+      "clinical_intent": "Apply LCD L33828 excess-quantity denial",
+      "criterion_type": "FINDING_PRESENCE",
+      "entity_names": [
+        "excess quantities without documentation",
+        "undocumented excess supplies"
+      ],
+      "operator": null,
+      "threshold": null,
+      "target_unit": null,
+      "ordinal_allowed": null,
+      "min_duration_days": null,
+      "is_exclusion": true,
+      "negation_sensitive": true,
+      "required_temporal_window": "Current presentation",
+      "icd10_preconditions": [],
+      "cpt_preconditions": [],
+      "min_score": 0.85,
+      "keywords": [
+        "excess quantities without documentation",
+        "undocumented excess supplies"
+      ],
+      "cms_document": "LCD L33828 (MCD lcdid=33828)",
+      "source_section": "Coverage Indications, Limitations and/or Medical Necessity",
+      "source_paragraph": "Undocumented Excess Quantity Exclusion",
+      "source_traceability_status": "VERIFIED_FROM_MCD",
+      "source_text_excerpt": "If adequate documentation is not provided when requested, the excess quantities will be denied as not reasonable and necessary"
+    }
+  ],
+  "statutory_waiting_periods": [],
+  "cms_reference": {
+    "provenance_status": "VERIFIED_FROM_MCD",
+    "checked_date": "2026-12-15",
+    "notes": "Added Dec 15, 2026 replacing a non-CMS policy; document retrieved via CMS Coverage API and cached in mcd_cache.",
+    "real_cms_id": "LCD L33828 (MCD lcdid=33828)",
+    "authority": "DME MAC",
+    "document_title": "Ostomy Supplies",
+    "citation": "LCD L33828 (MCD lcdid=33828) Ostomy Supplies",
+    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=33828"
+  },
+  "status": "ACTIVE"
+}
