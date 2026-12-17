@@ -1,0 +1,706 @@
+{
+  "cases": [
+    {
+      "case_id": "PA-CARD-0014",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L35089",
+      "cpg_policy_id": "LCD-PAD-ATHERO",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0017",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L35089",
+      "cpg_policy_id": "LCD-PAD-ATHERO",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0032",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 20.32",
+      "cpg_policy_id": "NCD-20.33",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0041",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 20.34",
+      "cpg_policy_id": "NCD-220.13",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0044",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 20.4",
+      "cpg_policy_id": "NCD-20.4",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0072",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "NCD 20.32",
+      "cpg_policy_id": "NCD-20.33",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0076",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "NCD 20.32",
+      "cpg_policy_id": "NCD-20.33",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0091",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "NCD 20.34",
+      "cpg_policy_id": "NCD-220.13",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0093",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "NCD 20.4",
+      "cpg_policy_id": "NCD-20.4",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-CARD-0115",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "NCD 20.32",
+      "cpg_policy_id": "NCD-20.33",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0131",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "NCD 20.34",
+      "cpg_policy_id": "NCD-220.13",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0164",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 20.32",
+      "cpg_policy_id": "NCD-20.33",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-CARD-0175",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 20.34",
+      "cpg_policy_id": "NCD-220.13",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-CARD-0184",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 20.4",
+      "cpg_policy_id": "NCD-20.4",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-DME-0005",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L33789",
+      "cpg_policy_id": "LCD-POWER-WC",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0010",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L33789",
+      "cpg_policy_id": "LCD-POWER-WC",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0022",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L33794",
+      "cpg_policy_id": "LCD-KNEE-ORTHOSIS",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0023",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L33794",
+      "cpg_policy_id": "LCD-KNEE-ORTHOSIS",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0047",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 240.4",
+      "cpg_policy_id": "NCD-240.4",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0071",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "LCD L33794",
+      "cpg_policy_id": "LCD-KNEE-ORTHOSIS",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0086",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "NCD 240.4",
+      "cpg_policy_id": "NCD-240.4",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-DME-0111",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "LCD L33794",
+      "cpg_policy_id": "LCD-KNEE-ORTHOSIS",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0115",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "LCD L33800",
+      "cpg_policy_id": "LCD-WOUND-VAC",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0128",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "NCD 240.2",
+      "cpg_policy_id": "NCD-240.2",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0133",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "NCD 240.4",
+      "cpg_policy_id": "NCD-240.4",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0157",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L33794",
+      "cpg_policy_id": "LCD-KNEE-ORTHOSIS",
+      "exact_cms_document": false,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-DME-0164",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L33800",
+      "cpg_policy_id": "LCD-WOUND-VAC",
+      "exact_cms_document": false,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-DME-0167",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L33822",
+      "cpg_policy_id": "LCD-GLUCOSE-MONITOR",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-DME-0171",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L33822",
+      "cpg_policy_id": "LCD-GLUCOSE-MONITOR",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-DME-0174",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L33822",
+      "cpg_policy_id": "LCD-GLUCOSE-MONITOR",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-IMG-0004",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L34415",
+      "cpg_policy_id": "NCD-CCTA",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0017",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L35176",
+      "cpg_policy_id": "LCD-MRI-BRAIN",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0066",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "LCD L35175",
+      "cpg_policy_id": "LCD-MRI-LUMBAR",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0074",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "LCD L35176",
+      "cpg_policy_id": "LCD-MRI-BRAIN",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0107",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "LCD L35175",
+      "cpg_policy_id": "LCD-MRI-LUMBAR",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0111",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "LCD L35176",
+      "cpg_policy_id": "LCD-MRI-BRAIN",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0114",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "LCD L35176",
+      "cpg_policy_id": "LCD-MRI-BRAIN",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0145",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L34415",
+      "cpg_policy_id": "NCD-CCTA",
+      "exact_cms_document": false,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ONCO-0007",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L35041",
+      "cpg_policy_id": "LCD-IMRT",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0011",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L35041",
+      "cpg_policy_id": "LCD-IMRT",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0014",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L36658",
+      "cpg_policy_id": "LCD-PROTON",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0016",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L36658",
+      "cpg_policy_id": "LCD-PROTON",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0032",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 110.23",
+      "cpg_policy_id": "NCD-110.23",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0043",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 220.6.17",
+      "cpg_policy_id": "NCD-PET-ONC",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0062",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "LCD L35041",
+      "cpg_policy_id": "LCD-IMRT",
+      "exact_cms_document": false,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ONCO-0085",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "NCD 110.23",
+      "cpg_policy_id": "NCD-110.23",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0107",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "LCD L35041",
+      "cpg_policy_id": "LCD-IMRT",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0115",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "LCD L36773",
+      "cpg_policy_id": "LCD-SBRT",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0119",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "LCD L36773",
+      "cpg_policy_id": "LCD-SBRT",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0133",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "NCD 220.6.17",
+      "cpg_policy_id": "NCD-PET-ONC",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0156",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L35041",
+      "cpg_policy_id": "LCD-IMRT",
+      "exact_cms_document": false,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ONCO-0165",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L36658",
+      "cpg_policy_id": "LCD-PROTON",
+      "exact_cms_document": false,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ONCO-0166",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L36773",
+      "cpg_policy_id": "LCD-SBRT",
+      "exact_cms_document": false,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ONCO-0176",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 110.23",
+      "cpg_policy_id": "NCD-110.23",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ONCO-0184",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 220.6.17",
+      "cpg_policy_id": "NCD-PET-ONC",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0004",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L33382",
+      "cpg_policy_id": "LCD-LUMBAR-FUSION",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0012",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L33906",
+      "cpg_policy_id": "LCD-ESI",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0021",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L34211",
+      "cpg_policy_id": "LCD-ACDF",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0023",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L35008",
+      "cpg_policy_id": "LCD-FACET",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0025",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L35008",
+      "cpg_policy_id": "LCD-FACET",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0044",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 150.13",
+      "cpg_policy_id": "LCD-LUMBAR-DECOMP",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0046",
+      "expected_verdict": "approve",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 150.13",
+      "cpg_policy_id": "LCD-LUMBAR-DECOMP",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0064",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "LCD L34211",
+      "cpg_policy_id": "LCD-ACDF",
+      "exact_cms_document": false,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0079",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "LCD L35008",
+      "cpg_policy_id": "LCD-FACET",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0090",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "LCD L36575",
+      "cpg_policy_id": "LCD-TOTAL-KNEE-01",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0101",
+      "expected_verdict": "deny_medical_necessity",
+      "expected_decision": "DENIED",
+      "dataset_policy_id": "NCD 150.13",
+      "cpg_policy_id": "LCD-LUMBAR-DECOMP",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0104",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "LCD L33795",
+      "cpg_policy_id": "NCD-SCS",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0112",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "LCD L34211",
+      "cpg_policy_id": "LCD-ACDF",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0123",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "LCD L35008",
+      "cpg_policy_id": "LCD-FACET",
+      "exact_cms_document": false,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0132",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "LCD L36575",
+      "cpg_policy_id": "LCD-TOTAL-KNEE-01",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0136",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "NCD 150.13",
+      "cpg_policy_id": "LCD-LUMBAR-DECOMP",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0139",
+      "expected_verdict": "pend_missing_docs",
+      "expected_decision": "DEFERRED_TO_HUMAN",
+      "dataset_policy_id": "NCD 150.13",
+      "cpg_policy_id": "LCD-LUMBAR-DECOMP",
+      "exact_cms_document": true,
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0154",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L33906",
+      "cpg_policy_id": "LCD-ESI",
+      "exact_cms_document": false,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0156",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L34211",
+      "cpg_policy_id": "LCD-ACDF",
+      "exact_cms_document": false,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0158",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L34211",
+      "cpg_policy_id": "LCD-ACDF",
+      "exact_cms_document": false,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0160",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L35008",
+      "cpg_policy_id": "LCD-FACET",
+      "exact_cms_document": false,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0174",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "LCD L36575",
+      "cpg_policy_id": "LCD-TOTAL-KNEE-01",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0183",
+      "expected_verdict": "appeal_overturn",
+      "expected_decision": "APPROVED",
+      "dataset_policy_id": "NCD 150.13",
+      "cpg_policy_id": "LCD-LUMBAR-DECOMP",
+      "exact_cms_document": true,
+      "submission_stage": "appeal_peer_to_peer"
+    }
+  ]
+}

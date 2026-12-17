@@ -1,0 +1,297 @@
+{
+  "frozen_date": "2026-12-17",
+  "cpg_base_head": "330b589",
+  "tau": 0.858,
+  "budget": "8 calls / 60s per case",
+  "model": "qwen2.5:3b (local Ollama)",
+  "dataset_sha256": "a98c919aa1fcf44a53456f13e87e81e8a43b7f98e64c11fa88f4d6ca65e0a825",
+  "input_sha256": "0c9b5133cb6ac287b2045a18bdcee2dd499ba49a5843575844f55a9252d0113d",
+  "gold_sha256": "7b7e325c8d5ba68098e1177eb4a2611ec9bec237f40c22e50d56c5d972ca8faa",
+  "primary_count": 78,
+  "exact_id_count_in_primary": 36,
+  "excluded_citation_inconsistent_ids": [
+    "PA-CARD-0075",
+    "PA-DME-0085",
+    "PA-DME-0088",
+    "PA-IMG-0056",
+    "PA-IMG-0057",
+    "PA-ONCO-0070",
+    "PA-ORTHO-0098",
+    "PA-ORTHO-0100"
+  ],
+  "subset_case_ids": [
+    "PA-CARD-0014",
+    "PA-CARD-0017",
+    "PA-CARD-0032",
+    "PA-CARD-0041",
+    "PA-CARD-0044",
+    "PA-CARD-0072",
+    "PA-CARD-0076",
+    "PA-CARD-0091",
+    "PA-CARD-0093",
+    "PA-CARD-0115",
+    "PA-CARD-0131",
+    "PA-CARD-0164",
+    "PA-CARD-0175",
+    "PA-CARD-0184",
+    "PA-DME-0005",
+    "PA-DME-0010",
+    "PA-DME-0022",
+    "PA-DME-0023",
+    "PA-DME-0047",
+    "PA-DME-0071",
+    "PA-DME-0086",
+    "PA-DME-0111",
+    "PA-DME-0115",
+    "PA-DME-0128",
+    "PA-DME-0133",
+    "PA-DME-0157",
+    "PA-DME-0164",
+    "PA-DME-0167",
+    "PA-DME-0171",
+    "PA-DME-0174",
+    "PA-IMG-0004",
+    "PA-IMG-0017",
+    "PA-IMG-0066",
+    "PA-IMG-0074",
+    "PA-IMG-0107",
+    "PA-IMG-0111",
+    "PA-IMG-0114",
+    "PA-IMG-0145",
+    "PA-ONCO-0007",
+    "PA-ONCO-0011",
+    "PA-ONCO-0014",
+    "PA-ONCO-0016",
+    "PA-ONCO-0032",
+    "PA-ONCO-0043",
+    "PA-ONCO-0062",
+    "PA-ONCO-0085",
+    "PA-ONCO-0107",
+    "PA-ONCO-0115",
+    "PA-ONCO-0119",
+    "PA-ONCO-0133",
+    "PA-ONCO-0156",
+    "PA-ONCO-0165",
+    "PA-ONCO-0166",
+    "PA-ONCO-0176",
+    "PA-ONCO-0184",
+    "PA-ORTHO-0004",
+    "PA-ORTHO-0012",
+    "PA-ORTHO-0021",
+    "PA-ORTHO-0023",
+    "PA-ORTHO-0025",
+    "PA-ORTHO-0044",
+    "PA-ORTHO-0046",
+    "PA-ORTHO-0064",
+    "PA-ORTHO-0079",
+    "PA-ORTHO-0090",
+    "PA-ORTHO-0101",
+    "PA-ORTHO-0104",
+    "PA-ORTHO-0112",
+    "PA-ORTHO-0123",
+    "PA-ORTHO-0132",
+    "PA-ORTHO-0136",
+    "PA-ORTHO-0139",
+    "PA-ORTHO-0154",
+    "PA-ORTHO-0156",
+    "PA-ORTHO-0158",
+    "PA-ORTHO-0160",
+    "PA-ORTHO-0174",
+    "PA-ORTHO-0183"
+  ],
+  "verdict_mapping": {
+    "approve": "APPROVED",
+    "appeal_overturn": "APPROVED",
+    "deny_medical_necessity": "DENIED",
+    "pend_missing_docs": "DEFERRED_TO_HUMAN"
+  },
+  "mapping_table": [
+    {
+      "dataset_policy_id": "LCD L33382",
+      "cpg_policy_id": "LCD-LUMBAR-FUSION",
+      "exact_cms_document": false,
+      "rows_mapped": 1,
+      "rows_primary": 1
+    },
+    {
+      "dataset_policy_id": "LCD L33789",
+      "cpg_policy_id": "LCD-POWER-WC",
+      "exact_cms_document": true,
+      "rows_mapped": 2,
+      "rows_primary": 2
+    },
+    {
+      "dataset_policy_id": "LCD L33794",
+      "cpg_policy_id": "LCD-KNEE-ORTHOSIS",
+      "exact_cms_document": false,
+      "rows_mapped": 5,
+      "rows_primary": 5
+    },
+    {
+      "dataset_policy_id": "LCD L33795",
+      "cpg_policy_id": "NCD-SCS",
+      "exact_cms_document": false,
+      "rows_mapped": 1,
+      "rows_primary": 1
+    },
+    {
+      "dataset_policy_id": "LCD L33800",
+      "cpg_policy_id": "LCD-WOUND-VAC",
+      "exact_cms_document": false,
+      "rows_mapped": 2,
+      "rows_primary": 2
+    },
+    {
+      "dataset_policy_id": "LCD L33822",
+      "cpg_policy_id": "LCD-GLUCOSE-MONITOR",
+      "exact_cms_document": true,
+      "rows_mapped": 3,
+      "rows_primary": 3
+    },
+    {
+      "dataset_policy_id": "LCD L33906",
+      "cpg_policy_id": "LCD-ESI",
+      "exact_cms_document": false,
+      "rows_mapped": 2,
+      "rows_primary": 2
+    },
+    {
+      "dataset_policy_id": "LCD L34211",
+      "cpg_policy_id": "LCD-ACDF",
+      "exact_cms_document": false,
+      "rows_mapped": 5,
+      "rows_primary": 5
+    },
+    {
+      "dataset_policy_id": "LCD L34415",
+      "cpg_policy_id": "NCD-CCTA",
+      "exact_cms_document": false,
+      "rows_mapped": 4,
+      "rows_primary": 2
+    },
+    {
+      "dataset_policy_id": "LCD L35008",
+      "cpg_policy_id": "LCD-FACET",
+      "exact_cms_document": false,
+      "rows_mapped": 5,
+      "rows_primary": 5
+    },
+    {
+      "dataset_policy_id": "LCD L35041",
+      "cpg_policy_id": "LCD-IMRT",
+      "exact_cms_document": false,
+      "rows_mapped": 5,
+      "rows_primary": 5
+    },
+    {
+      "dataset_policy_id": "LCD L35089",
+      "cpg_policy_id": "LCD-PAD-ATHERO",
+      "exact_cms_document": false,
+      "rows_mapped": 2,
+      "rows_primary": 2
+    },
+    {
+      "dataset_policy_id": "LCD L35175",
+      "cpg_policy_id": "LCD-MRI-LUMBAR",
+      "exact_cms_document": false,
+      "rows_mapped": 2,
+      "rows_primary": 2
+    },
+    {
+      "dataset_policy_id": "LCD L35176",
+      "cpg_policy_id": "LCD-MRI-BRAIN",
+      "exact_cms_document": false,
+      "rows_mapped": 4,
+      "rows_primary": 4
+    },
+    {
+      "dataset_policy_id": "LCD L36575",
+      "cpg_policy_id": "LCD-TOTAL-KNEE-01",
+      "exact_cms_document": true,
+      "rows_mapped": 3,
+      "rows_primary": 3
+    },
+    {
+      "dataset_policy_id": "LCD L36658",
+      "cpg_policy_id": "LCD-PROTON",
+      "exact_cms_document": false,
+      "rows_mapped": 4,
+      "rows_primary": 3
+    },
+    {
+      "dataset_policy_id": "LCD L36773",
+      "cpg_policy_id": "LCD-SBRT",
+      "exact_cms_document": false,
+      "rows_mapped": 3,
+      "rows_primary": 3
+    },
+    {
+      "dataset_policy_id": "NCD 110.23",
+      "cpg_policy_id": "NCD-110.23",
+      "exact_cms_document": true,
+      "rows_mapped": 3,
+      "rows_primary": 3
+    },
+    {
+      "dataset_policy_id": "NCD 150.13",
+      "cpg_policy_id": "LCD-LUMBAR-DECOMP",
+      "exact_cms_document": true,
+      "rows_mapped": 8,
+      "rows_primary": 6
+    },
+    {
+      "dataset_policy_id": "NCD 20.32",
+      "cpg_policy_id": "NCD-20.33",
+      "exact_cms_document": true,
+      "rows_mapped": 6,
+      "rows_primary": 5
+    },
+    {
+      "dataset_policy_id": "NCD 20.34",
+      "cpg_policy_id": "NCD-220.13",
+      "exact_cms_document": true,
+      "rows_mapped": 4,
+      "rows_primary": 4
+    },
+    {
+      "dataset_policy_id": "NCD 20.4",
+      "cpg_policy_id": "NCD-20.4",
+      "exact_cms_document": true,
+      "rows_mapped": 3,
+      "rows_primary": 3
+    },
+    {
+      "dataset_policy_id": "NCD 220.6.17",
+      "cpg_policy_id": "NCD-PET-ONC",
+      "exact_cms_document": true,
+      "rows_mapped": 3,
+      "rows_primary": 3
+    },
+    {
+      "dataset_policy_id": "NCD 240.2",
+      "cpg_policy_id": "NCD-240.2",
+      "exact_cms_document": true,
+      "rows_mapped": 2,
+      "rows_primary": 1
+    },
+    {
+      "dataset_policy_id": "NCD 240.4",
+      "cpg_policy_id": "NCD-240.4",
+      "exact_cms_document": true,
+      "rows_mapped": 4,
+      "rows_primary": 3
+    }
+  ],
+  "verdict_counts_primary": {
+    "approve": 25,
+    "deny_medical_necessity": 14,
+    "pend_missing_docs": 19,
+    "appeal_overturn": 20
+  },
+  "stage_counts_primary": {
+    "initial_request": 53,
+    "appeal_peer_to_peer": 25
+  },
+  "protocol": "One agentic run, policy preselected, no tuning after results. Metrics FA first, then FD, concordance, deferrals; exact-ID and appeal/initial splits.",
+  "exact_id_note": "41 of 86 topic-mapped rows match exact CMS document; 5 of those are citation-inconsistent and excluded, so exact-ID sensitivity subset within primary 78 is 36."
+}

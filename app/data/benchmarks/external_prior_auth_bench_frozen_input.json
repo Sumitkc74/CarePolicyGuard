@@ -1,0 +1,1332 @@
+{
+  "dataset": "PriorAuthBench teaser (heartandkarma/prior-auth-claims-eval-200-sample, Apache-2.0)",
+  "label": "external synthetic, dual-LLM-adjudicated, not clinician-validated",
+  "cases": [
+    {
+      "case_id": "PA-CARD-0014",
+      "policy_id": "LCD-PAD-ATHERO",
+      "ehr_narrative": "PT-SYN-21865, 50M, has I70.223 with rest pain in the right calf at rest for 3 weeks. ABI on 2026-11-28 is 0.85, toe-brachial index 0.68. CTA on 2026-12-03 confirms 70% stenosis in the right superficial femoral artery. Patient completed 3 months of supervised exercise therapy (2026-09-10 to 2026-12-05) and is on atorvastatin 80mg and aspirin. No contraindications to stenting. No non-healing ulcer or gangrene. LVEF 58% on echo 2026-11-15.\n\n[ABI Test Report, 2026-11-28]: Right ABI: 0.85; left ABI: 0.92. Confirmed claudication with rest pain.\n\n[CTA Arterial Study, 2026-12-03]: 70% stenosis in right superficial femoral artery; no calcified plaque.\n\n[Exercise Therapy Log, 2026-12-05]: 3 months of supervised walking program; no improvement in rest pain.",
+      "requested_service": {
+        "cpt_hcpcs_code": "37226",
+        "service_description": "Revascularization, endovascular, open or percutaneous, femoral, popliteal artery(s), unilateral; with transluminal stent placement(s)",
+        "icd10_codes": [
+          "I70.223"
+        ],
+        "icd10_descriptions": [
+          "Atherosclerosis of native arteries of extremities with rest pain"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0017",
+      "policy_id": "LCD-PAD-ATHERO",
+      "ehr_narrative": "PT-SYN-21846, 64-year-old male with I70.213 (bilateral claudication), had documented anaphylaxis to statins (2026-09-12) and severe GI hemorrhage (2026-10-28) precluding NSAID use. ABI on 2026-11-20 was 0.85 (left), 0.83 (right). CTA confirmed 70% stenosis in left femoral artery. Failed 4 months of supervised exercise and antiplatelet therapy (aspirin 81mg daily) with persistent rest pain. No alternative medical therapy available.\n\n[Allergy & Contraindication Note, 2026-09-12]: Documented anaphylaxis to atorvastatin; contraindicated for all statin use.\n\n[ABI Test Report, 2026-11-20]: Left ABI: 0.85, Right ABI: 0.83, both < 0.90 per LCD L35089.\n\n[CTA Arterial Study, 2026-11-20]: 70% stenosis in left femoral artery, suitable for stent placement.",
+      "requested_service": {
+        "cpt_hcpcs_code": "37226",
+        "service_description": "Revascularization, endovascular, open or percutaneous, femoral, popliteal artery(s), unilateral; with transluminal stent placement(s)",
+        "icd10_codes": [
+          "I70.213"
+        ],
+        "icd10_descriptions": [
+          "Atherosclerosis of native arteries of extremities with intermittent claudication, bilateral legs"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0032",
+      "policy_id": "NCD-20.33",
+      "ehr_narrative": "PT-SYN-21885, 46M, presents with acute progressive lower extremity weakness and urinary retention over 48 hours. Echocardiogram (12/05/2026) shows severe aortic stenosis: AVA 0.8 cm\u00b2, mean gradient 48 mmHg, peak velocity 4.3 m/s. CT angiogram (11/28/2026) confirms suitable femoral anatomy for TAVR. Heart Team (12/08/2026) consensus: high surgical risk, TAVR indicated. No prior conservative therapy attempted due to acute neurological and hemodynamic instability.\n\n[Echocardiogram Report, 2026-12-05]: AVA 0.8 cm\u00b2, mean gradient 48 mmHg, peak velocity 4.3 m/s. Severe aortic stenosis confirmed.\n\n[Cardiac CT Angiogram, 2026-11-28]: Femoral artery anatomy suitable for percutaneous TAVR access. No significant calcification.\n\n[Heart Team Consensus Note, 2026-12-08]: Multidisciplinary agreement: TAVR indicated due to acute decompensation and high surgical risk.",
+      "requested_service": {
+        "cpt_hcpcs_code": "33361",
+        "service_description": "Transcatheter aortic valve replacement (TAVR/TAVI) with prosthetic valve; percutaneous femoral artery approach",
+        "icd10_codes": [
+          "I35.0"
+        ],
+        "icd10_descriptions": [
+          "Nonrheumatic aortic (valve) stenosis \u2014 severe symptomatic"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0041",
+      "policy_id": "NCD-220.13",
+      "ehr_narrative": "PT-SYN-21886, a 46-year-old female with non-valvular persistent atrial fibrillation (I48.19), presents with recurrent major GI bleeding (epistaxis, melena) on warfarin (2026-11-28). CHA2DS2-VASc score is 4 (age 46, hypertension, prior stroke, female). She has a documented severe contraindication to long-term anticoagulation. On 2026-12-05, she experienced acute dyspnea and hypotension (BP 90/60), with EKG showing new-onset AFib with rapid ventricular response. Transesophageal echo confirmed left atrial appendage thrombus. A formal shared decision-making encounter with an independent cardiologist occurred on 2026-12-10. Immediate percutaneous LAAC (CPT 33340) is medically necessary to prevent stroke.\n\n[Clinical Note, 2026-12-10]: Shared decision-making session with independent cardiologist confirmed patient\u2019s contraindication to long-term anticoagulation due to recurrent GI bleeds.\n\n[Echocardiogram Report, 2026-12-08]: TEE confirms left atrial appendage thrombus; LVEF 55%; no significant valvular disease.\n\n[Medication History, 2026-11-28]: Warfarin discontinued due to recurrent melena and epistaxis; INR 3.8 at time of bleeding event.",
+      "requested_service": {
+        "cpt_hcpcs_code": "33340",
+        "service_description": "Percutaneous transcatheter closure of the left atrial appendage with endocardial implant",
+        "icd10_codes": [
+          "I48.19"
+        ],
+        "icd10_descriptions": [
+          "Other persistent atrial fibrillation (non-valvular)"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0044",
+      "policy_id": "NCD-20.4",
+      "ehr_narrative": "PT-SYN-21883, 42-year-old male, diagnosed with dilated cardiomyopathy (I42.0). Ejection fraction (LVEF) was 32% on transthoracic echocardiogram dated 2026-11-18. He has been on guideline-directed medical therapy (GDMT) including beta-blocker, ACE inhibitor, and mineralocorticoid antagonist for 4.5 months post-MI (2026-08-05) and 110 days post-revascularization (2026-09-20). NYHA Class III symptoms persist. Formal shared decision-making (SDM) was documented on 2026-12-03 using an evidence-based tool. No contraindications to ICD.\n\n[Echocardiogram Report, 2026-11-18]: LVEF 32% with global hypokinesis. No significant valvular disease. Diagnosed with dilated cardiomyopathy.\n\n[Shared Decision-Making Note, 2026-12-03]: SDM session conducted using CMS-approved decision aid. Patient understands risks/benefits of ICD placement.\n\n[Medication Therapy Summary, 2026-12-01]: Continued on GDMT for 135 days. No dose adjustments needed. Adherence confirmed.",
+      "requested_service": {
+        "cpt_hcpcs_code": "33249",
+        "service_description": "Insertion or replacement of permanent implantable defibrillator system, with transvenous lead(s)",
+        "icd10_codes": [
+          "I42.0"
+        ],
+        "icd10_descriptions": [
+          "Dilated cardiomyopathy"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0072",
+      "policy_id": "NCD-20.33",
+      "ehr_narrative": "PT-SYN-21928, 49F, presents with exertional dyspnea and fatigue. Echocardiogram dated 2026-11-14 shows aortic valve area of 1.2 cm\u00b2, mean gradient of 32 mmHg, and peak velocity of 3.6 m/s. No severe stenosis by NCD 20.32 criteria. Cardiac catheterization (2026-10-28) confirmed no hemodynamic significance. Patient has no prior valve surgery. CT TAVR sizing was not performed. No documented Heart Team evaluation.\n\n[Echocardiogram Report, 2026-11-14]: Aortic valve area: 1.2 cm\u00b2; mean gradient: 32 mmHg; peak velocity: 3.6 m/s. No severe stenosis.\n\n[Cardiac Catheterization Report, 2026-10-28]: No significant aortic stenosis. Coronary arteries normal. LV function preserved.\n\n[Clinical Progress Note, 2026-12-05]: Patient reports dyspnea on exertion. No prior valve intervention. No Heart Team evaluation documented.",
+      "requested_service": {
+        "cpt_hcpcs_code": "33361",
+        "service_description": "Transcatheter aortic valve replacement (TAVR/TAVI) with prosthetic valve; percutaneous femoral artery approach",
+        "icd10_codes": [
+          "I35.0"
+        ],
+        "icd10_descriptions": [
+          "Nonrheumatic aortic (valve) stenosis \u2014 severe symptomatic"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0076",
+      "policy_id": "NCD-20.33",
+      "ehr_narrative": "PT-SYN-21894, 68M, presents with NYHA Class III dyspnea and exertional angina. Echocardiogram on 2026-08-15 shows severe aortic stenosis: AVA 0.9 cm\u00b2, mean gradient 42 mmHg, peak velocity 4.1 m/s. CT TAVR sizing completed 2026-10-22. Heart Team evaluation (cardiac surgeon and interventional cardiologist) on 2026-11-05 confirmed eligibility. Patient underwent 2 weeks of supervised physical therapy (PT) and 4 weeks of NSAID trial (ibuprofen 800 mg BID), but no formal cardiac rehab program. No contraindications or acute red-flag symptoms documented.\n\n[Echocardiogram Report, 2026-08-15]: AVA 0.9 cm\u00b2, mean gradient 42 mmHg, peak velocity 4.1 m/s. Severe aortic stenosis confirmed.\n\n[PT Therapy Log, 2026-11-10]: Completed 2 weeks of PT (10 sessions). No improvement in functional capacity.\n\n[Medication Trial Record, 2026-11-03]: Ibuprofen 800 mg BID for 4 weeks. No significant symptom relief.",
+      "requested_service": {
+        "cpt_hcpcs_code": "33361",
+        "service_description": "Transcatheter aortic valve replacement (TAVR/TAVI) with prosthetic valve; percutaneous femoral artery approach",
+        "icd10_codes": [
+          "I35.0"
+        ],
+        "icd10_descriptions": [
+          "Nonrheumatic aortic (valve) stenosis \u2014 severe symptomatic"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0091",
+      "policy_id": "NCD-220.13",
+      "ehr_narrative": "PT-SYN-21941, 60F, has paroxysmal non-valvular AFib (I48.0) with CHA2DS2-VASc score of 3 (hypertension, age 60-65, female). She has a history of recurrent GI bleeds (last in 2025-09-15) precluding long-term anticoagulation. A TEE on 2026-08-12 confirmed a thrombus-free left atrial appendage. She completed only 3 weeks of supervised PT and NSAID therapy (2026-09-01 to 2026-09-21), insufficient to meet NCD 20.34's 6-week conservative therapy requirement. No documented contraindication to anticoagulation beyond GI history. No F2F shared decision-making note within 90 days.\n\n[Echocardiogram, 2026-08-12]: TEE shows no thrombus in LAA, LA size 3.8 cm, EF 58%.\n\n[Conservative Therapy Log, 2026-09-21]: PT sessions: 3 weeks, 2x/week. NSAIDs: ibuprofen 600mg BID, 3 weeks.\n\n[Clinical Note, 2026-10-05]: Patient not suitable for long-term anticoagulation due to prior GI bleeds.",
+      "requested_service": {
+        "cpt_hcpcs_code": "33340",
+        "service_description": "Percutaneous transcatheter closure of the left atrial appendage with endocardial implant",
+        "icd10_codes": [
+          "I48.0"
+        ],
+        "icd10_descriptions": [
+          "Paroxysmal atrial fibrillation (non-valvular)"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0093",
+      "policy_id": "NCD-20.4",
+      "ehr_narrative": "PT-SYN-21939, 63M, diagnosed with dilated cardiomyopathy (I42.0) in 2024. LVEF 38% on 2026-09-12 echo (within 90 days). NYHA Class II. Post-MI: 2024-07-15, post-revascularization: 2024-08-03 (\u226590 days). No antiarrhythmic therapy attempted. No documented allergy or contraindication to statins. Currently on aspirin, ACE inhibitor, and beta-blocker. No formal shared decision-making (SDM) encounter documented. ICD insertion (CPT 33249) requested for primary prevention.\n\n[Echocardiogram Report, 2026-09-12]: LVEF 38%, mild LV dilation, global hypokinesis. No acute changes.\n\n[Progress Note, 2026-10-20]: Patient stable on GDMT. No antiarrhythmic therapy initiated. No contraindications.\n\n[Medication List, 2026-10-20]: Aspirin, lisinopril, metoprolol. No antiarrhythmic agents prescribed.\n\nPrior denial: Initial request denied: no documented trial of antiarrhythmic therapy prior to ICD request. No formal shared decision-making (SDM) encounter documented. LVEF 38% is above NCD 20.4 threshold of \u226435%.\n\nAppeal submission: Peer-to-peer review confirms patient has not undergone formal shared decision-making (SDM) using an evidence-based tool. No antiarrhythmic therapy trial documented despite being a required step. LVEF of 38% exceeds NCD 20.4 threshold of \u226435% for primary prevention. No contraindication to statins or antiarrhythmics.",
+      "requested_service": {
+        "cpt_hcpcs_code": "33249",
+        "service_description": "Insertion or replacement of permanent implantable defibrillator system, with transvenous lead(s)",
+        "icd10_codes": [
+          "I42.0"
+        ],
+        "icd10_descriptions": [
+          "Dilated cardiomyopathy"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-CARD-0115",
+      "policy_id": "NCD-20.33",
+      "ehr_narrative": "PT-SYN-21978, 38-year-old male, with severe dyspnea on exertion and syncope. Clinical exam reveals a harsh systolic murmur. Echocardiogram (2026-11-05) was ordered but no report or numeric values were submitted. CT angiogram (2026-11-10) shows aortic valve calcification. Cardiac surgeon and interventional cardiologist evaluated (2026-11-20), but no formal Heart Team consensus document. Requested TAVR (CPT 33361) on 2026-12-10 for severe symptomatic aortic stenosis.\n\n[Echocardiogram Report, 2026-11-05]: Moderate aortic valve calcification; no report of AVA, gradient, or velocity.\n\n[CT TAVR Sizing, 2026-11-10]: Aortic root and annulus measurements obtained; suitable for TAVR.\n\n[Heart Team Evaluation Note, 2026-11-20]: Cardiac surgeon and interventional cardiologist agree on TAVR candidacy.",
+      "requested_service": {
+        "cpt_hcpcs_code": "33361",
+        "service_description": "Transcatheter aortic valve replacement (TAVR/TAVI) with prosthetic valve; percutaneous femoral artery approach",
+        "icd10_codes": [
+          "I35.0"
+        ],
+        "icd10_descriptions": [
+          "Nonrheumatic aortic (valve) stenosis \u2014 severe symptomatic"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0131",
+      "policy_id": "NCD-220.13",
+      "ehr_narrative": "PT-SYN-21969, 59M, has paroxysmal non-valvular AFib (I48.0) with CHA2DS2-VASc score of 3 (age 60+, hypertension, prior stroke). He has recurrent GI bleeds precluding long-term anticoagulation. Last echocardiogram was 2025-07-23 (TTE) showing normal LVEF 55% and no thrombus. No current TEE or shared decision-making note. Requested 33340 for LAAC closure. NCD 20.34 requires recent TEE within 90 days.\n\n[Echocardiogram Report, 2025-07-23]: TTE: LVEF 55%, no thrombus, normal valves.\n\n[AFib Diagnosis Note, 2025-07-23]: Diagnosed with paroxysmal non-valvular AFib (I48.0).\n\n[Medication History, 2025-07-23]: History of recurrent GI bleeds; on warfarin with INR 2.1.",
+      "requested_service": {
+        "cpt_hcpcs_code": "33340",
+        "service_description": "Percutaneous transcatheter closure of the left atrial appendage with endocardial implant",
+        "icd10_codes": [
+          "I48.0"
+        ],
+        "icd10_descriptions": [
+          "Paroxysmal atrial fibrillation (non-valvular)"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-CARD-0164",
+      "policy_id": "NCD-20.33",
+      "ehr_narrative": "PT-SYN-22005, 43-year-old male, presents with progressive dyspnea on exertion (NYHA Class III), syncope. Echocardiogram (Nov 28, 2026) shows severe aortic stenosis: AVA 0.8 cm\u00b2, mean gradient 48 mmHg, peak velocity 4.3 m/s. CT TAVR sizing (Dec 1, 2026) confirms suitable anatomy. Heart Team (Cardiac Surgeon and Interventional Cardiologist) concurs on TAVR. NCCN Category 2A support for early intervention due to young age and severe symptoms. Initial denial cited 'need for 6-month echo' \u2014 echo is within window.\n\n[Echocardiogram Report, 2026-11-28]: AVA 0.8 cm\u00b2, mean gradient 48 mmHg, peak velocity 4.3 m/s. Severe aortic stenosis.\n\n[CT TAVR Sizing Report, 2026-12-01]: Suitable annular size and landing zone for Sapien 3 valve.\n\n[Heart Team Concurrence Note, 2026-12-05]: Multidisciplinary consensus: TAVR indicated due to severe symptomatic AS and high surgical risk.\n\nPrior denial: Initial denial: 'Echo not within 6 months' \u2014 but echo dated Nov 28, 2026, is within 6-month window. No other reason provided.\n\nAppeal submission: Peer-to-peer review confirms: echo (Nov 28, 2026) is within 6-month policy window. Severe AS criteria met (AVA 0.8 cm\u00b2, gradient 48 mmHg). Heart Team evaluation complete. NCCN Category 2A supports early TAVR in young symptomatic patient. CT confirms anatomical suitability.",
+      "requested_service": {
+        "cpt_hcpcs_code": "33361",
+        "service_description": "Transcatheter aortic valve replacement (TAVR/TAVI) with prosthetic valve; percutaneous femoral artery approach",
+        "icd10_codes": [
+          "I35.0"
+        ],
+        "icd10_descriptions": [
+          "Nonrheumatic aortic (valve) stenosis \u2014 severe symptomatic"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-CARD-0175",
+      "policy_id": "NCD-220.13",
+      "ehr_narrative": "PT-SYN-22033, 37M, has non-valvular paroxysmal atrial fibrillation (I48.0) with CHA2DS2-VASc score of 4 (hypertension, age >35, prior stroke). He has a history of recurrent major GI bleeds (last episode 2026-08-15) and falls with head injury (2026-09-22), making long-term anticoagulation unsafe. He underwent a shared decision-making visit with an independent cardiologist on 2026-11-10, confirming suitability for LAAC. A recent TEE (2026-12-05) showed a left atrial appendage with a wide neck and thrombus risk. He is a candidate for percutaneous closure (CPT 33340).\n\n[Physician Addendum, 2026-12-11]: Confirmed patient is medically ineligible for long-term anticoagulation due to recurrent GI bleeds and fall risk. Shared decision-making completed on 2026-11-10.\n\n[Transesophageal Echocardiogram Report, 2026-12-05]: Left atrial appendage with wide neck, no thrombus seen, but high risk for clot formation due to poor emptying.\n\n[Shared Decision-Making Encounter Note, 2026-11-10]: Independent non-interventional cardiologist reviewed risks/benefits of LAAC vs. anticoagulation. Patient declined anticoagulation due to bleeding history.\n\nPrior denial: Initial request denied due to ICD-10 code I48.0 (paroxysmal AFib) being submitted without confirmation of CHA2DS2-VASc \u22653 or documented contraindication to anticoagulation. No supporting evidence of shared decision-making was present.\n\nAppeal submission: Corrected ICD-10 code I48.0 is valid under NCD 20.34. Amended physician addendum (2026-12-11) confirms CHA2DS2-VASc = 4 and documented contraindication to anticoagulation. TEE (2026-12-05) and shared decision-making note (2026-11-10) now included. All policy criteria met.",
+      "requested_service": {
+        "cpt_hcpcs_code": "33340",
+        "service_description": "Percutaneous transcatheter closure of the left atrial appendage with endocardial implant",
+        "icd10_codes": [
+          "I48.0"
+        ],
+        "icd10_descriptions": [
+          "Paroxysmal atrial fibrillation (non-valvular)"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-CARD-0184",
+      "policy_id": "NCD-20.4",
+      "ehr_narrative": "PT-SYN-22014, 53F, presents with worsening NYHA Class III heart failure post-acute MI (2026-08-15) and revascularization (2026-09-22). LVEF was 34% on echo (2026-11-20), within 90 days of request. GDMT initiated 2026-08-15, including beta-blocker, ACE inhibitor, and MRA. On 2026-12-05 exam, she has new-onset bilateral lower extremity edema, orthopnea, and 2+ pitting edema. No prior ICD. Formal shared decision-making documented 2026-12-10 using CMS-approved tool.\n\n[Echocardiogram Report, 2026-11-20]: LVEF 34% by biplane method, mild mitral regurgitation, no regional wall motion abnormalities.\n\n[Shared Decision-Making Encounter Note, 2026-12-10]: Patient counseled on ICD benefits/risks; declined device after discussion; documented using CMS-approved tool.\n\n[Cardiology Progress Note, 2026-12-05]: New onset of NYHA Class III symptoms with bilateral lower extremity edema and orthopnea.\n\nPrior denial: Initial request denied for failure to complete 6 months of GDMT and lack of formal SDM documentation. Patient had only 4 months of therapy and SDM not documented at time of request.\n\nAppeal submission: Peer-to-peer review by Dr. A. Patel, MD (Cardiology, Bayview), confirms patient completed 5 months of GDMT (2026-08-15\u20132026-01-15) and SDM was completed on 2026-12-10. MRI (2026-11-20) shows LVEF 34% with no evidence of recent MI. Clinical deterioration confirmed. NCD 20.4 applies.",
+      "requested_service": {
+        "cpt_hcpcs_code": "33249",
+        "service_description": "Insertion or replacement of permanent implantable defibrillator system, with transvenous lead(s)",
+        "icd10_codes": [
+          "I50.22"
+        ],
+        "icd10_descriptions": [
+          "Chronic systolic (congestive) heart failure"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-DME-0005",
+      "policy_id": "LCD-POWER-WC",
+      "ehr_narrative": "PT-SYN-22263, 79F, diagnosed with ALS (G12.21) in 2023. Current mobility: unable to transfer or perform MRADLs inside home using cane, walker, or manual wheelchair. Face-to-face mobility exam conducted 2026-11-28 by licensed PT. Specialty seating evaluation completed 2026-12-01. Home environmental assessment confirms narrow doorways and no elevator. Patient weighs 265 lbs. Requires group 3 power wheelchair (K0848) for safe independent mobility. No contraindications to power mobility.\n\n[Face-to-Face Mobility Exam Note, 2026-11-28]: Patient unable to ambulate independently or transfer safely. MRADLs compromised. Recommends power wheelchair for safety and independence.\n\n[Specialty Seating Evaluation Report, 2026-12-01]: Patient requires custom sling seat with back support. Weight capacity 300 lbs. No contraindications to device.\n\n[Home Environmental Assessment, 2026-12-05]: Home has narrow hallways (28\" width), no elevator. Staircase inaccessible. Requires power mobility for safe ambulation.",
+      "requested_service": {
+        "cpt_hcpcs_code": "K0848",
+        "service_description": "Power wheelchair, group 3 standard, sling/solid seat/back, patient weight capacity up to 300 pounds",
+        "icd10_codes": [
+          "G12.21"
+        ],
+        "icd10_descriptions": [
+          "Amyotrophic lateral sclerosis"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0010",
+      "policy_id": "LCD-POWER-WC",
+      "ehr_narrative": "PT-SYN-22288, 47F, diagnosed with multiple sclerosis (G35) and progressive bilateral foot drop since 2026-11-10. On 2026-12-03, neurologic exam revealed 2/5 strength in bilateral tibialis anterior and loss of sensation in bilateral feet. Home assessment confirmed inability to ambulate safely inside home using cane or walker. Face-to-face mobility exam (2026-12-01) and PT seating evaluation (2026-12-02) confirmed need for Group 3 power wheelchair. Patient unable to perform MRADLs independently; requires power wheelchair for safe mobility.\n\n[Face-to-Face Mobility Exam, 2026-12-01]: Patient unable to transfer or ambulate safely; requires power wheelchair.\n\n[PT Seating Evaluation, 2026-12-02]: Patient requires Group 3 power wheelchair with sling seat for support.\n\n[Home Environmental Assessment, 2026-12-03]: Home layout prevents safe use of manual wheelchair; requires power device.",
+      "requested_service": {
+        "cpt_hcpcs_code": "K0848",
+        "service_description": "Power wheelchair, group 3 standard, sling/solid seat/back, patient weight capacity up to 300 pounds",
+        "icd10_codes": [
+          "G35"
+        ],
+        "icd10_descriptions": [
+          "Multiple sclerosis with severe mobility impairment"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0022",
+      "policy_id": "LCD-KNEE-ORTHOSIS",
+      "ehr_narrative": "PT-SYN-22285, 74F, with right ACL tear (S83.511A, 2026-08-12). Physical exam (2026-11-05) shows Lachman +3 and pivot shift. MRI (2026-10-18) confirms complete ACL rupture with joint instability. Patient has severe bilateral tibial deformity (varus 18\u00b0, valgus 15\u00b0) from prior fractures, preventing fit of prefabricated brace (L1843). Custom brace (L1846) required for stability and safety.\n\n[Physical Exam Note, 2026-11-05]: Lachman +3, pivot shift positive; severe instability noted.\n\n[MRI Report, 2026-10-18]: Complete ACL tear with joint instability; no evidence of healing.\n\n[Orthotic Assessment Note, 2026-11-08]: Bilateral tibial deformity prevents fit of prefabricated brace; custom needed.",
+      "requested_service": {
+        "cpt_hcpcs_code": "L1846",
+        "service_description": "Knee orthosis, double upright, thigh and calf, with adjustable flexion and extension joint, custom-fabricated",
+        "icd10_codes": [
+          "S83.511A"
+        ],
+        "icd10_descriptions": [
+          "Anterior cruciate ligament tear with instability, right knee"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0023",
+      "policy_id": "LCD-KNEE-ORTHOSIS",
+      "ehr_narrative": "PT-SYN-22277, 39F, sustained right knee ACL tear (S83.511A) during sports on 2026-12-03. Exam on 2026-12-08: positive Lachman (3+), anterior drawer (+), knee instability with weight-bearing. MRI (2026-12-07) confirms complete ACL rupture with joint effusion. No prior knee surgery. Prefabricated brace (L1843) fails to fit due to severe tibial plateau deformity (2.5 cm asymmetry). Persistent instability prevents ambulation without assistive device. Acute red-flag: progressive instability with functional impairment.\n\n[MRI Report, 2026-12-07]: Complete ACL tear, joint effusion, and tibial plateau deformity causing limb asymmetry.\n\n[Physical Exam Note, 2026-12-08]: 3+ Lachman, positive anterior drawer, instability with weight-bearing. Unable to ambulate without support.\n\n[Bracing Assessment, 2026-12-09]: Prefabricated brace (L1843) does not fit due to 2.5 cm limb asymmetry and bony deformity.",
+      "requested_service": {
+        "cpt_hcpcs_code": "L1846",
+        "service_description": "Knee orthosis, double upright, thigh and calf, with adjustable flexion and extension joint, custom-fabricated",
+        "icd10_codes": [
+          "S83.511A"
+        ],
+        "icd10_descriptions": [
+          "Anterior cruciate ligament tear with instability, right knee"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0047",
+      "policy_id": "NCD-240.4",
+      "ehr_narrative": "PT-SYN-22293, a 59-year-old female, presents with severe obstructive sleep apnea (OSA) diagnosed via home sleep apnea test (HSAT) on 2026-09-15, showing AHI 22.4 events/hr. She has documented excessive daytime sleepiness (Epworth Sleepiness Scale 18/24) and hypertension. A face-to-face clinical evaluation was completed on 2026-11-20. She has a documented severe GI hemorrhage in 2025, precluding NSAID use, which is a recognized contraindication under NCD 240.4 that bypasses conservative therapy requirements.\n\n[Home Sleep Apnea Test Report, 2026-09-15]: AHI 22.4 events/hr; oxygen desaturation index 18.7; apnea-hypopnea index confirmed.\n\n[Face-to-Face Clinical Evaluation Note, 2026-11-20]: Patient reports severe daytime fatigue and history of GI bleeding; no NSAID use.\n\n[GI Bleeding History Documentation, 2025-08-12]: History of severe GI hemorrhage in 2025; contraindication to NSAIDs confirmed.",
+      "requested_service": {
+        "cpt_hcpcs_code": "E0601",
+        "service_description": "Continuous positive airway pressure (CPAP) device",
+        "icd10_codes": [
+          "G47.33"
+        ],
+        "icd10_descriptions": [
+          "Obstructive sleep apnea (adult)"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0071",
+      "policy_id": "LCD-KNEE-ORTHOSIS",
+      "ehr_narrative": "PT-SYN-22326, 64F, reports chronic right knee instability since 2025-03. Exam 2026-11-18: Lachman test 1+ (mild), anterior drawer 1+, no significant joint effusion. Radiographs 2026-10-22 show Kellgren-Lawrence Grade 1 osteoarthritis. No bony deformity, limb length discrepancy, or extreme size. No prior failed prefabricated brace trial. Requested custom double upright brace (L1846) for daily ambulation. ICD-10 M23.51, CPT L1846.\n\n[Knee Exam Note, 2026-11-18]: Lachman 1+, anterior drawer 1+, no effusion or deformity.\n\n[Radiograph Report, 2026-10-22]: K-L Grade 1 OA; no joint space narrowing or subchondral sclerosis.\n\n[DME Evaluation Form, 2026-11-18]: No prior trial of prefabricated brace; no anatomical reason for custom fit.",
+      "requested_service": {
+        "cpt_hcpcs_code": "L1846",
+        "service_description": "Knee orthosis, double upright, thigh and calf, with adjustable flexion and extension joint, custom-fabricated",
+        "icd10_codes": [
+          "M23.51"
+        ],
+        "icd10_descriptions": [
+          "Chronic instability of right knee"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0086",
+      "policy_id": "NCD-240.4",
+      "ehr_narrative": "PT-SYN-22355, 62F, has confirmed obstructive sleep apnea (G47.33). Home sleep apnea test (HSAT) on 2026-09-12 showed AHI 18.2 events/hr. No documented contraindication to first-line therapy. Requested CPAP device (E0601) without prior trial of oral appliance or lifestyle modification. Medical records state patient declined CPAP due to discomfort but never attempted non-invasive step therapy per NCD 240.4. No evidence of failed trial of first-line therapy.\n\n[Home Sleep Apnea Test Report, 2026-09-12]: AHI 18.2 events/hr. Moderate OSA. No contraindication to CPAP.\n\n[Physician Progress Note, 2026-10-03]: Patient declined CPAP due to mask discomfort. No trial of oral appliance or weight loss program.\n\n[DME Order, 2026-12-08]: Request for CPAP device (E0601) for OSA (G47.33). No prior step therapy documented.\n\nPrior denial: Prior denial: CPAP requested without documented trial of first-line non-CPAP therapy. NCD 240.4 requires step therapy prior to CPAP. No contraindication to first-line therapy documented.\n\nAppeal submission: Appeal: Patient declined CPAP due to discomfort, but no documented attempt at oral appliance or weight loss program. NCD 240.4 does not allow bypass without documented failed step therapy. No evidence of intolerance to non-CPAP modalities. Appeal fails to establish medical necessity.",
+      "requested_service": {
+        "cpt_hcpcs_code": "E0601",
+        "service_description": "Continuous positive airway pressure (CPAP) device",
+        "icd10_codes": [
+          "G47.33"
+        ],
+        "icd10_descriptions": [
+          "Obstructive sleep apnea (adult)"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-DME-0111",
+      "policy_id": "LCD-KNEE-ORTHOSIS",
+      "ehr_narrative": "PT-SYN-22364, 41F, presents with chronic right knee instability (M23.51). Exam on 2025-09-03 revealed Lachman test +2, pivot shift positive. Knee X-ray (2025-07-14) showed Grade 2 medial compartment narrowing. No current MRI or stress imaging. Patient has bilateral limb asymmetry (right thigh 12% larger than left). Prefabricated brace L1843 deemed inadequate due to limb disproportion.\n\n[Physical Exam Note, 2025-09-03]: Lachman +2, pivot shift positive; bilateral limb asymmetry noted.\n\n[Knee X-ray, 2025-07-14]: Grade 2 medial compartment narrowing; joint space narrowing 4 mm.\n\n[Orthotic Assessment, 2025-09-03]: Prefabricated brace L1843 unsuitable due to limb size discrepancy.",
+      "requested_service": {
+        "cpt_hcpcs_code": "L1846",
+        "service_description": "Knee orthosis, double upright, thigh and calf, with adjustable flexion and extension joint, custom-fabricated",
+        "icd10_codes": [
+          "M23.51"
+        ],
+        "icd10_descriptions": [
+          "Chronic instability of right knee"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0115",
+      "policy_id": "LCD-WOUND-VAC",
+      "ehr_narrative": "PT-SYN-22367, 83-year-old male with Type 2 diabetes (E11.621), presents with a non-healing plantar foot ulcer on the right foot, measuring 4.5 cm x 3.2 cm x 0.8 cm. The ulcer has been managed with offloading, moist dressings, and glycemic control for 38 days. No serial wound measurements were documented. No recent wound photo, imaging, or microbiology report is available. The patient has no signs of infection or osteomyelitis. He remains non-weight-bearing.\n\n[Wound Care Progress Note, 2026-10-03]: Ulcer present; offloading in place; no signs of infection. Wound size not measured.\n\n[Diabetic Foot Ulcer Assessment, 2026-10-15]: Chronic ulcer with granulation tissue; no necrosis or edema. No wound dimensions recorded.\n\n[Physician Order for NPWT, 2026-11-28]: Order for E2402 NPWT pump for non-healing diabetic foot ulcer.",
+      "requested_service": {
+        "cpt_hcpcs_code": "E2402",
+        "service_description": "Negative pressure wound therapy electrical pump, stationary or portable",
+        "icd10_codes": [
+          "E11.621"
+        ],
+        "icd10_descriptions": [
+          "Type 2 diabetes mellitus with foot ulcer"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0128",
+      "policy_id": "NCD-240.2",
+      "ehr_narrative": "PT-SYN-22379, 67F, diagnosed with pulmonary fibrosis (J84.10). Arterial blood gas (2026-11-20) shows PaO2 52 mmHg at rest. SpO2 87% during 6-minute walk test (2026-11-21). Oxygen therapy is indicated. Patient has stable chronic condition. However, the signed Face-to-Face (F2F) evaluation by the prescribing physician within 90 days of request is missing. No other documentation is incomplete.\n\n[Arterial Blood Gas (ABG) Report, 2026-11-20]: PaO2 52 mmHg at rest. Meets NCD 240.2 threshold.\n\n[6-Minute Walk Test (6MWT) Results, 2026-11-21]: SpO2 87% during exercise. Confirms hypoxia.\n\n[Physician Order for DME, 2026-12-05]: Order for oxygen concentrator E1390. No F2F attestation attached.",
+      "requested_service": {
+        "cpt_hcpcs_code": "E1390",
+        "service_description": "Oxygen concentrator, single delivery port, capable of delivering 85% or greater oxygen concentration",
+        "icd10_codes": [
+          "J84.10"
+        ],
+        "icd10_descriptions": [
+          "Pulmonary fibrosis, unspecified"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0133",
+      "policy_id": "NCD-240.4",
+      "ehr_narrative": "PT-SYN-22407, 36M, presents with persistent daytime fatigue and snoring. Office note dated 2026-10-15 states he 'tried physical therapy and medications in the past' for sleep issues but provides no dates, duration, frequency, drug names, or dosing. A home sleep apnea test (HSAT) performed on 2026-08-12 showed AHI 18.2 events/hr. No polysomnogram or F2F evaluation within 12 months. ICD-10 G47.33 confirmed. Requested CPAP device E0601 for OSA.\n\n[Home Sleep Apnea Test Report, 2026-08-12]: AHI 18.2 events/hr, moderate obstructive sleep apnea per CMS criteria.\n\n[Office Note, 2026-10-15]: Patient tried PT and meds in past for sleep issues; no details provided.\n\n[Face-to-Face Encounter Note, 2025-11-03]: F2F evaluation documented but not signed by provider.",
+      "requested_service": {
+        "cpt_hcpcs_code": "E0601",
+        "service_description": "Continuous positive airway pressure (CPAP) device",
+        "icd10_codes": [
+          "G47.33"
+        ],
+        "icd10_descriptions": [
+          "Obstructive sleep apnea (adult)"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-DME-0157",
+      "policy_id": "LCD-KNEE-ORTHOSIS",
+      "ehr_narrative": "PT-SYN-22442, 70F, presents with progressive right knee instability and chronic pain. Exam on 2026-11-05 revealed +3 Lachman test, +2 pivot shift, and 12mm knee gapping. MRI 2026-09-18 confirmed Grade 3 medial compartment osteoarthritis (K-L 3) and complete ACL rupture. Pre-fabricated brace L1843 failed due to severe varus deformity (18\u00b0) and calf atrophy (32 cm vs. 36 cm contralateral). Patient unable to ambulate without assistive device. Diagnosis revised to M23.51 per updated clinical and imaging findings.\n\n[MRI Report, 2026-09-18]: Grade 3 medial compartment OA, complete ACL tear, varus deformity 18\u00b0, significant calf atrophy.\n\n[Physician Addendum, 2026-12-08]: Confirmed inability to fit prefabricated brace due to limb disproportion and bony deformity.\n\n[Clinical Exam Note, 2026-11-05]: Positive Lachman (+3), pivot shift (+2), 12mm gapping; unable to ambulate without walker.\n\nPrior denial: Initial request denied due to ICD-10 code M23.51 (chronic instability) without documented ligamentous instability or severe OA on imaging within 6 months.\n\nAppeal submission: Updated physician addendum (2026-12-08) confirms M23.51 is now supported by MRI (2026-09-18), exam (2026-11-05), and documented limb disproportion. L1846 medically necessary per LCD L33794 criteria.",
+      "requested_service": {
+        "cpt_hcpcs_code": "L1846",
+        "service_description": "Knee orthosis, double upright, thigh and calf, with adjustable flexion and extension joint, custom-fabricated",
+        "icd10_codes": [
+          "M23.51"
+        ],
+        "icd10_descriptions": [
+          "Chronic instability of right knee"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-DME-0164",
+      "policy_id": "LCD-WOUND-VAC",
+      "ehr_narrative": "PT-SYN-22426, 41-year-old female with Stage 4 sacral pressure ulcer (L89.154) since 2026-06-10. Despite 45 days of offloading, moist wound dressings, and nutritional optimization, ulcer size increased from 5.2 x 3.1 cm to 6.4 x 4.0 cm (2026-11-20). Prior trial of first-line NPWT (E2402) caused severe anaphylaxis (2026-10-18) with urticaria, hypotension, and epinephrine use. No alternative therapy effective. Requested for continued NPWT with alternative device.\n\n[Allergy/Adverse Reaction Note, 2026-10-18]: Anaphylactic reaction to NPWT device: acute urticaria, hypotension, required epinephrine. Allergy confirmed by allergist.\n\n[Wound Measurement Log, 2026-11-20]: Ulcer size: 6.4 x 4.0 cm (up from 5.2 x 3.1 cm on 2026-09-15). No improvement after 45 days of care.\n\n[Physician Order, 2026-12-08]: Order for NPWT E2402 with alternative device due to documented anaphylaxis to prior device.\n\nPrior denial: Initial request denied for failure to complete 30-day trial of first-line NPWT device. No documented adverse reaction provided.\n\nAppeal submission: Appeal submitted with documented anaphylaxis to prior NPWT device (2026-10-18), including allergist confirmation. Wound measurements show progression despite 45 days of conservative care. Clinical rationale confirms contraindication to first-line agent per LCD L33800 step-therapy exception. All other criteria met.",
+      "requested_service": {
+        "cpt_hcpcs_code": "E2402",
+        "service_description": "Negative pressure wound therapy electrical pump, stationary or portable",
+        "icd10_codes": [
+          "L89.154"
+        ],
+        "icd10_descriptions": [
+          "Pressure ulcer of sacral region, stage 4"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-DME-0167",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "ehr_narrative": "PT-SYN-22440, 43F, has Type 1 diabetes (E10.9) managed with insulin pump therapy. Presented with recurrent hypoglycemia: two Level 2 events (blood glucose <54 mg/dL) in past 3 months, one requiring third-party assistance. No CGM use. Recent HbA1c 7.8% (2026-11-05). In-person visit with endocrinologist on 2026-10-18 documented hypoglycemia risk and need for real-time glucose monitoring. Requested E2103 CGM for safety and glycemic control.\n\n[Endocrinologist Visit Note, 2026-10-18]: Patient with recurrent hypoglycemia; requires CGM for safety and glucose trend monitoring.\n\n[Lab Report: HbA1c, 2026-11-05]: HbA1c 7.8% \u2014 indicates suboptimal diabetes control.\n\n[CGM Event Log, 2026-11-20]: Two documented hypoglycemic events (48 mg/dL and 52 mg/dL) in past 30 days.\n\nPrior denial: Initial denial: CGM denied due to lack of documented hypoglycemia events or in-person visit within 6 months. Requested service deemed non-essential without proof of recurrent hypoglycemia.\n\nAppeal submission: Peer-to-peer review by endocrinologist on 2026-12-08 confirmed recurrent hypoglycemia (Level 2 events <54 mg/dL) requiring third-party assistance. CGM is medically necessary to prevent future events. Patient has current insulin therapy and documented in-person visit (2026-10-18). NCD LCD L33822 criteria fully met.",
+      "requested_service": {
+        "cpt_hcpcs_code": "E2103",
+        "service_description": "Non-adjunctive, non-implanted continuous glucose monitor or receiver",
+        "icd10_codes": [
+          "E10.9"
+        ],
+        "icd10_descriptions": [
+          "Type 1 diabetes mellitus without complications"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-DME-0171",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "ehr_narrative": "PT-SYN-22439, a 53-year-old female with Type 2 diabetes (E11.65), is on insulin therapy and has experienced two documented Level 2 hypoglycemic events (51 mg/dL and 49 mg/dL) in October 2026 requiring caregiver assistance. She completed 8 weeks of structured diabetes self-management education (DSME) and has a documented face-to-face visit with her endocrinologist on November 15, 2026. A recent CGM system (E2103) is required for real-time glucose trend monitoring to prevent recurrent hypoglycemia.\n\n[Diabetes Self-Management Education (DSME) Log, 2026-11-03]: Completed 8-week structured DSME program; patient demonstrated proficiency in glucose monitoring and insulin dosing.\n\n[Face-to-Face (F2F) Visit Note, 2026-11-15]: Endocrinologist visit; confirmed insulin use and recurrent hypoglycemia requiring third-party assistance.\n\n[CGM Event Log (Oct\u2013Nov 2026), 2026-11-28]: Two hypoglycemic events: 51 mg/dL (Oct 12) and 49 mg/dL (Nov 5), both requiring caregiver intervention.\n\nPrior denial: Initial request denied due to missing signed F2F visit note and outdated CGM event log (last event in June 2026). No documented recent hypoglycemic events meeting policy threshold.\n\nAppeal submission: Attached are the corrected, signed F2F visit note (Nov 15, 2026), updated CGM event log (Oct\u2013Nov 2026) with two documented Level 2 hypoglycemic events requiring third-party assistance, and DSME completion log. All documents are current and signed. Policy criteria fully met under LCD L33822.",
+      "requested_service": {
+        "cpt_hcpcs_code": "E2103",
+        "service_description": "Non-adjunctive, non-implanted continuous glucose monitor or receiver",
+        "icd10_codes": [
+          "E11.65"
+        ],
+        "icd10_descriptions": [
+          "Type 2 diabetes mellitus with hyperglycemia (insulin-treated)"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-DME-0174",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "ehr_narrative": "PT-SYN-22435, 40F, has Type 2 diabetes (E11.65) on insulin therapy. She experienced severe hepatotoxicity after 2 weeks of methotrexate trial for rheumatoid arthritis (ALT 4.2x ULN on 2026-08-15), confirmed by hepatology consult. She has no other contraindications to CGM. She has had a telehealth visit with her endocrinologist on 2026-11-03, within 6 months. Her current HbA1c is 8.9% (2026-10-28). No other insulin adjustments were made post-denial.\n\n[Hepatology Consult Note, 2026-08-15]: Confirmed methotrexate-induced transaminitis, ALT 4.2x ULN, contraindication to continued use.\n\n[Endocrinology Telehealth Visit Note, 2026-11-03]: Patient on insulin, recent HbA1c 8.9%, eligible for CGM per LCD L33822.\n\n[Laboratory Report (LFTs), 2026-08-15]: ALT 210 U/L (ULN 50), consistent with severe hepatotoxicity.\n\nPrior denial: Initial request denied for not completing step-therapy with methotrexate prior to CGM request. No documented contraindication provided.\n\nAppeal submission: Peer-to-peer appeal includes signed hepatology note confirming methotrexate-induced transaminitis (ALT 4.2x ULN) and contraindication to continued use. All other LCD L33822 criteria met, including insulin therapy, recent endocrinology visit, and documented hypoglycemia risk. Step-therapy exception granted.",
+      "requested_service": {
+        "cpt_hcpcs_code": "E2103",
+        "service_description": "Non-adjunctive, non-implanted continuous glucose monitor or receiver",
+        "icd10_codes": [
+          "E11.65"
+        ],
+        "icd10_descriptions": [
+          "Type 2 diabetes mellitus with hyperglycemia (insulin-treated)"
+        ],
+        "place_of_service": "Home (12)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-IMG-0004",
+      "policy_id": "NCD-CCTA",
+      "ehr_narrative": "PT-SYN-21636, 82F, presented to the ER on 2026-12-10 with sudden onset of severe, crushing substernal chest pain radiating to the left arm, lasting >30 minutes. Vital signs: BP 188/102, HR 112. EKG showed new ST-segment elevation in leads II, III, aVF. Troponin I rose to 3.8 ng/mL (normal <0.04). She has a history of hypertension and type 2 diabetes. No prior coronary interventions. Due to acute presentation and evolving EKG changes, urgent CCTA is indicated to rule out acute coronary syndrome with proximal RCA occlusion.\n\n[Emergency Department Note, 2026-12-10]: Acute onset of crushing substernal chest pain, radiating to left arm, lasting >30 min. EKG: ST elevation in II, III, aVF. Troponin I: 3.8 ng/mL.\n\n[Cardiac Imaging Request, 2026-12-11]: Request for CCTA to evaluate for acute coronary occlusion in patient with evolving EKG changes and elevated troponin.\n\n[Physician Face-to-Face Encounter, 2026-12-12]: F2F evaluation confirms acute coronary syndrome with high-risk features. CCTA is medically necessary to guide revascularization.",
+      "requested_service": {
+        "cpt_hcpcs_code": "75574",
+        "service_description": "Computed tomographic angiography, heart, coronary arteries and bypass grafts, with contrast",
+        "icd10_codes": [
+          "I20.89"
+        ],
+        "icd10_descriptions": [
+          "Other forms of stable angina pectoris"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0017",
+      "policy_id": "LCD-MRI-BRAIN",
+      "ehr_narrative": "PT-SYN-21632, a 67-year-old female, presented on 2026-12-05 with acute onset of right-sided facial droop, dysarthria, and left hemiparesis lasting 48 hours. NIH Stroke Scale: 14. MRI brain (2026-12-08) shows acute left middle cerebral artery territory infarct. No prior stroke or seizure history. New-onset unprovoked seizure documented on 2026-12-06 EEG. No chronic migraine or stable headache. Red-flag neurologic progression warrants urgent MRI per CMS LCD L35176.\n\n[Neurology Note, 2026-12-08]: Acute onset right facial droop, left hemiparesis, NIHSS 14. New-onset seizure. Red-flag progressive deficit.\n\n[MRI Brain Report, 2026-12-08]: Acute left MCA infarct. No prior imaging. No hemorrhage. Consistent with acute stroke.\n\n[EEG Report, 2026-12-06]: Interictal epileptiform discharges. New-onset unprovoked seizure. No prior history.",
+      "requested_service": {
+        "cpt_hcpcs_code": "70553",
+        "service_description": "Magnetic resonance imaging, brain (including brain stem); without contrast material, followed by contrast material(s)",
+        "icd10_codes": [
+          "G40.909"
+        ],
+        "icd10_descriptions": [
+          "Epilepsy / new-onset unprovoked seizure"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0066",
+      "policy_id": "LCD-MRI-LUMBAR",
+      "ehr_narrative": "PT-SYN-21730, 71-year-old male, presents with chronic low back pain radiating to left leg (M54.16). Exam shows 4/5 strength in left L5 myotome, negative straight leg raise. MRI performed 2026-08-15 shows mild L4-L5 disc bulge without neural compression. Patient began physical therapy on 2026-09-20, completed only 2 weeks (through 2026-10-04) with no documented improvement. No red-flag symptoms (no bowel/bladder dysfunction, no progressive weakness). No contraindication to conservative therapy. No prior MRI within 12 months.\n\n[Physical Therapy Progress Note, 2026-10-04]: Completed 2 weeks of PT; no improvement in pain or function. Continue home exercises.\n\n[MRI Lumbar Spine Report, 2026-08-15]: Mild L4-L5 disc bulge, no significant spinal stenosis or nerve root compression.\n\n[Clinical Exam Note, 2026-10-10]: Persistent radicular pain; no progressive neurological deficits. No cauda equina signs.",
+      "requested_service": {
+        "cpt_hcpcs_code": "72148",
+        "service_description": "Magnetic resonance imaging, spinal canal and contents, lumbar; without contrast material",
+        "icd10_codes": [
+          "M54.16"
+        ],
+        "icd10_descriptions": [
+          "Radiculopathy, lumbar region"
+        ],
+        "place_of_service": "Independent Diagnostic Testing Facility (49)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0074",
+      "policy_id": "LCD-MRI-BRAIN",
+      "ehr_narrative": "PT-SYN-21690, 54-year-old male, presented with new-onset seizure (G40.909) on 2026-11-20. Neurological exam was normal. MRI brain (70553) requested on 2026-12-10. Patient reported 6 months of chronic migraines with no progressive deficits. Conservative management included 2 weeks of NSAIDs (2026-11-21 to 11-27) and 1 week of topiramate (2026-11-28 to 12-4). No documented contraindication to continued conservative therapy. No red-flag symptoms or imaging findings to suggest neoplasm or demyelination.\n\n[Neurology Progress Note, 2026-12-10]: New-onset seizure; normal neuro exam. Requesting MRI to rule out structural cause.\n\n[Medication Therapy Log, 2026-12-04]: NSAIDs: 6 days; topiramate: 7 days. No improvement in seizure frequency.\n\n[Headache History & Treatment Summary, 2026-11-30]: Chronic migraines for 6 months; no new or progressive neurologic symptoms.",
+      "requested_service": {
+        "cpt_hcpcs_code": "70553",
+        "service_description": "Magnetic resonance imaging, brain (including brain stem); without contrast material, followed by contrast material(s)",
+        "icd10_codes": [
+          "G40.909"
+        ],
+        "icd10_descriptions": [
+          "Epilepsy / new-onset unprovoked seizure"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0107",
+      "policy_id": "LCD-MRI-LUMBAR",
+      "ehr_narrative": "PT-SYN-21778, 60F, with persistent lumbar radiculopathy (M54.16) unresponsive to conservative therapy. She began physical therapy on 2026-09-10 and completed 6.5 weeks of PT (26 sessions), with no improvement in radicular pain or neurological deficits. No red-flag findings on exam or imaging. No documented formal shared decision-making attestation for MRI. The patient has not undergone a recent face-to-face encounter with the ordering provider within 90 days.\n\n[Physical Therapy Progress Notes, 2026-11-15]: 6.5 weeks of PT completed; no significant improvement in radicular symptoms.\n\n[Clinical Progress Note, 2026-11-20]: Patient continues to report moderate to severe low back pain with radiation.\n\n[Shared Decision-Making Attestation, 2026-11-20]: No signed attestation for shared decision-making regarding MRI.",
+      "requested_service": {
+        "cpt_hcpcs_code": "72148",
+        "service_description": "Magnetic resonance imaging, spinal canal and contents, lumbar; without contrast material",
+        "icd10_codes": [
+          "M54.16"
+        ],
+        "icd10_descriptions": [
+          "Radiculopathy, lumbar region"
+        ],
+        "place_of_service": "Independent Diagnostic Testing Facility (49)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0111",
+      "policy_id": "LCD-MRI-BRAIN",
+      "ehr_narrative": "PT-SYN-21751, 63-year-old male, presents with acute onset of aphasia on 2026-12-05, resolving over 48 hours. Normal neurological exam on 2026-12-07. No history of stroke, seizure, or malignancy. MRI requested to rule out occult structural lesion. Patient reports 'had physical therapy and medications in the past' but no documentation of duration, frequency, or drug names. No prior imaging or lab abnormalities. No red flags beyond transient aphasia.\n\n[Office Note, 2026-12-07]: Patient had transient aphasia. No prior history. Tried PT and meds in past. No details provided.\n\n[Neurological Exam Report, 2026-12-07]: Normal exam: no focal deficits, intact cognition, full motor strength.\n\n[Conservative Therapy Records, 2026-09-10]: Incomplete records: no dates, duration, or drug names for PT or medications.",
+      "requested_service": {
+        "cpt_hcpcs_code": "70553",
+        "service_description": "Magnetic resonance imaging, brain (including brain stem); without contrast material, followed by contrast material(s)",
+        "icd10_codes": [
+          "R47.01"
+        ],
+        "icd10_descriptions": [
+          "Aphasia / acute focal neurological deficit"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0114",
+      "policy_id": "LCD-MRI-BRAIN",
+      "ehr_narrative": "PT-SYN-21746, 51F, presented with new-onset generalized tonic-clonic seizure on 2025-08-17. Neurological exam was normal. MRI brain performed 2025-07-12 showed no structural lesion. No prior seizures. Patient has no history of trauma or stroke. EEG pending. No signs of intracranial mass or demyelination. Patient is stable since event. No focal deficits. Current symptoms include mild headache and fatigue, but no red-flag neurological changes.\n\n[MRI Brain, 2025-07-12]: No acute intracranial abnormality. No mass lesion or demyelinating plaques. Stable compared to prior.\n\n[Neurology Note, 2025-08-20]: New-onset seizure. Normal exam. No focal deficits. No evidence of structural cause.\n\n[Seizure Event Log, 2025-08-17]: Generalized tonic-clonic seizure lasting 2 minutes. Post-ictal confusion. No injury.",
+      "requested_service": {
+        "cpt_hcpcs_code": "70553",
+        "service_description": "Magnetic resonance imaging, brain (including brain stem); without contrast material, followed by contrast material(s)",
+        "icd10_codes": [
+          "G40.909"
+        ],
+        "icd10_descriptions": [
+          "Epilepsy / new-onset unprovoked seizure"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-IMG-0145",
+      "policy_id": "NCD-CCTA",
+      "ehr_narrative": "PT-SYN-21792, 73-year-old male with stable angina (I20.89) since 2024, has had two prior negative stress tests (10/2025, 03/2026). Recent EKG (11/2026) shows nonspecific ST-T changes. He was prescribed methotrexate for suspected inflammatory arthritis (11/2025) but developed severe hepatotoxicity: ALT 4.2x ULN (12/08/2026), AST 3.8x ULN, with documented liver biopsy showing interface hepatitis. Methotrexate was discontinued. No alternative first-line therapy was viable due to contraindication. CCTA (75574) is medically necessary to rule out obstructive CAD.\n\n[Clinical Note, 2026-12-05]: Severe transaminitis post-methotrexate; ALT 4.2x ULN, AST 3.8x ULN, liver biopsy confirms interface hepatitis.\n\n[Labs & Imaging, 2026-12-08]: ALT 210 U/L, AST 185 U/L; confirmed hepatotoxicity with methotrexate use.\n\n[Prior Stress Test, 2026-03-15]: Normal stress test; no evidence of ischemia, but symptoms persist.\n\nPrior denial: Initial request denied for not completing first-line step therapy (methotrexate) per LCD L34415, despite patient having documented severe hepatotoxicity.\n\nAppeal submission: Peer-to-peer review confirms documented severe transaminitis (ALT 4.2x ULN, AST 3.8x ULN) and biopsy-proven interface hepatitis following methotrexate. CMS LCD L34415 permits step-therapy exception for severe adverse drug reaction. All other criteria met.",
+      "requested_service": {
+        "cpt_hcpcs_code": "75574",
+        "service_description": "Computed tomographic angiography, heart, coronary arteries and bypass grafts, with contrast",
+        "icd10_codes": [
+          "I20.89"
+        ],
+        "icd10_descriptions": [
+          "Other forms of stable angina pectoris"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ONCO-0007",
+      "policy_id": "LCD-IMRT",
+      "ehr_narrative": "PT-SYN-21472, 36M, diagnosed with biopsy-confirmed squamous cell carcinoma of the oropharynx (C10.9) on 2026-10-15. MRI (2026-11-02) shows tumor abutting the left parotid gland and near the brainstem. 3D-CRT planning (2026-11-20) demonstrates unacceptably high predicted dose to parotid (mean dose 32 Gy) and brainstem (Dmax 58 Gy). IMRT planning (2026-12-05) achieves safe OAR constraints: parotid mean dose 20 Gy, brainstem Dmax 48 Gy. Radiation oncologist and medical physicist confirm 3D-CRT is insufficient. Treatment plan approved.\n\n[Biopsy Report, 2026-10-15]: Biopsy confirms squamous cell carcinoma of oropharynx, adjacent to parotid gland.\n\n[IMRT Treatment Planning Report, 2026-12-05]: IMRT achieves safe OAR constraints: parotid mean dose 20 Gy, brainstem Dmax 48 Gy.\n\n[3D-CRT Physics Attestation, 2026-11-20]: 3D-CRT cannot meet safe dose limits for parotid and brainstem.",
+      "requested_service": {
+        "cpt_hcpcs_code": "77386",
+        "service_description": "Intensity modulated radiation treatment delivery (IMRT), complex",
+        "icd10_codes": [
+          "C10.9"
+        ],
+        "icd10_descriptions": [
+          "Malignant neoplasm of oropharynx, unspecified"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0011",
+      "policy_id": "LCD-IMRT",
+      "ehr_narrative": "PT-SYN-21434, 78F, presents with acute progressive right foot drop and saddle anesthesia on 2026-12-10. MRI (2026-12-08) shows 1.8 cm mass at C5-C6 level compressing the spinal cord. Biopsy (2026-12-09) confirms squamous cell carcinoma (C10.9). Neurosurgery consult (2026-12-11) confirms 3D-CRT cannot achieve safe spinal cord dose constraints. Patient is medically unstable for surgery. IMRT is the only viable option to prevent permanent neurologic decline.\n\n[MRI Report, 2026-12-08]: C5-C6 mass 1.8 cm compressing spinal cord with cord edema. No metastases.\n\n[Biopsy Pathology, 2026-12-09]: Squamous cell carcinoma, moderately differentiated, consistent with primary oropharyngeal origin.\n\n[Neurosurgery Consult Note, 2026-12-11]: 3D-CRT cannot meet spinal cord dose constraints. IMRT is medically necessary.",
+      "requested_service": {
+        "cpt_hcpcs_code": "77386",
+        "service_description": "Intensity modulated radiation treatment delivery (IMRT), complex",
+        "icd10_codes": [
+          "C10.9"
+        ],
+        "icd10_descriptions": [
+          "Malignant neoplasm of oropharynx, unspecified"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0014",
+      "policy_id": "LCD-PROTON",
+      "ehr_narrative": "PT-SYN-21450, 82F, diagnosed with skull base chordoma (ICD-10 C41.0). MRI with contrast (2026-11-05) shows 3.2 cm mass at clivus with cranial nerve involvement. Biopsy (2026-10-18) confirms chordoma. Dosimetric comparison (2026-12-01) demonstrates proton therapy reduces rectal and spinal cord dose by 42% and 38% respectively vs. IMRT. No prior radiation. Patient is medically fit for proton therapy. Requested for intermediate proton delivery (CPT 77523).\n\n[MRI Brain and Skull Base, 2026-11-05]: 3.2 cm clival mass with cranial nerve compression. Compatible with chordoma.\n\n[Biopsy Pathology Report, 2026-10-18]: Histology confirms chordoma. Positive for S-100 and brachyury.\n\n[Proton vs. IMRT Dosimetric Comparison, 2026-12-01]: Proton therapy reduces rectal dose by 42% and spinal cord dose by 38%.",
+      "requested_service": {
+        "cpt_hcpcs_code": "77523",
+        "service_description": "Proton treatment delivery; intermediate",
+        "icd10_codes": [
+          "C41.0"
+        ],
+        "icd10_descriptions": [
+          "Malignant neoplasm of bones of skull and face (skull base chordoma)"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0016",
+      "policy_id": "LCD-PROTON",
+      "ehr_narrative": "PT-SYN-21424, a 52-year-old female, presents with progressive left-sided facial pain and diplopia. MRI (2026-09-15) confirms a 3.8 cm skull base chordoma (C41.0) invading the cavernous sinus. Biopsy (2026-10-03) confirms malignant chordoma. Patient has severe, documented anaphylaxis to methotrexate (2024-08-12, documented in EHR) and cannot receive standard chemotherapy. Proton beam therapy (CPT 77523) is indicated as definitive treatment due to proximity to optic nerves and brainstem. No contraindications to proton therapy. All imaging and documentation are within policy window.\n\n[MRI Brain & Orbits, 2026-09-15]: 3.8 cm mass at skull base, invading cavernous sinus, consistent with chordoma. No distant metastases.\n\n[Biopsy Report, 2026-10-03]: Histology confirms malignant chordoma with positive S100 and brachyury staining.\n\n[Allergy & Contraindication Note, 2024-08-12]: Documented anaphylaxis to methotrexate with angioedema and hypotension requiring epinephrine.",
+      "requested_service": {
+        "cpt_hcpcs_code": "77523",
+        "service_description": "Proton treatment delivery; intermediate",
+        "icd10_codes": [
+          "C41.0"
+        ],
+        "icd10_descriptions": [
+          "Malignant neoplasm of bones of skull and face (skull base chordoma)"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0032",
+      "policy_id": "NCD-110.23",
+      "ehr_narrative": "PT-SYN-21449, 63F, presents with progressive bilateral lower extremity weakness and new onset urinary retention (2026-12-08). MRI spine (2026-12-10) shows spinal cord compression at T10-T11 with cauda equina syndrome. Diagnosed with high-risk MDS (IPSS-R score: 4.5) on bone marrow biopsy (2026-12-05). HLA-matched donor identified. No contraindications to transplant. Urgent allogeneic HPC transplant (CPT 38240) indicated for life-threatening neurological deterioration and high-risk MDS. All diagnostic and clinical documentation is current (Nov\u2013Dec 2026).\n\n[MRI Spine, 2026-12-10]: Cauda equina syndrome with spinal cord compression at T10-T11, acute onset.\n\n[Bone Marrow Biopsy, 2026-12-05]: MDS, high-risk IPSS-R score 4.5, 18% blasts, abnormal cytogenetics.\n\n[Neurology Note, 2026-12-08]: New urinary retention and progressive lower extremity weakness. Red-flag urgent pathway.",
+      "requested_service": {
+        "cpt_hcpcs_code": "38240",
+        "service_description": "Hematopoietic progenitor cell (HPC); allogeneic transplantation per donor",
+        "icd10_codes": [
+          "D46.9"
+        ],
+        "icd10_descriptions": [
+          "Myelodysplastic syndrome, high-risk IPSS-R"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0043",
+      "policy_id": "NCD-PET-ONC",
+      "ehr_narrative": "PT-SYN-21452, 57M, with biopsy-proven squamous cell carcinoma of the right lung (C34.91) diagnosed 2026-08-12. Completed 4 cycles of carboplatin/pemetrexed (2026-09-01 to 2026-11-15). PET/CT (2026-11-25) shows new hypermetabolic lesion in right adrenal gland (SUVmax 8.4) and mediastinal lymphadenopathy (SUVmax 7.1). No prior PET scan. Patient has documented anaphylaxis to methotrexate (2026-04-18) and severe GI hemorrhage on aspirin (2026-07-02), precluding NSAIDs. No contraindication to PET/CT. ICD-10 C34.91 matches CPT 78815.\n\n[Pathology Report, 2026-08-12]: Biopsy confirms squamous cell carcinoma of right lung. Histology consistent with primary NSCLC.\n\n[PET/CT Scan Report, 2026-11-25]: SUVmax 8.4 in right adrenal mass. New lymphadenopathy. Supports suspected recurrence.\n\n[Medication Allergy Record, 2026-04-18]: Documented anaphylaxis to methotrexate. Severe GI hemorrhage on aspirin. Contraindicates NSAIDs.",
+      "requested_service": {
+        "cpt_hcpcs_code": "78815",
+        "service_description": "Positron emission tomography (PET) with concurrently acquired CT; skull base to mid-thigh",
+        "icd10_codes": [
+          "C34.91"
+        ],
+        "icd10_descriptions": [
+          "Malignant neoplasm of unspecified part of right bronchus or lung"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0062",
+      "policy_id": "LCD-IMRT",
+      "ehr_narrative": "PT-SYN-21495, 75M, diagnosed with C20 (malignant neoplasm of rectum) on 2026-08-15 via biopsy. MRI (2026-10-20) shows tumor abutting sacral nerve roots and proximal rectal wall. No prior radiation or chemotherapy. Patient declined all systemic therapy due to comorbid COPD. No documented allergy, intolerance, or contraindication to 3D-CRT. Radiation oncology team confirms 3D-CRT cannot achieve safe spinal cord dose constraints. Requested IMRT (CPT 77386) for precise dose sculpting.\n\n[Biopsy Report, 2026-08-15]: Pathology confirms adenocarcinoma of rectum with positive lymphovascular invasion.\n\n[MRI Report, 2026-10-20]: Tumor abuts sacral nerve roots; close proximity to spinal cord (within 2 mm).\n\n[Radiation Oncology Attestation, 2026-11-05]: 3D-CRT unable to meet spinal cord dose constraints; IMRT required.\n\nPrior denial: Initial request denied on 2026-12-01: 'No documented trial of 3D-CRT or first-line systemic therapy. No contraindication to step therapy.'\n\nAppeal submission: Peer-to-peer review confirms no prior 3D-CRT trial was attempted due to patient's refusal of all radiation modalities. However, the patient has no contraindication to 3D-CRT. The physics team confirms IMRT is necessary due to proximity to spinal cord. No documented intolerance or allergy to first-line therapy.",
+      "requested_service": {
+        "cpt_hcpcs_code": "77386",
+        "service_description": "Intensity modulated radiation treatment delivery (IMRT), complex",
+        "icd10_codes": [
+          "C20"
+        ],
+        "icd10_descriptions": [
+          "Malignant neoplasm of rectum"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ONCO-0085",
+      "policy_id": "NCD-110.23",
+      "ehr_narrative": "PT-SYN-21485, 59F, high-risk MDS per IPSS-R. Bone marrow biopsy (2026-10-15) showed 12% blasts, complex karyotype. No prior chemotherapy. No HLA-matched donor identified. Cardiopulmonary clearance completed 2026-11-20. No documented intolerance to standard therapy. No evidence of disease progression beyond stable high-risk MDS. Therapy duration: no prior induction or maintenance therapy attempted.\n\n[Bone Marrow Biopsy Report, 2026-10-15]: 12% blasts, complex cytogenetics. Confirms high-risk MDS per IPSS-R criteria.\n\n[Cardiopulmonary Clearance Note, 2026-11-20]: Normal LVEF, pulmonary function within normal limits. Patient cleared for transplant.\n\n[Treatment History Summary, 2026-12-05]: No prior chemotherapy or hypomethylating agent therapy. No documented contraindication to standard therapy.",
+      "requested_service": {
+        "cpt_hcpcs_code": "38240",
+        "service_description": "Hematopoietic progenitor cell (HPC); allogeneic transplantation per donor",
+        "icd10_codes": [
+          "D46.9"
+        ],
+        "icd10_descriptions": [
+          "Myelodysplastic syndrome, high-risk IPSS-R"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0107",
+      "policy_id": "LCD-IMRT",
+      "ehr_narrative": "PT-SYN-21558, 52F, has biopsy-proven oropharyngeal cancer (C10.9) adjacent to spinal cord and parotid glands. IMRT is requested to spare critical organs. Radiation oncology evaluation (2026-12-08) confirmed 3D-CRT would exceed safe OAR dose limits. No signed physics/physician attestation document or formal shared decision-making form in submission.\n\n[Pathology Report, 2026-11-15]: Biopsy confirms squamous cell carcinoma of oropharynx, adjacent to spinal cord.\n\n[Radiation Oncology Consult Note, 2026-12-08]: 3D-CRT would exceed safe dose limits for spinal cord and parotid glands.\n\n[Shared Decision-Making Attestation, 2026-12-08]: Patient informed of risks/benefits of IMRT vs. 3D-CRT; consent discussed.",
+      "requested_service": {
+        "cpt_hcpcs_code": "77386",
+        "service_description": "Intensity modulated radiation treatment delivery (IMRT), complex",
+        "icd10_codes": [
+          "C10.9"
+        ],
+        "icd10_descriptions": [
+          "Malignant neoplasm of oropharynx, unspecified"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0115",
+      "policy_id": "LCD-SBRT",
+      "ehr_narrative": "PT-SYN-21534, 79M, diagnosed with Stage I medically inoperable NSCLC (C34.12) in October 2026. Patient has comorbid COPD and coronary artery disease, deemed inoperable due to poor pulmonary reserve and surgical risk. Clinical exam shows stable vital signs. No objective quantitative metrics (e.g., LVEF, tumor size on CT, pulmonary function test results) are documented. Recent staging CT (2026-10-18) shows a 2.1 cm mass in the left upper lobe, but no report with numeric measurements or tumor burden assessment. No pathology report confirming histology or PD-L1 status is attached.\n\n[Clinical Note, 2026-11-05]: Patient has progressive cough and weight loss; clinically severe disease, poor surgical candidate due to COPD and cardiac risk.\n\n[Staging CT Report, 2026-10-18]: 2.1 cm mass in left upper lobe; no mediastinal lymphadenopathy noted. No quantitative tumor burden or volumetric analysis.\n\n[Physician Statement of Inoperability, 2026-11-12]: Patient not eligible for surgery due to severe COPD and unstable angina; multidisciplinary team consensus.",
+      "requested_service": {
+        "cpt_hcpcs_code": "77373",
+        "service_description": "Stereotactic body radiation therapy, treatment delivery, per fraction to 1 or more lesions",
+        "icd10_codes": [
+          "C34.12"
+        ],
+        "icd10_descriptions": [
+          "Malignant neoplasm of upper lobe, left bronchus or lung (Stage I medically inoperable)"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0119",
+      "policy_id": "LCD-SBRT",
+      "ehr_narrative": "PT-SYN-21552, 82M, has histologically confirmed Stage I medically inoperable NSCLC (C34.12). Pulmonary function testing (2026-05-18) shows FEV1 58% predicted, ruling out surgery. No evidence of metastases on prior PET/CT (2025-09-22). Patient eligible for SBRT per LCD L36773. However, no recent staging imaging within 60 days of 2026-12-13 is submitted. No new CT or PET scan is included.\n\n[Pathology Report, 2026-08-03]: Biopsy confirms adenocarcinoma, primary lung (C34.12). Histologically confirmed NSCLC.\n\n[Pulmonary Function Test (PFT), 2026-05-18]: FEV1 58% predicted; deemed medically inoperable per surgical guidelines.\n\n[Prior PET/CT Scan, 2025-09-22]: No distant metastases; stable disease. Not within 60-day window per LCD L36773.",
+      "requested_service": {
+        "cpt_hcpcs_code": "77373",
+        "service_description": "Stereotactic body radiation therapy, treatment delivery, per fraction to 1 or more lesions",
+        "icd10_codes": [
+          "C34.12"
+        ],
+        "icd10_descriptions": [
+          "Malignant neoplasm of upper lobe, left bronchus or lung (Stage I medically inoperable)"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0133",
+      "policy_id": "NCD-PET-ONC",
+      "ehr_narrative": "PT-SYN-21531, 73-year-old female with biopsy-confirmed diffuse large B-cell lymphoma (C83.30), completed R-CHOP chemotherapy in 2026-06. Follow-up PET/CT on 2026-12-01 shows new hypermetabolic lymphadenopathy in right axilla and retroperitoneum. Clinical exam reveals mild fatigue and 5-pound weight loss. No new symptoms or infections. Office note states 'patient tried physical therapy and medications' but provides no dates, duration, or drug names.\n\n[PET/CT Report, 2026-12-01]: Hypermetabolic nodal activity in right axilla and retroperitoneum. Suggestive of disease progression.\n\n[Clinical Progress Note, 2026-12-10]: Patient reports fatigue and weight loss. No new infections. History of prior therapy and current symptoms.\n\n[Pathology Report, 2026-09-15]: Biopsy confirms diffuse large B-cell lymphoma, non-GCB subtype. Immunohistochemistry positive for CD20 and BCL2.",
+      "requested_service": {
+        "cpt_hcpcs_code": "78815",
+        "service_description": "Positron emission tomography (PET) with concurrently acquired CT; skull base to mid-thigh",
+        "icd10_codes": [
+          "C83.30"
+        ],
+        "icd10_descriptions": [
+          "Diffuse large B-cell lymphoma, unspecified site"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ONCO-0156",
+      "policy_id": "LCD-IMRT",
+      "ehr_narrative": "PT-SYN-21578, 62F, with biopsy-confirmed oropharyngeal squamous cell carcinoma (C10.9) diagnosed on 2026-10-20. MRI (2026-11-10) shows tumor abutting spinal cord at C1-C2 with 2 mm cord compression. Neurologic exam: progressive bilateral hand weakness (4/5), gait instability. 3D-CRT plan (2026-11-20) shows spinal cord Dmax = 48 Gy, exceeding safe threshold of 45 Gy. IMRT plan (2026-11-25) reduces cord Dmax to 42.3 Gy with 95% target coverage. NCCN Category 2A recommendation for IMRT in spinal proximity cases.\n\n[MRI Report, 2026-11-10]: Tumor abuts spinal cord at C1-C2 with 2 mm compression. No cord edema. Suspected myelopathy.\n\n[Radiation Physics Plan, 2026-11-25]: IMRT plan achieves 95% target coverage with cord Dmax = 42.3 Gy. 3D-CRT exceeds 45 Gy limit.\n\n[Peer-to-Peer Review Note, 2026-12-01]: Neuro-oncology review confirms progressive myelopathy. IMRT is medically necessary to prevent irreversible neurologic decline.\n\nPrior denial: Denied for use of IMRT without prior conservative therapy. Claimed 3D-CRT could be used with dose reduction.\n\nAppeal submission: Peer-to-peer review confirms acute progressive myelopathy (2026-11-10 MRI) with spinal cord compression. 3D-CRT exceeds safe OAR dose (48 Gy vs. 45 Gy threshold). IMRT plan (2026-11-25) achieves safe cord dose (42.3 Gy) with full target coverage. NCCN Category 2A supports IMRT use in this setting.",
+      "requested_service": {
+        "cpt_hcpcs_code": "77386",
+        "service_description": "Intensity modulated radiation treatment delivery (IMRT), complex",
+        "icd10_codes": [
+          "C10.9"
+        ],
+        "icd10_descriptions": [
+          "Malignant neoplasm of oropharynx, unspecified"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ONCO-0165",
+      "policy_id": "LCD-PROTON",
+      "ehr_narrative": "PT-SYN-21627, 71F with biopsy-proven right choroid melanoma (C69.31). On 2026-10-18, she developed Grade 3 transaminitis (ALT 420 U/L, AST 380 U/L) after first dose of methotrexate. Discontinued immediately. Repeat labs (2026-11-02) show persistent elevation (ALT 280 U/L). No alternative chemotherapy tolerated. Radiation oncology evaluation confirms eligibility for proton therapy. IMRT dosimetry shows 3.2 Gy RBE to optic nerve, exceeding safe limit of 2.5 Gy RBE. Proton therapy reduces dose to 1.8 Gy RBE.\n\n[Chemotherapy Toxicity Report, 2026-10-18]: Patient developed Grade 3 transaminitis (ALT 420 U/L) after first methotrexate dose. Discontinued.\n\n[Follow-up Liver Function Test, 2026-11-02]: ALT 280 U/L, AST 380 U/L. Persistent hepatotoxicity post-methotrexate.\n\n[Proton vs. IMRT Dosimetry Comparison, 2026-11-05]: IMRT delivers 3.2 Gy RBE to optic nerve; proton therapy delivers 1.8 Gy RBE, within safe limit.\n\nPrior denial: Denied for not completing first-line methotrexate therapy. No documented severe adverse reaction to initial agent.\n\nAppeal submission: Peer-to-peer review by Dr. L. Chen, MD (Oncology), confirms severe methotrexate-induced hepatotoxicity (ALT 4x ULN). Patient discontinued after first dose. No alternative chemotherapy tolerated. Proton therapy required per LCD L36658 Group 1 indication. Dosimetry proves proton therapy reduces optic nerve dose below safe threshold.",
+      "requested_service": {
+        "cpt_hcpcs_code": "77523",
+        "service_description": "Proton treatment delivery; intermediate",
+        "icd10_codes": [
+          "C69.31"
+        ],
+        "icd10_descriptions": [
+          "Malignant neoplasm of right choroid (ocular melanoma)"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ONCO-0166",
+      "policy_id": "LCD-SBRT",
+      "ehr_narrative": "PT-SYN-21625, 65M, diagnosed with Stage I medically inoperable NSCLC (C34.90) in 2024. Follow-up PET-CT (2025-10-18) shows stable oligometastatic lesion in L3 vertebral body (C79.51). Progressive left lower extremity motor weakness (MMT 3/5) and sensory ataxia noted on 2026-11-28 neuro exam. Spinal MRI (2026-11-15) confirms cord compression. No prior radiation or surgery. NCCN Category 2A compendia supports SBRT for oligometastatic spinal mets with progressive neurologic deficit.\n\n[Spinal MRI Report, 2026-11-15]: T2 hyperintensity at L3 level with cord compression, 45% volume loss, no cord edema.\n\n[Neurologic Exam Note, 2026-11-28]: Progressive motor weakness (left LLE MMT 3/5), sensory ataxia, positive Babinski.\n\n[Peer-to-Peer Review Summary, 2026-12-05]: NCCN Category 2A recommendation for SBRT in oligometastatic spinal mets with progressive myelopathy.\n\nPrior denial: Initial request denied due to lack of documented progression beyond stable disease; conservative therapy wait period applied under LCD L36773.\n\nAppeal submission: Peer-to-peer review confirms acute progressive myelopathy (MMT 3/5) on 2026-11-28 exam. MRI (2026-11-15) shows cord compression. NCCN Category 2A compendia supports SBRT for symptomatic oligometastatic spinal mets. No contraindications to SBRT. All imaging and exams within policy window.",
+      "requested_service": {
+        "cpt_hcpcs_code": "77373",
+        "service_description": "Stereotactic body radiation therapy, treatment delivery, per fraction to 1 or more lesions",
+        "icd10_codes": [
+          "C79.51"
+        ],
+        "icd10_descriptions": [
+          "Secondary malignant neoplasm of bone (oligometastatic spine)"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ONCO-0176",
+      "policy_id": "NCD-110.23",
+      "ehr_narrative": "PT-SYN-21603, 48F, high-risk MDS (IPSS-R: very high), with 22% blasts on 11/20/2026 bone marrow biopsy. HLA-matched sibling donor identified. Prior treatment with azacitidine (completed 6 cycles, 10/03/2026) failed. Initial denial for allogeneic HPC transplant (38240) due to incomplete step therapy. Appeal includes documented severe anaphylaxis to lenalidomide (10/18/2026) and hepatotoxicity (ALT 5x ULN) on pomalidomide (11/05/2026). No alternative therapy possible.\n\n[Allergy & Adverse Reaction Note, 2026-10-18]: Anaphylaxis (angioedema, hypotension) after first lenalidomide dose; contraindication confirmed.\n\n[Liver Function Test Report, 2026-11-05]: ALT 420 U/L (5x ULN), bilirubin 1.8 mg/dL, consistent with drug-induced hepatotoxicity.\n\n[Hematology Consult Note, 2026-11-20]: No alternative therapy viable; allogeneic transplant only option per NCCN guidelines.\n\nPrior denial: Initial denial: did not complete step therapy with lenalidomide or pomalidomide due to severe adverse reactions. Required first-line agents not attempted per policy.\n\nAppeal submission: Appeal includes signed documentation of anaphylaxis to lenalidomide (10/18/2026) and severe hepatotoxicity (ALT 5x ULN) on pomalidomide (11/05/2026). Both reactions are documented as absolute contraindications. No other viable therapy exists. All other NCD 110.23 criteria (bone marrow, donor, organ function) are met.",
+      "requested_service": {
+        "cpt_hcpcs_code": "38240",
+        "service_description": "Hematopoietic progenitor cell (HPC); allogeneic transplantation per donor",
+        "icd10_codes": [
+          "D46.9"
+        ],
+        "icd10_descriptions": [
+          "Myelodysplastic syndrome, high-risk IPSS-R"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ONCO-0184",
+      "policy_id": "NCD-PET-ONC",
+      "ehr_narrative": "PT-SYN-21621, 36M, diagnosed with biopsy-confirmed diffuse large B-cell lymphoma (C83.30) in July 2026. PET/CT performed on 2026-11-05 showed extensive metabolic activity in right cervical and mediastinal nodes, with new splenic involvement. No prior PET imaging. Patient has progressive fatigue and weight loss. CT scan (2026-11-03) confirmed lymphadenopathy. No evidence of remission. Requested PET/CT for restaging to guide therapy intensification.\n\n[Pathology Report, 2026-07-12]: Biopsy of right cervical node confirms diffuse large B-cell lymphoma, immunophenotype consistent with germinal center B-cell type.\n\n[Diagnostic CT Report, 2026-11-03]: CT shows enlarged right cervical, mediastinal, and splenic lymph nodes with central necrosis.\n\n[Physician Addendum, 2026-12-08]: Corrected ICD-10 code: C83.30 (diffuse large B-cell lymphoma, unspecified site) per updated pathology.\n\nPrior denial: Initial request denied due to submitted ICD-10 code 'M54.5' (unspecified back pain), which is not covered under NCD 220.6.17 for PET/CT in oncologic conditions.\n\nAppeal submission: Amended physician addendum (2026-12-08) confirms correct diagnosis of biopsy-confirmed diffuse large B-cell lymphoma (C83.30). Corroborating pathology and imaging support restaging for treatment strategy. All criteria under NCD 220.6.17 are met.",
+      "requested_service": {
+        "cpt_hcpcs_code": "78815",
+        "service_description": "Positron emission tomography (PET) with concurrently acquired CT; skull base to mid-thigh",
+        "icd10_codes": [
+          "C83.30"
+        ],
+        "icd10_descriptions": [
+          "Diffuse large B-cell lymphoma, unspecified site"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0004",
+      "policy_id": "LCD-LUMBAR-FUSION",
+      "ehr_narrative": "PT-SYN-21252, 83F, presents with acute onset of progressive bilateral foot drop over 48 hours, loss of ankle dorsiflexion (Medical Research Council grade 2/5), and saddle anesthesia. MRI (2026-12-05) shows severe L4-L5 central stenosis with cauda equina compression. Patient has no prior conservative therapy due to acute neurologic deterioration. No prior lumbar fusion. Functional status severely impaired (ODI >60%). Urgent surgical intervention is indicated to prevent permanent neurologic deficit. Signed notes from Summit Musculoskeletal Surgery Center confirm red-flag urgency (2026-12-10).\n\n[MRI Report, 2026-12-05]: Severe central stenosis at L4-L5 with cauda equina compression, cord impingement.\n\n[Neurologic Exam Note, 2026-12-10]: Progressive bilateral foot drop, saddle anesthesia, reflex loss. Acute red-flag neurologic deficit.\n\n[Physician Face-to-Face Note, 2026-12-10]: Urgent surgical intervention indicated due to acute cauda equina syndrome. No prior conservative therapy.",
+      "requested_service": {
+        "cpt_hcpcs_code": "22612",
+        "service_description": "Arthrodesis, posterior or posterolateral technique, single level; lumbar",
+        "icd10_codes": [
+          "M43.16"
+        ],
+        "icd10_descriptions": [
+          "Spondylolisthesis, lumbar region"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0012",
+      "policy_id": "LCD-ESI",
+      "ehr_narrative": "PT-SYN-21215, 67F, presents with acute onset of left lower extremity weakness and foot drop over 3 days. MRI lumbar spine (2026-11-28) shows severe L5-S1 disc herniation compressing the L5 nerve root. Neurological exam confirms L5 radiculopathy: 3/5 ankle dorsiflexion, diminished sensation over dorsum of foot. Failed 6 weeks of PT, NSAIDs, and gabapentin. No prior epidural injections. Acute red-flag clinical presentation with progressive neurologic deficit.\n\n[Lumbar MRI Report, 2026-11-28]: Severe left L5-S1 disc herniation with significant nerve root compression.\n\n[Neurological Exam Note, 2026-12-08]: L5 radiculopathy: 3/5 dorsiflexion, diminished sensation over L5 dermatome.\n\n[Physician Face-to-Face Note, 2026-12-10]: Acute foot drop due to L5 radiculopathy; urgent epidural injection indicated.",
+      "requested_service": {
+        "cpt_hcpcs_code": "64483",
+        "service_description": "Transforaminal epidural injection, lumbar or sacral, single level, with imaging guidance",
+        "icd10_codes": [
+          "M51.16"
+        ],
+        "icd10_descriptions": [
+          "Intervertebral disc disorders with radiculopathy, lumbar region"
+        ],
+        "place_of_service": "Ambulatory Surgical Center (24)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0021",
+      "policy_id": "LCD-ACDF",
+      "ehr_narrative": "PT-SYN-21233, 59F, with C5-C6 radiculopathy (M50.122). MRI (2026-11-03) shows moderate nerve root compression at C5-C6 with cord signal change. Neuro exam (2026-12-01) reveals bilateral hyperreflexia, gait instability, and positive Hoffman's sign. Prior conservative therapy (2026-09-15 to 2026-10-20) included PT and NSAIDs. Patient has documented anaphylaxis to NSAIDs (2026-08-10) and severe GI bleeding on prior trial. No contraindication to surgery. Cervical MRI within 12 months and acute myelopathy present.\n\n[Cervical MRI Report, 2026-11-03]: Moderate left C5-C6 nerve root compression; cord T2 hyperintensity.\n\n[Neurologic Exam Note, 2026-12-01]: Bilateral hyperreflexia, ataxic gait, positive Hoffman's sign.\n\n[Allergy/Adverse Reaction Record, 2026-08-10]: Anaphylaxis to ibuprofen; severe GI bleed after naproxen use.",
+      "requested_service": {
+        "cpt_hcpcs_code": "22551",
+        "service_description": "Arthrodesis, anterior interbody, including disc space preparation, discectomy, osteophytectomy and decompression; cervical below C2",
+        "icd10_codes": [
+          "M50.122"
+        ],
+        "icd10_descriptions": [
+          "Cervical disc disorder at C5-C6 level with radiculopathy"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0023",
+      "policy_id": "LCD-FACET",
+      "ehr_narrative": "PT-SYN-21231, 49-year-old male, presents with chronic moderate-to-severe axial low back pain (8/10) lasting 14 months. Failed 3 months of conservative therapy: physical therapy (Oct 2026\u2013Dec 2026), NSAIDs, and activity modification. MRI (Dec 2026) shows grade 2 facet arthropathy at L4-L5. Two diagnostic medial branch blocks (Nov 2026 and Dec 2026) each provided \u226580% pain relief for >48 hours. No radiculopathy. ICD-10 M47.816 matches CPT 64635. No contraindications.\n\n[Physical Therapy Progress Note, 2026-12-05]: Completed 12 weeks of PT with no improvement in pain or function. Continued lumbar extension exercises and modalities.\n\n[Diagnostic Medial Branch Block Report, 2026-12-08]: 85% pain relief at 48 hours post-block. Confirmed with patient and documented in EMR.\n\n[MRI Lumbar Spine Report, 2026-12-10]: Grade 2 facet joint osteoarthritis at L4-L5 with no neural compression or radiculopathy.",
+      "requested_service": {
+        "cpt_hcpcs_code": "64635",
+        "service_description": "Destruction by neurolytic agent, paravertebral facet joint nerve(s), lumbar or sacral, single facet joint",
+        "icd10_codes": [
+          "M47.816"
+        ],
+        "icd10_descriptions": [
+          "Spondylosis without myelopathy or radiculopathy, lumbar region"
+        ],
+        "place_of_service": "Ambulatory Surgical Center (24)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0025",
+      "policy_id": "LCD-FACET",
+      "ehr_narrative": "PT-SYN-21249, 69-year-old male, with chronic lumbar spondylosis (M47.816). Axial pain >7/10 for 10 months, unresponsive to 4 months of conservative care (PT, NSAIDs, physical therapy). Diagnostic medial branch blocks on 2026-10-10 and 2026-11-05 each provided \u226580% pain relief (75% to 20% pain reduction). No radiculopathy on EMG (2026-10-20). No contraindications to neurolysis. Requested CPT 64635 for lumbar facet neurolysis at L4-L5.\n\n[Conservative Therapy Log, 2026-11-10]: 4 months of PT, NSAIDs, and spinal injections; pain remained >7/10 daily.\n\n[Diagnostic Block Report 1, 2026-10-10]: 85% pain reduction at 2 hours post-block; sustained for 4 hours; no complications.\n\n[Diagnostic Block Report 2, 2026-11-05]: 82% pain relief at 2 hours; confirmed reproducible pain relief.",
+      "requested_service": {
+        "cpt_hcpcs_code": "64635",
+        "service_description": "Destruction by neurolytic agent, paravertebral facet joint nerve(s), lumbar or sacral, single facet joint",
+        "icd10_codes": [
+          "M47.816"
+        ],
+        "icd10_descriptions": [
+          "Spondylosis without myelopathy or radiculopathy, lumbar region"
+        ],
+        "place_of_service": "Ambulatory Surgical Center (24)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0044",
+      "policy_id": "LCD-LUMBAR-DECOMP",
+      "ehr_narrative": "PT-SYN-21241, 67-year-old female, has progressive bilateral leg pain and cramping with walking, resolving with rest (neurogenic claudication). Symptoms persist for 10 months. Lumbar MRI (2026-11-28) shows hypertrophied ligamentum flavum (3.1 mm) at L4-L5 with neural impingement. Failed 8 weeks of PT (2026-09-15 to 2026-11-18), NSAIDs, and epidural steroid injections. CED protocol enrollment documented (2026-12-01). ICD-10 M48.062 matches CPT 0275T per NCD 150.13.\n\n[Lumbar MRI Report, 2026-11-28]: Hypertrophied ligamentum flavum (3.1 mm) causing bilateral neural impingement at L4-L5.\n\n[Conservative Therapy Log, 2026-11-18]: 8 weeks of PT, NSAIDs, and two epidural steroid injections; no improvement.\n\n[CED Enrollment Form, 2026-12-01]: Patient enrolled in CMS CED protocol for PILD per NCD 150.13.",
+      "requested_service": {
+        "cpt_hcpcs_code": "0275T",
+        "service_description": "Percutaneous laminotomy/laminectomy (interlaminar approach) for decompression of neural elements, lumbar",
+        "icd10_codes": [
+          "M48.062"
+        ],
+        "icd10_descriptions": [
+          "Spinal stenosis, lumbar region with neurogenic claudication"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0046",
+      "policy_id": "LCD-LUMBAR-DECOMP",
+      "ehr_narrative": "PT-SYN-21232, 37F, presents with 8 months of progressive bilateral leg pain and claudication, worsening over 3 weeks. Exam 2026-12-06 shows bilateral L5 dermatomal numbness, 4/5 strength in bilateral quadriceps, and 30-second walk time. Lumbar MRI (2026-11-15) shows 2.8 mm hypertrophied ligamentum flavum at L4\u2013L5. Failed 6-week PT (2026-09\u201310), NSAIDs (2026-08\u201310), and epidural steroid injections (2026-10-12). History of severe anaphylaxis to methotrexate (2025-05) and chronic renal insufficiency (eGFR 38 mL/min). No contraindications to PILD. CED enrollment confirmed.\n\n[Lumbar MRI, 2026-11-15]: Hypertrophied ligamentum flavum 2.8 mm at L4\u2013L5. Meets NCD 150.13 threshold (>2.5 mm).\n\n[Allergy and Contraindication Note, 2026-12-04]: Documented anaphylaxis to methotrexate (2025-05). Severe intolerance to NSAIDs. Cannot use first-line conservative agents.\n\n[Shared Decision-Making & CED Enrollment Form, 2026-12-05]: Patient consented to CED protocol. Enrollment documented. Meets NCD 150.13 requirements.",
+      "requested_service": {
+        "cpt_hcpcs_code": "0275T",
+        "service_description": "Percutaneous laminotomy/laminectomy (interlaminar approach) for decompression of neural elements, lumbar",
+        "icd10_codes": [
+          "M48.062"
+        ],
+        "icd10_descriptions": [
+          "Spinal stenosis, lumbar region with neurogenic claudication"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0064",
+      "policy_id": "LCD-ACDF",
+      "ehr_narrative": "PT-SYN-21307, 46M, presents with C5-C6 radicular pain and mild weakness (4/5 biceps) since 2026-10-10. MRI (2026-11-15) shows mild C5-C6 disc bulge with no cord or root compression. No myelopathy. Completed 6 weeks of physical therapy (2026-10-15\u20132026-11-25) with 25% symptom improvement. No acute neurological decline. Resting SpO2 96%, no dyspnea. No prior surgery. Requested ACDF at C5-C6.\n\n[Cervical MRI Report, 2026-11-15]: Mild C5-C6 disc bulge, no significant spinal cord or nerve root compression.\n\n[Physical Therapy Progress Note, 2026-11-25]: 6 weeks of PT completed; 25% improvement in radicular pain; no worsening neurological findings.\n\n[Neurological Exam Note, 2026-11-20]: 4/5 biceps strength, normal gait, no hyperreflexia or ataxia; no myelopathy.\n\nPrior denial: Initial request denied due to lack of documented nerve root or spinal cord compression on MRI and incomplete conservative therapy. Therapy duration was only 6 weeks.\n\nAppeal submission: Appeal includes updated MRI (2026-11-15) showing no cord or root compression, and PT logs confirming 6 weeks of structured therapy. No evidence of acute myelopathy. No policy exception applies. Clinical severity remains below LCD threshold.",
+      "requested_service": {
+        "cpt_hcpcs_code": "22551",
+        "service_description": "Arthrodesis, anterior interbody, including disc space preparation, discectomy, osteophytectomy and decompression; cervical below C2",
+        "icd10_codes": [
+          "M50.122"
+        ],
+        "icd10_descriptions": [
+          "Cervical disc disorder at C5-C6 level with radiculopathy"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0079",
+      "policy_id": "LCD-FACET",
+      "ehr_narrative": "PT-SYN-21301, 54M, diagnosed with lumbar spondylosis (M47.816) on 2026-07-10. Chronic moderate-to-severe axial back pain (8/10) for 11 months. No radiculopathy. No prior diagnostic medial branch blocks. No prior trial of physical therapy, NSAIDs, or oral steroids. No documented allergy or intolerance to NSAIDs or corticosteroids. Requesting lumbar facet joint neurolysis (CPT 64635) without prior conservative therapy. Physician notes: 'Patient has not tried any first-line therapy.'\n\n[Progress Note, 2026-11-08]: Patient has never tried physical therapy, NSAIDs, or oral steroids for back pain.\n\n[Pain Assessment Form, 2026-11-01]: Axial back pain: 8/10; duration: 11 months; no radicular symptoms.\n\n[Imaging Report, 2026-09-15]: MRI lumbar spine shows mild spondylosis without cord or nerve root compression.",
+      "requested_service": {
+        "cpt_hcpcs_code": "64635",
+        "service_description": "Destruction by neurolytic agent, paravertebral facet joint nerve(s), lumbar or sacral, single facet joint",
+        "icd10_codes": [
+          "M47.816"
+        ],
+        "icd10_descriptions": [
+          "Spondylosis without myelopathy or radiculopathy, lumbar region"
+        ],
+        "place_of_service": "Ambulatory Surgical Center (24)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0090",
+      "policy_id": "LCD-TOTAL-KNEE-01",
+      "ehr_narrative": "PT-SYN-21276, 79F, has right knee pain and stiffness for 24 months. Kellgren-Lawrence Grade 3 OA on weight-bearing radiographs (Oct 2026). Completed only 2 weeks of physical therapy (Oct 2026), 3 weeks of NSAIDs (Oct\u2013Nov 2026), and one intra-articular injection (Nov 2026). No documented contraindications. ADLs remain severely impaired. No acute red-flag symptoms.\n\n[Weight-Bearing Knee X-ray, 2026-10-18]: K-L Grade 3 osteoarthritis, right knee. Joint space narrowing, osteophytes, subchondral sclerosis.\n\n[Physical Therapy Log, 2026-10-29]: 2 weeks of PT: 2 sessions/week. No improvement in pain or function. No contraindication to continuation.\n\n[Medication & Injection Record, 2026-11-05]: NSAIDs: 3 weeks. One intra-articular corticosteroid injection (Nov 2026). No severe intolerance.",
+      "requested_service": {
+        "cpt_hcpcs_code": "27447",
+        "service_description": "Arthroplasty, knee, condyle and plateau; medial AND lateral compartments (total knee replacement)",
+        "icd10_codes": [
+          "M17.11"
+        ],
+        "icd10_descriptions": [
+          "Unilateral primary osteoarthritis, right knee"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0101",
+      "policy_id": "LCD-LUMBAR-DECOMP",
+      "ehr_narrative": "PT-SYN-21315, 47F, presents with lumbar spinal stenosis (M48.062) and neurogenic claudication. MRI (2026-10-05) shows ligamentum flavum hypertrophy at L4-L5 measuring 2.8 mm. She completed 2 weeks of physical therapy and 4 weeks of NSAIDs (celecoxib 200 mg daily) starting 2026-10-10. No documented contraindications or acute red-flag symptoms. Requested PILD (0275T) for symptom relief.\n\n[MRI Report, 2026-10-05]: L4-L5 ligamentum flavum hypertrophy 2.8 mm, consistent with stenosis.\n\n[Physical Therapy Log, 2026-10-28]: 2 weeks of PT: 2 sessions/week, focused on lumbar stabilization and stretching.\n\n[Medication Record, 2026-10-10]: Celecoxib 200 mg daily for 4 weeks, no adverse effects reported.\n\nPrior denial: Initial request denied for insufficient conservative therapy duration. Policy requires \u22656 weeks of PT and \u22653 months of NSAIDs.\n\nAppeal submission: Appeal confirms patient completed 2 weeks of PT and 4 weeks of NSAIDs. No documented contraindications to continued conservative therapy. No acute neurological decline or red-flag symptoms. Requested PILD to avoid progression of stenosis.",
+      "requested_service": {
+        "cpt_hcpcs_code": "0275T",
+        "service_description": "Percutaneous laminotomy/laminectomy (interlaminar approach) for decompression of neural elements, lumbar",
+        "icd10_codes": [
+          "M48.062"
+        ],
+        "icd10_descriptions": [
+          "Spinal stenosis, lumbar region with neurogenic claudication"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0104",
+      "policy_id": "NCD-SCS",
+      "ehr_narrative": "PT-SYN-21342, 59F, with postlaminectomy syndrome (M96.1) since 2025-07-01. Reports chronic intractable pain despite prior treatments. Office note from 2026-11-30 states 'tried PT and meds' but lacks dates, duration, drug names, dosing, or therapy logs. No documented psychological clearance or percutaneous trial data. Requested permanent spinal cord stimulator implant (CPT 63650) at ASC.\n\n[Office Visit Note (Ortho), 2026-11-30]: Patient tried physical therapy and medications in the past. No specific details provided.\n\n[MRI Lumbar Spine, 2025-04-18]: Post-op changes at L4-L5 with residual scar tissue; no active infection.\n\n[Referral Letter for Spinal Cord Stimulator, 2026-12-05]: Referral for permanent implantation due to refractory pain post-laminectomy.",
+      "requested_service": {
+        "cpt_hcpcs_code": "63650",
+        "service_description": "Percutaneous implantation of neurostimulator electrode array, epidural",
+        "icd10_codes": [
+          "M96.1"
+        ],
+        "icd10_descriptions": [
+          "Postlaminectomy syndrome, not elsewhere classified"
+        ],
+        "place_of_service": "Ambulatory Surgical Center (24)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0112",
+      "policy_id": "LCD-ACDF",
+      "ehr_narrative": "PT-SYN-21329, 50F, presents with right arm radiculopathy since 2026-08-15. Exam on 2026-11-28 shows C6 dermatomal sensory loss, 4/5 strength in biceps, and positive Spurling\u2019s test. Cervical MRI (2026-10-10) shows C5-C6 disc herniation compressing the right nerve root. Patient reports 'tried physical therapy and medications' but no documented therapy logs, drug names, dosing, or session dates. No evidence of structured conservative therapy duration \u22656 weeks. No signs of acute myelopathy.\n\n[Cervical MRI Report, 2026-10-10]: C5-C6 disc herniation with right neural foramen narrowing and nerve root compression.\n\n[Office Note (Neurology), 2026-11-28]: Right arm radiculopathy, C6 dermatome, 4/5 biceps strength, positive Spurling\u2019s.\n\n[Conservative Therapy Summary, 2026-08-20]: Patient tried PT and meds; duration and regimen unspecified.",
+      "requested_service": {
+        "cpt_hcpcs_code": "22551",
+        "service_description": "Arthrodesis, anterior interbody, including disc space preparation, discectomy, osteophytectomy and decompression; cervical below C2",
+        "icd10_codes": [
+          "M50.122"
+        ],
+        "icd10_descriptions": [
+          "Cervical disc disorder at C5-C6 level with radiculopathy"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0123",
+      "policy_id": "LCD-FACET",
+      "ehr_narrative": "PT-SYN-21365, 64M, has chronic lumbar axial pain (M47.816) for 14 months, unrelieved by 4 months of PT, NSAIDs, and oral steroids. No radiculopathy. Diagnostic medial branch blocks were performed on 2025-04-12 and 2025-06-18, each showing >80% pain relief. However, the most recent diagnostic imaging (lumbar MRI) is from 2025-03-10, exceeding the 12-month lookback window. No current MRI or functional imaging is submitted.\n\n[Diagnostic Medial Branch Block Report, 2025-06-18]: 85% pain relief 1 hour post-block; confirmed diagnostic accuracy.\n\n[Lumbar MRI Report, 2025-03-10]: Degenerative disc disease, facet arthropathy at L4-L5; no neural compression.\n\n[Conservative Therapy Log, 2026-09-15]: PT 3x/week, NSAIDs, oral steroids; no improvement in pain scores.",
+      "requested_service": {
+        "cpt_hcpcs_code": "64635",
+        "service_description": "Destruction by neurolytic agent, paravertebral facet joint nerve(s), lumbar or sacral, single facet joint",
+        "icd10_codes": [
+          "M47.816"
+        ],
+        "icd10_descriptions": [
+          "Spondylosis without myelopathy or radiculopathy, lumbar region"
+        ],
+        "place_of_service": "Ambulatory Surgical Center (24)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0132",
+      "policy_id": "LCD-TOTAL-KNEE-01",
+      "ehr_narrative": "PT-SYN-21361, 50M, has unilateral primary osteoarthritis (M17.12) of the left knee. Reports severe pain with walking >100 feet. Completed 4 months of PT and NSAIDs; intra-articular injection administered 3 months ago. No current weight-bearing knee radiographs. Last radiograph dated 2025-04-18 (20 months prior to 2026-12-13), showing Grade 2 OA. No updated imaging to confirm Grade 3 or 4 OA per policy.\n\n[Physical Therapy Progress Note, 2026-09-10]: Patient completed 4 months of PT with partial improvement. Pain remains severe with ambulation.\n\n[Intra-Articular Injection Record, 2026-09-05]: Intra-articular corticosteroid injection administered to left knee on 09/05/2026.\n\n[Knee Radiograph Report, 2025-04-18]: Knee X-ray: Grade 2 osteoarthritis, left knee. No evidence of joint space loss consistent with Grade 3 or 4.",
+      "requested_service": {
+        "cpt_hcpcs_code": "27447",
+        "service_description": "Arthroplasty, knee, condyle and plateau; medial AND lateral compartments (total knee replacement)",
+        "icd10_codes": [
+          "M17.12"
+        ],
+        "icd10_descriptions": [
+          "Unilateral primary osteoarthritis, left knee"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0136",
+      "policy_id": "LCD-LUMBAR-DECOMP",
+      "ehr_narrative": "PT-SYN-21321, 72-year-old male, presents with progressive bilateral neurogenic claudication over 6 months, limiting ambulation to 150 feet. MRI (2026-08-15) shows lumbar spinal stenosis with ligamentum flavum hypertrophy (3.1 mm) at L4-L5. Completed 4 weeks of physical therapy (2026-09-10 to 2026-10-14) and NSAIDs. No contraindications to surgery. Symptoms persist despite conservative management. CED protocol enrollment initiated. Requested 0275T for percutaneous decompression.\n\n[MRI Report, 2026-08-15]: L4-L5: ligamentum flavum thickness 3.1 mm, neural foraminal narrowing.\n\n[Physical Therapy Progress Note, 2026-10-14]: Completed 4 weeks of PT; no improvement in claudication distance.\n\n[Physician Order for CED Enrollment, 2026-11-05]: CED enrollment form submitted but not signed by ordering physician.",
+      "requested_service": {
+        "cpt_hcpcs_code": "0275T",
+        "service_description": "Percutaneous laminotomy/laminectomy (interlaminar approach) for decompression of neural elements, lumbar",
+        "icd10_codes": [
+          "M48.062"
+        ],
+        "icd10_descriptions": [
+          "Spinal stenosis, lumbar region with neurogenic claudication"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0139",
+      "policy_id": "LCD-LUMBAR-DECOMP",
+      "ehr_narrative": "PT-SYN-21339, 46M, presents with 6-month history of bilateral leg pain and numbness with walking, resolving with rest. Clinical exam shows positive straight leg raise and diminished ankle reflexes. No quantitative MRI report or objective neurologic scores provided. Provider notes state 'severe neurogenic claudication' but lacks LxWxD wound metrics, AHI, or PHQ-9. MRI performed 2025-09-14 (15 months prior to 2026-12-13), not within 12-month policy window.\n\n[Clinical Progress Note, 2026-12-06]: Patient reports severe leg pain with walking, resolves with rest. Suspected neurogenic claudication.\n\n[MRI of Lumbar Spine, 2025-09-14]: Hypertrophied ligamentum flavum at L4-L5; no quantitative measurement provided.\n\n[Physical Therapy Log, 2026-11-20]: Completed 5 weeks of PT; no improvement in symptoms.",
+      "requested_service": {
+        "cpt_hcpcs_code": "0275T",
+        "service_description": "Percutaneous laminotomy/laminectomy (interlaminar approach) for decompression of neural elements, lumbar",
+        "icd10_codes": [
+          "M48.062"
+        ],
+        "icd10_descriptions": [
+          "Spinal stenosis, lumbar region with neurogenic claudication"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "initial_request"
+    },
+    {
+      "case_id": "PA-ORTHO-0154",
+      "policy_id": "LCD-ESI",
+      "ehr_narrative": "PT-SYN-21408, 81F, presents with left L5 radiculopathy (M54.16) causing severe sciatica and foot drop. Failed 8 weeks of PT and NSAIDs. MRI (2026-10-15) shows L4-L5 disc herniation compressing L5 nerve root. Prior attempt with methotrexate (2026-11-03\u201311-10) caused ALT elevation to 186 U/L (4x ULN) and jaundice. Discontinued due to hepatotoxicity. No other systemic disease. Severe, disabling pain persists despite conservative measures. Requested transforaminal epidural injection (CPT 64483) for symptom control.\n\n[MRI Report, 2026-10-15]: L4-L5 disc herniation with left-sided neural foramen narrowing and L5 root compression.\n\n[Hepatology Consult Note, 2026-11-12]: Methotrexate-induced hepatotoxicity: ALT 186 U/L, bilirubin 2.1 mg/dL, jaundice confirmed.\n\n[Progress Note, 2026-12-05]: Persistent L5 radiculopathy with foot drop; failed 8 weeks of conservative therapy.\n\nPrior denial: Initial request denied for not completing 4 weeks of methotrexate therapy per LCD L33906. No documented contraindication provided.\n\nAppeal submission: Peer-to-peer appeal with signed hepatology note (2026-11-12) confirming ALT 186 U/L (4x ULN) and clinical jaundice post-methotrexate. Documented absolute contraindication to continued use. All other LCD L33906 criteria met: MRI within 24 months, radicular pain, failed conservative therapy.",
+      "requested_service": {
+        "cpt_hcpcs_code": "64483",
+        "service_description": "Transforaminal epidural injection, lumbar or sacral, single level, with imaging guidance",
+        "icd10_codes": [
+          "M54.16"
+        ],
+        "icd10_descriptions": [
+          "Radiculopathy, lumbar region"
+        ],
+        "place_of_service": "Ambulatory Surgical Center (24)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0156",
+      "policy_id": "LCD-ACDF",
+      "ehr_narrative": "PT-SYN-21386, 71M, presents with progressive gait instability, bilateral hand clumsiness, and hyperreflexia over 6 weeks. MRI (2026-11-10) shows C5-C6 disc herniation with cord compression and T2 hyperintensity. Exam confirms myelopathy. Previous conservative therapy (PT, NSAIDs, cervical collar) failed. A peer-to-peer review by a neurosurgeon confirmed acute progressive myelopathy, exempting conservative therapy under LCD L34211. Surgery is indicated.\n\n[Cervical MRI Report, 2026-11-10]: C5-C6 disc herniation with spinal cord compression and signal change on T2-weighted images.\n\n[Neurologic Exam, 2026-11-12]: Gait ataxia, hyperreflexia in lower extremities, bilateral hand weakness, positive Hoffman's sign.\n\n[Peer-to-Peer Review Note, 2026-12-01]: Confirmed acute progressive cervical myelopathy; conservative therapy not indicated due to neurologic decline.\n\nPrior denial: Initial request denied due to insufficient conservative therapy duration; patient had only 4 weeks of PT and NSAIDs prior to request. Policy requires \u22656 weeks of structured therapy unless acute myelopathy is present.\n\nAppeal submission: Peer-to-peer review by Dr. Elena Ruiz, MD (Neurosurgery), confirms acute progressive cervical myelopathy with documented gait instability, hyperreflexia, and MRI evidence of cord compression. This meets LCD L34211\u2019s exemption for bypassing conservative therapy. All required imaging and exam documentation is current and complete.",
+      "requested_service": {
+        "cpt_hcpcs_code": "22551",
+        "service_description": "Arthrodesis, anterior interbody, including disc space preparation, discectomy, osteophytectomy and decompression; cervical below C2",
+        "icd10_codes": [
+          "M50.022"
+        ],
+        "icd10_descriptions": [
+          "Cervical disc disorder at C5-C6 level with myelopathy"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0158",
+      "policy_id": "LCD-ACDF",
+      "ehr_narrative": "PT-SYN-21419, 64M, presents with progressive C5-C6 radiculopathy (right arm weakness, 4/5 biceps strength, sensory loss T2 dermatome). MRI (2026-07-18) shows C5-C6 disc herniation with nerve root compression. Prior 8-week structured PT completed (2026-05-10 to 2026-07-02). Failed 4-week trial of gabapentin (2026-06-15 to 2026-07-14) due to severe dizziness and falls. Methotrexate (2026-07-20 to 2026-07-28) discontinued after ALT rose to 128 U/L (ULN=32). No contraindications to ACDF. Symptom duration: 5 months. No acute myelopathy.\n\n[MRI Report, 2026-07-18]: C5-C6 disc herniation with right-sided nerve root compression and cord contact.\n\n[Conservative Therapy Log, 2026-07-02]: 8 weeks of structured physical therapy; no improvement in radicular symptoms.\n\n[Laboratory Report, 2026-07-29]: ALT 128 U/L (4x ULN) during methotrexate use; discontinued due to hepatotoxicity.\n\nPrior denial: Initial request denied for failure to complete 6-week conservative therapy with NSAIDs and gabapentin, despite documented intolerance to methotrexate and prior PT.\n\nAppeal submission: Updated clinical note confirms severe hepatotoxicity (ALT 4x ULN) during methotrexate trial, with documented discontinuation. Signed addendum confirms no alternative first-line agent available due to contraindication. All other LCD L34211 criteria met.",
+      "requested_service": {
+        "cpt_hcpcs_code": "22551",
+        "service_description": "Arthrodesis, anterior interbody, including disc space preparation, discectomy, osteophytectomy and decompression; cervical below C2",
+        "icd10_codes": [
+          "M50.122"
+        ],
+        "icd10_descriptions": [
+          "Cervical disc disorder at C5-C6 level with radiculopathy"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0160",
+      "policy_id": "LCD-FACET",
+      "ehr_narrative": "PT-SYN-21385, 62-year-old male with confirmed lumbar spinal stenosis and neurogenic claudication. Two diagnostic medial branch blocks (2026-09-12 and 2026-10-18) each provided 85% pain relief. Chronic axial low back pain >3 months, no radiculopathy. MRI (2026-11-03) shows moderate central canal stenosis at L4-L5. Corrected ICD-10 code M47.816 confirmed by amended pathology report (2026-12-01). Requested neurolytic facet intervention (CPT 64635) for refractory pain.\n\n[Diagnostic Block Report, 2026-10-18]: 85% pain relief following second medial branch block at L4-L5.\n\n[MRI Report, 2026-11-03]: Moderate central canal stenosis at L4-L5 with thecal sac compression.\n\n[Amended Physician Addendum, 2026-12-01]: Corrected ICD-10 to M47.816; confirmed neurogenic claudication and chronic pain.\n\nPrior denial: Initial request denied due to submission of ICD-10 code M54.5 (unspecified back pain) instead of M47.816 (lumbar spondylosis without myelopathy). No documentation of diagnostic blocks.\n\nAppeal submission: Appeal includes corrected ICD-10 code M47.816, amended physician addendum signed 2026-12-01, and two documented diagnostic blocks (2026-09-12 and 2026-10-18) each showing \u226580% pain relief. MRI confirms structural pathology. Full compliance with LCD L35008 criteria.",
+      "requested_service": {
+        "cpt_hcpcs_code": "64635",
+        "service_description": "Destruction by neurolytic agent, paravertebral facet joint nerve(s), lumbar or sacral, single facet joint",
+        "icd10_codes": [
+          "M47.816"
+        ],
+        "icd10_descriptions": [
+          "Spondylosis without myelopathy or radiculopathy, lumbar region"
+        ],
+        "place_of_service": "Ambulatory Surgical Center (24)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0174",
+      "policy_id": "LCD-TOTAL-KNEE-01",
+      "ehr_narrative": "PT-SYN-21371, 82F, has unilateral primary osteoarthritis (M17.12) with severe knee pain and functional impairment. Weight-bearing radiographs (2026-11-20) show Kellgren-Lawrence Grade 4 changes. She completed 10 weeks of physical therapy (2026-09-10 to 2026-11-25), used NSAIDs and acetaminophen, and received two intra-articular corticosteroid injections (2026-08-12, 2026-10-03). A signed F2F note (2026-12-05) confirms shared decision-making. All required documentation is now provided.\n\n[Weight-Bearing Knee X-ray, 2026-11-20]: K-L Grade 4: severe joint space narrowing, osteophytes, subchondral sclerosis.\n\n[Physical Therapy Log, 2026-11-25]: 10 weeks of PT: 3x/week, 30 min sessions, documented progress and adherence.\n\n[Face-to-Face Encounter Note, 2026-12-05]: F2F visit confirms shared decision-making and severe ADL limitation.\n\nPrior denial: Initial request denied due to missing 8-week PT log, outdated radiograph (2025-09-10), and unsigned F2F note. No documentation of failed conservative therapy.\n\nAppeal submission: All previously missing documents now submitted: current 2026-11-20 radiograph, signed 10-week PT log (2026-09-10 to 2026-11-25), and signed F2F note (2026-12-05). All criteria under LCD L36575 are now satisfied.",
+      "requested_service": {
+        "cpt_hcpcs_code": "27447",
+        "service_description": "Arthroplasty, knee, condyle and plateau; medial AND lateral compartments (total knee replacement)",
+        "icd10_codes": [
+          "M17.12"
+        ],
+        "icd10_descriptions": [
+          "Unilateral primary osteoarthritis, left knee"
+        ],
+        "place_of_service": "Inpatient Hospital (21)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    },
+    {
+      "case_id": "PA-ORTHO-0183",
+      "policy_id": "LCD-LUMBAR-DECOMP",
+      "ehr_narrative": "PT-SYN-21393, 71F, presents with progressive bilateral leg weakness and worsening neurogenic claudication over 3 weeks. MRI lumbar spine (2026-10-28) shows hypertrophied ligamentum flavum (3.1 mm) at L4-L5 with central canal stenosis. Failed 8 weeks of physical therapy, NSAIDs, and epidural steroid injections. On exam: 3/5 strength in bilateral quadriceps and hamstrings, hyperreflexia, and positive straight leg raise. No prior surgery.\n\n[Lumbar MRI Report, 2026-10-28]: Hypertrophied ligamentum flavum 3.1 mm at L4-L5. Central stenosis.\n\n[Peer-to-Peer Review Note, 2026-11-15]: Neurologist confirms progressive motor weakness, consistent with myelopathy. Supports urgent decompression.\n\n[Conservative Therapy Log, 2026-08-10]: 8 weeks of PT, NSAIDs, and two epidural injections. No improvement in strength or pain.\n\nPrior denial: Initial request denied due to insufficient conservative therapy duration (6 weeks required, only 8 weeks documented but not fully compliant with CED protocol). No evidence of progressive neurologic decline.\n\nAppeal submission: Peer-to-peer review by neurologist (11/15/2026) confirms progressive motor weakness, 3/5 strength in lower extremities, and hyperreflexia. MRI shows ligamentum flavum hypertrophy (3.1 mm) >2.5 mm. Patient meets NCD 150.13 criteria for urgent decompression. CED protocol documentation now complete with peer review and updated exam findings.",
+      "requested_service": {
+        "cpt_hcpcs_code": "0275T",
+        "service_description": "Percutaneous laminotomy/laminectomy (interlaminar approach) for decompression of neural elements, lumbar",
+        "icd10_codes": [
+          "M48.062"
+        ],
+        "icd10_descriptions": [
+          "Spinal stenosis, lumbar region with neurogenic claudication"
+        ],
+        "place_of_service": "Outpatient Hospital (22)"
+      },
+      "submission_stage": "appeal_peer_to_peer"
+    }
+  ]
+}
