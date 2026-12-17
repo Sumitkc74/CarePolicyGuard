@@ -216,6 +216,14 @@ The benchmark framework evaluates CarePolicyGuard against three conventional cli
 
 $$\text{Clinical Safety Score} = \text{Accuracy} \times \text{Faithfulness} \times (1 - \text{ECE})$$
 
+> [!NOTE]
+> **All-CMS Catalog Three-Mode Benchmark (`app/data/benchmarks/agentic_v140_three_mode_run.json`, `cd0b860`, `qwen2.5:3b`, `8 calls / 60s`, operative `tau = 0.858` provisional):**
+> Project-authored synthetic development vignettes (`n=84`, not held-out, not clinical validation; 12 dev cases are new CMS policies and 8 criteria changed semantics vs earlier catalogs, so results are stated on their own):
+> - **Deterministic (12 concepts):** `41/84 (48.8%)`, `FA = 0`, `FD = 1`, `deferrals = 42`
+> - **Declarative (12 concepts):** `37/84 (44.0%)`, `FA = 0`, `FD = 0`, `deferrals = 47`
+> - **Declarative (131 concepts):** `47/84 (56.0%)`, `FA = 0`, `FD = 0`, `deferrals = 37`
+> - **Agentic (131 concepts):** `59/84 (70.2%)`, `FA = 0`, `FD = 0`, `deferrals = 25` (`0` null confidences; `0.65–0.95` tau sweep flat at `59/84`)
+
 ---
 
 ## Case-by-Case Benchmark Breakdown (10 Vignettes)
