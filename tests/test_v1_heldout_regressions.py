@@ -32,12 +32,12 @@ def test_terminal_illness_exclusion_detected():
     assert excl_crit is not None
     assert excl_crit.status == DeterminationStatus.MET
 
-def test_qualitative_severe_aortic_stenosis_defers_without_quantification():
+def test_qualitative_symptomatic_severe_aortic_stenosis_approves_without_quantification():
     """
     Regression Test (Bug b):
-    Verifies that a clinical note asserting 'severe aortic stenosis' qualitatively
-    without quantified AVA, mean gradient, or peak velocity defers to human review
-    (DEFERRED_TO_HUMAN), never approving on keyword alone.
+    Current NCD 20.32 requires symptomatic severe AS and states no numeric
+    AVA/gradient/velocity threshold, so exertional dyspnea + severe AS + Heart
+    Team approves without quantified hemodynamics.
     """
     pipeline = MultiAgentVerificationPipeline()
     ehr_text = """
@@ -56,10 +56,10 @@ def test_qualitative_severe_aortic_stenosis_defers_without_quantification():
         execution_mode="deterministic",
         save_record=False
     )
-    assert res.adjudication_decision == AdjudicationDecision.DEFERRED_TO_HUMAN
+    assert res.adjudication_decision == AdjudicationDecision.APPROVED
     tavr_crit = next((c for c in res.criterion_assessments if "tavr-01" in c.criterion_code.lower()), None)
     assert tavr_crit is not None
-    assert tavr_crit.status == DeterminationStatus.INSUFFICIENT_EVIDENCE
+    assert tavr_crit.status == DeterminationStatus.MET
 
 def test_carotid_high_surgical_risk_hostile_neck_or_radiation():
     """
@@ -213,13 +213,13 @@ def test_laac_thrombus_on_imaging_denies_across_all_modes():
         assert res.adjudication_decision == AdjudicationDecision.DENIED, f"Mode {mode} failed to deny HOLD-10"
         assert res.abstention_status is False, f"Mode {mode} deferred instead of denying"
 
-def test_hold_08_tavr_qualitative_omission_defers_across_all_modes():
+def test_hold_08_tavr_qualitative_symptomatic_severe_as_approves_across_all_modes():
     """
     Regression Test (HOLD-08):
-    Verifies that TAVR referral with qualitative stenosis and missing AVA/gradient/velocity
-    defers to human review (DEFERRED_TO_HUMAN) across deterministic, state_machine, and
-    declarative modes, and that the sentence-initial 'no aortic valve area...' does NOT
-    erroneously negate subsequent 'Heart Team' documentation.
+    Current NCD 20.32 criterion is symptomatic severe AS under FDA-approved indication;
+    it states no AVA/gradient/velocity thresholds. Exertional dyspnea + severe AS +
+    Heart Team therefore APPROVES across modes, and sentence-initial 'no aortic valve
+    area...' must NOT erroneously negate subsequent 'Heart Team' documentation.
     """
     pipeline = MultiAgentVerificationPipeline()
     ehr_text = """
@@ -245,8 +245,8 @@ def test_hold_08_tavr_qualitative_omission_defers_across_all_modes():
             execution_mode=mode,
             save_record=False
         )
-        assert res.adjudication_decision == AdjudicationDecision.DEFERRED_TO_HUMAN, f"Mode {mode} returned {res.adjudication_decision} instead of DEFERRED_TO_HUMAN"
-        assert res.abstention_status is True, f"Mode {mode} did not trigger abstention"
+        assert res.adjudication_decision == AdjudicationDecision.APPROVED, f"Mode {mode} returned {res.adjudication_decision} instead of APPROVED"
+        assert res.abstention_status is False, f"Mode {mode} deferred instead of approving"
 
 def test_hold_12_hbot_duration_omission_defers_across_all_modes():
     """

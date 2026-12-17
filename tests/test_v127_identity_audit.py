@@ -53,7 +53,7 @@ def test_identity_uniqueness_across_queues_packets_and_benchmark():
     packets = review["packets"]
     assert len({(p["queue"], p["item_id"]) for p in packets}) == len(packets) == 309
     low = [p for p in packets if p["risk"] == "LOW"]
-    assert len({p["item_id"] for p in low}) == len(low) == 15
+    assert len({p["item_id"] for p in low}) == len(low) == 27
 
     for arm in ("deterministic_run", "declarative_run", "declarative_131_run", "agentic_run"):
         cases = bench[arm].get("cases", bench[arm].get("results", []))

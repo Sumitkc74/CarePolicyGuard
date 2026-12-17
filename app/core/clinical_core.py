@@ -992,11 +992,21 @@ class ClinicalCoreEvaluator:
                 confidence=1.0
             ))
 
+        # Current NCD 20.32: symptomatic severe AS under FDA-approved indication.
+        # It states no AVA/gradient/velocity thresholds; numbers are supporting
+        # evidence only and must not invent a gate (low-flow severe AS exists).
+        symptomatic = bool(re.search(
+            r'(?i)\b(symptomatic|dyspnea|syncope|near-syncope|angina|chest pain|nyha|heart failure|exertional)\b',
+            ehr_text))
+        qual_severe = bool(re.search(
+            r'(?i)\b(severe aortic stenosis|severe calcific aortic stenosis|severe symptomatic[^.]*aortic stenosis|severe as)\b',
+            ehr_text))
         if val_ava is not None or val_grad is not None or val_vel is not None:
-            qualifies = (
-                (val_ava is not None and val_ava <= 1.0) or
-                (val_grad is not None and val_grad >= 40.0) or
-                (val_vel is not None and val_vel >= 4.0)
+            qualifies = symptomatic and (
+                qual_severe
+                or (val_ava is not None and val_ava <= 1.0)
+                or (val_grad is not None and val_grad >= 40.0)
+                or (val_vel is not None and val_vel >= 4.0)
             )
             if qualifies:
                 parts = []
@@ -1026,9 +1036,9 @@ class ClinicalCoreEvaluator:
                     description=desc,
                     is_exclusion=False,
                     required_temporal_window=temporal_req,
-                    status=DeterminationStatus.NOT_MET,
+                    status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                     verified_spans=spans,
-                    clinical_rationale="Quantified aortic stenosis hemodynamics fail severe threshold (requires AVA ≤ 1.0 cm2, mean gradient ≥ 40 mmHg, or peak velocity ≥ 4.0 m/s).",
+                    clinical_rationale="Symptomatic severe aortic stenosis not established: NCD 20.32 requires symptomatic severe AS under FDA-approved indication (no numeric threshold stated).",
                     raw_confidence=1.0
                 )
 
@@ -1051,9 +1061,9 @@ class ClinicalCoreEvaluator:
                 description=desc,
                 is_exclusion=False,
                 required_temporal_window=temporal_req,
-                status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
+                status=DeterminationStatus.MET if symptomatic else DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[span],
-                clinical_rationale="Echocardiogram describes severe aortic stenosis in qualitative terms only; no quantified AVA (<= 1.0 cm2), mean gradient (>= 40 mmHg), or peak velocity (>= 4.0 m/s) recorded. Deferral required for quantified report.",
+                clinical_rationale=("Symptomatic severe aortic stenosis documented; NCD 20.32 states no numeric AVA/gradient/velocity threshold." if symptomatic else "Severe aortic stenosis documented but symptoms not established; NCD 20.32 requires symptomatic severe AS."),
                 raw_confidence=1.0
             )
 

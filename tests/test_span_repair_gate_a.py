@@ -148,7 +148,7 @@ def test_span_repair_wrong_content_does_not_pass():
 def test_span_repair_recovery_rate_on_v28_residual_cases():
     """
     Verifies that on the 26 paraphrase cases and 18 hallucination cases from v28:
-    - Exactly 7 paraphrase cases are recovered by case/punctuation repair.
+    - Exactly 6 paraphrase cases (7th was DEV-LCD-HALLUX-NEG, removed with non-CMS policy in v140) are recovered by case/punctuation repair.
     - Zero hallucination cases are recovered.
     """
     v28_file = ROOT_DIR / "app" / "data" / "benchmarks" / "what_if_residual_failure_classification.json"
@@ -186,12 +186,11 @@ def test_span_repair_recovery_rate_on_v28_residual_cases():
         if s != -1:
             recovered_hallucinations.append((vid, h["criterion_code"]))
 
-    assert len(recovered_paraphrases) == 7
+    assert len(recovered_paraphrases) == 6
     assert len(recovered_hallucinations) == 0
 
     expected_recovered_vids = {
         "DEV-LCD-ACDF-NEG",
-        "DEV-LCD-HALLUX-NEG",
         "DEV-NCD-CARDIAC-REHAB-NEG",
         "DEV-NCD-PACEMAKER-NEG",
         "DEV-NCD-PUMP-NEG",

@@ -180,10 +180,11 @@ def test_web_review_api_rbac_disambiguation_decisions_and_batch(tmp_path: Path, 
         if r.get("criterion_code") == low_pkt["criterion_code"] and r.get("policy_id") == low_pkt["policy_id"]:
             r.update(status="PENDING_HUMAN_REVIEW", reviewer_decision=None, reviewed_by=None, reviewed_at=None, reviewer_notes=None)
     (tmp_path / "policy_verification_records.json").write_text(json.dumps(policy_rows), encoding="utf-8")
-    fail_row = next(
-        r for r in policy_rows
-        if str(r.get("verbatim_check", "")).strip().upper() in ("FAIL", "NO_DOCUMENT")
-    )
+    # Queue is 0 blocked after v140; synthesize a FAIL row in scratch only.
+    fail_row = next(r for r in policy_rows if r.get("criterion_code") != low_pkt["criterion_code"])
+    fail_row.update(status="PENDING_HUMAN_REVIEW", verbatim_check="FAIL",
+                    reviewer_decision=None, reviewed_by=None, reviewed_at=None, reviewer_notes=None)
+    (tmp_path / "policy_verification_records.json").write_text(json.dumps(policy_rows), encoding="utf-8")
     low_id = low_pkt["item_id"]
     low_pol = low_pkt["policy_id"]
     low_queue = low_pkt["queue"]

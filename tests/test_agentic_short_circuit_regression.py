@@ -69,19 +69,19 @@ def test_agentic_short_circuit_dev_lcd_acdf_neg_e2e():
     assert decision_msgs[0].get("metadata", {}).get("statutory_exclusion") is True
 
 
-def test_agentic_short_circuit_second_dev_vignette_lcd_aci_neg():
+def test_agentic_short_circuit_second_dev_vignette_surgical_dressings_neg():
     """
-    Second case regression test: DEV-LCD-ACI-NEG triggers CRIT-ACI-EXCL-01
-    (diffuse osteoarthritis exclusion) and must short-circuit to DENIED in agentic mode.
+    Second case regression test: DEV-LCD-SURGICAL-DRESSINGS-NEG triggers CRIT-DRESS-EXCL-01
+    (dry/eschar-covered wound exclusion; replaced removed non-CMS LCD-ACI in v140) and must short-circuit to DENIED in agentic mode.
     """
     in_sample_map, _, _, _ = build_in_sample_concept_map()
     cm_mod._GLOBAL_CONCEPT_MAP = in_sample_map
 
-    vig = _load_dev_vignette("DEV-LCD-ACI-NEG")
+    vig = _load_dev_vignette("DEV-LCD-SURGICAL-DRESSINGS-NEG")
     pipeline = MultiAgentVerificationPipeline(db=None)
 
     adj = pipeline.adjudicate_sync(
-        patient_id="PT-TEST-ACI-NEG",
+        patient_id="PT-TEST-DRESS-NEG",
         policy_id=vig["policy_id"],
         ehr_narrative=vig["ehr_narrative"],
         execution_mode="agentic",

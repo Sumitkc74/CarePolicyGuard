@@ -684,7 +684,7 @@ def batch_approve_low_risk(
         row = matches[0]
         checks = pkt.get("checks") or {}
         blocked = any(isinstance(checks.get(k), dict) and checks[k].get("result") == "fail" for k in ("approval_gate", "verbatim"))
-        if blocked or str(row.get("verification_flag") or "").upper() in ("FAIL", "NO_DOCUMENT"):
+        if blocked or str(row.get("verbatim_check") or "").upper() in ("FAIL", "NO_DOCUMENT"):
             raise arq.BatchRefused(f"Item {item_id} is blocked: source check failed or document missing")
         if row.get("status") != "PENDING_HUMAN_REVIEW" or row.get("reviewer_decision"):
             skipped.append(item_id)

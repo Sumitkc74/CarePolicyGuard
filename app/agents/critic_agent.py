@@ -174,11 +174,26 @@ class CriticAgent:
         counter_evidence_spans: List[Dict[str, Any]] = []
 
         # 1. Structural Discourse Falsification: Disqualifying Exclusions in Patient Zones
+        # Policy-scoped: a pattern applies only when this policy actually has a
+        # real exclusion criterion covering it. Generic patterns must not invent
+        # exclusions CMS removed/never stated (e.g. TAVR futility, Sept 2026).
+        _all_patterns = {
+            "cardiogenic_shock": (r"\b(?:cardiogenic shock|severe shock|hemodynamic collapse)\b",
+                                  ("cardiogenic shock", "shock")),
+            "terminal_illness": (r"\b(?:life expectancy\s*<\s*1\s*year|terminal illness|metastatic stage iv|hospice care)\b",
+                                 ("terminal", "hospice", "life expectancy", "metastatic", "futility")),
+            "active_infection": (r"\b(?:active sepsis|bacteremia|untreated systemic infection|endocarditis)\b",
+                                 ("sepsis", "bacteremia", "infection", "endocarditis")),
+            "severe_dementia": (r"\b(?:severe advanced dementia|bedbound vegetative state)\b",
+                                ("dementia", "vegetative")),
+        }
+        _excl_text = " ".join(
+            f"{ca.name} {ca.description}".lower()
+            for ca in criteria_assessments if ca.is_exclusion
+        )
         exclusion_patterns = {
-            "cardiogenic_shock": r"\b(?:cardiogenic shock|severe shock|hemodynamic collapse)\b",
-            "terminal_illness": r"\b(?:life expectancy\s*<\s*1\s*year|terminal illness|metastatic stage iv|hospice care)\b",
-            "active_infection": r"\b(?:active sepsis|bacteremia|untreated systemic infection|endocarditis)\b",
-            "severe_dementia": r"\b(?:severe advanced dementia|bedbound vegetative state)\b"
+            name: pat for name, (pat, keys) in _all_patterns.items()
+            if any(k in _excl_text for k in keys)
         }
 
         for sec in sections:

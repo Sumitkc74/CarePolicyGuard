@@ -23,6 +23,16 @@ def test_critic_agent_catches_adversarial_approval_and_records_disagreement():
             status=DeterminationStatus.MET,
             clinical_rationale="LVEF 25% verified",
             raw_confidence=0.95
+        ),
+        CriterionAssessment(
+            criterion_id=2,
+            criterion_code="CRIT-ICD-EXCL-01",
+            name="Cardiogenic Shock / Terminal Illness Exclusion",
+            description="Exclusion: active cardiogenic shock or non-cardiac disease with life expectancy less than 1 year",
+            is_exclusion=True,
+            status=DeterminationStatus.NOT_MET,
+            clinical_rationale="No shock documented by extractor",
+            raw_confidence=0.95
         )
     ]
 

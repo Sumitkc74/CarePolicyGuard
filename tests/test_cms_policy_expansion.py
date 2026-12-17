@@ -92,21 +92,22 @@ def test_crit_o2_excl_01_reversible_etiology_omission_defers(pipeline):
     assert res.abstention_status
 
 # =============================================================================
-# NCD-20.33 (TAVR): Expanded Futility and Prohibitive Risk Exclusions
+# NCD-20.33 (TAVR): futility/anatomy are non-blocking documentation flags in current NCD 20.32
+# (futility exclusion removed Sept 2026; no prohibitive-anatomy exclusion)
 # =============================================================================
 
 def test_crit_tavr_excl_01_futility_meeting_exclusion(pipeline):
-    """Meeting case (triggered exclusion): Severe AS with Heart Team, but metastatic malignancy in hospice -> DENIED."""
+    """Documentation flag only: metastatic malignancy in hospice does not auto-deny under current NCD -> APPROVED."""
     note = (
         "STRUCTURAL HEART CLINIC NOTE\n"
-        "82-year-old male with severe calcific aortic stenosis.\n"
+        "82-year-old male with severe symptomatic calcific aortic stenosis and exertional dyspnea.\n"
         "Echocardiogram: Aortic valve area 0.72 cm2, mean transvalvular gradient 46 mmHg, peak velocity 4.2 m/s.\n"
         "Heart Team: Multidisciplinary Heart Team consultation completed with interventional cardiologist and cardiac surgeon.\n"
         "COMORBIDITIES: Patient has stage IV metastatic cancer, currently enrolled in hospice care with estimated life expectancy < 1 year.\n"
         "Plan: TAVR evaluation."
     )
     res = pipeline.adjudicate_sync("PT-SYNTH-TAVR-01", "NCD-20.33", note)
-    assert res.adjudication_decision == AdjudicationDecision.DENIED
+    assert res.adjudication_decision == AdjudicationDecision.APPROVED
     assert not res.abstention_status
 
 def test_crit_tavr_excl_01_futility_failing_exclusion(pipeline):
@@ -137,7 +138,7 @@ def test_crit_tavr_excl_01_futility_omission_defers(pipeline):
     assert res.abstention_status
 
 def test_crit_tavr_excl_02_prohibitive_anatomy_meeting_exclusion(pipeline):
-    """Meeting case (triggered exclusion): Severe AS with Heart Team, but prohibitive aortic root anatomy -> DENIED."""
+    """Documentation flag only: prohibitive anatomy is heart-team suitability evaluation, not an exclusion -> APPROVED."""
     note = (
         "STRUCTURAL HEART CLINIC NOTE\n"
         "78-year-old female with severe symptomatic aortic stenosis.\n"
@@ -147,7 +148,7 @@ def test_crit_tavr_excl_02_prohibitive_anatomy_meeting_exclusion(pipeline):
         "Plan: TAVR consideration."
     )
     res = pipeline.adjudicate_sync("PT-SYNTH-TAVR-04", "NCD-20.33", note)
-    assert res.adjudication_decision == AdjudicationDecision.DENIED
+    assert res.adjudication_decision == AdjudicationDecision.APPROVED
     assert not res.abstention_status
 
 def test_crit_tavr_excl_02_prohibitive_anatomy_failing_exclusion(pipeline):

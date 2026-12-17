@@ -86,12 +86,12 @@ def evaluate_criteria_combination(
         exempt_ref = n["exempt_ref"]
 
         if role == "technical":
-            if status == DeterminationStatus.INSUFFICIENT_EVIDENCE:
-                technical_flags.append(code)
-                satisfied_via_combination_codes.add(code)
-                continue
-            if status == DeterminationStatus.MET:
-                continue
+            # Documentation/technical flags never block: CMS source contains
+            # no such gate/exclusion (e.g. TAVR futility removed Sept 2026),
+            # so MET, NOT_MET, and INSUFFICIENT all record a flag only.
+            technical_flags.append(code)
+            satisfied_via_combination_codes.add(code)
+            continue
 
         if exempt_ref and status_by_code.get(str(exempt_ref)) == DeterminationStatus.MET:
             if status != DeterminationStatus.MET:
@@ -212,7 +212,7 @@ class CalibratedAbstentionGate:
             action_items.append(f"Verify character offset drift in cited spans for [{codes}].")
 
         # Check for Unverified Omissions
-        omissions = [audit for audit in audit_results if audit.unverified_omission_flag]
+        omissions = [audit for crit, audit in zip(criteria_assessments, audit_results) if audit.unverified_omission_flag and crit.criterion_role != "technical"]
         if omissions:
             codes = ", ".join([o.criterion_code for o in omissions])
             abstention_triggers.append(f"Potential unverified negative omission detected in [{codes}]: EHR mentions clinical criteria terms but marked non-qualifying.")
@@ -240,7 +240,7 @@ class CalibratedAbstentionGate:
         # Check for Semantic Support Failures (wrong subject, timing, modality, negation, range)
         semantic_failures = [
             (crit, audit) for crit, audit in zip(criteria_assessments, audit_results)
-            if not getattr(audit, "semantic_support_passed", True) and not crit.is_exclusion
+            if not getattr(audit, "semantic_support_passed", True) and not crit.is_exclusion and crit.criterion_role != "technical"
         ]
         if semantic_failures and not has_proven_unmet:
             codes = ", ".join([c.criterion_code for c, a in semantic_failures])
@@ -252,7 +252,7 @@ class CalibratedAbstentionGate:
         # Check Weakest-Link Safety Floor (no mandatory inclusion criterion may fall below tau_floor)
         sub_floor_mandatory = [
             (crit, audit) for crit, audit in zip(criteria_assessments, audit_results)
-            if not crit.is_exclusion
+            if not crit.is_exclusion and crit.criterion_role != "technical"
             and crit.status == DeterminationStatus.MET
             and audit.calibrated_confidence < self.tau_floor
         ]

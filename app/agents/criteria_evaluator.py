@@ -508,10 +508,14 @@ class CriteriaEvaluationAgent:
                 rationale = f"Documented severe valvular regurgitation: '{span.source_text}', satisfying NCD 20.33 Grade 3+/4+ criteria."
                 raw_confidence = 1.0
             elif quantified_as_present:
-                is_severe = (
-                    (ava_val is not None and ava_val <= 1.0) or
-                    (grad_val is not None and grad_val >= 40.0) or
-                    (vel_val is not None and vel_val >= 4.0)
+                # NCD 20.32: symptomatic severe AS, no numeric threshold stated.
+                _symptomatic = bool(re.search(r'(?i)\b(symptomatic|dyspnea|syncope|near-syncope|angina|chest pain|nyha|heart failure|exertional)\b', ehr_text))
+                _qual_severe = bool(re.search(r'(?i)\b(severe aortic stenosis|severe calcific aortic stenosis|severe symptomatic[^.]*aortic stenosis|severe as)\b', ehr_text))
+                is_severe = _symptomatic and (
+                    _qual_severe
+                    or (ava_val is not None and ava_val <= 1.0)
+                    or (grad_val is not None and grad_val >= 40.0)
+                    or (vel_val is not None and vel_val >= 4.0)
                 )
                 evidence_texts = []
                 if ava_m:
@@ -547,8 +551,8 @@ class CriteriaEvaluationAgent:
                     rationale = f"Severe aortic stenosis verified by quantified hemodynamics ({'; '.join(evidence_texts)}), satisfying NCD 20.33."
                     raw_confidence = 1.0
                 else:
-                    status = DeterminationStatus.NOT_MET
-                    rationale = f"Aortic stenosis hemodynamics ({'; '.join(evidence_texts)}) do not meet severe thresholds (AVA <= 1.0 cm2, gradient >= 40 mmHg, velocity >= 4.0 m/s); fails NCD 20.33."
+                    status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+                    rationale = "Symptomatic severe aortic stenosis not established; NCD 20.32 states no numeric threshold."
                     raw_confidence = 1.0
             else:
                 qual_match = re.search(r'(?i)\b(severe calcific aortic stenosis|severe aortic stenosis|calcific aortic stenosis)\b', ehr_text)
@@ -560,8 +564,9 @@ class CriteriaEvaluationAgent:
                         clinical_section=self.detect_clinical_section(ehr_text, qual_match.start()),
                         confidence=1.0
                     ))
-                    status = DeterminationStatus.INSUFFICIENT_EVIDENCE
-                    rationale = "Echocardiogram describes severe aortic stenosis in qualitative terms only; no quantified AVA (<= 1.0 cm2), mean gradient (>= 40 mmHg), or peak velocity (>= 4.0 m/s) recorded. Deferral required for quantified report."
+                    _symptomatic = bool(re.search(r'(?i)\b(symptomatic|dyspnea|syncope|near-syncope|angina|chest pain|nyha|heart failure|exertional)\b', ehr_text))
+                    status = DeterminationStatus.MET if _symptomatic else DeterminationStatus.INSUFFICIENT_EVIDENCE
+                    rationale = "Symptomatic severe aortic stenosis documented; NCD 20.32 states no numeric threshold." if _symptomatic else "Severe aortic stenosis documented but symptoms not established."
                     raw_confidence = 1.0
                 else:
                     status = DeterminationStatus.INSUFFICIENT_EVIDENCE

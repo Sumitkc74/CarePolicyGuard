@@ -146,6 +146,9 @@ class ClinicalAdjudicationStateMachine:
                 name=crit.get("name", ""),
                 description=crit.get("description", ""),
                 is_exclusion=crit.get("is_exclusion", False),
+                criterion_role=crit.get("criterion_role", "medical_necessity") or "medical_necessity",
+                or_group=crit.get("or_group"),
+                exempt_when_criterion_met=crit.get("exempt_when_criterion_met"),
                 required_temporal_window=crit.get("required_temporal_window", "Not specified"),
                 status=det_status,
                 clinical_rationale=candidate.rationale,
@@ -243,7 +246,7 @@ class ClinicalAdjudicationStateMachine:
         if gate_decision == AdjudicationDecision.APPROVED:
             ungrounded_or_unmet = [
                 c.criterion_code for c in criteria_assessments_for_gate
-                if not c.is_exclusion and (
+                if not c.is_exclusion and c.criterion_role != "technical" and (
                     c.status != DeterminationStatus.MET
                     or not c.verified_spans
                     or c.verified_spans[0].source_text == "No explicit evidence span found"

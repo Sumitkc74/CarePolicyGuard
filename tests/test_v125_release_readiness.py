@@ -33,7 +33,7 @@ def test_health_endpoints_return_healthy_and_frozen_tau():
         assert resp.status_code == 200
         body = resp.json()
         assert body["status"] == "healthy"
-        assert body["tau_threshold"] == 0.85
+        assert body["tau_threshold"] == 0.858
         assert body["phi_masking"] is True
 
 

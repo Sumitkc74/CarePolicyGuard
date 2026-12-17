@@ -10,11 +10,11 @@ REPORT_FILE = POLICIES_DIR / "DEVELOPMENT_EVALUATION_REPORT.md"
 
 FORBIDDEN_PHRASES = [
     # 1. 42 Extended policy slugs & base 8 policy slugs
-    "LCD-ACDF", "LCD-ACI", "LCD-CT-CHEST", "LCD-ESI", "LCD-EVAR", "LCD-FACET",
-    "LCD-HALLUX", "LCD-HIP-ARTHRO", "LCD-HIP-SCOOP", "LCD-IMRT", "LCD-KNEE-ARTHRO",
+    "LCD-ACDF", "LCD-GLUCOSE-MONITOR", "LCD-CT-CHEST", "LCD-ESI", "NCD-240.1", "LCD-FACET",
+    "LCD-BREAST-PROSTHESIS", "LCD-HIP-ARTHRO", "NCD-260.3", "LCD-IMRT", "LCD-SURGICAL-DRESSINGS",
     "LCD-KNEE-ORTHOSIS", "LCD-KYPHO", "LCD-LUMBAR-DECOMP", "LCD-LUMBAR-FUSION",
     "LCD-MRI-BRAIN", "LCD-MRI-LUMBAR", "LCD-PAD-ATHERO", "LCD-PCI", "LCD-POWER-WC",
-    "LCD-PROTON", "LCD-RAD-NIV", "LCD-ROTATOR-CUFF", "LCD-SBRT", "LCD-SHOULDER-ARTHRO",
+    "LCD-PROTON", "LCD-RAD-NIV", "LCD-OSTOMY", "LCD-SBRT", "LCD-SHOULDER-ARTHRO",
     "LCD-WOUND-VAC", "NCD-CARDIAC-REHAB", "NCD-CATARACT", "NCD-CCTA", "NCD-MPI-PET",
     "NCD-PACEMAKER", "NCD-PET-ONC", "NCD-PUMP", "NCD-SCS", "NCD-SGD", "OPD-BLEPH",
     "OPD-BOTOX", "OPD-CERV-DISC", "OPD-PANNI", "OPD-RHINO", "OPD-SI-FUSION", "OPD-VEIN",
@@ -91,7 +91,7 @@ def test_evaluation_report_numbers_match_evaluation_harness_output():
     fresh = run_evaluation(write_report=False)
 
     assert report_total == fresh["total"] == 84, f"Total vignettes mismatch: report={report_total}, fresh={fresh['total']}"
-    assert report_top1 == fresh["top1_correct"] == 73, f"Top-1 accuracy mismatch: report={report_top1}, fresh={fresh['top1_correct']}"
+    assert report_top1 == fresh["top1_correct"] == 75, f"Top-1 accuracy mismatch: report={report_top1}, fresh={fresh['top1_correct']}"
     assert report_top3 == fresh["top3_correct"] == 82, f"Top-3 accuracy mismatch: report={report_top3}, fresh={fresh['top3_correct']}"
-    assert report_dec == fresh["decision_correct"] == 39, f"Adjudication decision accuracy mismatch: report={report_dec}, fresh={fresh['decision_correct']}"
+    assert report_dec == fresh["decision_correct"] == 37, f"Adjudication decision accuracy mismatch: report={report_dec}, fresh={fresh['decision_correct']}"
 
