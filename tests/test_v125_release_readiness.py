@@ -9,6 +9,8 @@ import yaml
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, inspect, text
 
+from app.core.config import settings
+from app.core.tau_value_model import resolve_operative_tau
 from main import app
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,7 +28,13 @@ def test_docker_compose_and_requirements_postgres_driver_consistency():
     assert re.search(r"(?m)^alembic==", reqs)
 
 
-def test_health_endpoints_return_healthy_and_frozen_tau():
+def test_health_endpoints_return_healthy_and_frozen_tau(monkeypatch):
+    # Frozen operative tau is the derived default; a local .env may legitimately
+    # override ABSTENTION_THRESHOLD/ENABLE_PHI_MASKING, so pin settings here and
+    # assert the derivation itself separately instead of depending on local env.
+    assert resolve_operative_tau()[0] == 0.858
+    monkeypatch.setattr(settings, "ABSTENTION_THRESHOLD", 0.858)
+    monkeypatch.setattr(settings, "ENABLE_PHI_MASKING", True)
     client = TestClient(app)
     for path in ("/health", "/api/v1/health"):
         resp = client.get(path)
