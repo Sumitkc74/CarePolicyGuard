@@ -16,6 +16,7 @@ settings.ENVIRONMENT = "development"
 settings.DEV_MOCK_OAUTH_ENABLED = True
 
 import pytest
+from app.core.rate_limiter import limiter
 from app.db.session import engine, Base, SessionLocal
 from app.db.seed import seed_database
 
@@ -29,4 +30,16 @@ def setup_test_db():
     finally:
         db.close()
     yield
+
+
+@pytest.fixture(autouse=True)
+def reset_rate_limiter():
+    # The in-memory limiter is process-global; without a reset, login
+    # attempts from earlier tests count against later ones (20/60s per
+    # IP) and make unrelated tests fail with 429 depending on suite
+    # timing. Tests that assert throttling build the state within
+    # themselves, so resetting between tests keeps them valid.
+    limiter.reset_all()
+    yield
+    limiter.reset_all()
 

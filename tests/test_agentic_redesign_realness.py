@@ -195,14 +195,22 @@ def test_judge_model_override_honored():
     judge_custom = ClinicalEquivalenceJudge(model_name="custom-local-judge:latest")
     assert judge_custom.model_name == "custom-local-judge:latest"
 
-    # Environment variable override
-    with patch.dict(os.environ, {"LOCAL_LLM_JUDGE_MODEL": "qwen2.5:14b"}):
+    # Environment variable override. Reloading config replaces
+    # config_mod.settings with a new object, while modules that did
+    # ``from app.core.config import settings`` keep the original; restore
+    # the original object afterwards so later tests patch the same
+    # settings instance the app actually reads.
+    original_settings = config_mod.settings
+    try:
+        with patch.dict(os.environ, {"LOCAL_LLM_JUDGE_MODEL": "qwen2.5:14b"}):
+            reload(config_mod)
+            assert getattr(config_mod.settings, "LOCAL_LLM_JUDGE_MODEL", None) == "qwen2.5:14b"
+            judge_env = ClinicalEquivalenceJudge()
+            assert judge_env.model_name == "qwen2.5:14b"
+    finally:
+        # Restore config
         reload(config_mod)
-        assert getattr(config_mod.settings, "LOCAL_LLM_JUDGE_MODEL", None) == "qwen2.5:14b"
-        judge_env = ClinicalEquivalenceJudge()
-        assert judge_env.model_name == "qwen2.5:14b"
-    # Restore config
-    reload(config_mod)
+        config_mod.settings = original_settings
 
 
 def test_fatal_anatomic_mismatch_without_defense_leaves_criterion_deferred(sample_vignette):

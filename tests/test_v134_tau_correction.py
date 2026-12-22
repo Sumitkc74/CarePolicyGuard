@@ -32,6 +32,11 @@ def test_settings_without_env_override_uses_operative_0_858_and_labelled_fallbac
     import app.core.config as config_mod
 
     monkeypatch.delenv("ABSTENTION_THRESHOLD", raising=False)
+    # Reloading config replaces config_mod.settings with a new object,
+    # while modules that did ``from app.core.config import settings``
+    # keep the original; restore the original object afterwards so
+    # later tests patch the same settings instance the app reads.
+    original_settings = config_mod.settings
     try:
         reloaded = importlib.reload(config_mod)
         s = reloaded.Settings(_env_file=None, SECRET_KEY="x" * 40)
@@ -41,6 +46,7 @@ def test_settings_without_env_override_uses_operative_0_858_and_labelled_fallbac
     finally:
         monkeypatch.undo()
         importlib.reload(config_mod)
+        config_mod.settings = original_settings
 
     assert TAU_EMERGENCY_FALLBACK == 0.85
 
