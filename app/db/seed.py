@@ -123,6 +123,58 @@ def seed_demo_users(db: Session):
     db.commit()
 
 
+HOSTED_DEMO_CLINICIAN_USERNAME = "demo.clinician"
+
+
+def seed_hosted_demo_clinician(db: Session):
+    """Seed ONLY the public hosted-demo clinician (synthetic data only).
+
+    Password comes from DEMO_CLINICIAN_PASSWORD env, never hardcoded.
+    Idempotent: re-running updates password/role. MFA stays ON (email_otp);
+    in hosted mode the login screen shows the single-use OTP so visitors
+    can complete the second factor.
+    No admin/auditor account is created in hosted-demo mode.
+    """
+    password = settings.DEMO_CLINICIAN_PASSWORD
+    if not password or password.strip() in INSECURE_SECRET_PLACEHOLDERS:
+        raise ValueError(
+            "Hosted demo mode requires DEMO_CLINICIAN_PASSWORD env var "
+            "(no default fallback)."
+        )
+    existing = db.query(User).filter(
+        User.username == HOSTED_DEMO_CLINICIAN_USERNAME
+    ).first()
+    if existing is None:
+        db.add(User(
+            username=HOSTED_DEMO_CLINICIAN_USERNAME,
+            email="demo.clinician@carepolicyguard.demo",
+            hashed_password=get_password_hash(password),
+            role=UserRole.CLINICIAN.value,
+            credential_title="MD",
+            specialty="Demo Clinician",
+            organization="CarePolicyGuard Synthetic Demo",
+            is_verified_medical_pro=True,
+            verification_method="HOSTED_DEMO",
+            mfa_enabled=True,
+            mfa_method="email_otp",
+            mfa_enabled_methods="email_otp",
+            must_setup_mfa=False,
+            is_active=True,
+            is_demo_user=True,
+            is_bootstrap=False,
+        ))
+    else:
+        existing.hashed_password = get_password_hash(password)
+        existing.role = UserRole.CLINICIAN.value
+        existing.mfa_enabled = True
+        existing.mfa_method = "email_otp"
+        existing.mfa_enabled_methods = "email_otp"
+        existing.must_setup_mfa = False
+        existing.is_active = True
+        existing.is_demo_user = True
+    db.commit()
+
+
 def seed_policies(db: Session):
     """
     Seeds CMS Medicare National and Local Coverage Determinations (NCDs and LCDs).
@@ -195,5 +247,10 @@ def seed_database(db: Session):
     Only seeds demo evaluation users if SEED_DEMO_USERS is explicitly enabled in environment.
     """
     seed_policies(db)
-    if settings.SEED_DEMO_USERS:
+    from app.core.llm_egress import hosted_demo_mode
+    if hosted_demo_mode():
+        # Public synthetic demo: clinician-only account, never the
+        # admin/auditor demo set, even if SEED_DEMO_USERS is set.
+        seed_hosted_demo_clinician(db)
+    elif settings.SEED_DEMO_USERS:
         seed_demo_users(db)

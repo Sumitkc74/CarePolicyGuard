@@ -143,7 +143,34 @@ function getPolicySpecialty(policyId) {
     return "Medicare Part B";
 }
 
+// Hosted synthetic-demo banner: visible only when the server reports
+// hosted_demo mode (ENABLE_REMOTE_LLM_EGRESS=true); labels the live model.
+async function initHostedDemoBanner() {
+    try {
+        const res = await fetch("/health");
+        if (!res.ok) return;
+        const data = await res.json();
+        if (!data.hosted_demo) return;
+        const banner = document.getElementById("hosted-demo-banner");
+        if (!banner) return;
+        const modelEl = document.getElementById("hosted-demo-model");
+        if (modelEl && data.hosted_model) {
+            modelEl.textContent = `Hosted model: ${data.hosted_model}.`;
+        }
+        banner.classList.remove("hidden");
+        const demoBox = document.getElementById("demo-clinician-login");
+        if (demoBox && data.demo_clinician_username && data.demo_clinician_password) {
+            document.getElementById("demo-clinician-username").textContent = data.demo_clinician_username;
+            document.getElementById("demo-clinician-password").textContent = data.demo_clinician_password;
+            demoBox.classList.remove("hidden");
+        }
+    } catch (e) {
+        // Banner stays hidden if health check is unreachable.
+    }
+}
+
 document.addEventListener("DOMContentLoaded", async () => {
+    initHostedDemoBanner();
     await checkSessionOrShowGate();
     setupUploadDropzone();
     updateWorkflowRibbon(1);
@@ -1294,6 +1321,7 @@ async function switchMfaChallengeMethod(method) {
         });
         if (res.ok) {
             const data = await res.json();
+            if (data.mfa_session_token) window._mfaSessionToken = data.mfa_session_token;
             window._selectedMfaMethod = method;
             renderMfaFactorSelectionButtons();
             updateMfaChallengeCardUI(data);
@@ -1323,6 +1351,17 @@ function updateMfaChallengeCardUI(data) {
     } else if (method === "sms_otp") {
         if (subtitle) subtitle.textContent = "SMS Security Code";
         if (destText) destText.textContent = `A 6-digit verification code was sent via SMS to ${data.destination_masked || "your mobile device"}.`;
+    }
+
+    const demoOtpBox = document.getElementById("demo-otp-login");
+    if (demoOtpBox) {
+        if (data.demo_otp) {
+            document.getElementById("demo-otp-code").textContent = data.demo_otp;
+            demoOtpBox.classList.remove("hidden");
+        } else {
+            document.getElementById("demo-otp-code").textContent = "";
+            demoOtpBox.classList.add("hidden");
+        }
     }
 
     if (codeInput) {

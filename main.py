@@ -153,7 +153,7 @@ async def lifespan(app: FastAPI):
                     print("[*] Production admin already exists; environment bootstrap is closed.")
         except Exception as e:
             print(f"[-] Database seeding warning: {e}")
-            if settings.SEED_DEMO_USERS:
+            if settings.SEED_DEMO_USERS or settings.ENABLE_REMOTE_LLM_EGRESS:
                 raise e
         finally:
             db.close()
@@ -318,12 +318,23 @@ def serve_diagrams():
 @app.get("/health", tags=["System"])
 def health_check():
     """Microservice liveness and readiness probe."""
+    from app.core.llm_egress import hosted_demo_mode, hosted_model_name
     return {
         "status": "healthy",
         "service": settings.PROJECT_NAME,
         "version": settings.VERSION,
         "tau_threshold": settings.ABSTENTION_THRESHOLD,
-        "phi_masking": settings.ENABLE_PHI_MASKING
+        "phi_masking": settings.ENABLE_PHI_MASKING,
+        "hosted_demo": hosted_demo_mode(),
+        "hosted_model": hosted_model_name() if hosted_demo_mode() else None,
+        # Public synthetic-demo login, shown on the login screen only in
+        # hosted-demo mode. Password is env-supplied, never hardcoded.
+        "demo_clinician_username": (
+            "demo.clinician" if hosted_demo_mode() else None
+        ),
+        "demo_clinician_password": (
+            settings.DEMO_CLINICIAN_PASSWORD if hosted_demo_mode() else None
+        ),
     }
 
 @app.get("/metrics", tags=["System"], include_in_schema=False)

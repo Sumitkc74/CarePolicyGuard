@@ -7,7 +7,7 @@ from app.api.dtr_routes import register_dtr_routes
 from app.api.oauth_routes import register_oauth_routes
 from app.api.cds_hooks_routes import register_cds_hooks_routes
 from app.api.metrics_routes import register_metrics_routes
-from app.core.rate_limiter import rate_limit
+from app.core.rate_limiter import hosted_demo_adjudicate_limit, rate_limit
 from app.api.mfa_routes import register_mfa_routes
 from app.api.session_routes import register_session_management_routes
 from app.api.smart_fhir_routes import register_smart_fhir_routes
@@ -257,7 +257,8 @@ def login(
             code_valid = False
             if user.mfa_method == "totp_app" and user.totp_secret:
                 code_valid = MFAService.verify_totp_code(user.totp_secret, login_data.mfa_code)
-            elif user.active_otp_code and user.active_otp_code == login_data.mfa_code:
+            elif (not user.is_demo_user and user.active_otp_code
+                    and user.active_otp_code == login_data.mfa_code):
                 code_valid = True
                 user.active_otp_code = None
                 user.otp_expires_at = None
@@ -268,32 +269,33 @@ def login(
                     detail="Invalid Multi-Factor Authentication security code."
                 )
         else:
-            challenge_token = create_access_token(
-                data={"sub": user.username, "uid": user.id, "type": "mfa_challenge"},
-                expires_delta=timedelta(minutes=10)
-            )
-
             dest_masked = None
             dispatch = None
+            demo_otp = None
+            nonce = None
 
-            if user.mfa_method == "email_otp":
-                code, expires_at = MFAService.generate_numeric_otp(6)
-                user.active_otp_code = code
-                user.otp_expires_at = expires_at
-                db.commit()
-                dispatch = MFAService.send_email_otp(user.email, code)
-                dest_masked = dispatch.get("destination")
-
-            elif user.mfa_method == "sms_otp" and user.phone_number:
-                code, expires_at = MFAService.generate_numeric_otp(6)
-                user.active_otp_code = code
-                user.otp_expires_at = expires_at
-                db.commit()
-                dispatch = MFAService.send_sms_otp(user.phone_number, code)
-                dest_masked = dispatch.get("destination")
+            if user.mfa_method in ("email_otp", "sms_otp") and (
+                    user.mfa_method == "email_otp" or user.phone_number):
+                nonce, code, _exp = MFAService.issue_otp_challenge(
+                    db, user, user.mfa_method)
+                demo_otp = MFAService.demo_otp_display(user, code)
+                if demo_otp is None:
+                    if user.mfa_method == "email_otp":
+                        dispatch = MFAService.send_email_otp(user.email, code)
+                    else:
+                        dispatch = MFAService.send_sms_otp(user.phone_number, code)
+                    dest_masked = dispatch.get("destination")
+                else:
+                    dest_masked = "shown below (demo)"
 
             elif user.mfa_method == "totp_app":
                 dest_masked = "Google / Microsoft Authenticator App"
+
+            challenge_token = create_access_token(
+                data={"sub": user.username, "uid": user.id,
+                      "type": "mfa_challenge", "otp_nonce": nonce},
+                expires_delta=timedelta(minutes=MFAService.OTP_TTL_MINUTES)
+            )
 
             from fastapi.responses import JSONResponse
             enabled_methods = user.get_enabled_mfa_methods()
@@ -304,6 +306,9 @@ def login(
                 if delivery_status == "DELIVERY_UNAVAILABLE"
                 else f"Enter the 6-digit verification code from your {primary}."
             )
+            if demo_otp is not None:
+                msg = ("Demo clinician — synthetic data only. "
+                       "Enter the one-time code shown below; it works once, for this sign-in only.")
             return JSONResponse(
                 status_code=status.HTTP_200_OK,
                 content={
@@ -313,6 +318,7 @@ def login(
                     "available_methods": enabled_methods,
                     "destination_masked": dest_masked,
                     "delivery_status": delivery_status,
+                    "demo_otp": demo_otp,
                     "message": msg
                 }
             )
@@ -579,6 +585,7 @@ async def get_policy_shortlist(
 @api_router.post("/adjudicate/scan-all", response_model=MultiPolicyScanResponse, summary="Scan Clinical Note Across All CMS Policies")
 async def scan_all_policies(
     request: MultiPolicyScanRequest,
+    _demo_limit: bool = Depends(hosted_demo_adjudicate_limit),
     db: Session = Depends(get_db)
 ):
     """
@@ -612,6 +619,7 @@ async def adjudicate_record(
     http_request: Request,
     http_response: Response,
     current_user: Optional[User] = Depends(get_optional_current_user),
+    _demo_limit: bool = Depends(hosted_demo_adjudicate_limit),
     db: Session = Depends(get_db)
 ):
     """

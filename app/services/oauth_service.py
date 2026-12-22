@@ -211,23 +211,21 @@ class OAuthService:
             dest_masked = None
             dispatch = None
 
+            nonce = None
             if primary == "email_otp":
-                code, expires_at = MFAService.generate_numeric_otp(6)
-                user.active_otp_code = code
-                user.otp_expires_at = expires_at
-                db.commit()
+                nonce, code, _exp = MFAService.issue_otp_challenge(db, user, primary)
                 dispatch = MFAService.send_email_otp(user.email, code)
                 dest_masked = dispatch.get("destination")
             elif primary == "sms_otp" and user.phone_number:
-                code, expires_at = MFAService.generate_numeric_otp(6)
-                user.active_otp_code = code
-                user.otp_expires_at = expires_at
-                db.commit()
+                nonce, code, _exp = MFAService.issue_otp_challenge(db, user, primary)
                 dispatch = MFAService.send_sms_otp(user.phone_number, code)
                 dest_masked = dispatch.get("destination")
             elif primary == "totp_app":
                 dest_masked = "Google / Microsoft Authenticator App"
 
+            challenge_token = create_access_token(
+                data={"sub": user.username, "uid": user.id, "type": "mfa_challenge", "otp_nonce": nonce},
+                expires_delta=timedelta(minutes=MFAService.OTP_TTL_MINUTES))
             delivery_status = dispatch.get("status") if dispatch else "READY"
             msg = (
                 f"Sign-in verified via {provider.capitalize()}. Email delivery is unconfigured on the server; please authenticate with Authenticator App (TOTP) if configured."

@@ -19,6 +19,7 @@ import httpx
 from pydantic import BaseModel, Field
 
 from app.core import config
+from app.core.llm_egress import ensure_llm_egress_allowed, llm_request_headers
 from app.services.grounded_rag import (
     format_retrieved_chunks_for_prompt,
     validate_grounded_citations,
@@ -139,6 +140,23 @@ class ClinicalEquivalenceJudge:
             "total_latency_ms": 0.0,
             "equivalence_resolved_by_umls": 0,
         }
+
+    def _post_json(self, payload: dict[str, Any]) -> httpx.Response:
+        """POST to the LLM endpoint with fail-closed egress guard.
+
+        Loopback (local Ollama) by default; a hosted endpoint is used only
+        in synthetic-demo mode (ENABLE_REMOTE_LLM_EGRESS=true), which adds
+        the Bearer key. RemoteEgressBlockedError is a RuntimeError, so
+        existing call-site fallbacks treat a blocked call as unavailable
+        and no clinical text leaves the machine.
+        """
+        ensure_llm_egress_allowed(self.endpoint_url)
+        with httpx.Client(timeout=self.timeout_seconds) as client:
+            return client.post(
+                self.endpoint_url,
+                json=payload,
+                headers=llm_request_headers(self.endpoint_url),
+            )
 
     def reset_case_budget(self) -> None:
         """Resets per-case call count, elapsed time budget, and span cache at case boundary."""
@@ -297,8 +315,7 @@ class ClinicalEquivalenceJudge:
         }
 
         try:
-            with httpx.Client(timeout=self.timeout_seconds) as client:
-                resp = client.post(self.endpoint_url, json=payload)
+            resp = self._post_json(payload)
 
             elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             self.case_call_count += 1
@@ -487,8 +504,7 @@ class ClinicalEquivalenceJudge:
         }
 
         try:
-            with httpx.Client(timeout=self.timeout_seconds) as client:
-                resp = client.post(self.endpoint_url, json=payload)
+            resp = self._post_json(payload)
 
             elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             self.case_call_count += 1
@@ -636,8 +652,7 @@ class ClinicalEquivalenceJudge:
         }
 
         try:
-            with httpx.Client(timeout=self.timeout_seconds) as client:
-                resp = client.post(self.endpoint_url, json=payload)
+            resp = self._post_json(payload)
 
             elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             self.case_call_count += 1
@@ -737,8 +752,7 @@ class ClinicalEquivalenceJudge:
         }
 
         try:
-            with httpx.Client(timeout=self.timeout_seconds) as client:
-                resp = client.post(self.endpoint_url, json=payload)
+            resp = self._post_json(payload)
 
             elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             self.case_call_count += 1
@@ -1046,8 +1060,7 @@ class ClinicalEquivalenceJudge:
         }
 
         try:
-            with httpx.Client(timeout=self.timeout_seconds) as client:
-                resp = client.post(self.endpoint_url, json=payload)
+            resp = self._post_json(payload)
 
             elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             self.case_call_count += 1
@@ -1165,8 +1178,7 @@ class ClinicalEquivalenceJudge:
         }
 
         try:
-            with httpx.Client(timeout=self.timeout_seconds) as client:
-                resp = client.post(self.endpoint_url, json=payload)
+            resp = self._post_json(payload)
 
             elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 2)
             self.case_call_count += 1

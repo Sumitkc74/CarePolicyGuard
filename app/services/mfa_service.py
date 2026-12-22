@@ -223,6 +223,93 @@ class MFAService:
             "message": "Email delivery is unconfigured on the server. If an Authenticator app (TOTP) is configured on your account, please switch to TOTP."
         }
 
+    # --- Session-bound single-use OTP challenges (login) ---
+    OTP_TTL_MINUTES = 5
+    OTP_MAX_ATTEMPTS = 5
+
+    @classmethod
+    def _otp_hash(cls, nonce: str, user_id: int, code: str) -> str:
+        key = (settings.SECRET_KEY or "dev-only").encode()
+        msg = f"{nonce}:{user_id}:{code}".encode()
+        return hmac.new(key, msg, hashlib.sha256).hexdigest()
+
+    @classmethod
+    def issue_otp_challenge(cls, db, user, method: str = "email_otp", reuse_nonce: Optional[str] = None):
+        """Create a fresh challenge; invalidates the user's prior unconsumed
+        challenges so an old code can never be used after a new login.
+        Returns (nonce, plaintext_code, expires_at). Code stored hashed only
+        in the challenge row."""
+        from app.db.models import MfaOtpChallenge
+
+        MfaOtpChallenge.__table__.create(bind=db.get_bind(), checkfirst=True)
+        now = datetime.now(timezone.utc)
+        for old in db.query(MfaOtpChallenge).filter(
+            MfaOtpChallenge.user_id == user.id,
+            MfaOtpChallenge.consumed_at.is_(None),
+        ).all():
+            old.consumed_at = now
+        code, _ = cls.generate_numeric_otp(6)
+        expires_at = now + timedelta(minutes=cls.OTP_TTL_MINUTES)
+        nonce = reuse_nonce or secrets.token_urlsafe(32)
+        if reuse_nonce:  # same login session, new code: replace row, old code dead
+            db.query(MfaOtpChallenge).filter(
+                MfaOtpChallenge.nonce == nonce).delete()
+        db.add(MfaOtpChallenge(
+            nonce=nonce, user_id=user.id, method=method,
+            code_hash=cls._otp_hash(nonce, user.id, code),
+            attempts=0, expires_at=expires_at,
+        ))
+        # Legacy mirror for non-demo delivery/tests; demo code never at rest.
+        if getattr(user, "is_demo_user", False):
+            user.active_otp_code = None
+            user.otp_expires_at = None
+        else:
+            user.active_otp_code = code
+            user.otp_expires_at = expires_at
+        db.commit()
+        return nonce, code, expires_at
+
+    @classmethod
+    def verify_otp_challenge(cls, db, user, nonce: Optional[str], code: str) -> bool:
+        """Verify against the exact challenge nonce in the session token.
+        Wrong user/session, expiry, reuse, or attempt-limit all fail and
+        (where a challenge row exists) count toward consumption."""
+        from app.db.models import MfaOtpChallenge
+
+        if not nonce:
+            return False
+        MfaOtpChallenge.__table__.create(bind=db.get_bind(), checkfirst=True)
+        ch = db.query(MfaOtpChallenge).filter(
+            MfaOtpChallenge.nonce == nonce).first()
+        if ch is None or ch.user_id != user.id or ch.consumed_at is not None:
+            return False
+        now = datetime.now(timezone.utc)
+        expires = ch.expires_at if ch.expires_at.tzinfo else ch.expires_at.replace(tzinfo=timezone.utc)
+        if expires < now or ch.attempts >= cls.OTP_MAX_ATTEMPTS:
+            ch.consumed_at = now
+            db.commit()
+            return False
+        if hmac.compare_digest(cls._otp_hash(nonce, user.id, str(code).strip()), ch.code_hash):
+            ch.consumed_at = now
+            user.active_otp_code = None
+            user.otp_expires_at = None
+            db.commit()
+            return True
+        ch.attempts += 1
+        if ch.attempts >= cls.OTP_MAX_ATTEMPTS:
+            ch.consumed_at = now
+        db.commit()
+        return False
+
+    @classmethod
+    def demo_otp_display(cls, user, code: str) -> Optional[str]:
+        """Plaintext OTP for display ONLY for the demo user in hosted mode."""
+        from app.core.llm_egress import hosted_demo_mode
+
+        if hosted_demo_mode() and getattr(user, "is_demo_user", False):
+            return code
+        return None
+
     @classmethod
     def send_sms_otp(cls, phone_number: str, code: str) -> Dict[str, Any]:
         masked_phone = (phone_number[:3] + "****" + phone_number[-4:]) if len(phone_number) >= 8 else phone_number

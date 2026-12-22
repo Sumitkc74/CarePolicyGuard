@@ -180,3 +180,45 @@ def rate_limit(action: str, max_requests: int = 5, window_seconds: int = 60):
         return True
 
     return dependency
+
+
+def hosted_demo_adjudicate_limit(request: Request):
+    """
+    FastAPI dependency protecting the hosted synthetic demo's free
+    LLM quota: per-IP hourly limit plus a global daily cap.
+    No-op unless ENABLE_REMOTE_LLM_EGRESS=true (local runs unaffected).
+    Note-size cap (500 KB) is enforced separately in the adjudicate route.
+    """
+    from app.core.config import settings
+
+    if not settings.ENABLE_REMOTE_LLM_EGRESS:
+        return True
+
+    client_ip = request.client.host if request.client else "127.0.0.1"
+    limited, retry_after = limiter.is_rate_limited(
+        key=client_ip,
+        action="demo_adjudicate_ip",
+        max_requests=settings.DEMO_ADJUDICATE_RATE_PER_HOUR,
+        window_seconds=3600,
+    )
+    if limited:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail=f"Synthetic demo rate limit exceeded. Try again in {retry_after} seconds.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    capped, retry_after = limiter.is_rate_limited(
+        key="global",
+        action="demo_adjudicate_daily",
+        max_requests=settings.DEMO_DAILY_ADJUDICATE_CAP,
+        window_seconds=86400,
+    )
+    if capped:
+        raise HTTPException(
+            status_code=status.HTTP_429_TOO_MANY_REQUESTS,
+            detail="Synthetic demo daily cap reached. Try again tomorrow.",
+            headers={"Retry-After": str(retry_after)},
+        )
+
+    return True

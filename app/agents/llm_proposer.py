@@ -7,6 +7,7 @@ import httpx
 from pydantic import BaseModel, Field
 
 from app.core.config import settings
+from app.core.llm_egress import ensure_llm_egress_allowed, llm_request_headers
 from app.core.clinical_core import ClinicalGroundingVerifier, ClinicalScopeAnalyzer
 from app.schemas.contracts import ClinicalEvidenceSpan, DeterminationStatus, CriterionAssessment
 from app.services.grounded_rag import format_retrieved_chunks_for_prompt, validate_grounded_citations
@@ -163,16 +164,27 @@ class LLMProposalAgent:
         try:
             # Query models endpoint using short timeout
             models_url = self.endpoint_url.replace("/chat/completions", "/models")
+            ensure_llm_egress_allowed(models_url)
             with httpx.Client(timeout=1.5) as client:
-                resp = client.get(models_url)
+                resp = client.get(models_url, headers=llm_request_headers(models_url))
                 return resp.status_code == 200
         except Exception:
             return False
 
     def _execute_network_request(self, payload: Dict[str, Any]) -> httpx.Response:
-        """Sends inference request to local Ollama endpoint (separately patchable)."""
+        """Sends inference request to the LLM endpoint (separately patchable).
+
+        Loopback (local Ollama) by default. A hosted endpoint is used only
+        in synthetic-demo mode (ENABLE_REMOTE_LLM_EGRESS=true), which adds
+        the Bearer key; otherwise remote egress is refused fail-closed.
+        """
+        ensure_llm_egress_allowed(self.endpoint_url)
         with httpx.Client(timeout=self.timeout_seconds) as client:
-            return client.post(self.endpoint_url, json=payload)
+            return client.post(
+                self.endpoint_url,
+                json=payload,
+                headers=llm_request_headers(self.endpoint_url),
+            )
 
     @classmethod
     def locate_claimed_span(cls, text: str, claimed_text: str, allow_repair: bool = True) -> Tuple[int, int]:

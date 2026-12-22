@@ -19,6 +19,12 @@ COPY requirements.txt .
 RUN pip install --no-cache-dir --upgrade pip && \
     pip install --no-cache-dir -r requirements.txt
 
+# SapBERT weights (~418 MB) baked into the image at build time so the
+# hosted demo never downloads at runtime (runtime loads local_files_only).
+ENV HF_HOME=/opt/hf-cache
+COPY scripts/fetch_sapbert_model.py scripts/fetch_sapbert_model.py
+RUN python scripts/fetch_sapbert_model.py
+
 # Final Production Image (Minimal Attack Surface)
 FROM python:3.12-slim
 
@@ -31,6 +37,10 @@ RUN groupadd -g 1001 appgroup && \
 # Copy installed packages from builder
 COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
 COPY --from=builder /usr/local/bin /usr/local/bin
+COPY --from=builder /opt/hf-cache /opt/hf-cache
+ENV HF_HOME=/opt/hf-cache
+ENV TRANSFORMERS_OFFLINE=1
+ENV HF_HUB_OFFLINE=1
 
 # Copy application source code and static assets
 COPY . /app
@@ -48,5 +58,5 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
 EXPOSE 8000
 
 # Start high-performance asynchronous Uvicorn ASGI server
-CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "2"]
+CMD ["uvicorn", "main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
 

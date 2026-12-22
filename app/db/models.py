@@ -99,6 +99,25 @@ class User(Base):
     sessions = relationship("UserSession", back_populates="user", cascade="all, delete-orphan")
 
 
+class MfaOtpChallenge(Base):
+    """One login OTP challenge: hashed code bound to user + session nonce.
+
+    Single-use: consumed_at is set on success, on attempt-limit, or when a
+    newer login invalidates it. Plaintext code is never stored here.
+    """
+    __tablename__ = "mfa_otp_challenges"
+
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    nonce = Column(String(64), unique=True, index=True, nullable=False)
+    user_id = Column(Integer, ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    method = Column(String(20), nullable=False, default="email_otp")
+    code_hash = Column(String(64), nullable=False)
+    attempts = Column(Integer, default=0, nullable=False)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    consumed_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
 class MedicarePolicy(Base):
     __tablename__ = "medicare_policies"
 

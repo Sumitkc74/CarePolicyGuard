@@ -219,34 +219,40 @@ def register_mfa_routes(api_router: APIRouter):
         dest_masked = None
         message = ""
 
-        if req.requested_method == "email_otp":
-            code, expires_at = MFAService.generate_numeric_otp(6)
-            user.active_otp_code = code
-            user.otp_expires_at = expires_at
-            db.commit()
-            dispatch = MFAService.send_email_otp(user.email, code)
-            dest_masked = dispatch["destination"]
-            message = f"Security code dispatched to {dest_masked}."
-
-        elif req.requested_method == "sms_otp":
-            if not user.phone_number:
+        demo_otp = None
+        nonce = payload.get("otp_nonce")
+        if req.requested_method in ("email_otp", "sms_otp"):
+            if req.requested_method == "sms_otp" and not user.phone_number:
                 raise HTTPException(status_code=400, detail="No phone number configured for SMS verification.")
-            code, expires_at = MFAService.generate_numeric_otp(6)
-            user.active_otp_code = code
-            user.otp_expires_at = expires_at
-            db.commit()
-            dispatch = MFAService.send_sms_otp(user.phone_number, code)
-            dest_masked = dispatch["destination"]
-            message = f"SMS security code dispatched to {dest_masked}."
+            nonce, code, _exp = MFAService.issue_otp_challenge(db, user, req.requested_method, reuse_nonce=nonce)
+            demo_otp = MFAService.demo_otp_display(user, code)
+            if demo_otp is not None:
+                dest_masked = "shown below (demo)"
+                message = ("Demo clinician — synthetic data only. "
+                           "Enter the one-time code shown below; it works once, for this sign-in only.")
+            elif req.requested_method == "email_otp":
+                dispatch = MFAService.send_email_otp(user.email, code)
+                dest_masked = dispatch["destination"]
+                message = f"Security code dispatched to {dest_masked}."
+            else:
+                dispatch = MFAService.send_sms_otp(user.phone_number, code)
+                dest_masked = dispatch["destination"]
+                message = f"SMS security code dispatched to {dest_masked}."
 
         elif req.requested_method == "totp_app":
             dest_masked = "Google / Microsoft Authenticator App"
             message = "Open Google Authenticator, Microsoft Authenticator, or Duo and enter the 6-digit code."
 
+        new_token = create_access_token(
+            data={"sub": user.username, "uid": user.id,
+                  "type": "mfa_challenge", "otp_nonce": nonce},
+            expires_delta=timedelta(minutes=MFAService.OTP_TTL_MINUTES))
         return {
             "status": "CHALLENGE_METHOD_SWITCHED",
             "mfa_method": req.requested_method,
+            "mfa_session_token": new_token,
             "destination_masked": dest_masked,
+            "demo_otp": demo_otp,
             "message": message
         }
 
@@ -321,8 +327,13 @@ def register_mfa_routes(api_router: APIRouter):
             if MFAService.verify_totp_code(user.totp_secret, req.verification_code):
                 verified = True
 
-        # Check Email/SMS OTP
-        if not verified and user.active_otp_code and user.otp_expires_at:
+        # Check Email/SMS OTP: session-bound single-use challenge when the
+        # token carries a nonce; legacy column only for pre-challenge tokens
+        # and never for the demo user.
+        if not verified and payload.get("otp_nonce"):
+            verified = MFAService.verify_otp_challenge(
+                db, user, payload.get("otp_nonce"), req.verification_code)
+        elif not verified and not user.is_demo_user and user.active_otp_code and user.otp_expires_at:
             expires = user.otp_expires_at if user.otp_expires_at.tzinfo else user.otp_expires_at.replace(tzinfo=timezone.utc)
             if expires >= now and user.active_otp_code == req.verification_code:
                 verified = True

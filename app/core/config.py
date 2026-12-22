@@ -121,10 +121,22 @@ class Settings(BaseSettings):
     LOCAL_LLM_JUDGE_MODEL: str = os.getenv("LOCAL_LLM_JUDGE_MODEL", os.getenv("LOCAL_LLM_MODEL", "qwen2.5:3b"))
     LOCAL_LLM_TIMEOUT_SECONDS: float = float(os.getenv("LOCAL_LLM_TIMEOUT_SECONDS", "5.0"))
 
+    # Hosted synthetic-demo guardrails (enforced only when
+    # ENABLE_REMOTE_LLM_EGRESS=true; protect the free hosted-API quota)
+    DEMO_ADJUDICATE_RATE_PER_HOUR: int = int(os.getenv("DEMO_ADJUDICATE_RATE_PER_HOUR", "30"))
+    DEMO_DAILY_ADJUDICATE_CAP: int = int(os.getenv("DEMO_DAILY_ADJUDICATE_CAP", "200"))
+
     # CORS & Networking
     HOST: str = os.getenv("HOST", "0.0.0.0")
     PORT: int = int(os.getenv("PORT", "8000"))
-    BACKEND_CORS_ORIGINS: list[str] = ["*"]
+    BACKEND_CORS_ORIGINS: list[str] = [
+        o.strip() for o in os.getenv(
+            "BACKEND_CORS_ORIGINS",
+            "https://carepolicyguard.sumitkc74.com.np"
+            if os.getenv("ENVIRONMENT", "development").lower() == "production"
+            else "*",
+        ).split(",") if o.strip()
+    ]
 
     # Live Email Delivery (SMTP)
     SMTP_ENABLED: bool = os.getenv("SMTP_ENABLED", "false").lower() in ("true", "1", "yes")
@@ -147,7 +159,10 @@ class Settings(BaseSettings):
 
     # Environment & Deployment Mode
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
-    DEBUG: bool = os.getenv("DEBUG", "true").lower() in ("true", "1", "yes")
+    DEBUG: bool = os.getenv(
+        "DEBUG",
+        "false" if os.getenv("ENVIRONMENT", "development").lower() == "production" else "true",
+    ).lower() in ("true", "1", "yes")
 
     @field_validator("DEBUG", mode="before")
     @classmethod
