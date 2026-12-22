@@ -293,5 +293,15 @@
     "appeal_peer_to_peer": 25
   },
   "protocol": "One agentic run, policy preselected, no tuning after results. Metrics FA first, then FD, concordance, deferrals; exact-ID and appeal/initial splits.",
-  "exact_id_note": "41 of 86 topic-mapped rows match exact CMS document; 5 of those are citation-inconsistent and excluded, so exact-ID sensitivity subset within primary 78 is 36."
+  "exact_id_note": "41 of 86 topic-mapped rows match exact CMS document; 5 of those are citation-inconsistent and excluded, so exact-ID sensitivity subset within primary 78 is 36.",
+  "policy_catalog_sha256_at_freeze_check": "9e9afd6f95cf25ec3c57b53a53e247b930b5b53c006d87f11724eb4172c953f1",
+  "concept_map_file_sha256_at_freeze_check": {
+    "draft_concept_entries.json": "1579b653f292a55a3d2b827e20ddfaa19f5fe86f9f7af0401f2eb87b8ec6a3b7",
+    "draft_attested_concept_entries.json": "2c8bdd7b1c041e453fad76356a106ea0829ac6bec13381721dc36aaf8be5b00a",
+    "accepted_concept_terms.json": "eb28e17c2903a808481b34644dd1e926ba5581a31c2d70314fa352dc65bb8e38"
+  },
+  "exact_vs_mapped": {
+    "exact_id": 36,
+    "jurisdiction_mapped": 42
+  }
 }

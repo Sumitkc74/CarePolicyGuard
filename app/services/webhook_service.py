@@ -3,6 +3,8 @@ import hmac
 import hashlib
 import urllib.request
 import urllib.error
+import ipaddress
+from urllib.parse import urlparse
 from typing import Dict, Any, Optional
 
 class WebhookService:
@@ -29,7 +31,22 @@ class WebhookService:
         Dispatches an HTTP POST webhook with HMAC-SHA256 header.
         Returns True if the destination returned 2xx, False otherwise.
         """
-        if not webhook_url or not webhook_url.startswith(("http://", "https://")):
+        # SSRF guard: https only, no credentials, no private/loopback hosts.
+        # Callers must additionally allowlist the exact destination.
+        try:
+            parsed = urlparse(webhook_url or "")
+            host = (parsed.hostname or "").lower()
+            if parsed.scheme != "https" or not host or parsed.username or parsed.password:
+                return False
+            if host in ("localhost",) or host.endswith(".localhost") or host.endswith(".local") or host.endswith(".internal"):
+                return False
+            try:
+                ip = ipaddress.ip_address(host)
+                if ip.is_private or ip.is_loopback or ip.is_link_local or ip.is_reserved or ip.is_multicast:
+                    return False
+            except ValueError:
+                pass  # DNS name; allowlist is the controlling check
+        except (ValueError, AttributeError, TypeError):
             return False
 
         payload_bytes = json.dumps(payload, default=str).encode("utf-8")

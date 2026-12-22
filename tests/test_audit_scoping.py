@@ -71,7 +71,7 @@ def test_users_and_cases():
                 sanitized_ehr_preview="Clinician 1 clinical case notes",
                 user_id=c1.id,
                 signed_by="test_clinician_1",
-                submission_status="SUBMITTED_TO_PAYER"
+                submission_status="RECORDED_NOT_SENT_TO_PAYER"
             )
             db.add(case_c1)
 
@@ -92,7 +92,7 @@ def test_users_and_cases():
                 sanitized_ehr_preview="Clinician 2 clinical case notes",
                 user_id=c2.id,
                 signed_by="test_clinician_2",
-                submission_status="SUBMITTED_TO_PAYER"
+                submission_status="RECORDED_NOT_SENT_TO_PAYER"
             )
             db.add(case_c2)
 

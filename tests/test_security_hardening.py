@@ -72,9 +72,11 @@ def test_da_vinci_pas_submit_approved():
     assert data["resourceType"] == "ClaimResponse"
     assert data["use"] == "preauthorization"
     assert data["outcome"] == "complete"
-    assert "Approved" in data["disposition"]
-    assert data["preAuthRef"] is not None
-    assert data["preAuthRef"].startswith("AUTH-CMS-")
+    assert "Simulated PAS evaluation (not a payer decision)" in data["disposition"]
+    # Simulated PAS never fabricates a payer authorization reference.
+    assert data["preAuthRef"] is None
+    assert data["adjudication_summary"]["simulated"] is True
+    assert data["adjudication_summary"]["payer_action"] is None
     assert len(data["item"]) >= 1
 
 def test_da_vinci_pas_submit_pended_deficiency():

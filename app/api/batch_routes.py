@@ -10,6 +10,9 @@ import re
 from sqlalchemy.orm import Session
 from fastapi import APIRouter, Depends, UploadFile, File, HTTPException, status
 from app.db.session import get_db
+from app.api.deps import get_current_user
+from app.core.config import settings
+from app.db.models import User
 from app.agents.pipeline import MultiAgentVerificationPipeline
 from app.agents.packet_generator import CoveragePacketGenerator
 from app.schemas.contracts import (
@@ -22,8 +25,16 @@ def register_batch_route(api_router: APIRouter, ephemeral_packets, ephemeral_tex
     @api_router.post("/adjudicate/batch", response_model=BatchAdjudicationResponse, summary="Batch Adjudicate Multi-Patient Roster")
     async def adjudicate_batch(
         request: BatchAdjudicationRequest,
+        current_user: User = Depends(get_current_user),
         db: Session = Depends(get_db)
     ):
+        if getattr(current_user, "is_demo_user", False) or current_user.role not in ("Admin", "Clinician"):
+            raise HTTPException(status_code=403, detail="Batch adjudication requires an authorized operator account.")
+        if request.webhook_url and request.webhook_url not in settings.APPROVED_WEBHOOK_URLS:
+            raise HTTPException(status_code=400, detail="Webhook destination is not in the approved destinations list.")
+        total_chars = sum(len(i.clinical_narrative or "") for i in request.items)
+        if total_chars > 500_000:
+            raise HTTPException(status_code=413, detail="Batch narrative total exceeds 500000 characters.")
         """
         Adjudicates a cohort of patient notes across CMS Medicare policies in a single high-throughput run:
         1. Concurrently verifies each patient note using the 4-agent verification pipeline.
@@ -45,6 +56,7 @@ def register_batch_route(api_router: APIRouter, ephemeral_packets, ephemeral_tex
                 policy_id=item.policy_id,
                 ehr_narrative=item.clinical_narrative,
                 save_record=True,
+                user_id=current_user.id,
                 cpt_codes=cpt_codes
             )
 
@@ -114,8 +126,13 @@ def register_batch_route(api_router: APIRouter, ephemeral_packets, ephemeral_tex
     @api_router.post("/adjudicate/batch/upload-parse", summary="Parse Uploaded Batch Roster Files (CSV, Excel, JSON, Multi-Page PDFs, or Scanned Images)")
     async def parse_batch_upload(
         files: List[UploadFile] = File(...),
+        current_user: User = Depends(get_current_user),
         db: Session = Depends(get_db)
     ):
+        if getattr(current_user, "is_demo_user", False) or current_user.role not in ("Admin", "Clinician"):
+            raise HTTPException(status_code=403, detail="Batch upload requires an authorized operator account.")
+        if len(files) > 10:
+            raise HTTPException(status_code=413, detail="At most 10 files per batch upload.")
         """
         Ingests multi-patient files for batch verification:
         - .csv / .xlsx / .xls: Ingests spreadsheets with patient_id, policy_id, procedure_code, clinical_narrative columns.

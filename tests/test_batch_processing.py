@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from main import app
 
 client = TestClient(app)
+from tests.operator_headers import operator_headers
 
 def test_batch_adjudication_endpoint():
     batch_payload = {
@@ -29,7 +30,7 @@ def test_batch_adjudication_endpoint():
         ]
     }
 
-    response = client.post("/api/v1/adjudicate/batch", json=batch_payload)
+    response = client.post("/api/v1/adjudicate/batch", json=batch_payload, headers=operator_headers())
     assert response.status_code == 200
     data = response.json()
 

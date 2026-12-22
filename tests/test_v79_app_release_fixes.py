@@ -438,4 +438,4 @@ def test_v79_simulated_restart_exports_read_from_persisted_state():
         json={"case_id": case_id, "signed_by": f"{clin.username}, MD"}
     )
     assert res_sub.status_code == 200
-    assert res_sub.json()["submission_status"] == "SUBMITTED_TO_PAYER"
+    assert res_sub.json()["submission_status"] == "RECORDED_NOT_SENT_TO_PAYER"

@@ -6,7 +6,8 @@ from typing import Any
 
 
 class IdempotencyRecord:
-    def __init__(self, payload: Any, status_code: int = 200, headers: dict[str, str] | None = None, ttl_seconds: int = 86400):
+    def __init__(self, payload: Any, status_code: int = 200, headers: dict[str, str] | None = None, ttl_seconds: int = 86400, payload_hash: str | None = None):
+        self.payload_hash = payload_hash
         self.payload = payload
         self.status_code = status_code
         self.headers = headers or {}
@@ -30,7 +31,7 @@ class IdempotencyEngine:
         self._completed_records: dict[str, IdempotencyRecord] = {}
         self._in_flight_locks: dict[str, Lock] = defaultdict(Lock)
 
-    def get_existing(self, idempotency_key: str) -> tuple[Any, int, dict[str, str]] | None:
+    def get_existing(self, idempotency_key: str, payload_hash: str | None = None) -> tuple[Any, int, dict[str, str]] | None:
         """
         Returns (payload, status_code, headers) if an unexpired record exists for this key.
         """
@@ -40,6 +41,8 @@ class IdempotencyEngine:
                 if rec.is_expired():
                     del self._completed_records[idempotency_key]
                     return None
+                if payload_hash is not None and rec.payload_hash is not None and rec.payload_hash != payload_hash:
+                    raise ValueError("Idempotency-Key was already used with a different payload")
                 return rec.payload, rec.status_code, rec.headers
             return None
 
@@ -49,7 +52,8 @@ class IdempotencyEngine:
         payload: Any,
         status_code: int = 200,
         headers: dict[str, str] | None = None,
-        ttl_seconds: int | None = None
+        ttl_seconds: int | None = None,
+        payload_hash: str | None = None
     ) -> None:
         """
         Persists a completed response for replay.
@@ -60,14 +64,16 @@ class IdempotencyEngine:
                 payload=payload,
                 status_code=status_code,
                 headers=headers,
-                ttl_seconds=ttl
+                ttl_seconds=ttl,
+                payload_hash=payload_hash
             )
 
     def execute_idempotent(
         self,
         idempotency_key: str,
         action: Callable[[], tuple[Any, int, dict[str, str] | None]],
-        ttl_seconds: int | None = None
+        ttl_seconds: int | None = None,
+        payload_hash: str | None = None
     ) -> tuple[Any, int, dict[str, str], bool]:
         """
         Executes an action with full race-condition and replay protection:
@@ -76,7 +82,7 @@ class IdempotencyEngine:
            and returns that result rather than running duplicate clinical logic.
         3. If new, acquires lock, computes result, stores it, and returns (payload, status_code, headers, is_replay=False).
         """
-        existing = self.get_existing(idempotency_key)
+        existing = self.get_existing(idempotency_key, payload_hash=payload_hash)
         if existing:
             payload, status_code, headers = existing
             return payload, status_code, headers, True
@@ -87,7 +93,7 @@ class IdempotencyEngine:
 
         with key_lock:
             # Double-check if another worker just finished while we were waiting
-            existing_after_wait = self.get_existing(idempotency_key)
+            existing_after_wait = self.get_existing(idempotency_key, payload_hash=payload_hash)
             if existing_after_wait:
                 payload, status_code, headers = existing_after_wait
                 return payload, status_code, headers, True
@@ -100,7 +106,8 @@ class IdempotencyEngine:
                 payload=payload,
                 status_code=status_code,
                 headers=headers,
-                ttl_seconds=ttl_seconds
+                ttl_seconds=ttl_seconds,
+                payload_hash=payload_hash
             )
             return payload, status_code, headers, False
 

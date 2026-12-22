@@ -247,21 +247,29 @@ def verify_case_record_access(
             detail=f"Access denied: Clinician is neither the owner nor assigned to case '{case_id}'. Cases must be assigned before sign-off or override."
         )
 
-    # Signer check (the verified clinician who signed off the case - valid for read inspection)
+    # Signer check: immutable user id first; legacy rows require exact
+    # username/email equality (never substring matching).
+    if getattr(log, "signer_user_id", None) is not None and log.signer_user_id == current_user.id:
+        return log
     signed_by = getattr(log, "signed_by", None)
     if signed_by:
-        signed_by_lower = signed_by.lower()
-        if (current_user.username and current_user.username.lower() in signed_by_lower) or \
-           (current_user.email and current_user.email.lower() in signed_by_lower):
+        signed_by_clean = signed_by.strip().lower()
+        exact_ids = {
+            v.strip().lower()
+            for v in (current_user.username, current_user.email)
+            if v
+        }
+        # Legacy display form "username, CREDENTIAL" - strip credential suffix.
+        base = signed_by_clean.rsplit(",", 1)[0].strip()
+        if signed_by_clean in exact_ids or base in exact_ids:
             return log
 
     signer_npi = getattr(log, "signer_npi", None)
     if signer_npi and getattr(current_user, "npi_number", None) and signer_npi == current_user.npi_number:
         return log
 
-    # If case has no assigned owner (e.g. unassigned demo evaluation created without user_id)
-    if getattr(log, "user_id", None) is None:
-        return log
+    # Ownerless cases are NOT readable by arbitrary authenticated users;
+    # they require explicit ownership/assignment (or Admin/Auditor above).
 
     # Anti-enumeration oracle defense for read operations: do NOT return 403; return 404 with identical message
     raise HTTPException(

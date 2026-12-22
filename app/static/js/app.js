@@ -6939,6 +6939,7 @@ async function handleBatchRosterFileUpload(event) {
     try {
         const res = await fetch("/api/v1/adjudicate/batch/upload-parse", {
             method: "POST",
+            headers: { ...(currentToken ? { "Authorization": `Bearer ${currentToken}` } : {}) },
             body: formData
         });
 

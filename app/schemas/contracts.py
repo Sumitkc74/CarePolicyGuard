@@ -654,7 +654,7 @@ class CMSCoveragePacket(BaseModel):
     is_releasable: bool = Field(default=False, description="True only after recorded human sign-off")
     human_sign_off_status: str = Field(default="PENDING_CLINICAL_SIGN_OFF", description="Sign-off status")
     audit_hash: str
-    submission_status: str  # PENDING_CLINICIAN_REVIEW, SUBMITTED_TO_PAYER
+    submission_status: str  # PENDING_CLINICIAN_REVIEW, RECORDED_NOT_SENT_TO_PAYER (simulated)
     signed_by: str | None = None
     signed_at: str | None = None
     payer_transaction_id: str | None = None
@@ -820,7 +820,7 @@ class BatchAdjudicationItem(BaseModel):
     model_config = ConfigDict(from_attributes=True)
     patient_id: str | None = Field(default=None, description="Patient identifier (will be masked under HIPAA Safe Harbor)")
     policy_id: str = Field(..., description="Target policy ID, e.g. NCD-20.4 or LCD-L33829")
-    clinical_narrative: str = Field(..., min_length=15, description="De-identified or raw clinical progress note")
+    clinical_narrative: str = Field(..., min_length=15, max_length=100000, description="De-identified or raw clinical progress note")
     requested_procedure_code: str | None = Field(default=None, description="CPT/HCPCS code, e.g. 33249")
     metadata: dict[str, Any] | None = Field(default_factory=dict, description="Custom metadata or roster tags")
 

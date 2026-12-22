@@ -181,6 +181,7 @@ class AdjudicationLog(Base):
     is_releasable = Column(Boolean, default=False, nullable=False)
     human_sign_off_status = Column(String(50), default="PENDING_CLINICAL_SIGN_OFF", nullable=False)
     signer_npi = Column(String(20), nullable=True)
+    signer_user_id = Column(Integer, nullable=True, index=True)  # immutable signer identity
     signer_credentials = Column(String(50), nullable=True)
     full_adjudication_json = Column(Text, nullable=True)
     full_packet_json = Column(Text, nullable=True)

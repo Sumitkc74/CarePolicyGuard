@@ -11,6 +11,8 @@ from app.core.idempotency import idempotency_engine
 from app.services.webhook_service import WebhookService
 
 client = TestClient(app)
+from tests.operator_headers import operator_headers
+from app.core.config import settings as _settings
 
 @pytest.fixture(autouse=True)
 def reset_state():
@@ -125,10 +127,12 @@ def test_batch_adjudication_with_webhook():
     }
 
     # Mock the outbound HTTP dispatch to simulate EHR webhook receiver
+    _settings.APPROVED_WEBHOOK_URLS = ["https://hospital-ehr.internal/webhooks/prior-auth"]
     with patch.object(WebhookService, "dispatch_webhook", return_value=True) as mock_dispatch:
         resp = client.post(
             "/api/v1/adjudicate/batch",
-            json=batch_req
+            json=batch_req,
+            headers=operator_headers(),
         )
         assert resp.status_code == 200
         data = resp.json()

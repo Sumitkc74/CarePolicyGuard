@@ -25,6 +25,7 @@ from app.api.pas_routes import (
 from main import app
 
 client = TestClient(app)
+from tests.operator_headers import operator_headers
 
 
 def test_batch_routes_csv_defaults_to_auto():
@@ -35,7 +36,7 @@ def test_batch_routes_csv_defaults_to_auto():
     )
 
     files = [("files", ("test_cohort.csv", io.BytesIO(csv_content), "text/csv"))]
-    res = client.post("/api/v1/adjudicate/batch/upload-parse", files=files)
+    res = client.post("/api/v1/adjudicate/batch/upload-parse", files=files, headers=operator_headers())
     assert res.status_code == 200, res.text
 
     items = res.json().get("items", [])
@@ -55,7 +56,7 @@ def test_batch_routes_json_defaults_to_auto():
     json_content = json.dumps(json_data).encode("utf-8")
 
     files = [("files", ("test_cohort.json", io.BytesIO(json_content), "application/json"))]
-    res = client.post("/api/v1/adjudicate/batch/upload-parse", files=files)
+    res = client.post("/api/v1/adjudicate/batch/upload-parse", files=files, headers=operator_headers())
     assert res.status_code == 200, res.text
 
     items = res.json().get("items", [])

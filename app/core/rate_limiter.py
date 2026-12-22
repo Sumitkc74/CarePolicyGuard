@@ -5,6 +5,8 @@ from threading import Lock
 
 from fastapi import HTTPException, Request, status
 
+from app.core.config import settings
+
 
 class BaseRateLimiter(ABC):
     """Abstract base rate limiter supporting pluggable distributed backends."""
@@ -189,8 +191,6 @@ def hosted_demo_adjudicate_limit(request: Request):
     No-op unless ENABLE_REMOTE_LLM_EGRESS=true (local runs unaffected).
     Note-size cap (500 KB) is enforced separately in the adjudicate route.
     """
-    from app.core.config import settings
-
     if not settings.ENABLE_REMOTE_LLM_EGRESS:
         return True
 

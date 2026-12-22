@@ -1,0 +1,4 @@
+# Frozen benchmark bytes must never be line-ending normalized (hash-pinned).
+app/data/benchmarks/external_prior_auth_bench_frozen_input.json binary
+app/data/benchmarks/external_prior_auth_bench_gold.json binary
+app/data/benchmarks/external_prior_auth_bench_manifest.json binary

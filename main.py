@@ -101,6 +101,7 @@ async def lifespan(app: FastAPI):
                     ("is_releasable", "BOOLEAN DEFAULT 0"),
                     ("human_sign_off_status", "VARCHAR(50) DEFAULT 'PENDING_CLINICAL_SIGN_OFF'"),
                     ("signer_npi", "VARCHAR(20)"),
+                    ("signer_user_id", "INTEGER"),
                     ("signer_credentials", "VARCHAR(50)"),
                     ("full_adjudication_json", "TEXT"),
                     ("full_packet_json", "TEXT"),

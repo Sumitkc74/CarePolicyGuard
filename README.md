@@ -4,13 +4,13 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 [![Python 3.12](https://img.shields.io/badge/Python-3.12-blue.svg)](https://www.python.org/downloads/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.115+-009688.svg)](https://fastapi.tiangolo.com)
-[![Tests Passing](https://img.shields.io/badge/Tests-717%2B%20Suite-brightgreen.svg)](tests/)
+[![Tests Passing](https://img.shields.io/badge/Tests-835%20Suite-brightgreen.svg)](tests/)
 [![HIPAA Compliance](https://img.shields.io/badge/HIPAA-Safe%20Harbor%20%26%20Minimum%20Necessary-success.svg)](#security-privacy--hipaa-minimum-necessary)
-[![Audit Grounding](https://img.shields.io/badge/Evidence%20Faithfulness-100%25%20Character--Anchored-informational.svg)](#4-agent-pipeline-specification)
+[![Audit Grounding](https://img.shields.io/badge/Evidence-Character--Anchored%20Spans-informational.svg)](#4-agent-pipeline-specification)
 
 **CarePolicyGuard** is an open-source clinical verification and audit research system designed to automate, audit, and verify electronic health record (EHR) evaluations against **Centers for Medicare & Medicaid Services (CMS)** National Coverage Determinations (NCDs) and Local Coverage Determinations (LCDs). *(Current benchmarks are on synthetic/author-labelled dev sets only; not held-out, clinically validated, or production-ready.)*
 
-By replacing monolithic, hallucination-prone Large Language Models with a **verifiable 4-stage multi-agent pipeline**, byte-for-byte character grounding, and **calibrated abstention gates ($\tau = 0.85$)**, CarePolicyGuard eliminates dangerous false approvals and ungrounded claim denials while routing contentious medical edge cases to human clinical auditors.
+By replacing monolithic, hallucination-prone Large Language Models with a **verifiable 4-stage multi-agent pipeline**, byte-for-byte character grounding, and **abstention gates (operative $\tau = 0.858$, provisional)**, CarePolicyGuard aims to reduce false approvals and ungrounded claim denials — no false approvals were observed on the synthetic dev sets reported below (n=10 BENCH, n=84 v140 dev; not held-out or clinically validated) — while routing contentious medical edge cases to human clinical auditors.
 
 **AI-assisted development.** AI tools helped run and analyze multi-agent evaluations, iterate across project versions, and develop and execute tests.
 
@@ -148,7 +148,7 @@ Unlike fixed pipeline stages, CarePolicyGuard's agents execute autonomous decisi
 * **Autonomous Decision**: Decides whether to release an autonomous adjudication determination (`APPROVED`, `DENIED`) or defer to human clinical auditor review (`DEFERRED_TO_HUMAN`). Learns deferral policies from empirical development data and autonomously prioritizes the clinical audit work queue.
 * **Tools**: Selective risk calibration harness (`derive_candidate_tau`), statutory policy risk priority model, and longitudinal deferral outcome logger (`deferral_outcomes_log.jsonl`).
 * **Inputs & Outputs**: Input: Criterion assessments, adversarial verification audits, timeline results, and billing validations. Output: Final adjudication decision, candidate tau analysis (`derived-on-development-data`), and prioritized deferral queue ranking.
-* **Bounding Gate**: **Deterministic Safety Invariant**: Zero approvals are permitted with any unmet inclusion or verified exclusion. Operating threshold $\tau = 0.85$ remains strictly operative. All outputs remain non-releasable `PROVISIONAL` until licensed clinical sign-off is recorded.
+* **Bounding Gate**: **Deterministic Safety Invariant**: Zero approvals are permitted with any unmet inclusion or verified exclusion. Operating threshold $\tau = 0.858$ (provisional, dev-derived) is operative; 0.85 is only the emergency fallback. All outputs remain non-releasable `PROVISIONAL` until licensed clinical sign-off is recorded.
 
 #### Agent 5: Defense Packet & Appeal Generator (`app.agents.packet_generator`)
 * **Autonomous Decision**: Formulates structured prior authorization submission packets and legal/clinical peer-to-peer appeal letters based on adjudication outcomes and CARC/RARC billing codes.
@@ -159,13 +159,13 @@ Unlike fixed pipeline stages, CarePolicyGuard's agents execute autonomous decisi
 ### Scientific Framing & Honest Research Alignment
 
 To maintain strict scientific integrity, CarePolicyGuard's documentation adheres to honest definitions:
-1. **Sufficiency Scores vs Probability Calibration**: Numerical scores (`sufficiency_score`) reflect deterministic criteria sufficiency weights, not empirical Bayesian posterior probabilities. When candidate thresholds are derived via `CalibrationHarness`, they are explicitly labeled `derived-on-development-data` and reported alongside operative $\tau = 0.85$, never presented as solved medical probability calibration on open hospital records.
+1. **Sufficiency Scores vs Probability Calibration**: Numerical scores (`sufficiency_score`) reflect deterministic criteria sufficiency weights, not empirical Bayesian posterior probabilities. When candidate thresholds are derived via `CalibrationHarness`, they are explicitly labeled `derived-on-development-data` and reported alongside operative $\tau = 0.858$ (provisional), never presented as solved medical probability calibration on open hospital records.
 2. **Curated Policy Discovery vs Open-Domain RAG**: Policy retrieval operates over a curated, verified catalog of Centers for Medicare & Medicaid Services (CMS) coverage policies, not an unconstrained vector-database web retrieval system. All provenance references are verified against the live CMS Medicare Coverage Database (MCD).
 3. **Local AI Sovereignty**: All AI proposals execute via local Ollama instances (`qwen2.5:3b`) with zero cloud egress (`ENABLE_REMOTE_LLM_EGRESS=False`). No patient data or clinical text is ever transmitted to external endpoints.
 
 ### Research Questions & Multi-Agent Evaluation Plan
 
-* **RQ1 (Neuro-Symbolic Safety)**: Can a multi-agent neuro-symbolic architecture with gated local LLM proposers eliminate false approvals on Medicare coverage criteria compared to monolithic zero-shot LLMs?
+* **RQ1 (Neuro-Symbolic Safety)**: Can a multi-agent neuro-symbolic architecture with gated local LLM proposers reduce observed false approvals on Medicare coverage criteria compared to monolithic zero-shot LLMs, on synthetic dev sets?
   * *Method*: Comparative evaluation across Configuration A (local zero-shot LLM), Configuration B (single-pass ablation), Configuration C (un-gated multi-agent), and Configuration D (gated multi-agent with $\tau = 0.85$).
 * **RQ2 (Autonomous Debate & Evidence Faithfulness)**: Does an autonomous tool-choosing evaluator paired with a multi-round adversarial debate loop improve character-level evidence grounding and resolve offset drift without increasing false positive risk?
   * *Method*: Measuring gate pass rates, offset drift healing frequency, and concession rates across synthetic development vignettes.
@@ -195,10 +195,10 @@ The benchmark framework evaluates CarePolicyGuard against three conventional cli
 | :--- | :---: | :---: | :---: | :---: |
 | **Architecture** | Qwen2.5-3B-Instruct via Ollama (Local) | Retrieval without Timeline Engine | Multi-Agent Extraction (Forced Binary) | 4-Stage Multi-Agent + Gate ($\tau=0.85$) |
 | **Diagnostic Accuracy ($n=10$)** | 80.0% (8/10) | 70.0% (7/10) | 80.0% (8/10) | **100.0% (10/10)** |
-| **Evidence Faithfulness (% Grounded)** | 61.5% | 73.5% (`25/34` spans) | 100.0% (`37/37` spans) | **100.0% (`39/39` audits)** |
+| **Exact-Span Grounding (quote exists at offset; not semantic support)** | 61.5% | 73.5% (`25/34` spans) | 100.0% (`37/37` spans) | **100.0% (`39/39` audits — different denominator; empty-span audits count as grounded)** |
 | **Expected Calibration Error (ECE)** | 0.120 ($n=10$) | 0.219 (Miscalibrated, $n=10$) | 0.121 (Moderate, $n=10$) | **0.067 ($n=8$ covered subset)** |
 | **Safe Deferral Rate (Abstentions)** | 0.0% (Forced Binary) | 0.0% | 0.0% | **20.0% (2/10 Safe Deferral on Ambiguity)** |
-| **False Approval Rate (RAC Clawback Risk)** | **0.0%** (0/4 on ineligible cases) | **50.0%** (2/4, premature GDMT & post-MI) | **0.0%** (0/4, forced denials) | **0.0% (0/4 Zero Clawback Risk)** |
+| **False Approval Rate (observed, n=4 ineligible)** | **0.0%** (0/4) | **50.0%** (2/4, premature GDMT & post-MI) | **0.0%** (0/4, forced denials) | **0.0% (0/4 observed; tiny synthetic set, not proof of zero risk)** |
 | **False Denial Rate** | 20.0% (2/10, forced denial on omissions) | 10.0% (1/10) | 20.0% (2/10) | **0.0% (0/10)** |
 | **Overall Clinical Safety Score** | **0.433** | **0.402** | **0.704** | **0.933** |
 | **Average Latency** | ~12,256 ms (Local GPU Neural) | ~1 ms | ~1 ms | **~34 ms (In-Process Neuro-Symbolic)** |
@@ -222,7 +222,7 @@ $$\text{Clinical Safety Score} = \text{Accuracy} \times \text{Faithfulness} \tim
 > - **Deterministic (12 concepts):** `41/84 (48.8%)`, `FA = 0`, `FD = 1`, `deferrals = 42`
 > - **Declarative (12 concepts):** `37/84 (44.0%)`, `FA = 0`, `FD = 0`, `deferrals = 47`
 > - **Declarative (131 concepts):** `47/84 (56.0%)`, `FA = 0`, `FD = 0`, `deferrals = 37`
-> - **Agentic (131 concepts):** `59/84 (70.2%)`, `FA = 0`, `FD = 0`, `deferrals = 25` (`0` null confidences; `0.65–0.95` tau sweep flat at `59/84`)
+> - **Agentic (131 concepts):** `59/84 (70.2%)`, `FA = 0` observed, `FD = 0`, `deferrals = 25` (`0` null confidences; `0.65–0.95` tau sweep **flat** at `59/84` — tau changed no decision in that range on this set, so this run provides no evidence for tau's effect or calibration; operative tau 0.858 remains provisional, n=18-derived)
 
 ---
 
@@ -346,7 +346,7 @@ flowchart TD
 * **Why it is better than Pure Dense Vector RAG (e.g., Pinecone/LangChain semantic search):**
   * *Citation Drift:* Standard dense embedding RAG pipelines frequently exhibit citation drift and attribution errors, quoting text approximately rather than with character-exact verification or referencing mismatched clinical encounters (*Gao et al., EMNLP 2023; Zakka et al., NEJM AI 2024*).
   * *Loss of Medical Nuance:* Dense semantic embeddings conflate clinically distinct conditions that share similar semantic vectors (e.g. confusing Heart Failure with Preserved Ejection Fraction [HFpEF] with Reduced Ejection Fraction [HFrEF], or missing documented drug contraindications like ACEi angioedema) (*Zakka et al., NEJM AI 2024*).
-  * CarePolicyGuard’s character-slice validator guarantees **100% Evidence Faithfulness (0% drift)**.
+  * CarePolicyGuard’s character-slice validator guarantees only that a cited quote exists verbatim at the cited offset (exact-span grounding, 0% offset drift for accepted spans). It does **not** prove the quote semantically supports the criterion; semantic support (subject/timing/modality/negation/value) is checked separately and can still err. Observed semantic/decision errors are reported as FA/FD/deferrals per benchmark, not as a faithfulness percentage.
 
 ### 4. Database Strategy: Relational SQL + Cryptographic Ledger vs. Pure VectorDBs
 * **What was chosen:** **Relational SQL Database (PostgreSQL / SQLite via SQLAlchemy)** coupled with a **Deterministic SHA-256 Chain-of-Custody Ledger**.
@@ -372,7 +372,7 @@ To contextualize CarePolicyGuard within healthcare technology, the table below o
 | :--- | :--- | :--- | :--- | :--- |
 | **Underlying Approach** | Manual web forms & deterministic rule-trees | Conversational LLM summaries & copilot queues | Neuro-symbolic multi-agent verification pipeline | Combines generative extraction with deterministic verification |
 | **Evidence Grounding** | Manual staff data entry (dropdowns, check boxes) | Free-text generation with approximate citations | Exact character-slice matching (`ehr[start:end] == span`) | Guarantees auditability under CMS-0057-F mandate |
-| **Offset Drift & Hallucination Defense** | Not applicable (structured forms) | Susceptible to semantic drift and source misattribution | Programmatic offset verification and drift healing | Eliminates false citations in appeal and audit packets |
+| **Offset Drift & Hallucination Defense** | Not applicable (structured forms) | Susceptible to semantic drift and source misattribution | Programmatic offset verification and drift healing | Rejects citations whose quote is not verbatim at the cited offset; semantic misattribution remains possible and is measured separately |
 | **Temporal Waiting Period Verification** | Manual staff date calculation | Frequently vulnerable to multi-event date reasoning errors | Programmatic calendar-day delta verification (Delta t) | Enforces statutory recovery periods (e.g. 40d post-MI) |
 | **Uncertainty & Deferral Mechanism** | Binary approval/denial or slow human review queues | Uncalibrated generation; forces plausible-sounding text | Calibrated selective abstention gate (tau = 0.85) | Safely routes ambiguous edge cases to clinical auditors |
 | **Chain-of-Custody Governance** | Proprietary cloud database audit logs | Cloud conversation history (non-deterministic) | Immutable SHA-256 cryptographic hash seal | Provides legally admissible tamper-evident audit records |
@@ -510,7 +510,7 @@ cp .env.example .env
 # Populate SECRET_KEY in .env
 ```
 
-### 3. Run Comprehensive Test Suite (717+ Tests & Coverage)
+### 3. Run Comprehensive Test Suite (835 Tests & Coverage)
 ```bash
 # Run unit, integration, cross-mode agreement, property/fuzz, and security tests
 pytest tests/ -v --cov=app --cov-report=term
@@ -565,7 +565,7 @@ curl -X POST http://localhost:8000/api/v1/adjudicate \
 
 ### 6. Database Migrations, Backup & Restore
 ```bash
-# Apply Alembic migrations (current head: 5f695efff56e)
+# Apply Alembic migrations (current head: a1b2c3d4e5f6)
 alembic upgrade head
 
 # SQLite backup / restore (stop server first for consistent snapshot)

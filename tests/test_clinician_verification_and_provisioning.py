@@ -819,7 +819,7 @@ def test_revocation_blocks_signing_preserves_past_determinations():
             adversarial_audits_json="[]",
             audit_hash="hash_past_signed_case_101",
             sanitized_ehr_preview="Preview",
-            submission_status="SUBMITTED_TO_PAYER",
+            submission_status="RECORDED_NOT_SENT_TO_PAYER",
             signed_by=clin_email,
             determination_stage="FINAL",
             is_releasable=True,

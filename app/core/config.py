@@ -125,6 +125,11 @@ class Settings(BaseSettings):
     # ENABLE_REMOTE_LLM_EGRESS=true; protect the free hosted-API quota)
     DEMO_ADJUDICATE_RATE_PER_HOUR: int = int(os.getenv("DEMO_ADJUDICATE_RATE_PER_HOUR", "30"))
     DEMO_DAILY_ADJUDICATE_CAP: int = int(os.getenv("DEMO_DAILY_ADJUDICATE_CAP", "200"))
+    # Batch webhooks: only these exact operator-configured destinations
+    # may receive outbound calls (comma-separated). Empty = webhooks off.
+    APPROVED_WEBHOOK_URLS: list[str] = [
+        u.strip() for u in os.getenv("APPROVED_WEBHOOK_URLS", "").split(",") if u.strip()
+    ]
 
     # CORS & Networking
     HOST: str = os.getenv("HOST", "0.0.0.0")

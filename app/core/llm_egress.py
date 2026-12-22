@@ -28,7 +28,7 @@ class RemoteEgressBlockedError(RuntimeError):
 def is_loopback_url(url: str) -> bool:
     try:
         host = (urlparse(url).hostname or "").lower()
-    except Exception:
+    except (ValueError, AttributeError, TypeError):
         return False
     return host in _LOOPBACK_HOSTS or host.endswith(".localhost")
 

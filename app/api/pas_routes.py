@@ -128,7 +128,9 @@ def _evaluate_pas_claim(
             adjudication_summary={
                 "policy_id": None,
                 "confidence_score": 0.0,
-                "missing_criteria": ["GOVERNING_POLICY_UNIDENTIFIED"]
+                "missing_criteria": ["GOVERNING_POLICY_UNIDENTIFIED"],
+                "simulated": True,
+                "payer_action": None,
             }
         )
 
@@ -136,11 +138,11 @@ def _evaluate_pas_claim(
     eval_result = evaluate_patient_against_policy(combined_narrative, policy)
 
     is_approved = eval_result["determination"] == "APPROVED"
-    auth_ref = f"AUTH-CMS-{uuid.uuid4().hex[:10].upper()}" if is_approved else None
+    auth_ref = None  # simulated PAS: never fabricate a payer authorization reference
     outcome = "complete" if is_approved else "pended"
 
     if is_approved:
-        disposition = f"Approved: CMS Medicare Prior-Authorization cleared under {target_policy_id}. {eval_result['clinical_rationale']}"
+        disposition = f"Simulated PAS evaluation (not a payer decision): criteria appear satisfied under {target_policy_id}. {eval_result['clinical_rationale']}"
         adj_category = {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/adjudication", "code": "eligible", "display": "Eligible Amount"}]}
         adj_reason = {"coding": [{"system": "http://terminology.hl7.org/CodeSystem/adjudication-reason", "code": "cleared", "display": "Statutory Criteria Satisfied"}]}
     else:
@@ -175,7 +177,9 @@ def _evaluate_pas_claim(
         adjudication_summary={
             "policy_id": target_policy_id,
             "confidence_score": eval_result.get("confidence_score", 0.95),
-            "missing_criteria": eval_result.get("missing_criteria", [])
+            "missing_criteria": eval_result.get("missing_criteria", []),
+            "simulated": True,
+            "payer_action": None,
         }
     )
 
@@ -219,10 +223,17 @@ def submit_pas_claim(
             claim_resp = _evaluate_pas_claim(claim, patient_id, provider_ref, combined_narrative, db)
             return claim_resp.model_dump(), 200, None
 
-        payload, status_code, _, is_replay = idempotency_engine.execute_idempotent(
-            idempotency_key=scoped_key,
-            action=compute_action
-        )
+        import hashlib as _hl, json as _js
+        _ph = _hl.sha256(_js.dumps(claim.model_dump(), sort_keys=True, default=str).encode()).hexdigest()
+        try:
+            payload, status_code, _, is_replay = idempotency_engine.execute_idempotent(
+                idempotency_key=scoped_key,
+                action=compute_action,
+                payload_hash=_ph,
+            )
+        except ValueError:
+            from fastapi import HTTPException as _HE
+            raise _HE(status_code=409, detail="Idempotency-Key was already used with a different payload.")
         if is_replay:
             response.headers["Idempotency-Replay"] = "true"
         return PASClaimResponse(**payload)

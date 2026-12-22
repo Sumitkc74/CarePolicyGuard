@@ -666,6 +666,18 @@ async def adjudicate_record(
                 status_code=status.HTTP_404_NOT_FOUND,
                 detail=f"Policy '{clean_pol}' not found."
             )
+    # Anonymous adjudication is restricted to the isolated synthetic
+    # demo (hosted mode) or local development; production requires auth.
+    from app.core.llm_egress import hosted_demo_mode
+    anonymous_demo = current_user is None and (
+        hosted_demo_mode() or settings.ENVIRONMENT.lower() in ("development", "test")
+    )
+    if current_user is None and not anonymous_demo:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Authentication required. Anonymous adjudication is limited to the synthetic demo.",
+        )
+
     pipeline = MultiAgentVerificationPipeline(db=db)
     custom_tau = request.options.get("tau") if request.options else None
 
@@ -673,15 +685,31 @@ async def adjudicate_record(
     save_record = True
     if request.options and (request.options.get("zero_retention") or request.options.get("save_record") is False):
         save_record = False
+    if current_user is None and hosted_demo_mode():
+        # Hosted synthetic demo: never persist ownerless cases.
+        save_record = False
 
     idempotency_key = (
         http_request.headers.get("Idempotency-Key") or
         http_request.headers.get("X-Idempotency-Key")
     )
 
+    caller_scope = str(current_user.id) if current_user else "anonymous-demo"
+    payload_hash = None
     if idempotency_key:
-        scoped_key = f"adj:{idempotency_key}"
-        existing = idempotency_engine.get_existing(scoped_key)
+        import hashlib as _hashlib
+        import json as _json
+        payload_hash = _hashlib.sha256(
+            _json.dumps(request.model_dump(), sort_keys=True, default=str).encode()
+        ).hexdigest()
+        scoped_key = f"adj:{caller_scope}:{idempotency_key}"
+        try:
+            existing = idempotency_engine.get_existing(scoped_key, payload_hash=payload_hash)
+        except ValueError:
+            raise HTTPException(
+                status_code=status.HTTP_409_CONFLICT,
+                detail="Idempotency-Key was already used with a different payload.",
+            )
         if existing:
             payload, _, _ = existing
             http_response.headers["Idempotency-Replay"] = "true"
@@ -701,9 +729,10 @@ async def adjudicate_record(
 
     if idempotency_key:
         idempotency_engine.store_result(
-            idempotency_key=f"adj:{idempotency_key}",
+            idempotency_key=f"adj:{caller_scope}:{idempotency_key}",
             payload=result.model_dump(),
-            status_code=200
+            status_code=200,
+            payload_hash=payload_hash,
         )
 
     # In-memory ephemeral packet caching (ensures instant availability without disk footprint; PHI sanitized)
@@ -1568,6 +1597,7 @@ def sign_off_clinical_determination(
         log.is_releasable = True
         log.human_sign_off_status = "SIGNED_OFF"
         log.signed_by = signed_name
+        log.signer_user_id = current_user.id
         log.signed_at = now
         log.submission_status = "SIGNED_OFF"
         log.signer_npi = signer_npi
@@ -1886,7 +1916,7 @@ def submit_coverage_to_insurance(
     A repeated submission with the same key for the same case returns the original receipt.
     Different callers reusing the same key never receive each other's receipts.
     Reads packet from persisted DB state via get_coverage_packet as single source of truth.
-    Does NOT fabricate payer transmission or acceptance — records honest status SUBMITTED_TO_PAYER.
+    Does NOT fabricate payer transmission or acceptance — records honest status RECORDED_NOT_SENT_TO_PAYER (simulated; no payer gateway).
     """
     idempotency_key = http_request.headers.get("Idempotency-Key") or http_request.headers.get("X-Idempotency-Key")
 
@@ -1901,12 +1931,12 @@ def submit_coverage_to_insurance(
         if request.signed_by and request.signed_by.strip():
             req_signer_clean = request.signed_by.strip().lower()
             allowed_names = {current_user.username.lower(), auth_signer.lower()}
-            if req_signer_clean not in allowed_names and current_user.username.lower() not in req_signer_clean:
+            if req_signer_clean not in allowed_names:
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
                     detail=f"Signer name mismatch: 'signed_by' ('{request.signed_by}') does not match authenticated verified clinician ('{current_user.username}')."
                 )
-            signer_name = request.signed_by.strip()
+            signer_name = auth_signer  # canonical identity, not caller-supplied text
         else:
             signer_name = auth_signer
 
@@ -1919,8 +1949,9 @@ def submit_coverage_to_insurance(
 
         audit_hash = "AUDIT_HASH_RECORDED"
         if log:
-            log.submission_status = "SUBMITTED_TO_PAYER"
+            log.submission_status = "RECORDED_NOT_SENT_TO_PAYER"
             log.signed_by = signer_name
+            log.signer_user_id = current_user.id
             log.signed_at = now
             log.payer_transaction_id = local_ref
             if not log.user_id:
@@ -1931,7 +1962,7 @@ def submit_coverage_to_insurance(
             audit_hash = log.audit_hash or audit_hash
 
         if packet:
-            packet.submission_status = "SUBMITTED_TO_PAYER"
+            packet.submission_status = "RECORDED_NOT_SENT_TO_PAYER"
             packet.payer_transaction_id = local_ref
             _EPHEMERAL_PACKETS[request.case_id] = packet
             audit_hash = packet.audit_hash or audit_hash
@@ -1941,21 +1972,28 @@ def submit_coverage_to_insurance(
             packet_id=f"CMS-PAC-{request.case_id}",
             payer_transaction_id=local_ref,
             local_submission_reference=local_ref,
-            submission_status="SUBMITTED_TO_PAYER",
+            submission_status="RECORDED_NOT_SENT_TO_PAYER",
             signed_by=signer_name,
             signed_at=now.isoformat(),
             payer_name=request.payer_name or "Medicare Part B / CMS Regional MAC",
             audit_hash=audit_hash,
-            message="Packet recorded as submitted for transmission; no payer response has been received (payer electronic gateway integration is not implemented)."
+            message="Simulated submission recorded locally only; nothing was sent to a payer and no payer response or authorization exists."
         )
         return receipt.model_dump(), 200, None
 
     if idempotency_key:
         scoped_key = f"submit:{current_user.id}:{idempotency_key}"
-        payload, _status_code, _, is_replay = idempotency_engine.execute_idempotent(
-            idempotency_key=scoped_key,
-            action=_execute_submission
-        )
+        import hashlib as _hl, json as _js
+        _ph = _hl.sha256(_js.dumps(request.model_dump(), sort_keys=True, default=str).encode()).hexdigest()
+        try:
+            payload, _status_code, _, is_replay = idempotency_engine.execute_idempotent(
+                idempotency_key=scoped_key,
+                action=_execute_submission,
+                payload_hash=_ph,
+            )
+        except ValueError:
+            raise HTTPException(status_code=status.HTTP_409_CONFLICT,
+                detail="Idempotency-Key was already used with a different payload.")
         if is_replay:
             http_response.headers["Idempotency-Replay"] = "true"
         return SubmissionReceipt(**payload)
@@ -2314,7 +2352,7 @@ def get_audit_trail(
     events: List[AuditTrailEvent] = []
 
     for l in logs:
-        action_type = "SUBMISSION_ACCEPTED" if l.submission_status == "SUBMITTED_TO_PAYER" else "ADJUDICATION_DECISION"
+        action_type = "SUBMISSION_RECORDED_NOT_SENT" if l.submission_status in ("RECORDED_NOT_SENT_TO_PAYER", "SUBMITTED_TO_PAYER") else "ADJUDICATION_DECISION"
         actor = l.signed_by or "CarePolicyGuard Multi-Agent System"
         role = "Clinician" if l.signed_by else "Autonomous Verification Engine"
         events.append(AuditTrailEvent(
@@ -2488,7 +2526,7 @@ def export_audit_trail_csv(
     output.write("Event ID,Timestamp (UTC),Event Type,Case ID,Patient Masked,Actor,Actor Role,Action Details,Audit Hash (SHA-256)\n")
 
     for l in logs:
-        action_type = "SUBMISSION_ACCEPTED" if l.submission_status == "SUBMITTED_TO_PAYER" else "ADJUDICATION_DECISION"
+        action_type = "SUBMISSION_RECORDED_NOT_SENT" if l.submission_status in ("RECORDED_NOT_SENT_TO_PAYER", "SUBMITTED_TO_PAYER") else "ADJUDICATION_DECISION"
         actor = l.signed_by or "CarePolicyGuard Multi-Agent Engine"
         role = "Clinician" if l.signed_by else "Autonomous Engine"
         ts = l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat()

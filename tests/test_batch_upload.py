@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 from main import app
 
 client = TestClient(app)
+from tests.operator_headers import operator_headers
 
 def test_batch_upload_csv():
     csv_content = """patient_id,policy_id,requested_procedure_code,clinical_narrative
@@ -12,7 +13,7 @@ PT-CSV-101,NCD-20.4,33249,"Patient with severe ischemic cardiomyopathy. LVEF 28%
 PT-CSV-102,NCD-20.4,33249,"Patient with recent myocardial infarction 10 days ago. LVEF 30%."
 """
     files = [("files", ("roster.csv", io.BytesIO(csv_content.encode("utf-8")), "text/csv"))]
-    res = client.post("/api/v1/adjudicate/batch/upload-parse", files=files)
+    res = client.post("/api/v1/adjudicate/batch/upload-parse", files=files, headers=operator_headers())
     assert res.status_code == 200
     data = res.json()
     assert data["total_patients"] == 2
@@ -31,7 +32,7 @@ def test_batch_upload_json():
         }
     ]
     files = [("files", ("roster.json", io.BytesIO(json.dumps(json_data).encode("utf-8")), "application/json"))]
-    res = client.post("/api/v1/adjudicate/batch/upload-parse", files=files)
+    res = client.post("/api/v1/adjudicate/batch/upload-parse", files=files, headers=operator_headers())
     assert res.status_code == 200
     data = res.json()
     assert data["total_patients"] == 1
@@ -68,7 +69,7 @@ def test_batch_upload_excel_and_mixed_files():
         ("files", ("chart_pt3.txt", io.BytesIO(b"Patient: PT-TXT-003. History of dilated non-ischemic cardiomyopathy. Echo LVEF 31%. NYHA II."), "text/plain"))
     ]
 
-    res = client.post("/api/v1/adjudicate/batch/upload-parse", files=files)
+    res = client.post("/api/v1/adjudicate/batch/upload-parse", files=files, headers=operator_headers())
     assert res.status_code == 200
     data = res.json()
     assert data["total_patients"] == 3

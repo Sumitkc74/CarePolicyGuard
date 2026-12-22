@@ -6,7 +6,7 @@ Refuses to run if frozen input/gold hashes differ from the manifest.
 --smoke runs ONE case deterministic/no-LLM for wiring only; not a result.
 """
 from __future__ import annotations
-import argparse, hashlib, json, subprocess, sys, time
+import argparse, hashlib, json, os, subprocess, sys, time
 from collections import Counter
 from datetime import UTC, datetime
 from pathlib import Path
@@ -37,8 +37,25 @@ def metrics(cases):
     fd = sum(c["expected_decision"] == "APPROVED" and c["actual_decision"] == "DENIED" for c in cases)
     conc = sum(c["actual_decision"] == c["expected_decision"] for c in cases)
     defer = sum(c["actual_decision"] == "DEFERRED_TO_HUMAN" for c in cases)
+    # Pend cases (expected DEFERRED) decided either way are their own
+    # error category, never folded into FA/FD.
+    pend_approval = sum(c["expected_decision"] == "DEFERRED_TO_HUMAN" and c["actual_decision"] == "APPROVED" for c in cases)
+    pend_denial = sum(c["expected_decision"] == "DEFERRED_TO_HUMAN" and c["actual_decision"] == "DENIED" for c in cases)
     return {"n": n, "false_approvals": fa, "false_denials": fd,
+            "pend_approvals": pend_approval, "pend_denials": pend_denial,
             "concordant": conc, "concordance": f"{conc}/{n}", "deferrals": defer}
+
+def snapshot_hashes():
+    """Hash policy catalog + concept-map files actually present at run time."""
+    pol_dir = ROOT / "app" / "data" / "policies_extended"
+    h = hashlib.sha256()
+    for p in sorted(pol_dir.glob("*.json")):
+        h.update(p.name.encode()); h.update(p.read_bytes())
+    cm = {}
+    for name in ("draft_concept_entries.json", "draft_attested_concept_entries.json", "accepted_concept_terms.json"):
+        p = ROOT / "app" / "data" / "concept_map" / name
+        cm[name] = sha(p) if p.exists() else None
+    return {"policy_catalog_sha256": h.hexdigest(), "concept_map_file_sha256": cm}
 
 def main():
     ap = argparse.ArgumentParser()
@@ -62,7 +79,7 @@ def main():
         inputs = inputs[:1]
     else:
         pipeline.llm_proposer.enabled = True
-        pipeline.llm_proposer.model_name = "qwen2.5:3b"
+        pipeline.llm_proposer.model_name = os.getenv("LOCAL_LLM_MODEL", "qwen2.5:3b")
         pipeline.llm_proposer.timeout_seconds = 30.0
 
     cases = []
@@ -93,7 +110,12 @@ def main():
     out = {"metadata": {"benchmark": "PriorAuthBench teaser frozen 78-case subset",
         "label": "external synthetic, dual-LLM-adjudicated, not clinician-validated, not real claims",
         "git_head": head, "tau": 0.858, "budget": "8 calls / 60s per case",
-        "model": "qwen2.5:3b (local Ollama)", "concept_map": f"{comm} committed + {drafts} drafts",
+        "model": os.getenv("LOCAL_LLM_MODEL", "qwen2.5:3b") + " (local Ollama)",
+        "judge_model": os.getenv("LOCAL_LLM_JUDGE_MODEL", os.getenv("LOCAL_LLM_MODEL", "qwen2.5:3b")),
+        "llm_endpoint": os.getenv("LOCAL_LLM_URL", "http://localhost:11434/v1/chat/completions"),
+        "snapshot_hashes": snapshot_hashes(),
+        "exact_id_subset_n": 36, "jurisdiction_mapped_n": 42,
+        "concept_map": f"{comm} committed + {drafts} drafts",
         "dataset_sha256": manifest["dataset_sha256"], "input_sha256": manifest["input_sha256"],
         "timestamp": datetime.now(UTC).isoformat()},
         "metrics_primary_78": metrics(cases),

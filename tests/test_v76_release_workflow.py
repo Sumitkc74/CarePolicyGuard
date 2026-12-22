@@ -3,7 +3,7 @@ Tests for Prompt v76: One shared authorization and release workflow.
 Pins:
 (a) A provisional determination CANNOT be submitted via POST /packet/submit (412) even with signed_by supplied.
 (b) A non-clinician (Auditor user) CANNOT submit via POST /packet/submit (403) even for a FINAL determination.
-(c) A verified clinician CAN submit a FINAL determination (200), receipt is honest (SUBMITTED_TO_PAYER, no fabricated acceptance).
+(c) A verified clinician CAN submit a FINAL determination (200), receipt is honest (RECORDED_NOT_SENT_TO_PAYER, no fabricated acceptance).
 (d) After an override to APPROVED, the packet and PDF export carry the overridden decision APPROVED.
 (e) After an override to DENIED, the packet and FHIR export carry the overridden decision DENIED.
 (f) The sign-off and override endpoints work for verified clinician, transitioning stage to FINAL with audit preserved.
@@ -194,10 +194,10 @@ def test_v76_verified_clinician_can_submit_final_determination_with_honest_recei
     receipt = sub_res.json()
 
     # Honest receipt invariants
-    assert receipt["submission_status"] == "SUBMITTED_TO_PAYER"
+    assert receipt["submission_status"] == "RECORDED_NOT_SENT_TO_PAYER"
     assert "TRANSMITTED_ACCEPTED" not in receipt["submission_status"]
     assert "LOCAL-SUBMISSION-REF-" in receipt["payer_transaction_id"]
-    assert "no payer response has been received" in receipt["message"]
+    assert "nothing was sent to a payer" in receipt["message"]
     assert "transmitted to" not in receipt["message"]
     assert receipt["signed_by"] == f"{clin_user.username}, MD"
 

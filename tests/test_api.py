@@ -307,10 +307,10 @@ def test_upload_note_and_submit_to_insurance():
     )
     assert submit_res.status_code == 200
     receipt = submit_res.json()
-    assert receipt["submission_status"] == "SUBMITTED_TO_PAYER"
+    assert receipt["submission_status"] == "RECORDED_NOT_SENT_TO_PAYER"
     assert receipt["signed_by"] == f"{clinician_username}, MD"
     assert "CMS-EDI-837-" in receipt["payer_transaction_id"]
-    assert "no payer response has been received" in receipt["message"]
+    assert "nothing was sent to a payer" in receipt["message"]
 
 def test_upload_image_note_and_adjudicate():
     """Verify that clinical note images (.png, .jpg) are accepted and OCR-extracted."""
