@@ -1,0 +1,36 @@
+# Slim image for 512 MB free tiers (Render/Northflank free):
+# SapBERT runs as int8 ONNX via onnxruntime+tokenizers; no torch/transformers
+# at runtime. Export stage pins transformers 4.44.2 (v5 cannot trace BERT
+# to ONNX). Model artifacts baked at build, never committed.
+FROM python:3.12-slim AS exporter
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu && \
+    pip install --no-cache-dir transformers==4.44.2 onnx onnxruntime==1.31.1
+COPY scripts/export_sapbert_onnx.py scripts/export_sapbert_onnx.py
+RUN python scripts/export_sapbert_onnx.py /opt/sapbert-onnx
+
+FROM python:3.12-slim AS builder
+WORKDIR /app
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1
+RUN apt-get update && apt-get install -y --no-install-recommends gcc libpq-dev \
+    && rm -rf /var/lib/apt/lists/*
+COPY requirements-slim.txt .
+RUN pip install --no-cache-dir --upgrade pip && \
+    pip install --no-cache-dir -r requirements-slim.txt
+
+FROM python:3.12-slim
+WORKDIR /app
+RUN groupadd -g 1001 appgroup && useradd -u 1001 -g appgroup -s /bin/bash -m appuser
+COPY --from=builder /usr/local/lib/python3.12/site-packages /usr/local/lib/python3.12/site-packages
+COPY --from=builder /usr/local/bin /usr/local/bin
+COPY --from=exporter /opt/sapbert-onnx /opt/sapbert-onnx
+ENV EMBEDDING_BACKEND=onnx SAPBERT_ONNX_DIR=/opt/sapbert-onnx
+COPY . /app
+RUN mkdir -p /app/data && chown -R appuser:appgroup /app
+USER appuser
+HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
+    CMD python -c "import urllib.request; urllib.request.urlopen('http://localhost:8000/health').read()" || exit 1
+EXPOSE 8000
+CMD ["sh", "-c", "uvicorn main:app --host 0.0.0.0 --port ${PORT:-8000} --workers 1"]

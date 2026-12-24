@@ -1,5 +1,6 @@
 import json
 import math
+import os
 import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
@@ -14,6 +15,8 @@ _SAPBERT_MODEL_NAME = "cambridgeltl/SapBERT-from-PubMedBERT-fulltext"
 _TOKENIZER = None
 _MODEL = None
 _DEVICE = None
+_ONNX_SESSION = None
+_ONNX_TOKENIZER = None
 
 _STORE_LOADED = False
 _STORE_MATRIX = None
@@ -124,6 +127,90 @@ def _get_sapbert_model():
         _MODEL.to(_DEVICE)
         _MODEL.eval()
     return _TOKENIZER, _MODEL, _DEVICE
+
+
+def embedding_backend() -> str:
+    """EMBEDDING_BACKEND=onnx selects the slim ONNX SapBERT runtime
+    (onnxruntime + tokenizers, no torch/transformers) for 512 MB free
+    tiers. Default "torch" keeps the local benchmark path unchanged."""
+    return os.getenv("EMBEDDING_BACKEND", "torch").strip().lower()
+
+
+def _get_onnx_session():
+    """Lazy loader for int8-quantized SapBERT ONNX model + tokenizer.
+
+    SAPBERT_ONNX_DIR must contain model_quantized.onnx and tokenizer.json
+    (baked into the slim Docker image at build time, never committed).
+    Fails closed with a clear error if absent.
+    """
+    global _ONNX_SESSION, _ONNX_TOKENIZER
+    if _ONNX_SESSION is None:
+        model_dir = Path(os.getenv("SAPBERT_ONNX_DIR", "/opt/sapbert-onnx"))
+        model_path = model_dir / "model_quantized.onnx"
+        tokenizer_path = model_dir / "tokenizer.json"
+        if not model_path.is_file() or not tokenizer_path.is_file():
+            raise FileNotFoundError(
+                f"SapBERT ONNX artifacts missing in {model_dir} "
+                "(expected model_quantized.onnx and tokenizer.json)"
+            )
+        import onnxruntime as ort
+        from tokenizers import Tokenizer
+
+        options = ort.SessionOptions()
+        options.intra_op_num_threads = int(os.getenv("SAPBERT_ONNX_THREADS", "1"))
+        options.inter_op_num_threads = 1
+        _ONNX_SESSION = ort.InferenceSession(
+            str(model_path), sess_options=options, providers=["CPUExecutionProvider"]
+        )
+        _ONNX_TOKENIZER = Tokenizer.from_file(str(tokenizer_path))
+    return _ONNX_SESSION, _ONNX_TOKENIZER
+
+
+def embed_texts(texts: List[str], max_length: int = 512) -> List[List[float]]:
+    """L2-normalized 768-d SapBERT [CLS] embeddings for a batch of texts.
+
+    Single entry point for both backends so retrieval and judge span
+    search share identical semantics (CLS pooling, truncation, norm).
+    """
+    if not texts:
+        return []
+    import numpy as np
+
+    if embedding_backend() == "onnx":
+        session, tokenizer = _get_onnx_session()
+        tokenizer.enable_truncation(max_length=max_length)
+        tokenizer.enable_padding(pad_id=0, pad_token="[PAD]")
+        encodings = tokenizer.encode_batch(texts)
+        input_ids = np.array([e.ids for e in encodings], dtype=np.int64)
+        attention_mask = np.array([e.attention_mask for e in encodings], dtype=np.int64)
+        token_type_ids = np.array([e.type_ids for e in encodings], dtype=np.int64)
+        outputs = session.run(
+            None,
+            {
+                "input_ids": input_ids,
+                "attention_mask": attention_mask,
+                "token_type_ids": token_type_ids,
+            },
+        )
+        cls_rep = outputs[0][:, 0, :].astype(np.float32)
+    else:
+        import torch
+
+        tokenizer, model, device = _get_sapbert_model()
+        inputs = tokenizer(
+            texts,
+            padding=True,
+            truncation=True,
+            max_length=max_length,
+            return_tensors="pt",
+        ).to(device)
+        with torch.no_grad():
+            outputs = model(**inputs)
+            cls_rep = outputs.last_hidden_state[:, 0, :].cpu().numpy().astype(np.float32)
+
+    norms = np.linalg.norm(cls_rep, axis=1, keepdims=True)
+    normalized = cls_rep / np.clip(norms, 1e-12, None)
+    return normalized.tolist()
 
 
 def _load_vector_store():
@@ -292,24 +379,7 @@ class DenseSemanticRetriever:
         if not text or not text.strip():
             return [0.0] * 768
 
-        import torch
-        tokenizer, model, device = _get_sapbert_model()
-
-        inputs = tokenizer(
-            text,
-            padding=True,
-            truncation=True,
-            max_length=512,
-            return_tensors="pt"
-        ).to(device)
-
-        with torch.no_grad():
-            outputs = model(**inputs)
-            cls_rep = outputs.last_hidden_state[:, 0, :]  # Shape: [1, 768]
-            norm = torch.norm(cls_rep, p=2, dim=1, keepdim=True).clamp(min=1e-12)
-            normalized_rep = (cls_rep / norm).cpu().squeeze(0).numpy()
-
-        return normalized_rep.tolist()
+        return embed_texts([text], max_length=512)[0]
 
     def _cosine_similarity(self, v1: List[float], v2: List[float]) -> float:
         """

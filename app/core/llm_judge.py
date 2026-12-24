@@ -918,20 +918,13 @@ class ClinicalEquivalenceJudge:
 
         # Try SapBERT semantic embedding similarity
         try:
-            import torch
+            from app.services.hybrid_retriever import embed_texts
 
-            from app.services.hybrid_retriever import _get_sapbert_model
-            tokenizer, model, device = _get_sapbert_model()
-
-            inputs = tokenizer([query_text] + sentences, padding=True, truncation=True, max_length=256, return_tensors="pt").to(device)
-            with torch.no_grad():
-                out = model(**inputs)
-                reps = out.last_hidden_state[:, 0, :]
-                norms = reps.norm(dim=1, keepdim=True)
-                normed = reps / torch.clamp(norms, min=1e-9)
-                query_emb = normed[0:1]
-                sent_embs = normed[1:]
-                sims = (query_emb @ sent_embs.T)[0].tolist()
+            normed = embed_texts([query_text] + sentences, max_length=256)
+            query_emb = normed[0]
+            sims = [
+                sum(a * b for a, b in zip(query_emb, sent_emb)) for sent_emb in normed[1:]
+            ]
 
             candidates: list[tuple[float, str]] = []
             for sent, sim in zip(sentences, sims):
@@ -960,7 +953,7 @@ class ClinicalEquivalenceJudge:
                 top_sim, top_sent = candidates[0]
                 if top_sim >= min_sim_threshold:
                     best_span = top_sent
-        except (ImportError, RuntimeError, ValueError, KeyError, TypeError, OSError) as exc:
+        except (ImportError, RuntimeError, ValueError, KeyError, TypeError, OSError) as exc:  # OSError covers missing ONNX artifacts
             logger.debug(f"SapBERT span search fallback: {exc}")
 
         # Lexical fallback if SapBERT did not resolve and no candidate_quote was specified (or candidate is requirement text)
