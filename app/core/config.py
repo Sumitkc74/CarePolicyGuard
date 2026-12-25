@@ -121,6 +121,11 @@ class Settings(BaseSettings):
     LOCAL_LLM_JUDGE_MODEL: str = os.getenv("LOCAL_LLM_JUDGE_MODEL", os.getenv("LOCAL_LLM_MODEL", "qwen2.5:3b"))
     LOCAL_LLM_TIMEOUT_SECONDS: float = float(os.getenv("LOCAL_LLM_TIMEOUT_SECONDS", "5.0"))
 
+    # SapBERT embedding backend: "torch" (default, local/benchmark) or
+    # "onnx" (slim hosted image; artifacts in SAPBERT_ONNX_DIR)
+    EMBEDDING_BACKEND: str = os.getenv("EMBEDDING_BACKEND", "torch")
+    SAPBERT_ONNX_DIR: str = os.getenv("SAPBERT_ONNX_DIR", "/opt/sapbert-onnx")
+
     # Hosted synthetic-demo guardrails (enforced only when
     # ENABLE_REMOTE_LLM_EGRESS=true; protect the free hosted-API quota)
     DEMO_ADJUDICATE_RATE_PER_HOUR: int = int(os.getenv("DEMO_ADJUDICATE_RATE_PER_HOUR", "30"))
