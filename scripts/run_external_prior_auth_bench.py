@@ -59,10 +59,30 @@ def snapshot_hashes():
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--output", default=str(BENCH / "external_prior_auth_bench_run.json"))
+    ap.add_argument("--output", default=None,
+                    help="default: external_prior_auth_bench_run.json (verifier on) or "
+                         "external_prior_auth_bench_verifier_off_run.json (verifier off)")
     ap.add_argument("--smoke", action="store_true", help="1 case, deterministic, no LLM; wiring only")
+    ap.add_argument("--verifier", choices=("on", "off"), default="on",
+                    help="paired ablation arm; off bypasses Agent 3 audit/debate + semantic "
+                         "support, Gate A exact-span grounding stays (docs/VERIFIER_ABLATION.md)")
     args = ap.parse_args()
+    if args.output is None:
+        name = ("external_prior_auth_bench_run.json" if args.verifier == "on"
+                else "external_prior_auth_bench_verifier_off_run.json")
+        args.output = str(BENCH / name)
+    if not args.smoke and Path(args.output).exists():
+        raise SystemExit(f"REFUSING TO OVERWRITE existing run output: {args.output}")
     manifest, inputs, gold = load_frozen()
+
+    # Set the arm before any adjudication; effective state is re-checked
+    # below (production/hosted mode forces the verifier ON).
+    os.environ["ENABLE_VERIFIER"] = "true" if args.verifier == "on" else "false"
+    from app.core.config import settings
+    settings.ENABLE_VERIFIER = args.verifier == "on"
+    from app.agents.adversarial_verifier import verifier_enabled
+    if verifier_enabled() != (args.verifier == "on"):
+        raise SystemExit("Verifier arm could not be set (production/hosted mode forces ON); refusing to run a mislabelled arm.")
 
     import app.core.concept_map as cm_mod
     from app.agents.pipeline import MultiAgentVerificationPipeline
@@ -110,6 +130,13 @@ def main():
     out = {"metadata": {"benchmark": "PriorAuthBench teaser frozen 78-case subset",
         "label": "external synthetic, dual-LLM-adjudicated, not clinician-validated, not real claims",
         "git_head": head, "tau": 0.858, "budget": "8 calls / 60s per case",
+        "verifier": args.verifier,
+        "verifier_bypasses": ([] if args.verifier == "on" else [
+            "SemanticSupportChecker.audit_assessment_semantics + span disqualification",
+            "audit_negative_omissions", "audit_discordance",
+            "Agent 3 debate loop (challenge/defense/concede, offset healing)"]),
+        "verifier_keeps": ["Gate A exact-span grounding (verify_spans_programmatic)",
+                           "abstention gate/tau, concept map, retrieval, proposer/judge"],
         "model": os.getenv("LOCAL_LLM_MODEL", "qwen2.5:3b") + " (local Ollama)",
         "judge_model": os.getenv("LOCAL_LLM_JUDGE_MODEL", os.getenv("LOCAL_LLM_MODEL", "qwen2.5:3b")),
         "llm_endpoint": os.getenv("LOCAL_LLM_URL", "http://localhost:11434/v1/chat/completions"),

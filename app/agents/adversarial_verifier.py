@@ -8,6 +8,38 @@ from app.schemas.contracts import (
 )
 from app.agents.criteria_evaluator import CriteriaEvaluationAgent
 
+
+def verifier_enabled() -> bool:
+    """Effective Agent 3 verifier state (paired-ablation toggle).
+
+    ON (default): full adversarial audit/debate + SemanticSupportChecker
+    disqualification, exactly as before this toggle existed.
+    OFF (ENABLE_VERIFIER=false, local research only): audit_assessment /
+    debate_and_verify bypass semantic support, omission and discordance
+    audits and the whole debate loop; ONLY Gate A exact-span grounding
+    (verify_spans_programmatic) still runs, and an ungrounded MET is
+    still downgraded. Forced ON in production / hosted-demo mode even
+    if the setting is mutated at runtime. See docs/VERIFIER_ABLATION.md.
+    """
+    from app.core.config import settings
+
+    if settings.ENVIRONMENT.lower() == "production" or settings.ENABLE_REMOTE_LLM_EGRESS:
+        return True
+    return bool(settings.ENABLE_VERIFIER)
+
+
+# Precise bypass list recorded in benchmark metadata / audit notes.
+VERIFIER_OFF_BYPASSES = [
+    "SemanticSupportChecker.audit_assessment_semantics (subject/timing/modality/negation/value) and its span disqualification",
+    "AdversarialVerificationAgent.audit_negative_omissions",
+    "AdversarialVerificationAgent.audit_discordance",
+    "AdversarialVerificationAgent debate loop (challenge/defense/concede rounds, offset-drift healing)",
+]
+VERIFIER_OFF_KEEPS = [
+    "Gate A exact-span grounding (verify_spans_programmatic): ungrounded/hallucinated MET downgraded to INSUFFICIENT_EVIDENCE",
+    "Abstention gate, tau, concept map, policy retrieval, LLM proposer/judge (unchanged)",
+]
+
 class AdversarialVerificationAgent:
     """
     Agent 3: Adversarial Verification Agent
@@ -205,6 +237,54 @@ class AdversarialVerificationAgent:
         checks = [grounding_status, not hallucination_flag, not offset_drift_detected, not unverified_omission_flag, not discordance_flag, semantic_support_passed]
         return round(raw_confidence * sum(checks) / len(checks), 4)
 
+    def _audit_gate_a_only(
+        self,
+        assessment: CriterionAssessment,
+        ehr_text: str
+    ) -> VerificationAuditResult:
+        """Verifier-OFF audit: Gate A exact-span grounding only.
+
+        Bypasses SemanticSupportChecker disqualification, omission and
+        discordance audits (see VERIFIER_OFF_BYPASSES). An ungrounded /
+        hallucinated MET (non-exclusion) is still downgraded, so fabricated
+        quotes never count as evidence in either arm.
+        """
+        all_grounded, hallucination_flag, offset_drift, span_notes = self.verify_spans_programmatic(
+            assessment.verified_spans,
+            ehr_text
+        )
+        if (hallucination_flag or not all_grounded) and assessment.status == DeterminationStatus.MET and not assessment.is_exclusion:
+            assessment.verified_spans = [s for s in assessment.verified_spans if s.source_text in ehr_text]
+            assessment.status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+            assessment.clinical_rationale += " [Gate A: ungrounded citation removed; downgraded to INSUFFICIENT_EVIDENCE.]"
+        calibrated_conf = self.recalibrate_confidence(
+            assessment.raw_confidence,
+            all_grounded,
+            hallucination_flag,
+            offset_drift,
+            False,
+            discordance_flag=False,
+            semantic_support_passed=True
+        )
+        return VerificationAuditResult(
+            criterion_code=assessment.criterion_code,
+            grounding_status=all_grounded,
+            hallucination_flag=hallucination_flag,
+            unverified_omission_flag=False,
+            offset_drift_detected=offset_drift,
+            discordance_flag=False,
+            healed_offset_drift=False,
+            semantic_support_passed=True,
+            semantic_audit_notes="Verifier OFF (research ablation): semantic support check not run.",
+            discordance_details=None,
+            audit_notes=(
+                "VERIFIER OFF (research ablation): Gate A exact-span grounding only; "
+                "semantic/omission/discordance audits and debate bypassed. "
+                + " | ".join(span_notes)
+            ),
+            calibrated_confidence=calibrated_conf
+        )
+
     def audit_assessment(
         self,
         assessment: CriterionAssessment,
@@ -214,6 +294,8 @@ class AdversarialVerificationAgent:
         """
         Runs comprehensive adversarial verification across spans, offsets, semantic support, and omissions.
         """
+        if not verifier_enabled():
+            return self._audit_gate_a_only(assessment, ehr_text)
         from app.services.semantic_verifier import SemanticSupportChecker
 
         all_grounded, hallucination_flag, offset_drift, span_notes = self.verify_spans_programmatic(
@@ -300,6 +382,21 @@ class AdversarialVerificationAgent:
         target_assessments = assessments if assessments is not None else (assessment if isinstance(assessment, list) else None)
         target_criteria = criteria_defs if criteria_defs is not None else (criterion_def if isinstance(criterion_def, list) else None)
         text = ehr_narrative or ehr_text or ""
+
+        if not verifier_enabled():
+            # No debate rounds at all; one Gate-A-only audit per assessment.
+            if target_assessments is not None and target_criteria is not None:
+                audits = []
+                for ass, cdef in zip(target_assessments, target_criteria):
+                    audit = self.audit_assessment(ass, cdef, text)
+                    audit.debate_rounds = []
+                    ass.debate_rounds = []
+                    audits.append(audit)
+                return audits, []
+            audit = self.audit_assessment(assessment, criterion_def, text)
+            audit.debate_rounds = []
+            assessment.debate_rounds = []
+            return audit, assessment
 
         if target_assessments is not None and target_criteria is not None:
             all_audits = []

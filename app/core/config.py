@@ -121,6 +121,15 @@ class Settings(BaseSettings):
     LOCAL_LLM_JUDGE_MODEL: str = os.getenv("LOCAL_LLM_JUDGE_MODEL", os.getenv("LOCAL_LLM_MODEL", "qwen2.5:3b"))
     LOCAL_LLM_TIMEOUT_SECONDS: float = float(os.getenv("LOCAL_LLM_TIMEOUT_SECONDS", "5.0"))
 
+    # Agent 3 verifier (adversarial audit/debate + semantic-support
+    # disqualification). Default ON = current behaviour exactly.
+    # ENABLE_VERIFIER=false is a RESEARCH ABLATION ONLY (paired verifier
+    # on/off comparison, docs/VERIFIER_ABLATION.md): Gate A exact-span
+    # grounding still runs in both arms. Forced back ON in production and
+    # in hosted-demo mode (ENABLE_REMOTE_LLM_EGRESS=true) by the validator
+    # below, so a deployed/demo system can never run unverified.
+    ENABLE_VERIFIER: bool = os.getenv("ENABLE_VERIFIER", "true").lower() in ("true", "1", "yes")
+
     # SapBERT embedding backend: "torch" (default, local/benchmark) or
     # "onnx" (slim hosted image; artifacts in SAPBERT_ONNX_DIR)
     EMBEDDING_BACKEND: str = os.getenv("EMBEDDING_BACKEND", "torch")
@@ -197,6 +206,22 @@ class Settings(BaseSettings):
 
     # Credentialing & Licensure Verification Validity Period (Days until re-verification required)
     CREDENTIAL_VERIFICATION_VALIDITY_DAYS: int = int(os.getenv("CREDENTIAL_VERIFICATION_VALIDITY_DAYS", "365"))
+
+    @field_validator("ENABLE_VERIFIER", mode="after")
+    @classmethod
+    def validate_enable_verifier(cls, v: bool) -> bool:
+        # Verifier-off is a local research ablation only. Production and
+        # the hosted synthetic demo (remote egress on) always run verified.
+        env = os.getenv("ENVIRONMENT", "development").lower()
+        hosted = os.getenv("ENABLE_REMOTE_LLM_EGRESS", "false").lower() in ("true", "1", "yes")
+        if env == "production" or hosted:
+            if not v:
+                _config_logger.warning(
+                    "[SECURITY ALERT]: ENABLE_VERIFIER=false is prohibited in production "
+                    "and hosted-demo mode. Forcing verifier ON."
+                )
+            return True
+        return v
 
     @field_validator("DEV_MOCK_OAUTH_ENABLED", mode="after")
     @classmethod
