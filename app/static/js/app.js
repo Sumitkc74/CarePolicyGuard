@@ -159,13 +159,35 @@ async function initHostedDemoBanner() {
         }
         banner.classList.remove("hidden");
         const demoBox = document.getElementById("demo-clinician-login");
-        if (demoBox && data.demo_clinician_username && data.demo_clinician_password) {
-            document.getElementById("demo-clinician-username").textContent = data.demo_clinician_username;
-            document.getElementById("demo-clinician-password").textContent = data.demo_clinician_password;
+        if (demoBox && data.demo_clinician_username) {
+            window._demoClinicianUsername = data.demo_clinician_username;
             demoBox.classList.remove("hidden");
         }
     } catch (e) {
         // Banner stays hidden if health check is unreachable.
+    }
+}
+
+async function useDemoAccount() {
+    // Password stays server-side: demo-login logs in the demo clinician
+    // and returns the same MFA challenge (OTP shown once, auto-filled).
+    const btn = document.getElementById("btn-demo-login");
+    if (btn) btn.disabled = true;
+    try {
+        const res = await fetch("/api/v1/auth/demo-login", { method: "POST" });
+        const data = await res.json().catch(() => ({}));
+        if (res.ok && data.status === "MFA_CHALLENGE_REQUIRED") {
+            window._mfaSessionToken = data.mfa_session_token;
+            window._mfaAvailableMethods = data.available_methods || [data.mfa_method];
+            window._selectedMfaMethod = data.mfa_method;
+            showMfaChallengeScreen(data, window._demoClinicianUsername || "demo.clinician");
+            return;
+        }
+        showToast(data.detail || "Demo sign-in failed. Please try again.", true);
+    } catch (e) {
+        showToast("Demo sign-in connection error: " + e.message, true);
+    } finally {
+        if (btn) btn.disabled = false;
     }
 }
 
@@ -1346,8 +1368,10 @@ function updateMfaChallengeCardUI(data) {
         if (subtitle) subtitle.textContent = "Authenticator App Verification";
         if (destText) destText.textContent = "Open Google Authenticator, Microsoft Authenticator, or Duo and enter the 6-digit code.";
     } else if (method === "email_otp") {
-        if (subtitle) subtitle.textContent = "Email Verification Code";
-        if (destText) destText.textContent = `A 6-digit verification code was emailed to ${data.destination_masked || "your registered address"}.`;
+        if (subtitle) subtitle.textContent = data.demo_otp ? "Demo Verification Code" : "Email Verification Code";
+        if (destText) destText.textContent = data.demo_otp
+            ? "Demo code shown below and filled in for you. It works once, for this sign-in only."
+            : `A 6-digit verification code was emailed to ${data.destination_masked || "your registered address"}.`;
     } else if (method === "sms_otp") {
         if (subtitle) subtitle.textContent = "SMS Security Code";
         if (destText) destText.textContent = `A 6-digit verification code was sent via SMS to ${data.destination_masked || "your mobile device"}.`;
@@ -1365,7 +1389,7 @@ function updateMfaChallengeCardUI(data) {
     }
 
     if (codeInput) {
-        codeInput.value = "";
+        codeInput.value = data.demo_otp ? String(data.demo_otp) : "";
         setTimeout(() => codeInput.focus(), 150);
     }
 }

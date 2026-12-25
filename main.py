@@ -328,13 +328,11 @@ def health_check():
         "phi_masking": settings.ENABLE_PHI_MASKING,
         "hosted_demo": hosted_demo_mode(),
         "hosted_model": hosted_model_name() if hosted_demo_mode() else None,
-        # Public synthetic-demo login, shown on the login screen only in
-        # hosted-demo mode. Password is env-supplied, never hardcoded.
+        # Hosted synthetic-demo account name only. The demo password stays
+        # server-side (env) and is never sent to the browser; one-click
+        # login goes through POST /api/v1/auth/demo-login.
         "demo_clinician_username": (
             "demo.clinician" if hosted_demo_mode() else None
-        ),
-        "demo_clinician_password": (
-            settings.DEMO_CLINICIAN_PASSWORD if hosted_demo_mode() else None
         ),
     }
 

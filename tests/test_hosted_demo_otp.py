@@ -121,3 +121,25 @@ def test_hosted_off_never_shows_demo_otp(hosted_demo, monkeypatch):
     data = _login().json()
     assert data["status"] == "MFA_CHALLENGE_REQUIRED"
     assert data["demo_otp"] is None
+
+
+def test_demo_login_endpoint_hosted_on_no_password_leak(hosted_demo):
+    res = client.post("/api/v1/auth/demo-login")
+    assert res.status_code == 200
+    data = res.json()
+    assert data["status"] == "MFA_CHALLENGE_REQUIRED"
+    assert "access_token" not in data
+    assert PW not in res.text
+    otp = data["demo_otp"]
+    assert otp and len(otp) == 6 and otp.isdigit()
+    ok = _verify(data["mfa_session_token"], otp)
+    assert ok.status_code == 200 and ok.json()["access_token"]
+    # single-use: reuse fails
+    assert _verify(data["mfa_session_token"], otp).status_code == 401
+
+
+def test_demo_login_endpoint_hosted_off_rejected(hosted_demo, monkeypatch):
+    monkeypatch.setattr(settings, "ENABLE_REMOTE_LLM_EGRESS", False)
+    res = client.post("/api/v1/auth/demo-login")
+    assert res.status_code == 404
+    assert PW not in res.text

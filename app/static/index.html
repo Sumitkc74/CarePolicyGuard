@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="/static/css/style.css?v=20261210_case_consent">
+    <link rel="stylesheet" href="/static/css/style.css?v=20261224_demo_login">
 </head>
 <body class="dark-theme">
     <!-- HOSTED SYNTHETIC DEMO BANNER (shown only when ENABLE_REMOTE_LLM_EGRESS=true) -->
@@ -52,9 +52,8 @@
                         <input type="password" id="login-password-input" class="login-input" placeholder="••••••••••••" required autocomplete="current-password">
                     </div>
                     <div class="login-notice-banner hidden" id="demo-clinician-login" role="note">
-                        <span>Demo clinician — synthetic data only.<br>
-                        ID: <strong id="demo-clinician-username"></strong><br>
-                        Password: <strong id="demo-clinician-password"></strong></span>
+                        <span>Demo account — synthetic data only. One click signs you in; no password needed.</span>
+                        <button type="button" class="btn-primary full-width btn-login-submit" id="btn-demo-login" onclick="useDemoAccount()" style="margin-top: 10px;">Use demo account</button>
                     </div>
                     <button type="submit" class="btn-primary full-width btn-login-submit" id="btn-custom-login-submit">
                         <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path><polyline points="10 17 15 12 10 7"></polyline><line x1="15" y1="12" x2="3" y2="12"></line></svg></span>
@@ -104,8 +103,8 @@
                 </div>
 
                 <div class="login-notice-banner hidden" id="demo-otp-login" role="note">
-                    <span>Demo clinician — synthetic data only. Enter this one-time code; it works once, for this sign-in only.<br>
-                    Code: <strong id="demo-otp-code"></strong></span>
+                    <span>Demo clinician — synthetic data only. Your one-time code is filled in below. Just click Verify.<br>
+                    Code: <strong id="demo-otp-code" style="font-size: 24px; letter-spacing: 4px;"></strong></span>
                 </div>
                 <div id="mfa-destination-banner" class="mfa-destination-banner">
                     <span id="mfa-destination-text">Authenticating clinical session...</span>
@@ -2879,7 +2878,7 @@
     <!-- NOTIFICATION TOAST -->
     <div id="toast" class="toast hidden"></div>
 
-    <script src="/static/js/app.js?v=20261208_shortlist" defer></script>
+    <script src="/static/js/app.js?v=20261224_demo_login" defer></script>
 
     <!-- GOOGLE WORKSPACE OAUTH MODAL -->
     <div class="modal-overlay hidden" id="oauth-google-modal" style="position: fixed; inset: 0; z-index: 100000; background: rgba(2, 6, 23, 0.85); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); display: flex; align-items: center; justify-content: center; padding: 20px;" onclick="if(event.target===this)closeGoogleOAuthModal()">

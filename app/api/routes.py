@@ -360,6 +360,43 @@ def login(
         expires_in_seconds=settings.ACCESS_TOKEN_EXPIRE_MINUTES * 60
     )
 
+@api_router.post("/auth/demo-login", summary="Hosted synthetic-demo one-click login")
+def demo_login(
+    request: Request,
+    db: Session = Depends(get_db),
+    _rate_check: bool = Depends(rate_limit("auth_login", max_requests=20, window_seconds=60))
+):
+    """One-click hosted-demo login; password stays server-side.
+
+    Only in hosted demo mode. Delegates to the normal login path (throttle,
+    password verification, MFA challenge issuance) with the env-supplied
+    demo password, which is never returned to the browser.
+    """
+    from app.core.llm_egress import hosted_demo_mode
+    from app.db.seed import HOSTED_DEMO_CLINICIAN_USERNAME
+
+    if not hosted_demo_mode():
+        raise HTTPException(
+            status_code=status.HTTP_404_NOT_FOUND,
+            detail="Not found."
+        )
+    if not settings.DEMO_CLINICIAN_PASSWORD:
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Demo account is not configured."
+        )
+    return login(
+        request,
+        login_data=LoginRequest(
+            username=HOSTED_DEMO_CLINICIAN_USERNAME,
+            password=settings.DEMO_CLINICIAN_PASSWORD,
+        ),
+        form_data=None,
+        db=db,
+        _rate_check=True,
+    )
+
+
 @api_router.post(
     "/auth/verify-medical-credentials",
     response_model=MedicalVerificationResponse,

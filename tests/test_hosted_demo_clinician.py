@@ -1,5 +1,5 @@
 """Hosted synthetic-demo clinician: clinician-only, env password,
-credentials exposed only in hosted mode, admin routes denied."""
+password never exposed to browser, admin routes denied."""
 import pytest
 from fastapi import HTTPException
 from sqlalchemy import create_engine
@@ -55,19 +55,21 @@ def test_missing_env_password_fails_closed(db, monkeypatch):
     assert db.query(User).count() == 0
 
 
-def test_credentials_only_in_hosted_mode(monkeypatch):
+def test_health_never_exposes_demo_password(monkeypatch):
     from main import health_check
 
     monkeypatch.setattr(settings, "DEMO_CLINICIAN_PASSWORD", PW)
     monkeypatch.setattr(settings, "ENABLE_REMOTE_LLM_EGRESS", False)
     off = health_check()
     assert off["demo_clinician_username"] is None
-    assert off["demo_clinician_password"] is None
+    assert "demo_clinician_password" not in off
+    assert PW not in str(off)
 
     monkeypatch.setattr(settings, "ENABLE_REMOTE_LLM_EGRESS", True)
     on = health_check()
     assert on["demo_clinician_username"] == "demo.clinician"
-    assert on["demo_clinician_password"] == PW
+    assert "demo_clinician_password" not in on
+    assert PW not in str(on)
 
 
 def test_demo_clinician_denied_admin(db, hosted):
