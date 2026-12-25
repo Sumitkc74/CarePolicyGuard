@@ -3319,6 +3319,26 @@ function renderAdjudicationResults(data, options = {}) {
         signoffBadge.textContent = data.human_sign_off_status || "PENDING CLINICAL SIGN-OFF";
         signoffBadge.style.color = isFinal ? "#10b981" : "#38bdf8";
     }
+    const explPanel = document.getElementById("decision-explanation-panel");
+    const expl = data.explainability;
+    if (explPanel && expl) {
+        explPanel.style.display = "block";
+        const whyEl = document.getElementById("expl-why-text");
+        const confEl = document.getElementById("expl-confidence-vs-tau");
+        const missEl = document.getElementById("expl-missing-items");
+        const counts = expl.criteria_counts || {};
+        const totalCrit = (counts.MET || 0) + (counts.NOT_MET || 0) + (counts.INSUFFICIENT_EVIDENCE || 0);
+        if (whyEl) whyEl.textContent = expl.why || "";
+        if (confEl) {
+            confEl.textContent = `${counts.MET || 0} of ${totalCrit} criteria proven; ${expl.raw_confidence}, needed ${expl.tau} (${expl.calibrated_confidence})`;
+        }
+        if (missEl) {
+            const items = expl.missing_items || [];
+            missEl.innerHTML = items.length
+                ? `<strong>Missing documentation:</strong><ul style="margin:4px 0 0 18px;">${items.map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ul>`
+                : "";
+        }
+    }
     const disclaimerText = document.getElementById("plain-language-disclaimer-text");
     if (disclaimerText && data.plain_language_disclaimer) {
         disclaimerText.innerHTML = `<strong>What was checked:</strong> Curated statutory CMS criteria. <strong>What was not checked:</strong> Plan-specific rules, member eligibility, network authorization.<br><strong>Requirement:</strong> A licensed clinical professional must review and sign off before this determination leaves the system.`;

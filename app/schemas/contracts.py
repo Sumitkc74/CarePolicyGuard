@@ -219,6 +219,7 @@ class FinalAdjudication(BaseModel):
     message_board: list[dict[str, Any]] | None = Field(default=None, description="Task 1: Shared chronological message board recording all agent communication")
     policy_shortlist: list[dict[str, Any]] | None = Field(default=None, description="Task 5: Shortlist of candidate Medicare policies evaluated with unified scores and criteria coverage")
     policy_choice_metadata: dict[str, Any] | None = Field(default=None, description="Task 5: Persistence of who chose the policy (clinician vs auto), margin, coverage, and timestamp")
+    explainability: dict[str, Any] | None = Field(default=None, description="Task 1: Measurable explainability fields (deferral_reason, criteria_counts, unproven_mandatory, calibrated_confidence, why, missing_items)")
     policy_version: str | None = Field(default="2024.1", description="Governing Medicare policy version")
     engine_version: str | None = Field(default="qwen2.5:3b (carepolicyguard-multiagent-v80)", description="Adjudication model and pipeline version")
     note_version: str | None = Field(default=None, description="SHA-256 integrity hash of sanitized EHR note text")

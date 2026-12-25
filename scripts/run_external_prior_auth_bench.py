@@ -111,13 +111,20 @@ def main():
             execution_mode="deterministic" if args.smoke else "agentic",
             save_record=False)
         g = gold[c["case_id"]]
-        cases.append({"case_id": c["case_id"], "policy_id": c["policy_id"],
-            "expected_decision": g["expected_decision"], "expected_verdict": g["expected_verdict"],
+        from app.core.explainability import build_case_explainability
+        expl = build_case_explainability(res)
+        cases.append({
+            "case_id": c["case_id"],
+            "policy_id": c["policy_id"],
+            "expected_decision": g["expected_decision"],
+            "expected_verdict": g["expected_verdict"],
             "actual_decision": res.adjudication_decision.value,
-            "exact_cms_document": g["exact_cms_document"], "submission_stage": g["submission_stage"],
-            "calibrated_confidence": getattr(res, "calibrated_aggregate_confidence", None),
+            "exact_cms_document": g["exact_cms_document"],
+            "submission_stage": g["submission_stage"],
             "raw_aggregate_confidence": getattr(res, "raw_aggregate_confidence", None),
-            "wall_time_seconds": round(time.time() - t0, 2)})
+            "wall_time_seconds": round(time.time() - t0, 2),
+            **expl,
+        })
         print(i, c["case_id"], c["policy_id"], cases[-1]["actual_decision"], flush=True)
 
     if args.smoke:
@@ -127,6 +134,7 @@ def main():
         head = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True, cwd=ROOT).strip()
     except Exception:
         head = "unknown"
+    from app.core.explainability import compute_run_aggregates
     out = {"metadata": {"benchmark": "PriorAuthBench teaser frozen 78-case subset",
         "label": "external synthetic, dual-LLM-adjudicated, not clinician-validated, not real claims",
         "git_head": head, "tau": 0.858, "budget": "8 calls / 60s per case",
@@ -150,6 +158,7 @@ def main():
         "metrics_jurisdiction_mapped": metrics([c for c in cases if not c["exact_cms_document"]]),
         "metrics_initial": metrics([c for c in cases if c["submission_stage"] == "initial_request"]),
         "metrics_appeal": metrics([c for c in cases if c["submission_stage"] != "initial_request"]),
+        "aggregates": compute_run_aggregates(cases),
         "confusion": dict(Counter(f"{c['expected_decision']}->{c['actual_decision']}" for c in cases)),
         "cases": cases}
     Path(args.output).write_text(json.dumps(out, indent=2))

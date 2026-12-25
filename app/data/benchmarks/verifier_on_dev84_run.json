@@ -1,0 +1,2106 @@
+{
+  "arm": "verifier_on",
+  "aggregates": {
+    "total": 84,
+    "decided": 60,
+    "concordance": "60/84",
+    "coverage": "60/84",
+    "selective_accuracy": "60/60",
+    "false_approvals": "0/42",
+    "pend_approvals": "0/0",
+    "pend_denials": "0/0",
+    "false_denials": "0/42",
+    "deferrals_total": 24,
+    "deferral_reasons": {
+      "insufficient_evidence": 22,
+      "budget_exhausted": 2
+    },
+    "latency_p50_seconds": 0.67,
+    "latency_p95_seconds": 74.76,
+    "llm_calls_mean": 0.0,
+    "confusion_matrix": {
+      "APPROVED->APPROVED": 40,
+      "DENIED->DENIED": 20,
+      "DENIED->DEFERRED_TO_HUMAN": 22,
+      "APPROVED->DEFERRED_TO_HUMAN": 2
+    }
+  },
+  "cases": [
+    {
+      "case_id": "DEV-LCD-ACDF-APP",
+      "policy_id": "LCD-ACDF",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 1.55,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 1.55,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-ACDF-NEG",
+      "policy_id": "LCD-ACDF",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.48,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.49,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-CT-CHEST-APP",
+      "policy_id": "LCD-CT-CHEST",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.51,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.5,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-CT-CHEST-NEG",
+      "policy_id": "LCD-CT-CHEST",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.49,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.49,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-ESI-APP",
+      "policy_id": "LCD-ESI",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.69,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.68,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-ESI-NEG",
+      "policy_id": "LCD-ESI",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.56,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.56,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-FACET-APP",
+      "policy_id": "LCD-FACET",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.55,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.55,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-FACET-NEG",
+      "policy_id": "LCD-FACET",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.48,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.49,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-HIP-ARTHRO-APP",
+      "policy_id": "LCD-HIP-ARTHRO",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.6,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.6,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-HIP-ARTHRO-NEG",
+      "policy_id": "LCD-HIP-ARTHRO",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 70.78,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-HIP-01",
+        "CRIT-HIP-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 70.76,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-HIP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-HIP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-IMRT-APP",
+      "policy_id": "LCD-IMRT",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.64,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.64,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-IMRT-NEG",
+      "policy_id": "LCD-IMRT",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 70.07,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 2,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-IMRT-01",
+        "CRIT-IMRT-02"
+      ],
+      "raw_confidence": 0.6667,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 70.06,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.667, needed 0.858).",
+      "missing_items": [
+        "CRIT-IMRT-01: Provide clinical documentation confirming Documented finding was explicitly negated (without)..",
+        "CRIT-IMRT-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-KNEE-ORTHOSIS-APP",
+      "policy_id": "LCD-KNEE-ORTHOSIS",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.62,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.63,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-KNEE-ORTHOSIS-NEG",
+      "policy_id": "LCD-KNEE-ORTHOSIS",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 67.73,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-KORTH-01",
+        "CRIT-KORTH-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 67.71,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-KORTH-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-KORTH-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-KYPHO-APP",
+      "policy_id": "LCD-KYPHO",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 83.76,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 1.0,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 83.76,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 1.000 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-KYPHO-NEG",
+      "policy_id": "LCD-KYPHO",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.54,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.54,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-LUMBAR-DECOMP-APP",
+      "policy_id": "LCD-LUMBAR-DECOMP",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.71,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.71,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-LUMBAR-DECOMP-NEG",
+      "policy_id": "LCD-LUMBAR-DECOMP",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 73.05,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-LDEC-01",
+        "CRIT-LDEC-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 73.05,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-LDEC-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-LDEC-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-LUMBAR-FUSION-APP",
+      "policy_id": "LCD-LUMBAR-FUSION",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.61,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.61,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-LUMBAR-FUSION-NEG",
+      "policy_id": "LCD-LUMBAR-FUSION",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 71.37,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-LUMB-01",
+        "CRIT-LUMB-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 71.36,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-LUMB-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-LUMB-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-MRI-BRAIN-APP",
+      "policy_id": "LCD-MRI-BRAIN",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.62,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-MRIB-02"
+      ],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.62,
+      "why": "Approved because 1 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": [
+        "CRIT-MRIB-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-MRI-BRAIN-NEG",
+      "policy_id": "LCD-MRI-BRAIN",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 54.82,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-MRIB-01",
+        "CRIT-MRIB-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 54.82,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-MRIB-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-MRIB-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-MRI-LUMBAR-APP",
+      "policy_id": "LCD-MRI-LUMBAR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 66.65,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 1.0,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 66.65,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 1.000 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-MRI-LUMBAR-NEG",
+      "policy_id": "LCD-MRI-LUMBAR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 68.86,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-MRIL-01",
+        "CRIT-MRIL-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 68.86,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-MRIL-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-MRIL-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-PAD-ATHERO-APP",
+      "policy_id": "LCD-PAD-ATHERO",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 82.41,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 1.0,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 82.41,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 1.000 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-PAD-ATHERO-NEG",
+      "policy_id": "LCD-PAD-ATHERO",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 67.02,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-PAD-01",
+        "CRIT-PAD-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 67.01,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-PAD-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-PAD-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-PCI-APP",
+      "policy_id": "LCD-PCI",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 43.75,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 1.0,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 43.75,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 1.000 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-PCI-NEG",
+      "policy_id": "LCD-PCI",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 69.09,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-PCI-01",
+        "CRIT-PCI-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 69.09,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-PCI-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-PCI-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-POWER-WC-APP",
+      "policy_id": "LCD-POWER-WC",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 38.06,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 1.0,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 38.06,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 1.000 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-POWER-WC-NEG",
+      "policy_id": "LCD-POWER-WC",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 63.76,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-PWC-01",
+        "CRIT-PWC-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 63.75,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-PWC-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-PWC-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-PROTON-APP",
+      "policy_id": "LCD-PROTON",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.54,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.54,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-PROTON-NEG",
+      "policy_id": "LCD-PROTON",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 76.29,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-PBT-01",
+        "CRIT-PBT-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 76.27,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-PBT-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-PBT-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-RAD-NIV-APP",
+      "policy_id": "LCD-RAD-NIV",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.53,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.53,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-RAD-NIV-NEG",
+      "policy_id": "LCD-RAD-NIV",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 73.51,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 3,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [
+        "CRIT-NIV-01",
+        "CRIT-NIV-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 73.51,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-NIV-01: Provide clinical documentation confirming Metric fails statutory threshold: 38.0mm Hg does not satisfy >= 52.0..",
+        "CRIT-NIV-02: Provide clinical documentation confirming Documented finding was explicitly negated (without).."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-SBRT-APP",
+      "policy_id": "LCD-SBRT",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 41.84,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 1.0,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 41.84,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 1.000 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-SBRT-NEG",
+      "policy_id": "LCD-SBRT",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.47,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.47,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-SHOULDER-ARTHRO-APP",
+      "policy_id": "LCD-SHOULDER-ARTHRO",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.67,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.67,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-SHOULDER-ARTHRO-NEG",
+      "policy_id": "LCD-SHOULDER-ARTHRO",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 74.59,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-SHLD-01",
+        "CRIT-SHLD-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 74.58,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-SHLD-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-SHLD-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-LCD-WOUND-VAC-APP",
+      "policy_id": "LCD-WOUND-VAC",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.69,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.69,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-WOUND-VAC-NEG",
+      "policy_id": "LCD-WOUND-VAC",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.52,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.52,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-CARDIAC-REHAB-APP",
+      "policy_id": "NCD-CARDIAC-REHAB",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.66,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.66,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-CARDIAC-REHAB-NEG",
+      "policy_id": "NCD-CARDIAC-REHAB",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.56,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.56,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-CATARACT-APP",
+      "policy_id": "NCD-CATARACT",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 69.52,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-CAT-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 69.51,
+      "why": "Deferred because budget_exhausted: 1 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CAT-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-NCD-CATARACT-NEG",
+      "policy_id": "NCD-CATARACT",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 64.67,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CAT-01",
+        "CRIT-CAT-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 64.66,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-CAT-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CAT-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-NCD-CCTA-APP",
+      "policy_id": "NCD-CCTA",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 58.08,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 3,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 1.0,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 58.08,
+      "why": "Approved because 3 of 3 mandatory criteria were proven with no exclusions met (score 1.000 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-CCTA-NEG",
+      "policy_id": "NCD-CCTA",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 63.11,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 3
+      },
+      "unproven_mandatory": [
+        "CRIT-CCTA-01",
+        "CRIT-CCTA-01-TECH",
+        "CRIT-CCTA-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 63.1,
+      "why": "Deferred because insufficient_evidence: 0 of 3 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-CCTA-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CCTA-01-TECH: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CCTA-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-NCD-MPI-PET-APP",
+      "policy_id": "NCD-MPI-PET",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.77,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.77,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-MPI-PET-NEG",
+      "policy_id": "NCD-MPI-PET",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.49,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.49,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-PACEMAKER-APP",
+      "policy_id": "NCD-PACEMAKER",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 37.89,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 1.0,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 37.89,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 1.000 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-PACEMAKER-NEG",
+      "policy_id": "NCD-PACEMAKER",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 63.8,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-PACE-01",
+        "CRIT-PACE-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 63.79,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-PACE-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-PACE-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-NCD-PET-ONC-APP",
+      "policy_id": "NCD-PET-ONC",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 62.01,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 1.0,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 62.01,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 1.000 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-PET-ONC-NEG",
+      "policy_id": "NCD-PET-ONC",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 61.59,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-PTONC-01",
+        "CRIT-PTONC-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 61.59,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-PTONC-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-PTONC-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-NCD-PUMP-APP",
+      "policy_id": "NCD-PUMP",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.62,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.63,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-PUMP-NEG",
+      "policy_id": "NCD-PUMP",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.42,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.42,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-SCS-APP",
+      "policy_id": "NCD-SCS",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 75.24,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 1.0,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 75.24,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 1.000 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-SCS-NEG",
+      "policy_id": "NCD-SCS",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 61.47,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-SCS-01",
+        "CRIT-SCS-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 61.45,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-SCS-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-SCS-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-NCD-SGD-APP",
+      "policy_id": "NCD-SGD",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 38.5,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 1.0,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 38.5,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 1.000 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-SGD-NEG",
+      "policy_id": "NCD-SGD",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 74.8,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-SGD-01",
+        "CRIT-SGD-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 74.79,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-SGD-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-SGD-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-OPD-BLEPH-APP",
+      "policy_id": "OPD-BLEPH",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.78,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.77,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-OPD-BLEPH-NEG",
+      "policy_id": "OPD-BLEPH",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 49.36,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-BLEPH-01"
+      ],
+      "raw_confidence": 0.9444,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 49.35,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.944, needed 0.858).",
+      "missing_items": [
+        "CRIT-BLEPH-01: Provide clinical documentation confirming Criterion satisfied via Agent 3 advocacy grounded quote: 'Visual field testing demonstrates zero superior field restriction (loss < 5%).' (EQUIVALENCE_CONFIRMED: Both terms belong to Visual Field Restriction (CONCEPT-BLEPH-BLEPH-01).) verified by LLM Judge. [DISQUALIFIED BY ADVERSARIAL AUDIT: Cited evidence failed semantic support check.]."
+      ]
+    },
+    {
+      "case_id": "DEV-OPD-BOTOX-APP",
+      "policy_id": "OPD-BOTOX",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.57,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.57,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-OPD-BOTOX-NEG",
+      "policy_id": "OPD-BOTOX",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.43,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.43,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-OPD-CERV-DISC-APP",
+      "policy_id": "OPD-CERV-DISC",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.62,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.62,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-OPD-CERV-DISC-NEG",
+      "policy_id": "OPD-CERV-DISC",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.48,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.48,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-OPD-PANNI-APP",
+      "policy_id": "OPD-PANNI",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.67,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.67,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-OPD-PANNI-NEG",
+      "policy_id": "OPD-PANNI",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.54,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.54,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-OPD-RHINO-APP",
+      "policy_id": "OPD-RHINO",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.65,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.65,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-OPD-RHINO-NEG",
+      "policy_id": "OPD-RHINO",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 73.25,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-RHINO-01",
+        "CRIT-RHINO-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 73.24,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-RHINO-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-RHINO-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-OPD-SI-FUSION-APP",
+      "policy_id": "OPD-SI-FUSION",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 38.89,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 1.0,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 38.89,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 1.000 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-OPD-SI-FUSION-NEG",
+      "policy_id": "OPD-SI-FUSION",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 62.14,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-SI-01",
+        "CRIT-SI-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 62.13,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-SI-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-SI-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "DEV-OPD-VEIN-APP",
+      "policy_id": "OPD-VEIN",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.66,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.66,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-OPD-VEIN-NEG",
+      "policy_id": "OPD-VEIN",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.55,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.55,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-GLUCOSE-MONITOR-APP",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.46,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.46,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-GLUCOSE-MONITOR-NEG",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.36,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.36,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-240.1-APP",
+      "policy_id": "NCD-240.1",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.48,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.48,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-240.1-NEG",
+      "policy_id": "NCD-240.1",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.35,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.35,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-BREAST-PROSTHESIS-APP",
+      "policy_id": "LCD-BREAST-PROSTHESIS",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.31,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.31,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-BREAST-PROSTHESIS-NEG",
+      "policy_id": "LCD-BREAST-PROSTHESIS",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.29,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.29,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-NCD-260.3-APP",
+      "policy_id": "NCD-260.3",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "wall_time_seconds": 0.33,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-PANC-01"
+      ],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.33,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.950, needed 0.858).",
+      "missing_items": [
+        "CRIT-PANC-01: Provide clinical documentation confirming Clinical finding documented: 'whole organ pancreas transplantation'. [DISQUALIFIED BY ADVERSARIAL AUDIT: Cited evidence failed semantic support check.]."
+      ]
+    },
+    {
+      "case_id": "DEV-NCD-260.3-NEG",
+      "policy_id": "NCD-260.3",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.27,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.27,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-OSTOMY-APP",
+      "policy_id": "LCD-OSTOMY",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.35,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.35,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-OSTOMY-NEG",
+      "policy_id": "LCD-OSTOMY",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.31,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.31,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-SURGICAL-DRESSINGS-APP",
+      "policy_id": "LCD-SURGICAL-DRESSINGS",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "wall_time_seconds": 0.32,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.32,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "DEV-LCD-SURGICAL-DRESSINGS-NEG",
+      "policy_id": "LCD-SURGICAL-DRESSINGS",
+      "expected_decision": "DENIED",
+      "actual_decision": "DENIED",
+      "wall_time_seconds": 0.33,
+      "decision": "DENIED",
+      "deferral_reason": null,
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 0
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": 0,
+      "wall_seconds": 0.33,
+      "why": "Denied because a policy exclusion criterion was met (score 0.950, tau 0.858).",
+      "missing_items": []
+    }
+  ]
+}

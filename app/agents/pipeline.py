@@ -2134,6 +2134,8 @@ class MultiAgentVerificationPipeline:
             policy_shortlist=shortlist_data.get("shortlist", []) if 'shortlist_data' in locals() else None,
             policy_choice_metadata=policy_choice_metadata if 'policy_choice_metadata' in locals() else None
         )
+        from app.core.explainability import build_case_explainability
+        final_result.explainability = build_case_explainability(final_result)
 
         # 7. Persistence (Zero-Retention Medical Privacy Safe Harbor)
         if decision == AdjudicationDecision.DEFERRED_TO_HUMAN:
