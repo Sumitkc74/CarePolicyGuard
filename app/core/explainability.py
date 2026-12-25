@@ -10,26 +10,60 @@ from __future__ import annotations
 import math
 from typing import Any
 
+DEFERRAL_REASON_ENUM: tuple[str, ...] = (
+    "insufficient_evidence",
+    "tau_gate",
+    "budget_exhausted",
+    "retrieval",
+    "critic_disagreement",
+    "other",
+)
+
 
 def _classify_deferral_reason(
     decision: str,
     abstention_reason: str | None,
     unproven_mandatory: list[str],
     tau_passed: bool,
-) -> str | None:
+) -> tuple[str | None, str | None]:
     if decision in ("APPROVED", "DENIED"):
-        return None
+        return None, None
+    detail = abstention_reason.strip() if abstention_reason else None
     reason_l = (abstention_reason or "").lower()
     if "operational budget" in reason_l or "budget exhausted" in reason_l or "execution bounds" in reason_l:
-        return "budget_exhausted"
+        return "budget_exhausted", detail
     if "no governing policy" in reason_l or "retrieval" in reason_l:
-        return "retrieval"
+        return "retrieval", detail
+    if "critic" in reason_l or "disagreement" in reason_l or "modality violation" in reason_l:
+        return "critic_disagreement", detail
     if unproven_mandatory or "insufficient evidence" in reason_l or "mandatory" in reason_l:
-        return "insufficient_evidence"
+        return "insufficient_evidence", detail
     if not tau_passed or "below safety threshold" in reason_l or "falls below" in reason_l or "tau" in reason_l:
-        return "tau_gate"
-    detail = (abstention_reason or "unspecified").strip()
-    return f"other: {detail[:120]}"
+        return "tau_gate", detail
+    return "other", detail
+
+
+def _extract_llm_calls(res: Any) -> int | str:
+    trail = getattr(res, "agentic_audit_trail", None)
+    prop_meta = getattr(res, "llm_proposal_metadata", None)
+    mode = getattr(res, "execution_mode", None)
+    if isinstance(trail, dict) and any(
+        k in trail for k in ("total_llm_calls", "judge_calls_used", "proposer_calls_used", "critic_calls_used")
+    ):
+        if "total_llm_calls" in trail and trail["total_llm_calls"] is not None:
+            return int(trail["total_llm_calls"])
+        return (
+            int(trail.get("proposer_calls_used", 0) or 0)
+            + int(trail.get("judge_calls_used", 0) or 0)
+            + int(trail.get("critic_calls_used", 0) or 0)
+        )
+    if isinstance(prop_meta, dict) and any(k in prop_meta for k in ("llm_calls", "calls_used")):
+        val = prop_meta.get("llm_calls", prop_meta.get("calls_used"))
+        if val is not None:
+            return int(val)
+    if mode == "deterministic":
+        return 0
+    return "not_measured"
 
 
 def build_case_explainability(res: Any) -> dict[str, Any]:
@@ -76,15 +110,14 @@ def build_case_explainability(res: Any) -> dict[str, Any]:
         )
         calibrated_confidence = f"not_calibrated: {cal_expl}"
 
-    deferral_reason = _classify_deferral_reason(
+    deferral_reason, deferral_detail = _classify_deferral_reason(
         decision=decision,
         abstention_reason=getattr(res, "abstention_reason", None),
         unproven_mandatory=unproven_mandatory,
         tau_passed=tau_passed,
     )
 
-    trail = getattr(res, "agentic_audit_trail", None) or {}
-    llm_calls = int(trail.get("judge_calls_used", 0) or 0)
+    llm_calls = _extract_llm_calls(res)
     wall_seconds = round(float(getattr(res, "execution_time_ms", 0.0) or 0.0) / 1000.0, 2)
 
     if decision == "APPROVED":
@@ -106,6 +139,7 @@ def build_case_explainability(res: Any) -> dict[str, Any]:
     return {
         "decision": decision,
         "deferral_reason": deferral_reason,
+        "deferral_detail": deferral_detail,
         "criteria_counts": counts,
         "unproven_mandatory": unproven_mandatory,
         "raw_confidence": round(raw_conf, 4),
@@ -154,7 +188,9 @@ def compute_run_aggregates(cases: list[dict[str, Any]]) -> dict[str, Any]:
         def_reasons[r] = def_reasons.get(r, 0) + 1
 
     walls = sorted(float(c.get("wall_seconds", c.get("wall_time_seconds", 0.0)) or 0.0) for c in cases)
-    calls = [int(c.get("llm_calls", 0) or 0) for c in cases]
+    numeric_calls = [int(c["llm_calls"]) for c in cases if isinstance(c.get("llm_calls"), int)]
+    llm_calls_total: int | str = sum(numeric_calls) if numeric_calls else "not_measured"
+    llm_calls_mean: float | str = round(sum(numeric_calls) / len(numeric_calls), 2) if numeric_calls else "not_measured"
 
     confusion: dict[str, int] = {}
     for c in cases:
@@ -175,6 +211,7 @@ def compute_run_aggregates(cases: list[dict[str, Any]]) -> dict[str, Any]:
         "deferral_reasons": def_reasons,
         "latency_p50_seconds": _percentile(walls, 0.50),
         "latency_p95_seconds": _percentile(walls, 0.95),
-        "llm_calls_mean": round(sum(calls) / max(len(calls), 1), 2),
+        "llm_calls_total": llm_calls_total,
+        "llm_calls_mean": llm_calls_mean,
         "confusion_matrix": confusion,
     }

@@ -10,7 +10,11 @@ import json
 from pathlib import Path
 from types import SimpleNamespace
 
-from app.core.explainability import build_case_explainability, compute_run_aggregates
+from app.core.explainability import (
+    DEFERRAL_REASON_ENUM,
+    build_case_explainability,
+    compute_run_aggregates,
+)
 from app.schemas.contracts import AdjudicationDecision, DeterminationStatus
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -98,3 +102,40 @@ def test_compute_run_aggregates_and_frozen_hashes():
     manifest = json.loads((ROOT / "app/data/benchmarks/external_prior_auth_bench_manifest.json").read_text(encoding="utf-8"))
     assert inp_sha == manifest["input_sha256"]
     assert gold_sha == manifest["gold_sha256"]
+
+
+def test_llm_calls_recorded_and_deferral_reason_enum_untruncated():
+    # Mocked LLM calls (proposer + judge + critic) record exact count
+    llm_res = _mock_res(
+        AdjudicationDecision.APPROVED,
+        [("C1", DeterminationStatus.MET, False)],
+        0.92,
+    )
+    llm_res.agentic_audit_trail = {"proposer_calls_used": 1, "judge_calls_used": 2, "critic_calls_used": 1}
+    e_llm = build_case_explainability(llm_res)
+    assert e_llm["llm_calls"] == 4
+
+    # Deterministic mode with no LLM trail records 0
+    det_res = _mock_res(AdjudicationDecision.APPROVED, [("C1", DeterminationStatus.MET, False)], 0.92)
+    det_res.execution_mode = "deterministic"
+    det_res.agentic_audit_trail = None
+    assert build_case_explainability(det_res)["llm_calls"] == 0
+
+    # Agentic mode without call telemetry records 'not_measured', never 0
+    unm_res = _mock_res(AdjudicationDecision.APPROVED, [("C1", DeterminationStatus.MET, False)], 0.92)
+    unm_res.execution_mode = "agentic"
+    unm_res.agentic_audit_trail = {}
+    assert build_case_explainability(unm_res)["llm_calls"] == "not_measured"
+
+    # Critic disagreement uses enum and preserves full untruncated detail
+    long_msg = "Critic modality violation: " + ("x" * 200)
+    crit_res = _mock_res(
+        AdjudicationDecision.DEFERRED_TO_HUMAN,
+        [("C1", DeterminationStatus.MET, False)],
+        0.70,
+        abstention_reason=long_msg,
+    )
+    e_crit = build_case_explainability(crit_res)
+    assert e_crit["deferral_reason"] in DEFERRAL_REASON_ENUM
+    assert e_crit["deferral_reason"] == "critic_disagreement"
+    assert e_crit["deferral_detail"] == long_msg
