@@ -1,0 +1,3843 @@
+{
+  "metadata": {
+    "benchmark": "criteria-gym partc_docs/dev topic-mapped stratified 120",
+    "repo_sha": "3f5a9999679763f2560da4ab0546ce9e960f0123",
+    "manifest_sha256": "cd205f2230da1a16e684b5f3dead2d07db5573dd446fcbbcff796668a8e7885e",
+    "git_head": "2c004ed56e38c2590c04e58da8ccaef2faa920a1",
+    "tau": 0.858,
+    "verifier": "on",
+    "model": "qwen2.5:3b",
+    "judge_model": "qwen2.5:3b",
+    "concept_map": "12 committed + 119 drafts",
+    "timestamp": "2026-12-26T03:15:57.681747+00:00"
+  },
+  "aggregates": {
+    "total": 120,
+    "decided": 4,
+    "concordance": "2/120",
+    "coverage": "4/120",
+    "selective_accuracy": "2/4",
+    "false_approvals": "2/60",
+    "pend_approvals": "0/0",
+    "pend_denials": "0/0",
+    "false_denials": "0/60",
+    "deferrals_total": 116,
+    "deferral_reasons": {
+      "insufficient_evidence": 58,
+      "budget_exhausted": 55,
+      "tau_gate": 3
+    },
+    "latency_p50_seconds": 65.15,
+    "latency_p95_seconds": 88.87,
+    "llm_calls_total": "not_measured",
+    "llm_calls_mean": "not_measured",
+    "confusion_matrix": {
+      "APPROVED->DEFERRED_TO_HUMAN": 58,
+      "DENIED->DEFERRED_TO_HUMAN": 58,
+      "APPROVED->APPROVED": 2,
+      "DENIED->APPROVED": 2
+    }
+  },
+  "cases": [
+    {
+      "case_id": "pcd-367237-m",
+      "idx": 22,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 69.74,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 69.71,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-367237-u",
+      "idx": 23,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 78.42,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 78.42,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-371174-m",
+      "idx": 42,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.18,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.17,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-371174-u",
+      "idx": 43,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.22,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.2,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-371330-m",
+      "idx": 44,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 65.16,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.15,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-371330-u",
+      "idx": 45,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 67.24,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 67.23,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-374546-m",
+      "idx": 52,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 61.01,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 61.01,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-374546-u",
+      "idx": 53,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 61.21,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 61.2,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-375483-m",
+      "idx": 56,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 64.26,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 64.26,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-375483-u",
+      "idx": 57,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 80.85,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 80.84,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-386446-m",
+      "idx": 82,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 64.8,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-01",
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 64.8,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-01: Provide clinical documentation confirming Documented finding was explicitly negated (without)..",
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-386446-u",
+      "idx": 83,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 62.58,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 62.57,
+      "why": "Deferred because budget_exhausted: 1 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-388295-m",
+      "idx": 84,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.07,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.05,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-388295-u",
+      "idx": 85,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.19,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.17,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-388406-m",
+      "idx": 86,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.14,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.13,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-388406-u",
+      "idx": 87,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.07,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.06,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-390304-m",
+      "idx": 98,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 65.12,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.11,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-390304-u",
+      "idx": 99,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 76.73,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 76.72,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-411141-m",
+      "idx": 176,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.0,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 64.99,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-411141-u",
+      "idx": 177,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.1,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.09,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-411865-m",
+      "idx": 178,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.13,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.12,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-411865-u",
+      "idx": 179,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.19,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.18,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-418692-m",
+      "idx": 202,
+      "lcd": "L33828",
+      "policy_id": "LCD-OSTOMY",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.6667,
+      "wall_time_seconds": 65.17,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Calibrated aggregate confidence (0.667) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-OST-01"
+      ],
+      "raw_confidence": 0.6667,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.17,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.667, needed 0.858).",
+      "missing_items": [
+        "CRIT-OST-01: Provide clinical documentation confirming Documented finding was explicitly negated (without).."
+      ]
+    },
+    {
+      "case_id": "pcd-418692-u",
+      "idx": 203,
+      "lcd": "L33828",
+      "policy_id": "LCD-OSTOMY",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.6667,
+      "wall_time_seconds": 153.8,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "tau_gate",
+      "deferral_detail": "Calibrated aggregate confidence (0.667) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.6667,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 153.8,
+      "why": "Deferred because tau_gate: 2 of 2 mandatory criteria proven (score 0.667, needed 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "pcd-426122-m",
+      "idx": 218,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 61.24,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 61.24,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-426122-u",
+      "idx": 219,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 67.21,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 67.2,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-443649-m",
+      "idx": 264,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 64.61,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 64.6,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-443649-u",
+      "idx": 265,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 78.65,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 78.65,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-444352-m",
+      "idx": 270,
+      "lcd": "L33828",
+      "policy_id": "LCD-OSTOMY",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "raw_aggregate_confidence": 0.95,
+      "wall_time_seconds": 0.37,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "deferral_detail": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 0.37,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "pcd-444352-u",
+      "idx": 271,
+      "lcd": "L33828",
+      "policy_id": "LCD-OSTOMY",
+      "expected_decision": "DENIED",
+      "actual_decision": "APPROVED",
+      "raw_aggregate_confidence": 0.95,
+      "wall_time_seconds": 0.33,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "deferral_detail": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 0.33,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "pcd-453843-m",
+      "idx": 290,
+      "lcd": "L33828",
+      "policy_id": "LCD-OSTOMY",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.6667,
+      "wall_time_seconds": 65.05,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Calibrated aggregate confidence (0.667) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-OST-01"
+      ],
+      "raw_confidence": 0.6667,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.04,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.667, needed 0.858).",
+      "missing_items": [
+        "CRIT-OST-01: Provide clinical documentation confirming Documented finding was explicitly negated (without).."
+      ]
+    },
+    {
+      "case_id": "pcd-453843-u",
+      "idx": 291,
+      "lcd": "L33828",
+      "policy_id": "LCD-OSTOMY",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.6667,
+      "wall_time_seconds": 104.36,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "tau_gate",
+      "deferral_detail": "Calibrated aggregate confidence (0.667) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.6667,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 104.35,
+      "why": "Deferred because tau_gate: 2 of 2 mandatory criteria proven (score 0.667, needed 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "pcd-456430-m",
+      "idx": 296,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 65.04,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.03,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-456430-u",
+      "idx": 297,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 77.99,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 77.98,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-461466-m",
+      "idx": 310,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 65.04,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.04,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-461466-u",
+      "idx": 311,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 76.76,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 76.76,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-461722-m",
+      "idx": 312,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.05,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.04,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-461722-u",
+      "idx": 313,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.11,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.1,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-463479-m",
+      "idx": 320,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.12,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.11,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-463479-u",
+      "idx": 321,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.06,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.05,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-463846-m",
+      "idx": 322,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 65.17,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.17,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-463846-u",
+      "idx": 323,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 68.18,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 68.17,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-466723-m",
+      "idx": 328,
+      "lcd": "L33828",
+      "policy_id": "LCD-OSTOMY",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.6667,
+      "wall_time_seconds": 64.19,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Calibrated aggregate confidence (0.667) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-OST-01"
+      ],
+      "raw_confidence": 0.6667,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 64.19,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.667, needed 0.858).",
+      "missing_items": [
+        "CRIT-OST-01: Provide clinical documentation confirming Documented finding was explicitly negated (without).."
+      ]
+    },
+    {
+      "case_id": "pcd-466723-u",
+      "idx": 329,
+      "lcd": "L33828",
+      "policy_id": "LCD-OSTOMY",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.6667,
+      "wall_time_seconds": 91.55,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "tau_gate",
+      "deferral_detail": "Calibrated aggregate confidence (0.667) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.6667,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 91.54,
+      "why": "Deferred because tau_gate: 2 of 2 mandatory criteria proven (score 0.667, needed 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "pcd-472771-m",
+      "idx": 336,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 65.04,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.03,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-472771-u",
+      "idx": 337,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 78.4,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 78.39,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-475623-m",
+      "idx": 346,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.07,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.06,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-475623-u",
+      "idx": 347,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.19,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.16,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-497539",
+      "idx": 390,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 65.09,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.09,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-497539-t",
+      "idx": 391,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 78.2,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 78.19,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-498064",
+      "idx": 394,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 65.03,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.02,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-498064-t",
+      "idx": 395,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 78.87,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 78.86,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-511423-m",
+      "idx": 422,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 65.09,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.08,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-511423-u",
+      "idx": 423,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 66.05,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 66.04,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-516181",
+      "idx": 442,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 63.95,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 63.95,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-516181-t",
+      "idx": 443,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 77.51,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 77.5,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-516575",
+      "idx": 444,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 63.32,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 63.31,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-516575-t",
+      "idx": 445,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 76.68,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 76.67,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-523042",
+      "idx": 462,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 65.18,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.16,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-523042-t",
+      "idx": 463,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 78.52,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 78.48,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-527057-m",
+      "idx": 476,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.31,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.3,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-527057-u",
+      "idx": 477,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.1,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.1,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-527550-m",
+      "idx": 482,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.07,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-01",
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.06,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-01: Provide clinical documentation confirming Documented finding was explicitly negated (without)..",
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-527550-u",
+      "idx": 483,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 63.86,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 63.86,
+      "why": "Deferred because budget_exhausted: 1 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-530484-m",
+      "idx": 496,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 64.99,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 64.98,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-530484-u",
+      "idx": 497,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.02,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.01,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-540359-m",
+      "idx": 520,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 65.07,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.06,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-540359-u",
+      "idx": 521,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 79.05,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 79.04,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-542200-m",
+      "idx": 530,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 63.9,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 63.89,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-542200-u",
+      "idx": 531,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 67.07,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 67.06,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-544362-m",
+      "idx": 542,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 63.88,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 63.88,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-544362-u",
+      "idx": 543,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 66.65,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 66.64,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-545193",
+      "idx": 548,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 64.77,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 64.76,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-545193-t",
+      "idx": 549,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 77.69,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 77.68,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-363588-am",
+      "idx": 556,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 90.99,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 90.98,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-363588-au",
+      "idx": 557,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 68.58,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 68.58,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-409215-am",
+      "idx": 584,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 62.76,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 62.75,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-409215-au",
+      "idx": 585,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 78.09,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 78.08,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-417079-am",
+      "idx": 594,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 62.45,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 62.45,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-417079-au",
+      "idx": 595,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 75.59,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 75.59,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-436099-am",
+      "idx": 604,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 90.51,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 90.49,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-436099-au",
+      "idx": 605,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 68.41,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 68.4,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-444352-am",
+      "idx": 618,
+      "lcd": "L33828",
+      "policy_id": "LCD-OSTOMY",
+      "expected_decision": "APPROVED",
+      "actual_decision": "APPROVED",
+      "raw_aggregate_confidence": 0.95,
+      "wall_time_seconds": 0.36,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "deferral_detail": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 0.36,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "pcd-444352-au",
+      "idx": 619,
+      "lcd": "L33828",
+      "policy_id": "LCD-OSTOMY",
+      "expected_decision": "DENIED",
+      "actual_decision": "APPROVED",
+      "raw_aggregate_confidence": 0.95,
+      "wall_time_seconds": 0.34,
+      "decision": "APPROVED",
+      "deferral_reason": null,
+      "deferral_detail": null,
+      "criteria_counts": {
+        "MET": 2,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [],
+      "raw_confidence": 0.95,
+      "tau": 0.858,
+      "tau_passed": true,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 0.34,
+      "why": "Approved because 2 of 2 mandatory criteria were proven with no exclusions met (score 0.950 >= tau 0.858).",
+      "missing_items": []
+    },
+    {
+      "case_id": "pcd-477428-am",
+      "idx": 632,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.14,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-01",
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.13,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-01: Provide clinical documentation confirming Documented finding was explicitly negated (without)..",
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-477428-au",
+      "idx": 633,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 77.83,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-01",
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 77.82,
+      "why": "Deferred because insufficient_evidence: 0 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-01: Provide clinical documentation confirming Documented finding was explicitly negated (without)..",
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-514830-am",
+      "idx": 648,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 88.79,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 88.78,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-514830-au",
+      "idx": 649,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 68.56,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 68.55,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-532569-am",
+      "idx": 664,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 90.77,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 90.76,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-532569-au",
+      "idx": 665,
+      "lcd": "L33822",
+      "policy_id": "LCD-GLUCOSE-MONITOR",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.3333,
+      "wall_time_seconds": 69.13,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "insufficient_evidence",
+      "deferral_detail": "Insufficient evidence for mandatory coverage criteria: [CRIT-GLU-02]. Supplementary documentation required. | Calibrated aggregate confidence (0.333) falls below safety threshold tau (0.86).",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-GLU-02"
+      ],
+      "raw_confidence": 0.3333,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 69.12,
+      "why": "Deferred because insufficient_evidence: 1 of 2 mandatory criteria proven (score 0.333, needed 0.858).",
+      "missing_items": [
+        "CRIT-GLU-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-386203",
+      "idx": 900,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.06,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.05,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-386203-t",
+      "idx": 901,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.09,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.08,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-394052",
+      "idx": 964,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.25,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.24,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-394052-t",
+      "idx": 965,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.43,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.42,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-432974",
+      "idx": 1432,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.36,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.35,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming AHI of 11.0 events/hr falls in 5-14 band, but required comorbidities (hypertension, stroke, excessive daytime sleepiness) are explicitly absent or not documented..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-432974-t",
+      "idx": 1433,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.35,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.33,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-457704",
+      "idx": 1806,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.14,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.13,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-457704-t",
+      "idx": 1807,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.26,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.24,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-527573",
+      "idx": 2560,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.08,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.07,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-527573-t",
+      "idx": 2561,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.06,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.05,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-527598",
+      "idx": 2562,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.09,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.08,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-527598-t",
+      "idx": 2563,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.04,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.02,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-540441",
+      "idx": 2708,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.45,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.44,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-540441-t",
+      "idx": 2709,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.08,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.07,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-465038-ra",
+      "idx": 3094,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.05,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.04,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-465038-rd",
+      "idx": 3095,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.21,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.21,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming AHI of 14.6 events/hr falls in 5-14 band, but required comorbidities (hypertension, stroke, excessive daytime sleepiness) are explicitly absent or not documented..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-484123-ra",
+      "idx": 3170,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.32,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.31,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-484123-rd",
+      "idx": 3171,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.11,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.1,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-534666-ra",
+      "idx": 3482,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.14,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.12,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-534666-rd",
+      "idx": 3483,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.17,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.16,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-506952-em",
+      "idx": 4202,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.22,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.2,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-506952-eu",
+      "idx": 4203,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.21,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.2,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming AHI of 14.9 events/hr falls in 5-14 band, but required comorbidities (hypertension, stroke, excessive daytime sleepiness) are explicitly absent or not documented..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-383575-em",
+      "idx": 4204,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.17,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.15,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-383575-eu",
+      "idx": 4205,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.36,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.35,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming AHI of 14.9 events/hr falls in 5-14 band, but required comorbidities (hypertension, stroke, excessive daytime sleepiness) are explicitly absent or not documented..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-471473-em",
+      "idx": 4220,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.42,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.4,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-471473-eu",
+      "idx": 4221,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.4,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.39,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming AHI of 14.9 events/hr falls in 5-14 band, but required comorbidities (hypertension, stroke, excessive daytime sleepiness) are explicitly absent or not documented..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-489433-em",
+      "idx": 4230,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.47,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.46,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-489433-eu",
+      "idx": 4231,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.09,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.09,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming AHI of 14.9 events/hr falls in 5-14 band, but required comorbidities (hypertension, stroke, excessive daytime sleepiness) are explicitly absent or not documented..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-435569-em",
+      "idx": 4244,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "APPROVED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.14,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 1,
+        "NOT_MET": 0,
+        "INSUFFICIENT_EVIDENCE": 2
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-02",
+        "CRIT-CPAP-03"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.12,
+      "why": "Deferred because budget_exhausted: 1 of 3 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria..",
+        "CRIT-CPAP-03: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    },
+    {
+      "case_id": "pcd-435569-eu",
+      "idx": 4245,
+      "lcd": "L33718",
+      "policy_id": "NCD-240.4",
+      "expected_decision": "DENIED",
+      "actual_decision": "DEFERRED_TO_HUMAN",
+      "raw_aggregate_confidence": 0.5,
+      "wall_time_seconds": 65.15,
+      "decision": "DEFERRED_TO_HUMAN",
+      "deferral_reason": "budget_exhausted",
+      "deferral_detail": "Operational budget exhausted: Execution bounds reached; case deferred to human review.",
+      "criteria_counts": {
+        "MET": 0,
+        "NOT_MET": 1,
+        "INSUFFICIENT_EVIDENCE": 1
+      },
+      "unproven_mandatory": [
+        "CRIT-CPAP-01",
+        "CRIT-CPAP-02"
+      ],
+      "raw_confidence": 0.5,
+      "tau": 0.858,
+      "tau_passed": false,
+      "calibrated_confidence": "not_calibrated: No empirical calibration model fitted on held-out validation data; reporting heuristic sufficiency score",
+      "llm_calls": "not_measured",
+      "wall_seconds": 65.14,
+      "why": "Deferred because budget_exhausted: 0 of 2 mandatory criteria proven (score 0.500, needed 0.858).",
+      "missing_items": [
+        "CRIT-CPAP-01: Provide clinical documentation confirming AHI of 14.9 events/hr falls in 5-14 band, but required comorbidities (hypertension, stroke, excessive daytime sleepiness) are explicitly absent or not documented..",
+        "CRIT-CPAP-02: Provide clinical documentation confirming No documented clinical evidence matching statutory criteria.."
+      ]
+    }
+  ]
+}
