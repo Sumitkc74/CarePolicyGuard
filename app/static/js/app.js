@@ -3365,7 +3365,7 @@ function renderAdjudicationResults(data, options = {}) {
     if (data.adjudication_decision === "APPROVED") {
         if (verdictCard) verdictCard.className = "big-verdict-card verdict-approved";
         if (verdictBubble) verdictBubble.innerHTML = `<span class="med-icon icon-lg icon-green"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></span>`;
-        if (verdictTitle) verdictTitle.textContent = "Medicare Coverage Approved";
+        if (verdictTitle) verdictTitle.textContent = "System recommendation: criteria satisfied (advisory, not a Medicare decision)";
         if (verdictSubtitle) verdictSubtitle.textContent = "All criteria satisfied in clinical record. Ready to review and sign packet.";
         if (abstentionBadge) abstentionBadge.textContent = "Coverage Approved";
 
@@ -5376,12 +5376,12 @@ function populatePacketDocument() {
     } else {
         if (exclusionBanner) exclusionBanner.classList.add("hidden");
         if (step4Title) step4Title.textContent = "Prior Authorization Packet";
-        if (step4Sub) step4Sub.textContent = "This is the official Medicare prior authorization document that will be submitted directly to the insurance payer.";
+        if (step4Sub) step4Sub.textContent = "Draft Coverage Assessment Packet — simulation only, not submitted to Medicare or any payer.";
         if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.classList.remove("btn-disabled-blocked");
             submitBtn.innerHTML = `
-                Sign & Record (Simulation — Not Recorded (Simulation — Not Submitted to Medicare))
+                Record Simulated Submission
                 <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></span>
             `;
             submitBtn.title = "Sign and submit this verified prior authorization packet directly to Medicare Part B.";
@@ -5656,7 +5656,7 @@ async function executePacketSubmission() {
         pushToHospitalEhr(false);
 
         loadAuditLogs();
-        showToast("Clinician PIN authenticated. Packet successfully signed and submitted to Medicare!", "success");
+        showToast("Clinician PIN authenticated. Simulated submission recorded locally — nothing sent to Medicare.", "success");
     } catch (e) {
         console.error("Submission failed:", e);
         const msg = (e.message && (e.message.includes("Sign Off & Release") || e.message.includes("PROVISIONAL")))
@@ -5667,7 +5667,7 @@ async function executePacketSubmission() {
         if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = `
-                Sign & Record (Simulation — Not Recorded (Simulation — Not Submitted to Medicare))
+                Record Simulated Submission
                 <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></span>
             `;
         }
@@ -7261,7 +7261,7 @@ function exportBatchRosterCSV() {
         return;
     }
 
-    const headers = ["Index", "Patient ID", "Patient Name", "Demographics", "Policy ID", "CPT/HCPCS", "Procedure Description", "Adjudication Decision", "Evidence Sufficiencyidence", "Safety Gate", "Clinical Summary"];
+    const headers = ["Index", "Patient ID", "Patient Name", "Demographics", "Policy ID", "CPT/HCPCS", "Procedure Description", "Adjudication Decision", "Evidence Sufficiency", "Safety Gate", "Clinical Summary"];
 
     const rows = currentBatchRoster.map((item, idx) => {
         let decision = "PENDING";

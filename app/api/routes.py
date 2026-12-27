@@ -520,6 +520,12 @@ def _enrich_policy_out(policy: MedicarePolicy) -> PolicyOut:
     from app.services.declarative_engine import DeclarativePolicyEngine
 
     out = PolicyOut.model_validate(policy)
+    try:
+        import json as _json, pathlib as _pl
+        _m=_json.loads(_pl.Path("app/data/official_cms_ids.json").read_text())
+        out.official_cms_id=_m.get(policy.policy_id)
+    except Exception:
+        out.official_cms_id=None
     decl = DeclarativePolicyEngine.load_policy(policy.policy_id)
     if decl is not None:
         out.policy_version = getattr(decl, "policy_version", None) or out.policy_version

@@ -8039,3 +8039,8 @@ body {
   .criteria-audit-header { flex-wrap: wrap; gap: 8px; }
   img, table { max-width: 100%; }
 }
+
+/* Batch overflow fix */
+.batch-header-bar{flex-wrap:wrap}
+.batch-header-actions{flex-wrap:wrap;flex-shrink:1;max-width:100%}
+.batch-page-container{max-width:100%;overflow-x:hidden}
