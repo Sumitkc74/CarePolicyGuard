@@ -1992,7 +1992,7 @@ async function loadPolicies() {
                         if (!p || !p.policy_id) return;
                         const opt = document.createElement("option");
                         opt.value = p.policy_id;
-                        opt.textContent = `${p.real_cms_id || p.policy_id} - ${p.title || ""} (${p.category || ""}${p.jurisdiction ? ", " + p.jurisdiction : ""})`;
+                        opt.textContent = `${p.official_cms_id || p.policy_id} - ${p.title || ""} (${p.category || ""}${p.jurisdiction ? ", " + p.jurisdiction : ""})`;
                         select.appendChild(opt);
                     });
                 }
@@ -2169,7 +2169,7 @@ function isStepCompleted(stepNumber) {
         return lastAdjudicationResult !== null && lastAdjudicationResult.adjudication_decision !== "DENIED";
     }
     if (stepNumber === 4) {
-        return currentCoveragePacket !== null && currentCoveragePacket.submission_status === "SUBMITTED_TO_PAYER";
+        return currentCoveragePacket !== null && currentCoveragePacket.submission_status === "RECORDED_NOT_SENT_TO_PAYER";
     }
     return false;
 }
@@ -2582,7 +2582,7 @@ function renderAuthenticityCard(auth) {
 
     if (auth.has_doctor_name && auth.has_doctor_signature) {
         // Fully Verified
-        title.textContent = "Doctor's Note Authenticated";
+        title.textContent = "Document Completeness Check";
         desc.textContent = "Verified licensed physician credentials and valid signature block.";
         iconBadge.innerHTML = `<span class="med-icon icon-sm icon-green"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></span>`;
     } else if (auth.has_doctor_name || auth.has_doctor_signature) {
@@ -2613,7 +2613,7 @@ function renderAuthenticityCard(auth) {
 
     if (sigVal && sigIcon) {
         if (auth.has_doctor_signature) {
-            sigVal.textContent = "Verified Signature Block";
+            sigVal.textContent = "Signature text present";
             sigVal.style.color = "#166534";
             sigIcon.textContent = "";
             sigIcon.className = "auth-check-icon";
@@ -3054,7 +3054,7 @@ function goToWizardScreen(stepNumber) {
     }
 
     if (stepNumber === 5) {
-        if (!currentCoveragePacket || currentCoveragePacket.submission_status !== "SUBMITTED_TO_PAYER") {
+        if (!currentCoveragePacket || currentCoveragePacket.submission_status !== "RECORDED_NOT_SENT_TO_PAYER") {
             showToast("Please review and sign the prior authorization form on Step 4 before submitting.", true);
             return;
         }
@@ -5256,7 +5256,7 @@ function populatePacketDocument() {
     // Status chip
     const statusChip = document.getElementById("doc-packet-status-chip");
     if (statusChip) {
-        if (p.submission_status === "SUBMITTED_TO_PAYER") {
+        if (p.submission_status === "RECORDED_NOT_SENT_TO_PAYER") {
             statusChip.textContent = `STATUS: SUBMITTED (${p.payer_transaction_id || "ACCEPTED"})`;
             statusChip.style.color = "var(--accent-green)";
         } else if (p.abstention_status) {
@@ -5384,7 +5384,7 @@ function populatePacketDocument() {
                 Record Simulated Submission
                 <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></span>
             `;
-            submitBtn.title = "Sign and submit this verified prior authorization packet directly to Medicare Part B.";
+            submitBtn.title = "Record simulated submission locally. Nothing is sent to Medicare.";
         }
     }
 }
@@ -5645,7 +5645,7 @@ async function executePacketSubmission() {
 
         const receipt = await res.json();
 
-        currentCoveragePacket.submission_status = "SUBMITTED_TO_PAYER";
+        currentCoveragePacket.submission_status = "RECORDED_NOT_SENT_TO_PAYER";
         currentCoveragePacket.payer_transaction_id = receipt.payer_transaction_id;
         currentCoveragePacket.signed_by = signerName;
 
