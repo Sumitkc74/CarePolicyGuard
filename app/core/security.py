@@ -183,7 +183,8 @@ def sanitize_phi(text: str) -> str:
     return sanitized
 
 
-def verify_clinical_document_authenticity(text: str) -> dict[str, Any]:
+def check_document_structure(text: str) -> dict[str, Any]:
+    """Structural completeness check only. Does not prove authenticity."""
     """
     Verifies that a submitted clinical document is authentic by validating:
     1. Provider / Physician Name and Credentials (e.g., Dr. Name, MD, DO, NP, PA-C)
@@ -479,3 +480,7 @@ def verify_medical_professional_credentials(data: dict[str, Any]) -> dict[str, A
 
 
 
+
+
+# Backwards-compatible alias; structural check, not authenticity proof.
+verify_clinical_document_authenticity = check_document_structure
