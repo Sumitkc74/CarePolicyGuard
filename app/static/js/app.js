@@ -2235,14 +2235,17 @@ let selectedModalPresetId = "preset-icd-qualifying";
 // =============================================================================
 // SAMPLE TUTORIAL MODAL HANDLERS
 // =============================================================================
+let _sampleReturnFocus=null;
 function openSampleTutorialModal() {
     const modal = document.getElementById("sample-tutorial-modal");
-    if (modal) modal.classList.remove("hidden");
+    _sampleReturnFocus=document.activeElement;
+    if (modal) { modal.classList.remove("hidden"); modal.setAttribute("role","dialog"); modal.setAttribute("aria-modal","true"); const f=modal.querySelector(".patient-tile,button"); if(f) f.focus(); }
 }
 
 function closeSampleTutorialModal() {
     const modal = document.getElementById("sample-tutorial-modal");
     if (modal) modal.classList.add("hidden");
+    if(_sampleReturnFocus&&_sampleReturnFocus.focus)_sampleReturnFocus.focus();
 }
 
 // =============================================================================
@@ -2365,7 +2368,7 @@ function switchNoteInputMode(mode) {
     }
 }
 
-function syncPastedNoteToInput() {
+function syncPastedNoteToInput() { setTimeout(updateStep1ContinueState,0);
     const pasted = document.getElementById("actual-paste-textarea");
     const ehrElem = document.getElementById("ehr-input");
     const patElem = document.getElementById("patient-id-input");
@@ -4238,7 +4241,7 @@ async function loadAuditLogs() {
                     bannerElem.innerHTML = `
                         <span class="med-icon icon-sm" style="flex-shrink: 0;"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></span>
                         <div style="flex:1;">
-                            <strong> Licensed Clinician Mode (HIPAA Minimum Necessary):</strong>
+                            <strong> Clinician demo workspace:</strong>
                             Displaying only cases handled by your clinician account. Cross-provider cases across other facilities are restricted to regulatory auditors.
                         </div>
                         ${closeBtnHtml}
@@ -4310,7 +4313,7 @@ function filterAuditLogs(query) {
         if (q || decisionFilter !== "ALL") {
             counter.innerHTML = `Showing <strong style="color: #38bdf8;">${filtered.length}</strong> of ${allLogs.length} cases`;
         } else {
-            counter.textContent = `Showing ${allLogs.length} cases`;
+            counter.textContent = `Showing ${allLogs.length} cases`; const eb=document.getElementById("btn-export-audit"); if(eb) eb.disabled=allLogs.length===0;
         }
     }
 
@@ -7107,6 +7110,7 @@ function renderBatchEmptyState() {
     const fDef = document.getElementById("filter-count-deferred");
     if (fDef) fDef.textContent = "0";
 
+    const sc=document.getElementById("batch-showing-count"); if(sc) sc.textContent=`Showing ${visibleCount} of ${rows.length} cases`;
     const tbody = document.getElementById("batch-table-body");
     if (tbody) {
         tbody.innerHTML = `
@@ -7191,7 +7195,7 @@ function filterBatchTable(filterType) {
         'ALL': 'filter-all',
         'APPROVED': 'filter-approved',
         'DENIED': 'filter-denied',
-        'DEFERRED': 'filter-deferred'
+        'DEFERRED': 'filter-deferred', 'PENDING': 'filter-pending'
     }[filterType] || 'filter-all';
 
     const activeEl = document.getElementById(targetPillId);
@@ -7208,7 +7212,7 @@ function filterBatchTable(filterType) {
             match = true;
         } else if (filterType === 'DENIED' && rowDecision === 'DENIED') {
             match = true;
-        } else if (filterType === 'DEFERRED' && (rowDecision === 'DEFERRED' || rowDecision === 'HOLD' || rowDecision.includes('DEFER'))) {
+        } else if (filterType === 'PENDING' && (rowDecision === 'PENDING' || !rowDecision)) { match = true; } else if (filterType === 'DEFERRED' && (rowDecision === 'DEFERRED' || rowDecision === 'HOLD' || rowDecision.includes('DEFER'))) {
             match = true;
         }
         tr.style.display = match ? "" : "none";
@@ -9159,3 +9163,6 @@ function filterCriteriaCards(value) {
     const empty = document.getElementById("criteria-filter-empty");
     if (empty) empty.hidden = visible !== 0;
 }
+
+function updateStep1ContinueState(){const b=document.getElementById("btn-step1-continue");const t=(document.getElementById("actual-paste-textarea")?.value||document.getElementById("ehr-input")?.value||"").trim();const c=document.getElementById("case-consent-check")?.checked;if(b)b.disabled=!(t&&c);const cc=document.getElementById("note-char-count");if(cc)cc.textContent=t.length+" characters";}
+function clearNoteText(){const p=document.getElementById("actual-paste-textarea");if(p)p.value="";const e=document.getElementById("ehr-input");if(e)e.value="";updateStep1ContinueState();}
