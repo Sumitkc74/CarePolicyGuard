@@ -46,31 +46,6 @@ def get_current_user(
             db.commit()
 
     user = db.query(User).filter((User.username == username) | (User.email == username)).first()
-    if user is None:
-        # Graceful reconstitution for recognized demo accounts if database was re-initialized
-        from app.core.security import UserRole, get_password_hash
-        demo_accounts = {
-            "clinician@hospital.org": {"role": UserRole.CLINICIAN.value, "npi": "1043256787", "name": "Dr. Sarah Jenkins, MD, FACC", "title": "MD"},
-            "doctor@hospital.org": {"role": UserRole.CLINICIAN.value, "npi": "1948201732", "name": "Dr. Sarah Jenkins, MD, FACC", "title": "MD"},
-            "auditor@medicare.cms.gov": {"role": UserRole.AUDITOR.value, "name": "CMS Compliance Auditor"},
-            "admin@carepolicyguard.med": {"role": UserRole.ADMIN.value, "name": "System Administrator"}
-        }
-        if username in demo_accounts:
-            acc = demo_accounts[username]
-            user = User(
-                username=username,
-                email=username,
-                hashed_password=get_password_hash("***REMOVED***"),
-                role=acc["role"],
-                full_name=acc.get("name"),
-                npi_number=acc.get("npi"),
-                credential_title=acc.get("title", "MD"),
-                is_verified_medical_pro=True,
-                is_active=True
-            )
-            db.add(user)
-            db.commit()
-            db.refresh(user)
 
     if user is None:
         raise HTTPException(
@@ -126,30 +101,6 @@ def get_optional_current_user(
             if sess and sess.is_revoked:
                 return None
         user = db.query(User).filter((User.username == username) | (User.email == username)).first()
-        if user is None:
-            from app.core.security import UserRole, get_password_hash
-            demo_accounts = {
-                "clinician@hospital.org": {"role": UserRole.CLINICIAN.value, "npi": "1043256787", "name": "Dr. Sarah Jenkins, MD, FACC", "title": "MD"},
-                "doctor@hospital.org": {"role": UserRole.CLINICIAN.value, "npi": "1948201732", "name": "Dr. Sarah Jenkins, MD, FACC", "title": "MD"},
-                "auditor@medicare.cms.gov": {"role": UserRole.AUDITOR.value, "name": "CMS Compliance Auditor"},
-                "admin@carepolicyguard.med": {"role": UserRole.ADMIN.value, "name": "System Administrator"}
-            }
-            if username in demo_accounts:
-                acc = demo_accounts[username]
-                user = User(
-                    username=username,
-                    email=username,
-                    hashed_password=get_password_hash("***REMOVED***"),
-                    role=acc["role"],
-                    full_name=acc.get("name"),
-                    npi_number=acc.get("npi"),
-                    credential_title=acc.get("title", "MD"),
-                    is_verified_medical_pro=True,
-                    is_active=True
-                )
-                db.add(user)
-                db.commit()
-                db.refresh(user)
         return user
     except Exception:
         return None

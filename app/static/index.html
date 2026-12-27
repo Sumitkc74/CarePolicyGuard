@@ -159,7 +159,7 @@
                         <input type="email" id="reg-email" class="login-input" placeholder="e.g. e.vance@cardio.hospital.org" required oninput="handleEmailInputLive(this.value)">
                         <div class="field-feedback-hint" id="email-live-hint">
                             <span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
-                            <span>Hospital/health system email required. Personal webmail (@gmail, @yahoo) prohibited under HIPAA.</span>
+                            <span>Hospital/health system email required.</span>
                         </div>
                     </div>
 
@@ -705,7 +705,7 @@
                     <div class="wizard-card-header">
                         <span class="wizard-step-pill">STEP 4</span>
                         <h2 id="step4-screen-title">Prior Authorization Packet</h2>
-                        <p class="wizard-step-subtext" id="step4-screen-subtext">Official Medicare documentation ready for clinical review and electronic signature.</p>
+                        <p class="wizard-step-subtext" id="step4-screen-subtext">Draft documentation ready for clinical review. Simulation — not submitted to Medicare.</p>
                     </div>
 
                     <!-- EXCLUSION / DENIAL WARNING BANNER (SHOWN ONLY IF COVERAGE IS EXCLUDED) -->
@@ -869,7 +869,7 @@
                             Appeal Letter
                         </button>
                         <button class="btn-primary btn-wizard-hero" id="btn-final-submit-insurance" onclick="submitPacketToInsurance()">
-                            Sign & Submit to Medicare
+                            Sign & Record (Simulation — Not Recorded (Simulation — Not Submitted to Medicare))
                             <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></span>
                         </button>
                     </div>
@@ -886,7 +886,7 @@
                             <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
                         </span>
                     </div>
-                    <h2>Submitted to Medicare</h2>
+                    <h2>Recorded (Simulation — Not Submitted to Medicare)</h2>
                     
                     <div class="receipt-details-card">
                         <div class="receipt-row">
@@ -911,7 +911,7 @@
                         </div>
                         <div class="receipt-row">
                             <span>Current Status:</span>
-                            <strong class="badge-status met">Successfully Received</strong>
+                            <strong class="badge-status met">Recorded locally — nothing sent to payer</strong>
                         </div>
                         <div class="receipt-row" id="receipt-ehr-row">
                             <span>EHR Chart Sync:</span>
@@ -1006,7 +1006,7 @@
                                 <th>Policy</th>
                                 <th>Decision</th>
                                 <th>Abstained?</th>
-                                <th>Calibrated Conf</th>
+                                <th>Evidence Sufficiency</th>
                                 <th>Cryptographic SHA-256 Seal</th>
                                 <th>Timestamp</th>
                                 <th>Actions</th>
@@ -1514,7 +1514,7 @@
                                     <th>Requested Procedure</th>
                                     <th>Clinical Indication &amp; Summary</th>
                                     <th>Adjudication Decision</th>
-                                    <th style="min-width: 110px;">Calibrated Conf</th>
+                                    <th style="min-width: 110px;">Evidence Sufficiency</th>
                                     <th>Safety Gate</th>
                                     <th style="text-align: right;">Action</th>
                                 </tr>
@@ -2218,7 +2218,7 @@
         <div class="modal-card wide-modal terms-modal-card">
             <div class="modal-header">
                 <div>
-                    <h3>Terms of Service, HIPAA Compliance &amp; Clinical Decision Support Notice</h3>
+                    <h3>Terms of Service, Privacy Controls &amp; Clinical Decision Support Notice</h3>
                     <p class="modal-subtitle">Regulatory framework, data protection standards, and physician responsibility guidelines.</p>
                 </div>
                 <button class="modal-close-btn" onclick="closeTermsModal()">&times;</button>
@@ -2241,7 +2241,7 @@
                         <span class="med-icon text-blue"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
                         <h4>2. HIPAA Safe Harbor De-Identification (45 CFR &sect; 164.514(b))</h4>
                     </div>
-                    <p>In full compliance with the Health Insurance Portability and Accountability Act (HIPAA), CarePolicyGuard sanitizes direct and quasi-identifiers prior to algorithmic adjudication. The platform strips Medicare Beneficiary Identifiers (MBIs), Social Security Numbers (SSNs), patient full names, full dates of birth, street addresses, and contact numbers.</p>
+                    <p>CarePolicyGuard sanitizes direct and quasi-identifiers prior to algorithmic adjudication. The platform strips Medicare Beneficiary Identifiers (MBIs), Social Security Numbers (SSNs), patient full names, full dates of birth, street addresses, and contact numbers.</p>
                     <p>Only essential clinical parameters (e.g., LVEF, NYHA functional class, diagnostic sleep study indices, medical therapy durations) are processed to determine coverage policy compliance.</p>
                 </div>
 

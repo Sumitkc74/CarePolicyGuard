@@ -420,13 +420,13 @@ function handleEmailInputLive(val) {
 
     if (disallowed.includes(domain)) {
         hint.className = "field-feedback-hint error";
-        hint.innerHTML = `<span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></span><span>Personal email prohibited under HIPAA. Use hospital or institutional email.</span>`;
+        hint.innerHTML = `<span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></span><span>Use hospital or institutional email.</span>`;
     } else if (email.includes("@") && email.includes(".") && domain.length > 3) {
         hint.className = "field-feedback-hint success";
         hint.innerHTML = `<span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span><span>Institutional domain recognized.</span>`;
     } else {
         hint.className = "field-feedback-hint";
-        hint.innerHTML = `<span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span><span>Hospital/health system email required. Personal webmail (@gmail, @yahoo) prohibited under HIPAA.</span>`;
+        hint.innerHTML = `<span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span><span>Hospital/health system email required.</span>`;
     }
 }
 
@@ -5372,7 +5372,7 @@ function populatePacketDocument() {
             submitBtn.disabled = false;
             submitBtn.classList.remove("btn-disabled-blocked");
             submitBtn.innerHTML = `
-                Sign & Submit to Medicare
+                Sign & Record (Simulation — Not Recorded (Simulation — Not Submitted to Medicare))
                 <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></span>
             `;
             submitBtn.title = "Sign and submit this verified prior authorization packet directly to Medicare Part B.";
@@ -5658,7 +5658,7 @@ async function executePacketSubmission() {
         if (submitBtn) {
             submitBtn.disabled = false;
             submitBtn.innerHTML = `
-                Sign & Submit to Medicare
+                Sign & Record (Simulation — Not Recorded (Simulation — Not Submitted to Medicare))
                 <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></span>
             `;
         }
@@ -7252,7 +7252,7 @@ function exportBatchRosterCSV() {
         return;
     }
 
-    const headers = ["Index", "Patient ID", "Patient Name", "Demographics", "Policy ID", "CPT/HCPCS", "Procedure Description", "Adjudication Decision", "Calibrated Confidence", "Safety Gate", "Clinical Summary"];
+    const headers = ["Index", "Patient ID", "Patient Name", "Demographics", "Policy ID", "CPT/HCPCS", "Procedure Description", "Adjudication Decision", "Evidence Sufficiencyidence", "Safety Gate", "Clinical Summary"];
 
     const rows = currentBatchRoster.map((item, idx) => {
         let decision = "PENDING";
