@@ -143,6 +143,10 @@ function getPolicySpecialty(policyId) {
     return "Medicare Part B";
 }
 
+
+const OFFICIAL_CMS_IDS={"LCD-ACDF": "LCD L39758", "LCD-BREAST-PROSTHESIS": "LCD L33317", "LCD-CT-CHEST": "LCD L33459", "LCD-ESI": "LCD L36920", "LCD-FACET": "LCD L38773", "LCD-GLUCOSE-MONITOR": "LCD L33822", "LCD-HIP-ARTHRO": "LCD L34163", "LCD-IMRT": "LCD L39553", "LCD-KNEE-ORTHOSIS": "LCD L33318", "LCD-KYPHO": "LCD L33569", "LCD-L33829": "LCD L33718", "LCD-LUMBAR-DECOMP": "NCD 150.13", "LCD-LUMBAR-FUSION": "LCD L37848", "LCD-MRI-BRAIN": "LCD L34425", "LCD-MRI-LUMBAR": "LCD L34220", "LCD-OSTOMY": "LCD L33828", "LCD-PAD-ATHERO": "LCD L40228", "LCD-PCI": "LCD L33623", "LCD-POWER-WC": "LCD L33789", "LCD-PROTON": "LCD L33937", "LCD-RAD-NIV": "LCD L33800", "LCD-SBRT": "LCD L35076", "LCD-SHOULDER-ARTHRO": "LCD L39956", "LCD-SURGICAL-DRESSINGS": "LCD L33831", "LCD-TOTAL-KNEE-01": "LCD L36575", "LCD-WOUND-VAC": "LCD L33821", "NCD-100.1": "NCD 100.1", "NCD-110.23": "NCD 110.23", "NCD-160.18": "NCD 160.18", "NCD-160.24": "NCD 160.24", "NCD-20.19": "NCD 20.19", "NCD-20.29": "NCD 20.29", "NCD-20.33": "NCD 20.32", "NCD-20.4": "NCD 20.4", "NCD-20.7": "NCD 20.7", "NCD-210.3": "NCD 210.3", "NCD-220.13": "NCD 20.34", "NCD-240.1": "NCD 240.1", "NCD-240.2": "NCD 240.2", "NCD-240.4": "NCD 240.4", "NCD-260.1": "NCD 260.1", "NCD-260.3": "NCD 260.3", "NCD-30.3.3": "NCD 30.3.3", "NCD-50.3": "NCD 50.3", "NCD-CARDIAC-REHAB": "NCD 20.10.1", "NCD-CATARACT": "LCD L39905", "NCD-CCTA": "LCD L33947", "NCD-MPI-PET": "NCD 220.6.1", "NCD-PACEMAKER": "NCD 20.8", "NCD-PET-ONC": "NCD 220.6.17", "NCD-PUMP": "NCD 280.14", "NCD-SCS": "NCD 160.7", "NCD-SGD": "NCD 50.1", "OPD-BLEPH": "LCD L34194", "OPD-BOTOX": "LCD L39832", "OPD-CERV-DISC": "LCD L38033", "OPD-PANNI": "LCD L38914", "OPD-RHINO": "LCD L38914", "OPD-SI-FUSION": "LCD L36000", "OPD-VEIN": "LCD L34082"};
+function officialPolicyId(id){return OFFICIAL_CMS_IDS[id]||id||'';}
+
 // Hosted synthetic-demo banner: visible only when the server reports
 // hosted_demo mode (ENABLE_REMOTE_LLM_EGRESS=true); labels the live model.
 async function initHostedDemoBanner() {
@@ -155,6 +159,7 @@ async function initHostedDemoBanner() {
         if (!banner) return;
         const modelEl = document.getElementById("hosted-demo-model");
         if (modelEl && data.hosted_model) {
+            window._hostedModel = data.hosted_model;
             modelEl.textContent = `Hosted model: ${data.hosted_model}.`;
         }
         banner.classList.remove("hidden");
@@ -2583,7 +2588,7 @@ function renderAuthenticityCard(auth) {
     if (auth.has_doctor_name && auth.has_doctor_signature) {
         // Fully Verified
         title.textContent = "Document Completeness Check";
-        desc.textContent = "Verified licensed physician credentials and valid signature block.";
+        desc.textContent = "Signature-like text present. Credentials not independently verified.";
         iconBadge.innerHTML = `<span class="med-icon icon-sm icon-green"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></span>`;
     } else if (auth.has_doctor_name || auth.has_doctor_signature) {
         card.classList.add("auth-warning");
@@ -2592,7 +2597,7 @@ function renderAuthenticityCard(auth) {
         iconBadge.innerHTML = `<span class="med-icon icon-sm icon-amber"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>`;
     } else {
         card.classList.add("auth-invalid");
-        title.textContent = "Unverified Clinical Note (Missing Doctor Credentials)";
+        title.textContent = "Document completeness: signature text not found";
         desc.textContent = "No physician name or signature detected. Please ensure the note includes the treating doctor's name and signature.";
         iconBadge.innerHTML = `<span class="med-icon icon-sm icon-red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></span>`;
     }
@@ -2691,6 +2696,7 @@ async function triggerMultiPolicyAutoScan() {
 
     if (!ehrText || ehrText.length < 20) return;
 
+    if (runBtn) runBtn.disabled = true;
     if (subtitleElem) {
         subtitleElem.textContent = "Computing unified policy shortlist and criteria coverage across Medicare database...";
     }
@@ -2723,11 +2729,11 @@ async function triggerMultiPolicyAutoScan() {
             lastShortlistResponse = data;
             renderPolicyShortlistResults(data);
         } else {
-            if (subtitleElem) subtitleElem.textContent = "Policy shortlist generation failed.";
+            if (subtitleElem) subtitleElem.textContent = "Policy shortlist generation failed."; if (runBtn) runBtn.disabled = false;
         }
     } catch (e) {
         console.error("Policy shortlist failed:", e);
-        if (subtitleElem) subtitleElem.textContent = "Policy shortlist offline.";
+        if (subtitleElem) subtitleElem.textContent = "Policy shortlist offline."; if (runBtn) runBtn.disabled = false;
     }
 }
 
@@ -2844,7 +2850,7 @@ function renderPolicyShortlistResults(data) {
             <div class="featured-hero-card ${activeId === featuredCand.policy_id ? 'selected-active' : ''}">
                 <div class="featured-top-row">
                     <div class="featured-meta-group">
-                        <span class="featured-code">#${featuredCand.rank} ${featuredCand.policy_id}</span>
+                        <span class="featured-code">#${featuredCand.rank} ${officialPolicyId(featuredCand.policy_id)}</span>
                         <span class="featured-dot">&bull;</span>
                         <span class="featured-category">${featuredCand.category || 'Medicare Part B'}</span>
                     </div>
@@ -2891,7 +2897,7 @@ function renderPolicyShortlistResults(data) {
                 <div class="mini-top-row">
                     <div style="display: flex; align-items: center; gap: 6px;">
                         <span class="mini-rank-pill">#${cand.rank}</span>
-                        <span class="mini-code">${cand.policy_id}</span>
+                        <span class="mini-code">${officialPolicyId(cand.policy_id)}</span>
                     </div>
                     <span class="mini-status approved">${cPct}%</span>
                 </div>
@@ -3366,8 +3372,8 @@ function renderAdjudicationResults(data, options = {}) {
         if (verdictCard) verdictCard.className = "big-verdict-card verdict-approved";
         if (verdictBubble) verdictBubble.innerHTML = `<span class="med-icon icon-lg icon-green"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></span>`;
         if (verdictTitle) verdictTitle.textContent = "System recommendation: criteria satisfied (advisory, not a Medicare decision)";
-        if (verdictSubtitle) verdictSubtitle.textContent = "All criteria satisfied in clinical record. Ready to review and sign packet.";
-        if (abstentionBadge) abstentionBadge.textContent = "Coverage Approved";
+        if (verdictSubtitle) verdictSubtitle.textContent = "Evaluated criteria satisfied in synthetic documentation. Pending clinical review; not a Medicare decision.";
+        if (abstentionBadge) abstentionBadge.textContent = "Criteria satisfied (advisory)";
 
         if (heroContainer) heroContainer.classList.remove("hidden");
         if (heroBtn) {
@@ -3376,7 +3382,7 @@ function renderAdjudicationResults(data, options = {}) {
                 <span class="med-icon icon-md icon-blue"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></span>
                 <div class="hero-text-block">
                     <strong>Review Pre-Filled Prior Authorization Form</strong>
-                    <span>All criteria met (${Math.round(((data.calibrated_aggregate_confidence != null) ? data.calibrated_aggregate_confidence : (data.sufficiency_score != null ? data.sufficiency_score : 1.0)) * 100)}% match). Click to inspect, sign, and send to Medicare.</span>
+                    <span>All criteria met (${Math.round(((data.calibrated_aggregate_confidence != null) ? data.calibrated_aggregate_confidence : (data.sufficiency_score != null ? data.sufficiency_score : 1.0)) * 100)}% match). Click to inspect and record simulated submission.</span>
                 </div>
                 <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><line x1="5" y1="12" x2="19" y2="12"></line><polyline points="12 5 19 12 12 19"></polyline></svg></span>
             `;
@@ -3384,9 +3390,9 @@ function renderAdjudicationResults(data, options = {}) {
     } else if (data.adjudication_decision === "DENIED") {
         if (verdictCard) verdictCard.className = "big-verdict-card verdict-denied";
         if (verdictBubble) verdictBubble.innerHTML = `<span class="med-icon icon-lg icon-red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></span>`;
-        if (verdictTitle) verdictTitle.textContent = "Medicare Coverage Excluded";
+        if (verdictTitle) verdictTitle.textContent = "System recommendation: criteria not satisfied (advisory, not a Medicare decision)";
         if (verdictSubtitle) verdictSubtitle.textContent = "Disqualifying policy exclusion rule prevents approval. Available for internal review.";
-        if (abstentionBadge) abstentionBadge.textContent = "Coverage Excluded";
+        if (abstentionBadge) abstentionBadge.textContent = "Criteria not satisfied (advisory)";
 
         if (heroContainer) heroContainer.classList.remove("hidden");
         if (heroBtn) {
@@ -3405,7 +3411,7 @@ function renderAdjudicationResults(data, options = {}) {
         if (verdictCard) verdictCard.className = "big-verdict-card verdict-deferred";
         if (verdictBubble) verdictBubble.innerHTML = `<span class="med-icon icon-lg icon-amber"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>`;
         if (verdictTitle) verdictTitle.textContent = "Physician Review Needed";
-        if (verdictSubtitle) verdictSubtitle.textContent = "One or more criteria require clinician confirmation before submission.";
+        if (verdictSubtitle) verdictSubtitle.textContent = "One or more criteria require clinician confirmation.";
         if (abstentionBadge) abstentionBadge.textContent = "Review Needed";
 
         if (heroContainer) heroContainer.classList.remove("hidden");
@@ -3456,7 +3462,7 @@ function renderAdjudicationResults(data, options = {}) {
     const resPolicyCode = document.getElementById("res-policy-code");
     const resPolicyCat = document.getElementById("res-policy-category");
     const policyTitle = data.policy_title || (data.policy_id === "NCD-20.4" ? "Implantable Automatic Defibrillators" : (data.policy_id === "LCD-L33829" ? "PAP Devices for Sleep Apnea" : (data.policy_id === "NCD-20.29" ? "Hyperbaric Oxygen Therapy" : "Medicare Part B Coverage")));
-    if (resPolicyCode) resPolicyCode.textContent = `${data.policy_id} – ${policyTitle}`;
+    if (resPolicyCode) resPolicyCode.textContent = `${officialPolicyId(data.policy_id)} – ${policyTitle}`;
     if (resPolicyCat) {
         if (data.policy_id === "NCD-20.4") resPolicyCat.textContent = "Defibrillators (Cardiology)";
         else if (data.policy_id === "LCD-L33829") resPolicyCat.textContent = "CPAP Therapy (Pulmonology)";
@@ -3607,7 +3613,7 @@ function renderAdjudicationResults(data, options = {}) {
     const polVerElem = document.getElementById("res-policy-ver");
     if (polVerElem) polVerElem.textContent = data.policy_version || "2024.1";
     const engVerElem = document.getElementById("res-engine-ver");
-    if (engVerElem) engVerElem.textContent = data.engine_version || "v80.0.0";
+    if (engVerElem) engVerElem.textContent = window._hostedModel ? `Hosted model: ${window._hostedModel}` : (data.engine_version || "Model not measured");
     const runIdElem = document.getElementById("res-run-id");
     if (runIdElem) runIdElem.textContent = data.run_id || "RUN-01";
 
@@ -4385,7 +4391,7 @@ function filterAuditLogs(query) {
         tr.innerHTML = `
             <td class="mono-cell" style="color: var(--accent-cyan); font-weight: 600; cursor: pointer;" title="Click to inspect audit record" onclick="viewAuditRecordDetails('${escapeHtml(log.case_id)}')"><span style="border-bottom: 1px dashed rgba(56, 189, 248, 0.4);">${escapeHtml(log.case_id)}</span></td>
             <td class="mono-cell">${patientCellContent}</td>
-            <td><strong>${escapeHtml(log.policy_id || "--")}</strong></td>
+            <td><strong>${escapeHtml(officialPolicyId(log.policy_id) || "--")}</strong></td>
             <td>${decisionChip}</td>
             <td class="mono-cell">${log.abstention_status ? "<strong style='color: var(--accent-amber);'>YES</strong>" : "NO"}</td>
             <td class="mono-cell">${(typeof (log.sufficiency_score ?? log.raw_confidence) === 'number' ? ((log.sufficiency_score ?? log.raw_confidence) * 100).toFixed(1) : "Not measured")}%</td>
@@ -4486,7 +4492,7 @@ async function viewAuditRecordDetails(caseId) {
         const polEl = document.getElementById("audit-modal-policy-title");
         if (polEl) {
             const spec = getPolicySpecialty(data.policy_id);
-            polEl.textContent = `${data.policy_id} (${spec})`;
+            polEl.textContent = `${officialPolicyId(data.policy_id)} (${spec})`;
         }
 
         const patEl = document.getElementById("audit-modal-patient-id");
@@ -4567,8 +4573,8 @@ async function viewAuditRecordDetails(caseId) {
         } else if (spansList && spansList.length > 0 && evidSection && evidBox) {
             evidSection.style.display = "";
             evidBox.innerHTML = "";
-            spansList.slice(0, 2).forEach(sp => {
-                const quoteText = sp.text || sp.quote || sp.exact_quote || "";
+            spansList.forEach(sp => {
+                const quoteText = sp.source_text || sp.text || sp.quote || sp.exact_quote || sp.span_text || "Evidence text not stored for this span.";
                 const codeText = sp.criterion_code || sp.code || "Requirement";
                 const startChar = typeof sp.start_char === "number" ? sp.start_char : 0;
                 const endChar = typeof sp.end_char === "number" ? sp.end_char : 0;
@@ -5243,7 +5249,7 @@ function populatePacketDocument() {
     if (docPatientName) docPatientName.textContent = patName;
     if (docPatientId) docPatientId.textContent = patId;
     if (docDos) docDos.textContent = p.date_of_service || new Date().toISOString().split("T")[0];
-    if (docPolicyId) docPolicyId.textContent = p.policy_id ? `${p.policy_id} - ${p.policy_title || ''}` : "NCD 20.4 - Implantable Cardioverter Defibrillators";
+    if (docPolicyId) docPolicyId.textContent = p.policy_id ? `${officialPolicyId(p.policy_id)} - ${p.policy_title || ''}` : "NCD 20.4 - Implantable Cardioverter Defibrillators";
     if (docJurisdiction) docJurisdiction.textContent = p.jurisdiction || "National (CMS Jurisdiction)";
 
     const pinPat = document.getElementById("pin-modal-patient");
@@ -7063,9 +7069,14 @@ async function handleBatchRosterFileUpload(event) {
 }
 
 
+function updateBatchActionStates() {
+    const has = Array.isArray(currentBatchRoster) && currentBatchRoster.length > 0;
+    ["btn-run-batch-adjudication","btn-cohort-export"].forEach(id=>{const b=document.getElementById(id); if(b) b.disabled=!has;});
+}
 function renderBatchEmptyState() {
     currentBatchRoster = [];
     window._activeBatchLoaded = false;
+    updateBatchActionStates();
     currentBatchCohortType = "";
 
     const selectEl = document.getElementById("batch-cohort-select");
@@ -7364,6 +7375,7 @@ function loadSampleBatchRoster(rosterType) {
 }
 
 function renderBatchTablePending() {
+    updateBatchActionStates();
     const tbody = document.getElementById("batch-table-body");
     if (!tbody) return;
     tbody.innerHTML = "";

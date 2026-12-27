@@ -714,6 +714,7 @@
                         <span class="wizard-step-pill">STEP 4</span>
                         <h2 id="step4-screen-title">Prior Authorization Packet</h2>
                         <p class="wizard-step-subtext" id="step4-screen-subtext">Draft documentation ready for clinical review. Simulation — not submitted to Medicare.</p>
+                        <p class="badge-status insufficient" style="display:inline-block;">SIMULATION — NOT SUBMITTED TO MEDICARE</p>
                     </div>
 
                     <!-- EXCLUSION / DENIAL WARNING BANNER (SHOWN ONLY IF COVERAGE IS EXCLUDED) -->
@@ -805,7 +806,7 @@
                             <div class="section-title-bar">SECTION D: CLINICAL NECESSITY SUMMARY (EDITABLE)</div>
                             <div class="summary-box">
                                 <textarea id="doc-clinical-summary" class="form-textarea document-editable-summary" rows="4" placeholder="Enter clinical necessity summary..."></textarea>
-                                <span class="editable-field-hint">You can edit or expand this clinical summary before sending to Medicare.</span>
+                                <span class="editable-field-hint">You can edit this summary. Simulation only — nothing is sent to Medicare.</span>
                             </div>
                         </div>
 
@@ -831,7 +832,7 @@
                                 <div class="packet-field" style="grid-column: span 2;">
                                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                                         <label for="doc-physician-signature">Attesting Physician Signature:</label>
-                                        <span style="font-size:0.65rem;background:rgba(16,185,129,0.15);color:#10B981;border:1px solid rgba(16,185,129,0.3);padding:1px 6px;border-radius:4px;font-weight:600;">Verified Credential &bull; Immutable</span>
+                                        <span style="font-size:0.65rem;background:rgba(16,185,129,0.15);color:#10B981;border:1px solid rgba(16,185,129,0.3);padding:1px 6px;border-radius:4px;font-weight:600;">Credential on file</span>
                                     </div>
                                     <input type="text" id="doc-physician-signature" class="document-plain-input" value="Dr. Sarah Jenkins, MD, FACC" readonly style="background:rgba(15,23,42,0.6);color:#F8FAFC;cursor:not-allowed;" title="Bound to authenticated practitioner identity pursuant to 42 CFR &sect; 495. Authorize using 4-digit PIN.">
                                 </div>
@@ -1395,7 +1396,7 @@
                                 <span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg></span>
                                 <span>+ Add Roster</span>
                             </button>
-                            <button type="button" class="btn-cohort-export-action" id="btn-cohort-export" onclick="exportBatchRosterCSV()" title="Export current patient roster or verification audit report as CSV">
+                            <button type="button" class="btn-cohort-export-action" id="btn-cohort-export" disabled onclick="exportBatchRosterCSV()" title="Export current patient roster or verification audit report as CSV">
                                 <span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg></span>
                                 <span>Export CSV</span>
                             </button>
@@ -1405,7 +1406,7 @@
                             </button>
                             <input type="file" id="batch-upload-file-input" style="display:none;" multiple accept=".xlsx,.xls,.csv,.json,.pdf,.docx,.txt,.png,.jpg,.jpeg,.tiff,.bmp" onchange="handleBatchRosterFileUpload(event)" />
                         </div>
-                        <button class="btn-batch-run" id="btn-run-batch-adjudication" onclick="executeBatchAdjudication()">
+                        <button class="btn-batch-run" id="btn-run-batch-adjudication" disabled onclick="executeBatchAdjudication()">
                             <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span>
                             <span>Run Batch Verification</span>
                         </button>
@@ -2034,7 +2035,7 @@
                                 <div class="profile-row-content">
                                     <div style="display:flex;align-items:center;gap:6px;">
                                         <span class="profile-k">Legal Treating Physician:</span>
-                                        <span style="font-size:0.65rem;background:rgba(16,185,129,0.15);color:#10B981;border:1px solid rgba(16,185,129,0.3);padding:1px 6px;border-radius:4px;font-weight:600;">Verified Credential</span>
+                                        <span style="font-size:0.65rem;background:rgba(16,185,129,0.15);color:#10B981;border:1px solid rgba(16,185,129,0.3);padding:1px 6px;border-radius:4px;font-weight:600;">Credential on file</span>
                                     </div>
                                     <strong class="profile-v" id="disp-profile-name" style="color:#F8FAFC;">Dr. Sarah Jenkins, MD, FACC</strong>
                                     <div style="font-size:0.7rem;color:#64748B;margin-top:2px;">Locked to authenticated medical license for CMS-0057-F and False Claims Act compliance.</div>
