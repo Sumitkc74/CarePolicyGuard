@@ -5,6 +5,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CarePolicyGuard | Policy-Aware Multi-Agent Clinical Verification</title>
+    <meta name="description" content="Synthetic demo: multi-agent evidence-grounded Medicare coverage evaluation against CMS policies. Not for real patient data.">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -12,7 +13,7 @@
 </head>
 <body class="dark-theme">
     <!-- HOSTED SYNTHETIC DEMO BANNER (shown only when ENABLE_REMOTE_LLM_EGRESS=true) -->
-    <div class="login-notice-banner hidden" id="hosted-demo-banner" role="alert" style="position: relative; z-index: 10000;">
+    <div class="login-notice-banner hidden" id="hosted-demo-banner" role="alert" style="position: relative; z-index: 10000; min-height: 44px;">
         <span>Synthetic demo — do not enter real patient data. Notes are sent to a hosted LLM provider. For real data, run CarePolicyGuard locally with Ollama (Qwen2.5-3B); real notes must never leave your machine. <span id="hosted-demo-model"></span></span>
     </div>
     <!-- DEDICATED FULL-SCREEN LOGIN GATE SCREEN -->
