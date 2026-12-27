@@ -1992,7 +1992,7 @@ async function loadPolicies() {
                         if (!p || !p.policy_id) return;
                         const opt = document.createElement("option");
                         opt.value = p.policy_id;
-                        opt.textContent = `${p.policy_id} - ${p.title || ""} (${p.category || ""})`;
+                        opt.textContent = `${p.real_cms_id || p.policy_id} - ${p.title || ""} (${p.category || ""}${p.jurisdiction ? ", " + p.jurisdiction : ""})`;
                         select.appendChild(opt);
                     });
                 }
@@ -3331,6 +3331,15 @@ function renderAdjudicationResults(data, options = {}) {
         if (whyEl) whyEl.textContent = expl.why || "";
         if (confEl) {
             confEl.textContent = `${counts.MET || 0} of ${totalCrit} criteria proven; ${expl.raw_confidence}, needed ${expl.tau} (${expl.calibrated_confidence})`;
+        }
+        const nextEl = document.getElementById("deferred-next-action");
+        if (nextEl) {
+            const reason = expl.deferral_reason || "";
+            nextEl.textContent = data.adjudication_decision === "DEFERRED_TO_HUMAN"
+                ? "Next action: " + (reason === "budget_exhausted" ? "Re-run evaluation — it timed out before finishing."
+                    : reason === "insufficient_evidence" ? "Add the missing documentation listed above, then re-run or send to human review."
+                    : "Send to human review with the items above.")
+                : "";
         }
         if (missEl) {
             const items = expl.missing_items || [];
@@ -9126,4 +9135,15 @@ async function runHumanReviewBatch(dryRun) {
     } catch (e) {
         if (statusEl) statusEl.innerHTML = `<span style="color:#f87171;">Error: ${_reviewEscapeHtml(e.message)}</span>`;
     }
+}
+
+function filterCriteriaCards(value) {
+    let visible = 0;
+    document.querySelectorAll("#criteria-cards-list .criterion-card").forEach(card => {
+        const show = value === "all" || card.classList.contains("status-" + value);
+        card.style.display = show ? "" : "none";
+        if (show) visible++;
+    });
+    const empty = document.getElementById("criteria-filter-empty");
+    if (empty) empty.hidden = visible !== 0;
 }

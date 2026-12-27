@@ -8029,3 +8029,13 @@ body {
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* UI/UX a11y + mobile */
+:focus-visible { outline: 2px solid #38bdf8; outline-offset: 2px; }
+.table-container { overflow-x: auto; max-width: 100%; }
+@media (max-width: 640px) {
+  .nav-links { flex-wrap: wrap; }
+  .results-compact-strip, .wizard-nav-footer, .step3-details-toolbar { flex-wrap: wrap; }
+  .criteria-audit-header { flex-wrap: wrap; gap: 8px; }
+  img, table { max-width: 100%; }
+}

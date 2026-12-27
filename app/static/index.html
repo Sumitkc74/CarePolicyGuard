@@ -13,7 +13,7 @@
 </head>
 <body class="dark-theme">
     <!-- HOSTED SYNTHETIC DEMO BANNER (shown only when ENABLE_REMOTE_LLM_EGRESS=true) -->
-    <div class="login-notice-banner hidden" id="hosted-demo-banner" role="alert" style="position: relative; z-index: 10000; min-height: 44px;">
+    <div class="login-notice-banner hidden" id="hosted-demo-banner" data-note="Research prototype — synthetic demo, not endorsed by Medicare/CMS" role="alert" style="position: relative; z-index: 10000; min-height: 44px;">
         <span>Synthetic demo — do not enter real patient data. Notes are sent to a hosted LLM provider. For real data, run CarePolicyGuard locally with Ollama (Qwen2.5-3B); real notes must never leave your machine. <span id="hosted-demo-model"></span></span>
     </div>
     <!-- DEDICATED FULL-SCREEN LOGIN GATE SCREEN -->
@@ -256,15 +256,15 @@
             </div>
         </div>
         <div class="header-right">
-            <nav class="nav-links">
-                <button class="nav-btn active" id="tab-adjudicate-btn" onclick="switchMainTab('adjudicate')">Prior Authorization</button>
-                <button class="nav-btn" id="tab-batch-btn" onclick="switchMainTab('batch')">Batch Roster</button>
-                <button class="nav-btn" id="tab-audit-btn" onclick="switchMainTab('audit')">Audit Ledger</button>
-                <button class="nav-btn" id="tab-benchmark-btn" onclick="switchMainTab('benchmark')">Benchmark</button>
+            <nav class="nav-links" aria-label="Main">
+                <button class="nav-btn active" id="tab-adjudicate-btn" onclick="switchMainTab('adjudicate')">Coverage Evaluation</button>
+                <button class="nav-btn" id="tab-batch-btn" onclick="switchMainTab('batch')">Batch Evaluation</button>
+                <button class="nav-btn" id="tab-audit-btn" onclick="switchMainTab('audit')">Case History</button>
+                <button class="nav-btn" id="tab-benchmark-btn" onclick="switchMainTab('benchmark')">Research Benchmarks</button>
                 <button class="nav-btn" id="tab-crd-btn" onclick="switchMainTab('crd')">EHR Coverage Check</button>
                 <button class="nav-btn" id="tab-users-btn" onclick="switchMainTab('users')" style="display: none;">User Management</button>
                 <button class="nav-btn" id="tab-review-btn" onclick="switchMainTab('review')" style="display: none;">Human Review</button>
-                <button class="nav-btn" id="tab-telemetry-btn" onclick="switchMainTab('telemetry')">Telemetry &amp; Metrics</button>
+                <button class="nav-btn" id="tab-telemetry-btn" onclick="switchMainTab('telemetry')">System Monitoring</button>
             </nav>
             <div class="user-profile-badge" id="user-badge" onclick="toggleAuthModal()" title="Provider Profile &amp; Settings">
                 <span class="user-role-tag" id="user-role-label">Reviewer</span>
@@ -485,6 +485,7 @@
                         </div>
                         <p id="expl-why-text" style="font-size: 0.84rem; color: #e2e8f0; margin: 0 0 6px 0; line-height: 1.45;"></p>
                         <div id="expl-missing-items" style="font-size: 0.8rem; color: #fca5a5;"></div>
+                        <p id="deferred-next-action" role="status" style="font-size:0.84rem;color:#f8fafc;margin:8px 0 0;"></p>
                     </div>
                     <div class="determination-scope-banner" id="determination-scope-banner" style="margin: 12px 0 16px 0; padding: 12px 16px; background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
@@ -571,6 +572,12 @@
                                 <span class="legend-chip not-met"><span class="chip-dot"></span> Excluded</span>
                             </span>
                         </div>
+                        <label for="criteria-status-filter" style="font-size:0.8rem;color:#94a3b8;">Show criteria:
+                            <select id="criteria-status-filter" class="form-select" onchange="filterCriteriaCards(this.value)" aria-label="Filter criteria by status">
+                                <option value="all">All</option><option value="met">Met</option>
+                                <option value="insufficient">Needs review</option><option value="not-met">Not met / excluded</option>
+                            </select></label>
+                        <p id="criteria-filter-empty" class="section-subtitle" role="status" hidden>No criteria in this group.</p>
                         <div class="criteria-cards-list" id="criteria-cards-list">
                             <!-- Populated dynamically -->
                         </div>
@@ -1045,6 +1052,15 @@
                     <h3 id="latest-benchmark-heading">Latest committed benchmark</h3>
                     <p id="latest-benchmark-subtitle" class="section-subtitle"></p>
                     <div class="bench-note bench-warning"><strong>Development evaluation only</strong><br>Synthetic development cases. Clinical validation and held-out evaluation are outside this report.</div>
+                    <div id="benchmark-primary-summary" class="bench-note">
+                        <strong>Primary results (synthetic, not clinician-validated)</strong>
+                        <div class="table-container"><table class="audit-table"><thead><tr><th>Set</th><th>Concordant</th><th>Deferred</th><th>False approvals</th></tr></thead>
+                        <tbody>
+                        <tr><td>Dev 84 (v140)</td><td>59/84</td><td>25/84</td><td>0/42</td></tr>
+                        <tr><td>External PriorAuthBench 78</td><td>33/78</td><td>50/78</td><td>3/14</td></tr>
+                        <tr><td>criteria-gym dev120</td><td>2/120</td><td>116/120</td><td>2/60</td></tr>
+                        </tbody></table></div>
+                        <p class="section-subtitle">Legacy 10-case diagnostic is not a primary result.</p></div>
                     <div id="latest-benchmark-cards"></div>
                     <div id="latest-benchmark-analysis"></div>
                 </section>
