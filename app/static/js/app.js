@@ -4388,7 +4388,7 @@ function filterAuditLogs(query) {
             <td><strong>${escapeHtml(log.policy_id || "--")}</strong></td>
             <td>${decisionChip}</td>
             <td class="mono-cell">${log.abstention_status ? "<strong style='color: var(--accent-amber);'>YES</strong>" : "NO"}</td>
-            <td class="mono-cell">${(typeof log.calibrated_confidence === 'number' ? (log.calibrated_confidence * 100).toFixed(1) : "0.0")}%</td>
+            <td class="mono-cell">${(typeof (log.sufficiency_score ?? log.raw_confidence) === 'number' ? ((log.sufficiency_score ?? log.raw_confidence) * 100).toFixed(1) : "Not measured")}%</td>
             <td class="mono-cell" title="${escapeHtml(log.audit_hash || '')}" style="cursor: pointer;" onclick="copySpecificHash('${escapeHtml(log.audit_hash || '')}')">
                 <span style="border-bottom: 1px dotted var(--accent-cyan);">${shortHash}</span>
             </td>
@@ -4479,7 +4479,7 @@ async function viewAuditRecordDetails(caseId) {
         // Confidence
         const confNumEl = document.getElementById("audit-modal-conf-num");
         if (confNumEl) {
-            confNumEl.textContent = `${Math.round(data.calibrated_confidence * 100)}%`;
+            confNumEl.textContent = `${Math.round((data.sufficiency_score ?? data.raw_confidence ?? 0) * 100)}%`;
         }
 
         // Policy & Patient Metadata
@@ -7271,7 +7271,7 @@ function exportBatchRosterCSV() {
         if (window._lastBatchResults && window._lastBatchResults[idx]) {
             const res = window._lastBatchResults[idx];
             decision = (res.decision || "PENDING").toUpperCase();
-            conf = `${Math.round((res.calibrated_confidence || 0) * 100)}%`;
+            conf = `${Math.round((res.sufficiency_score ?? res.raw_confidence ?? 0) * 100)}%`;
             gate = res.abstention_status ? "Triggered (tau < 0.85)" : "Passed (tau >= 0.85)";
         }
 
@@ -7555,7 +7555,7 @@ function renderBatchResults(results) {
             `;
         }
 
-        const confPct = Math.round(item.calibrated_confidence * 100);
+        const confPct = Math.round((item.sufficiency_score ?? item.raw_confidence ?? 0) * 100);
         const confClass = confPct >= 85 ? "high" : (confPct >= 65 ? "medium" : "low");
         const patientName = (currentBatchRoster[item.index - 1] && currentBatchRoster[item.index - 1].patient_name) || "";
         const demographics = (currentBatchRoster[item.index - 1] && currentBatchRoster[item.index - 1].demographics) || "";
