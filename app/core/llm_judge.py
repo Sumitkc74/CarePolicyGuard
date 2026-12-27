@@ -151,7 +151,9 @@ class ClinicalEquivalenceJudge:
         and no clinical text leaves the machine.
         """
         ensure_llm_egress_allowed(self.endpoint_url)
-        with httpx.Client(timeout=self.timeout_seconds) as client:
+        remaining_s = max(1.0, self.max_time_per_case_seconds - (self.case_elapsed_ms / 1000.0))
+        effective_timeout = min(float(self.timeout_seconds), remaining_s)
+        with httpx.Client(timeout=effective_timeout) as client:
             return client.post(
                 self.endpoint_url,
                 json=payload,
