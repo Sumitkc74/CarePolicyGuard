@@ -1,3 +1,4 @@
+import re
 from datetime import datetime
 from enum import Enum
 from typing import Any
@@ -476,6 +477,60 @@ class CredentialingAuditLogOut(BaseModel):
     audit_hash: str
     created_at: datetime
 
+class ClauseType(str, Enum):
+    """Kind of policy clause shown for a criterion (evidence alignment).
+
+    A definition clause only defines terms; it must never be presented as
+    proof that a numeric threshold or coverage requirement was met.
+    """
+
+    DEFINITION = "definition"
+    THRESHOLD = "threshold"
+    REQUIREMENT = "requirement"
+
+
+_DEFINITION_RE = re.compile(r"\b(is defined as|defined as|definition of|means)\b", re.IGNORECASE)
+_THRESHOLD_RE = re.compile(
+    r"\b(threshold|at least|no more than|greater than|less than|exceeds?|minimum of|maximum of)\b[^.]{0,40}\d"
+    r"|(?:>=|<=|\u2265|\u2264|>|<)\s*\d",
+    re.IGNORECASE,
+)
+
+
+def derive_clause_type(
+    source_section: str | None = None,
+    source_text_excerpt: str | None = None,
+    description: str | None = None,
+    clinical_intent: str | None = None,
+    threshold: float | None = None,
+    criterion_type: str | None = None,
+) -> ClauseType:
+    """Derive clause_type server-side from section/threshold/text.
+
+    The displayed excerpt decides first: a definitional excerpt is a
+    definition clause even when the criterion itself carries a numeric
+    threshold (e.g. an AHI definition quoted for a >=15 events/hr rule),
+    so the UI cannot present the definition as threshold proof. Without a
+    definitional excerpt, an explicit threshold / NUMERIC_THRESHOLD type,
+    then numeric threshold wording, marks a threshold clause; anything
+    else is a plain coverage requirement clause.
+    """
+    section = source_section or ""
+    excerpt = source_text_excerpt or ""
+    if re.search(r"definition|glossary", section, re.IGNORECASE):
+        return ClauseType.DEFINITION
+    if excerpt and _DEFINITION_RE.search(excerpt):
+        return ClauseType.DEFINITION
+    if threshold is not None or str(criterion_type or "").upper() == "NUMERIC_THRESHOLD":
+        return ClauseType.THRESHOLD
+    text = " ".join(part for part in (section, excerpt, description or "", clinical_intent or "") if part)
+    if _THRESHOLD_RE.search(text):
+        return ClauseType.THRESHOLD
+    if not excerpt and _DEFINITION_RE.search(text):
+        return ClauseType.DEFINITION
+    return ClauseType.REQUIREMENT
+
+
 class CriterionOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -492,6 +547,21 @@ class CriterionOut(BaseModel):
     source_section: str | None = None
     source_traceability_status: str | None = None
     criterion_role: str | None = "medical_necessity"
+    clause_type: ClauseType | None = Field(
+        default=None,
+        description="Server-derived clause kind: definition, threshold, or requirement",
+    )
+
+    @model_validator(mode="after")
+    def derive_clause_type_if_missing(self):
+        if self.clause_type is None:
+            self.clause_type = derive_clause_type(
+                source_section=self.source_section,
+                source_text_excerpt=self.source_text_excerpt,
+                description=self.description,
+                clinical_intent=self.clinical_intent,
+            )
+        return self
 
 class PolicyOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)

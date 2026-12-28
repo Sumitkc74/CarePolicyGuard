@@ -51,6 +51,7 @@ from app.schemas.contracts import (
     MedicalVerificationResponse,
     UserOut,
     PolicyOut,
+    derive_clause_type,
     AdjudicationRequest,
     FinalAdjudication,
     MultiPolicyScanRequest,
@@ -537,6 +538,16 @@ def _enrich_policy_out(policy: MedicarePolicy) -> PolicyOut:
                 c_out.source_section = dc.source_section
                 c_out.source_traceability_status = dc.source_traceability_status
                 c_out.criterion_role = getattr(dc, "criterion_role", None) or "medical_necessity"
+                # Server-derived clause kind, using the declarative
+                # threshold/type the DB row does not carry.
+                c_out.clause_type = derive_clause_type(
+                    source_section=c_out.source_section,
+                    source_text_excerpt=c_out.source_text_excerpt,
+                    description=c_out.description,
+                    clinical_intent=c_out.clinical_intent,
+                    threshold=getattr(dc, "threshold", None),
+                    criterion_type=getattr(getattr(dc, "criterion_type", None), "value", getattr(dc, "criterion_type", None)),
+                )
     return out
 
 

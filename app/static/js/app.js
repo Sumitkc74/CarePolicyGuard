@@ -4017,7 +4017,23 @@ async function fetchPolicyClauses(policyId, policyVersion) {
 
 // Evidence alignment: distinguish what kind of policy clause is shown, so a
 // definition is never presented as proof a threshold/requirement was met.
+// The backend clause_type (CriterionOut, derived server-side from
+// source_section/threshold/text) is authoritative; the text heuristic below
+// is only a fallback for payloads that predate that field.
+const CLAUSE_KIND_INFO = {
+    definition: { kind: "definition", label: "Definition clause",
+        note: "Defines terms only. A definition does not by itself prove the coverage requirement or any threshold was met — check the note passage against the requirement." },
+    threshold: { kind: "threshold", label: "Threshold clause",
+        note: "Sets a numeric threshold. The note passage must show a value meeting this threshold; mentioning the condition or its definition alone is insufficient evidence." },
+    requirement: { kind: "requirement", label: "Coverage requirement clause",
+        note: "States a coverage requirement (not a definition). The note passage must document this requirement itself." },
+};
+
 function classifyPolicyClause(clause, crit) {
+    const backendKind = (clause && clause.clause_type) || (crit && crit.clause_type) || null;
+    if (backendKind && CLAUSE_KIND_INFO[backendKind]) {
+        return CLAUSE_KIND_INFO[backendKind];
+    }
     const section = String((clause && clause.source_section) || (crit && crit.source_section) || "");
     const text = [
         section,
@@ -4028,16 +4044,13 @@ function classifyPolicyClause(clause, crit) {
     const thresholdValue = clause && clause.threshold != null ? clause.threshold
         : crit && crit.threshold != null ? crit.threshold : null;
     if (/definition|glossary/i.test(section) || /\b(is defined as|defined as|definition of|means)\b/i.test(text)) {
-        return { kind: "definition", label: "Definition clause",
-            note: "Defines terms only. A definition does not by itself prove the coverage requirement or any threshold was met — check the note passage against the requirement." };
+        return CLAUSE_KIND_INFO.definition;
     }
     if (thresholdValue != null || /\b(threshold|at least|no more than|greater than|less than|exceeds?|minimum of|maximum of)\b[^.]{0,40}\d/i.test(text)
-        || /[≥≤<>]\s*\d/.test(text)) {
-        return { kind: "threshold", label: "Threshold clause",
-            note: "Sets a numeric threshold. The note passage must show a value meeting this threshold; mentioning the condition or its definition alone is insufficient evidence." };
+        || /(?:>=|<=|≥|≤|>|<)\s*\d/.test(text)) {
+        return CLAUSE_KIND_INFO.threshold;
     }
-    return { kind: "requirement", label: "Coverage requirement clause",
-        note: "States a coverage requirement (not a definition). The note passage must document this requirement itself." };
+    return CLAUSE_KIND_INFO.requirement;
 }
 
 function insufficientEvidenceText(crit) {
