@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Dict, Any, Optional, List, Tuple
 from app.schemas.declarative_policy import DeclarativeCriterion, CriterionType, DeclarativePolicy
 from app.schemas.contracts import CriterionAssessment, ClinicalEvidenceSpan, DeterminationStatus
+from app.core.structured_note import normalize_structured_note
 from app.core.clinical_core import (
     ClinicalScopeAnalyzer,
     ClinicalSectionDetector,
@@ -206,6 +207,7 @@ class DeclarativePolicyEngine:
         Deterministically evaluates a DeclarativeCriterion against raw EHR narrative.
         Ensures exact character slice grounding, negation scoping, and explicit rationales.
         """
+        ehr_text = normalize_structured_note(ehr_text or "")
         spans: List[ClinicalEvidenceSpan] = []
         status = DeterminationStatus.INSUFFICIENT_EVIDENCE
         rationale = "No documented clinical evidence matching statutory criteria."

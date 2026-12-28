@@ -17,6 +17,7 @@ from app.agents.policy_retriever import PolicyRetrievalAgent
 from app.agents.state_machine import ClinicalAdjudicationStateMachine
 from app.core.config import settings
 from app.core.security import compute_audit_hash, sanitize_phi
+from app.core.structured_note import normalize_structured_note
 from app.db.models import AdjudicationLog, MedicarePolicy
 from app.schemas.contracts import (
     AdjudicationDecision,
@@ -192,7 +193,9 @@ class MultiAgentVerificationPipeline:
         if hasattr(self.llm_proposer, "reset_case_budget"):
             self.llm_proposer.reset_case_budget()
 
-        # 1. Compliance Layer: PHI Sanitization
+        # 1. Structured JSON/doc_facts notes -> flattened evidence lines (original kept as prefix)
+        ehr_narrative = normalize_structured_note(ehr_narrative)
+        # 1b. Compliance Layer: PHI Sanitization
         sanitized_ehr = sanitize_phi(ehr_narrative) if settings.ENABLE_PHI_MASKING else ehr_narrative
         masked_patient_id = f"PT-***{patient_id[-4:]}" if len(patient_id) > 4 else f"PT-***"
 

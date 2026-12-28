@@ -17,6 +17,7 @@ from typing import Any
 from sqlalchemy.orm import Session
 
 from app.agents.policy_retriever import PolicyRetrievalAgent
+from app.core.structured_note import normalize_structured_note
 from app.services.declarative_engine import DeclarativePolicyEngine
 from app.services.hybrid_retriever import HybridPolicyRetriever
 
@@ -72,7 +73,7 @@ class PolicyShortlistService:
         - execution_time_ms: float
         """
         start_time = time.perf_counter()
-        cleaned_text = (ehr_narrative or "").strip()
+        cleaned_text = normalize_structured_note((ehr_narrative or "").strip())
 
         if not cleaned_text:
             return {
