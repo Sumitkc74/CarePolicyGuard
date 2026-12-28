@@ -236,6 +236,14 @@
                 </form>
             </div>
 
+            <section id="about-prototype" aria-labelledby="about-prototype-title" style="border-top:1px solid #334155;padding-top:14px;">
+                <h3 id="about-prototype-title" style="margin:0 0 8px;font-size:0.95rem;color:#F8FAFC;">About this research prototype</h3>
+                <p style="margin:0 0 8px;font-size:0.82rem;color:#94A3B8;line-height:1.5;">CarePolicyGuard checks a synthetic clinical note against CMS Medicare coverage policies (NCD/LCD) and shows which criteria are met, unmet, or need human review, with the supporting evidence quoted.</p>
+                <p style="margin:0 0 8px;font-size:0.82rem;color:#94A3B8;line-height:1.5;"><strong style="color:#F8FAFC;">Who it is for:</strong> researchers and reviewers evaluating evidence-grounded coverage checking. <strong style="color:#F8FAFC;">How it works:</strong> policy retrieval, criterion-by-criterion evidence checks, and deferral to a human when evidence is insufficient.</p>
+                <p style="margin:0 0 8px;font-size:0.82rem;color:#94A3B8;line-height:1.5;"><strong style="color:#F8FAFC;">Limitations:</strong> synthetic demo only — not a Medicare decision, not for real patient data, and not independently clinically validated. Use the demo account above to try it.</p>
+                <p style="margin:0;font-size:0.82rem;"><a href="https://github.com/Sumitkc74/CarePolicyGuard" target="_blank" rel="noopener">View the repository on GitHub</a></p>
+            </section>
+
             <div class="login-gate-footer">
                 <span>CarePolicyGuard &bull; PHI masking applied before evaluation</span>
             </div>
@@ -260,6 +268,7 @@
                 <button class="nav-btn active" id="tab-adjudicate-btn" onclick="switchMainTab('adjudicate')">Coverage Evaluation</button>
                 <button class="nav-btn" id="tab-batch-btn" onclick="switchMainTab('batch')">Batch Evaluation</button>
                 <button class="nav-btn" id="tab-audit-btn" onclick="switchMainTab('audit')">Case History</button>
+                <button class="nav-btn" id="tab-policies-btn" onclick="switchMainTab('policies')">Policy Library</button>
                 <button class="nav-btn" id="tab-benchmark-btn" onclick="switchMainTab('benchmark')">Research Benchmarks</button>
                 <button class="nav-btn" id="tab-crd-btn" onclick="switchMainTab('crd')">EHR Coverage Check</button>
                 <button class="nav-btn" id="tab-users-btn" onclick="switchMainTab('users')" style="display: none;">User Management</button>
@@ -1026,6 +1035,23 @@
                         </tbody>
                     </table>
                 </div>
+            </div>
+        </section>
+
+        <section id="policies-view" class="view-panel">
+            <div class="audit-ledger-card">
+                <div class="card-header">
+                    <div>
+                        <h3>Policy Library</h3>
+                        <p class="card-subtitle">Browse the CMS Medicare policies used for coverage evaluation. Select a policy to read its criteria.</p>
+                    </div>
+                </div>
+                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
+                    <label for="policy-library-search" style="font-size:0.82rem;color:#94A3B8;">Search policies</label>
+                    <input type="search" id="policy-library-search" placeholder="Search by ID, title, or category..." oninput="renderPolicyLibrary(this.value)" style="flex:1;min-width:240px;padding:8px 12px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.14);border-radius:8px;font-size:0.82rem;color:#F8FAFC;box-sizing:border-box;">
+                    <span id="policy-library-count" role="status" style="font-size:0.78rem;color:#94A3B8;"></span>
+                </div>
+                <div id="policy-library-list" style="display:flex;flex-direction:column;gap:8px;"></div>
             </div>
         </section>
 
@@ -1978,7 +2004,7 @@
         <div class="modal-card profile-modal-card">
             <div class="modal-header">
                 <div>
-                    <h3>Authenticated Provider Profile</h3>
+                    <h3>Profile &amp; Settings</h3>
                     <p class="modal-subtitle">Active clinician credentials and security settings.</p>
                 </div>
                 <button class="modal-close-btn" onclick="toggleAuthModal()">&times;</button>
@@ -1987,16 +2013,18 @@
             <!-- MODAL TAB STRIP -->
             <div class="profile-tab-strip">
                 <button type="button" class="profile-tab-btn active" id="btn-tab-profile-creds" onclick="switchProfileModalTab('credentials')">
-                    Clinician Credentials
+                    Profile &amp; Credentials
                 </button>
                 <button type="button" class="profile-tab-btn" id="btn-tab-profile-security" onclick="switchProfileModalTab('security')">
-                    Security &amp; MFA
+                    Security &amp; Sessions
                 </button>
             </div>
 
             <div class="modal-body profile-modal-body">
                 <!-- TAB 1: CLINICIAN CREDENTIALS & PERSONAL DETAILS (INDIVIDUALLY EDITABLE) -->
                 <div id="profile-tab-content-credentials">
+                    <h4 style="margin:0 0 4px;font-size:0.9rem;color:#F8FAFC;">Profile</h4>
+                    <p class="modal-subtitle" style="margin:0 0 12px;">Display name and simulated provider identity. Demo credentials are not independently verified.</p>
                     <div class="session-profile-card" id="profile-creds-container">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.08);">
                             <div style="display:flex;align-items:center;gap:8px;">
@@ -2028,6 +2056,7 @@
                             </div>
                         </div>
 
+                        <h4 style="margin:16px 0 8px;font-size:0.9rem;color:#F8FAFC;">Credentials</h4>
                         <!-- 1. LEGAL PHYSICIAN NAME (LOCKED FOR CMS NON-REPUDIATION) -->
                         <div class="profile-item-row" id="item-row-name">
                             <div class="profile-row-view" id="view-row-name">
@@ -2106,6 +2135,8 @@
 
                 <!-- TAB 2: SECURITY, SESSION & MFA -->
                 <div id="profile-tab-content-security" class="hidden">
+                    <h4 style="margin:0 0 4px;font-size:0.9rem;color:#F8FAFC;">Security</h4>
+                    <p class="modal-subtitle" style="margin:0 0 12px;">Account identity and multi-factor authentication.</p>
                     <div class="session-profile-card">
                         <div class="profile-row">
                             <span class="profile-k">Account Identity:</span>
@@ -2206,6 +2237,7 @@
                         </div>
                     </div>
 
+                    <h4 style="margin:16px 0 8px;font-size:0.9rem;color:#F8FAFC;">Sessions</h4>
                     <!-- ACTIVE DEVICE SESSIONS & REMOTE REVOCATION -->
                     <div class="session-profile-card" style="margin-top: 12px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
@@ -2220,7 +2252,7 @@
             </div>
 
             <div class="modal-actions" style="margin-top: 16px; display: flex; gap: 10px; flex-shrink: 0;">
-                <button class="btn-primary full-width" onclick="signOutToLoginGate()">
+                <button class="btn-secondary full-width" onclick="signOutToLoginGate()">
                     <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path><polyline points="16 17 21 12 16 7"></polyline><line x1="21" y1="12" x2="9" y2="12"></line></svg></span>
                     Sign Out of Session
                 </button>

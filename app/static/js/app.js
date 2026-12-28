@@ -227,6 +227,12 @@ function switchMainTab(tabName) {
         document.getElementById("tab-audit-btn").classList.add("active");
         document.getElementById("audit-view").classList.add("active");
         loadAuditLogs();
+    } else if (tabName === "policies") {
+        const btn = document.getElementById("tab-policies-btn");
+        if (btn) btn.classList.add("active");
+        const view = document.getElementById("policies-view");
+        if (view) view.classList.add("active");
+        loadPolicyLibrary();
     } else if (tabName === "batch") {
         if (currentRole !== "Clinician") {
             showToast("Batch patient roster entry is restricted to licensed clinicians.", "warning");
@@ -2015,6 +2021,31 @@ async function loadPolicies() {
     }
 }
 
+async function loadPolicyLibrary() {
+    if (!cachedPoliciesList || cachedPoliciesList.length === 0) await loadPolicies();
+    const q = document.getElementById("policy-library-search");
+    renderPolicyLibrary(q ? q.value : "");
+}
+
+function renderPolicyLibrary(query) {
+    const list = document.getElementById("policy-library-list");
+    const count = document.getElementById("policy-library-count");
+    if (!list) return;
+    const all = Array.isArray(cachedPoliciesList) ? cachedPoliciesList : [];
+    const needle = String(query || "").trim().toLowerCase();
+    const rows = all.filter(p => !needle || [p.policy_id, p.official_cms_id, officialPolicyId(p.policy_id), p.title, p.category, p.jurisdiction].join(" ").toLowerCase().includes(needle));
+    if (count) count.textContent = `Showing ${rows.length} of ${all.length} policies`;
+    if (rows.length === 0) {
+        list.innerHTML = `<p class="card-subtitle" role="status">${all.length === 0 ? "Policies unavailable. Sign in and try again." : "No policies match your search."}</p>`;
+        return;
+    }
+    list.innerHTML = rows.map(p => `
+        <button type="button" class="btn-secondary" style="text-align:left;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;" onclick="openPolicyDocumentModal('${String(p.policy_id).replace(/[^A-Za-z0-9._-]/g,'')}')">
+            <span><strong>${escapeHtml(officialPolicyId(p.policy_id) || p.policy_id)}</strong> &mdash; ${escapeHtml(p.title || "")}</span>
+            <span style="color:#94A3B8;">${escapeHtml(p.category || "")}${p.jurisdiction ? " &bull; " + escapeHtml(p.jurisdiction) : ""}</span>
+        </button>`).join("");
+}
+
 async function checkCmsSyncStatus() {
     try {
         const res = await fetch("/api/v1/policies/sync-status");
@@ -2236,15 +2267,40 @@ let selectedModalPresetId = "preset-icd-qualifying";
 // SAMPLE TUTORIAL MODAL HANDLERS
 // =============================================================================
 let _sampleReturnFocus=null;
+function _sampleFocusable(modal) {
+    return Array.from(modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])'))
+        .filter(el => !el.disabled && el.offsetParent !== null);
+}
+function _sampleTrapKeydown(event) {
+    const modal = document.getElementById("sample-tutorial-modal");
+    if (!modal || modal.classList.contains("hidden")) return;
+    if (event.key === "Escape") { event.preventDefault(); closeSampleTutorialModal(); return; }
+    if (event.key !== "Tab") return;
+    const items = _sampleFocusable(modal);
+    if (items.length === 0) { event.preventDefault(); return; }
+    const first = items[0], last = items[items.length - 1];
+    if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+        event.preventDefault(); last.focus();
+    } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+        event.preventDefault(); first.focus();
+    }
+}
 function openSampleTutorialModal() {
     const modal = document.getElementById("sample-tutorial-modal");
     _sampleReturnFocus=document.activeElement;
-    if (modal) { modal.classList.remove("hidden"); modal.setAttribute("role","dialog"); modal.setAttribute("aria-modal","true"); const f=modal.querySelector(".patient-tile,button"); if(f) f.focus(); }
+    if (modal) {
+        modal.classList.remove("hidden");
+        modal.setAttribute("role","dialog"); modal.setAttribute("aria-modal","true");
+        modal.setAttribute("aria-label","Sample patient cases");
+        document.addEventListener("keydown", _sampleTrapKeydown, true);
+        const f=modal.querySelector(".patient-tile,button"); if(f) f.focus();
+    }
 }
 
 function closeSampleTutorialModal() {
     const modal = document.getElementById("sample-tutorial-modal");
     if (modal) modal.classList.add("hidden");
+    document.removeEventListener("keydown", _sampleTrapKeydown, true);
     if(_sampleReturnFocus&&_sampleReturnFocus.focus)_sampleReturnFocus.focus();
 }
 
