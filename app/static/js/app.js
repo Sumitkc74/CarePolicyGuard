@@ -2344,8 +2344,8 @@ function acceptAndCloseTermsModal() {
 }
 
 function selectModalSample(tileElem, presetId) {
-    document.querySelectorAll(".modal-cases-grid .patient-tile").forEach(t => t.classList.remove("active"));
-    if (tileElem) tileElem.classList.add("active");
+    document.querySelectorAll(".modal-cases-grid .patient-tile").forEach(t => {t.classList.remove("active");t.setAttribute("aria-pressed","false");});
+    if (tileElem) {tileElem.classList.add("active");tileElem.setAttribute("aria-pressed","true");}
     selectedModalPresetId = presetId;
 }
 
@@ -2461,8 +2461,8 @@ async function handleActualFileUpload(event) {
     const titleElem = document.getElementById("actual-upload-title");
     const subElem = document.getElementById("actual-upload-subtitle");
 
+    const file = files[0];
     if (files.length === 1) {
-        const file = files[0];
         if (titleElem) titleElem.textContent = `Reading: ${file.name} (${(file.size / 1024).toFixed(1)} KB)...`;
         if (subElem) subElem.textContent = "Extracting multi-page text and running OCR on document...";
     } else {
@@ -2512,17 +2512,18 @@ async function handleActualFileUpload(event) {
             let statusNote = "";
             if (data.suggestion_status === "SELECTION_REQUIRED") {
                 const candList = (data.candidates && data.candidates.length > 0)
-                    ? data.candidates.slice(0, 3).map(c => c.policy_id || c.title).join(", ")
+                    ? data.candidates.slice(0, 3).map(c => officialPolicyId(c.policy_id) || c.title).join(", ")
                     : "competing policies";
                 statusNote = ` (Close match between candidates [${candList}] — please pick governing policy manually).`;
             } else if (data.suggestion_status === "PRESELECTED") {
-                statusNote = ` (Pre-selected policy: ${data.suggested_policy_id}).`;
+                statusNote = ` (Pre-selected policy: ${officialPolicyId(data.suggested_policy_id)}).`;
             }
-            descText.textContent = `Extracted from "${file.name}" (${data.character_count} chars).${statusNote} Please review, edit if needed, and confirm below:`;
+            descText.textContent = `Extracted from "${files.length===1?file.name:files.length+" files"}" (${data.character_count} chars).${statusNote} Please review, edit if needed, and confirm below:`;
             banner.classList.remove("hidden");
         }
 
-        if (titleElem) titleElem.textContent = `Uploaded: ${file.name} (${(file.size / 1024).toFixed(1)} KB)`;
+        if (titleElem) titleElem.textContent = files.length===1 ? `Uploaded: ${file.name} (${(file.size / 1024).toFixed(1)} KB)` : `Uploaded: ${files.length} files`;
+        updateStep1ContinueState();
         if (subElem) subElem.textContent = `Text extracted successfully! Please review the text below and click "Continue to Policy Match" when ready.`;
 
         // Render Doctor Name & Signature Authenticity
@@ -5242,6 +5243,7 @@ async function uploadFileAndAdjudicate(file) {
         document.getElementById("ehr-input").value = data.extracted_text;
         const pasteBox = document.getElementById("actual-paste-textarea");
         if (pasteBox) pasteBox.value = data.extracted_text;
+        updateStep1ContinueState();
 
         // Auto-select matched policy
         const matchedPolicyId = data.adjudication.policy_id;
@@ -7166,7 +7168,7 @@ function renderBatchEmptyState() {
     const fDef = document.getElementById("filter-count-deferred");
     if (fDef) fDef.textContent = "0";
 
-    const sc=document.getElementById("batch-showing-count"); if(sc) sc.textContent=`Showing ${visibleCount} of ${rows.length} cases`;
+    const fp=document.getElementById("filter-count-pending"); if(fp) fp.textContent="0"; const sc=document.getElementById("batch-showing-count"); if(sc) sc.textContent="Showing 0 of 0 cases"; const bs=document.getElementById("batch-search-input"); if(bs) bs.value=""; currentBatchFilter="ALL";
     const tbody = document.getElementById("batch-table-body");
     if (tbody) {
         tbody.innerHTML = `
@@ -7241,90 +7243,35 @@ async function switchBatchCohort(cohortType, autoRun = false) {
     }
 }
 
+function applyBatchFilters() {
+    const q = (document.getElementById("batch-search-input")?.value || "").toLowerCase().trim();
+    const rows = [...document.querySelectorAll("#batch-table-body tr[data-decision]")];
+    const counts = {ALL: rows.length, APPROVED:0, DENIED:0, DEFERRED:0, PENDING:0};
+    rows.forEach(tr => { const d=(tr.getAttribute("data-decision")||"PENDING").toUpperCase();
+        if (d==="APPROVED") counts.APPROVED++; else if (d==="DENIED") counts.DENIED++;
+        else if (d==="PENDING") counts.PENDING++; else counts.DEFERRED++; });
+    [["filter-count-all",counts.ALL],["filter-count-approved",counts.APPROVED],["filter-count-denied",counts.DENIED],["filter-count-deferred",counts.DEFERRED],["filter-count-pending",counts.PENDING]]
+      .forEach(([id,v])=>{const e=document.getElementById(id); if(e)e.textContent=v;});
+    let visible=0;
+    rows.forEach(tr => { const d=(tr.getAttribute("data-decision")||"PENDING").toUpperCase();
+        const statusOk = currentBatchFilter==="ALL" || d===currentBatchFilter || (currentBatchFilter==="DEFERRED" && d!=="APPROVED" && d!=="DENIED" && d!=="PENDING");
+        const show = statusOk && (!q || tr.textContent.toLowerCase().includes(q));
+        tr.style.display = show ? "" : "none"; if(show) visible++; });
+    const sc=document.getElementById("batch-showing-count");
+    if(sc) sc.textContent=`Showing ${visible} of ${rows.length} cases`;
+    const tbody=document.getElementById("batch-table-body");
+    let empty=document.getElementById("batch-empty-filter-row");
+    if(visible===0 && rows.length>0){ if(!empty&&tbody){empty=document.createElement("tr");empty.id="batch-empty-filter-row";empty.className="empty-filter-row";empty.innerHTML=`<td colspan="9" style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.88rem;">No cases match the current search and filter.</td>`;tbody.appendChild(empty);} }
+    else if(empty) empty.remove();
+}
 function filterBatchTable(filterType) {
     currentBatchFilter = filterType;
-
-    const pills = document.querySelectorAll(".batch-filter-pill");
-    pills.forEach(pill => pill.classList.remove("active"));
-
-    const targetPillId = {
-        'ALL': 'filter-all',
-        'APPROVED': 'filter-approved',
-        'DENIED': 'filter-denied',
-        'DEFERRED': 'filter-deferred', 'PENDING': 'filter-pending'
-    }[filterType] || 'filter-all';
-
-    const activeEl = document.getElementById(targetPillId);
-    if (activeEl) activeEl.classList.add("active");
-
-    const rows = document.querySelectorAll("#batch-table-body tr:not(.empty-filter-row)");
-    let visibleCount = 0;
-    rows.forEach(tr => {
-        const rowDecision = tr.getAttribute("data-decision") || "PENDING";
-        let match = false;
-        if (filterType === 'ALL') {
-            match = true;
-        } else if (filterType === 'APPROVED' && rowDecision === 'APPROVED') {
-            match = true;
-        } else if (filterType === 'DENIED' && rowDecision === 'DENIED') {
-            match = true;
-        } else if (filterType === 'PENDING' && (rowDecision === 'PENDING' || !rowDecision)) { match = true; } else if (filterType === 'DEFERRED' && (rowDecision === 'DEFERRED' || rowDecision === 'HOLD' || rowDecision.includes('DEFER'))) {
-            match = true;
-        }
-        tr.style.display = match ? "" : "none";
-        if (match) visibleCount++;
-    });
-
-    const tbody = document.getElementById("batch-table-body");
-    const existingEmpty = document.getElementById("batch-empty-filter-row");
-    if (visibleCount === 0) {
-        if (!existingEmpty && tbody) {
-            const emptyTr = document.createElement("tr");
-            emptyTr.id = "batch-empty-filter-row";
-            emptyTr.className = "empty-filter-row";
-            emptyTr.innerHTML = `<td colspan="9" style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.88rem;">No cases match the <strong>${escapeHtml(filterType)}</strong> filter in this cohort.</td>`;
-            tbody.appendChild(emptyTr);
-        }
-    } else {
-        if (existingEmpty) existingEmpty.remove();
-    }
+    document.querySelectorAll(".batch-filter-pill").forEach(p=>p.classList.remove("active"));
+    const id={'ALL':'filter-all','APPROVED':'filter-approved','DENIED':'filter-denied','DEFERRED':'filter-deferred','PENDING':'filter-pending'}[filterType]||'filter-all';
+    document.getElementById(id)?.classList.add("active");
+    applyBatchFilters();
 }
-
-
-function searchBatchTable(query) {
-    const q = (query || "").toLowerCase().trim();
-    const rows = document.querySelectorAll("#batch-table-body tr:not(.empty-filter-row):not(#batch-empty-roster-row)");
-    let matchCount = 0;
-
-    rows.forEach(tr => {
-        const text = tr.textContent.toLowerCase();
-        const rowDecision = tr.getAttribute("data-decision") || "PENDING";
-
-        let pillMatch = true;
-        if (currentBatchFilter === 'APPROVED' && rowDecision !== 'APPROVED') pillMatch = false;
-        if (currentBatchFilter === 'DENIED' && rowDecision !== 'DENIED') pillMatch = false;
-        if (currentBatchFilter === 'DEFERRED' && (rowDecision !== 'DEFERRED' && rowDecision !== 'HOLD' && !rowDecision.includes('DEFER'))) pillMatch = false;
-
-        const matchesQuery = !q || text.includes(q);
-        const visible = matchesQuery && pillMatch;
-        tr.style.display = visible ? "" : "none";
-        if (visible) matchCount++;
-    });
-
-    const tbody = document.getElementById("batch-table-body");
-    const existingEmpty = document.getElementById("batch-empty-search-row");
-    if (matchCount === 0 && rows.length > 0) {
-        if (!existingEmpty && tbody) {
-            const emptyTr = document.createElement("tr");
-            emptyTr.id = "batch-empty-search-row";
-            emptyTr.className = "empty-filter-row";
-            emptyTr.innerHTML = `<td colspan="9" style="text-align:center;padding:32px;color:var(--text-muted);font-size:0.88rem;">No cases match search query "<strong>${escapeHtml(query)}</strong>".</td>`;
-            tbody.appendChild(emptyTr);
-        }
-    } else {
-        if (existingEmpty) existingEmpty.remove();
-    }
-}
+function searchBatchTable(query) { applyBatchFilters(); }
 
 function exportBatchRosterCSV() {
     if (!currentBatchRoster || currentBatchRoster.length === 0) {
@@ -7356,7 +7303,7 @@ function exportBatchRosterCSV() {
             `"${item.patient_id}"`,
             `"${pName}"`,
             `"${demo}"`,
-            `"${item.policy_id}"`,
+            `"${officialPolicyId(item.policy_id)}"`,
             `"${item.requested_procedure_code || ''}"`,
             `"${procName}"`,
             `"${decision}"`,
@@ -7403,7 +7350,7 @@ function loadSampleBatchRoster(rosterType) {
         },
         pulmonology: {
             title: `Active Roster: Pulmonology & Sleep Cohort (${currentBatchRoster.length} Patients)`,
-            sub: "Pulmonology & Sleep Cohort (LCD-L33829)"
+            sub: "Pulmonology & Sleep Cohort (LCD L33718)"
         },
         wound_care: {
             title: `Active Roster: Wound Care & Hyperbaric Cohort (${currentBatchRoster.length} Patients)`,
@@ -7478,7 +7425,7 @@ function renderBatchTablePending() {
             </td>
             <td>
                 <div class="policy-tag-badge">
-                    <span class="policy-code-pill">${escapeHtml(item.policy_id)}</span>
+                    <span class="policy-code-pill">${escapeHtml(officialPolicyId(item.policy_id))}</span>
                     <span class="policy-specialty-sub">${escapeHtml(specialty)}</span>
                 </div>
             </td>
@@ -7506,6 +7453,7 @@ function renderBatchTablePending() {
         `;
         tbody.appendChild(tr);
     });
+    applyBatchFilters();
 }
 
 async function executeBatchAdjudication() {
@@ -7646,7 +7594,7 @@ function renderBatchResults(results) {
             </td>
             <td>
                 <div class="policy-tag-badge">
-                    <span class="policy-code-pill">${escapeHtml(item.policy_id)}</span>
+                    <span class="policy-code-pill">${escapeHtml(officialPolicyId(item.policy_id))}</span>
                     <span class="policy-specialty-sub">${escapeHtml(specialty)}</span>
                 </div>
             </td>
@@ -7690,9 +7638,7 @@ function renderBatchResults(results) {
     if (defEl) defEl.textContent = deferredCount;
 
     window._lastBatchResults = results;
-    if (currentBatchFilter !== 'ALL') {
-        filterBatchTable(currentBatchFilter);
-    }
+    applyBatchFilters();
 }
 
 function viewBatchItemInWizard(idx) {
@@ -7719,7 +7665,7 @@ function inspectBatchItemNote(idx) {
     const polEl = document.getElementById("batch-modal-policy-id");
     if (polEl) {
         const spec = getPolicySpecialty(item.policy_id);
-        polEl.textContent = `${item.policy_id} (${spec})`;
+        polEl.textContent = `${officialPolicyId(item.policy_id)} (${spec})`;
     }
 
     const cptEl = document.getElementById("batch-modal-cpt-code");
@@ -8244,7 +8190,7 @@ function openPolicyDocumentModal(policyId) {
     const pEffDate = policy ? (policy.effective_date || "2018-02-15") : "2018-02-15";
     const pDesc = policy ? (policy.description || "CMS National Coverage Determination establishing statutory clinical indications, objective diagnostic thresholds, and disqualifying exclusions.") : "";
 
-    if (titleElem) titleElem.textContent = `${policyId} - ${pTitle}`;
+    if (titleElem) titleElem.textContent = `${officialPolicyId(policyId)} - ${pTitle}`;
     if (subElem) subElem.textContent = `${pJurisdiction} | Category: ${pCategory} | Effective: ${pEffDate}`;
 
     let criteriaHtml = "";
@@ -9221,4 +9167,15 @@ function filterCriteriaCards(value) {
 }
 
 function updateStep1ContinueState(){const b=document.getElementById("btn-step1-continue");const t=(document.getElementById("actual-paste-textarea")?.value||document.getElementById("ehr-input")?.value||"").trim();const c=document.getElementById("case-consent-check")?.checked;if(b)b.disabled=!(t&&c);const cc=document.getElementById("note-char-count");if(cc)cc.textContent=t.length+" characters";}
-function clearNoteText(){const p=document.getElementById("actual-paste-textarea");if(p)p.value="";const e=document.getElementById("ehr-input");if(e)e.value="";updateStep1ContinueState();}
+function clearNoteText(){
+ ["actual-paste-textarea","ehr-input","policy-select"].forEach(id=>{const e=document.getElementById(id);if(e)e.value="";});
+ const fi=document.getElementById("actual-file-input"); if(fi) fi.value="";
+ document.getElementById("note-authenticity-card")?.classList.add("hidden");
+ document.getElementById("active-note-badge-banner")?.classList.add("hidden");
+ ["auth-doc-name-val","auth-doc-sig-val"].forEach(id=>{const e=document.getElementById(id);if(e)e.textContent="";});
+ const ti=document.getElementById("actual-upload-title"); if(ti)ti.textContent="Drop clinical notes";
+ const su=document.getElementById("actual-upload-subtitle"); if(su)su.textContent="PDF, Word, text, or scanned images (OCR). Max 10 MB per file.";
+ document.querySelectorAll(".modal-cases-grid .patient-tile").forEach(x=>{x.classList.remove("active");x.setAttribute("aria-pressed","false");});
+ selectedModalPresetId=null; currentNoteMode="actual";
+ updateStep1ContinueState();
+}

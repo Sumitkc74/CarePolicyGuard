@@ -356,7 +356,7 @@
                     <!-- CLEAN DIRECT UPLOAD & PASTE CARD -->
                     <div class="clinical-note-input-container">
                         <!-- UPLOAD DROPZONE -->
-                        <div class="actual-upload-card" role="button" tabindex="0" aria-label="Upload clinical note files" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('actual-file-input').click();}" onclick="document.getElementById('actual-file-input').click()">
+                        <div class="actual-upload-card" onclick="document.getElementById('actual-file-input').click()">
                             <input type="file" id="actual-file-input" style="display: none;" multiple accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.tiff,.bmp,.webp" onchange="handleActualFileUpload(event)">
                             <span class="med-icon icon-lg icon-cyan">
                                 <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
@@ -1534,11 +1534,11 @@
                                     <span class="filter-count" id="filter-count-all">0</span>
                                 </button>
                                 <button type="button" class="batch-filter-pill filter-approved" id="filter-approved" onclick="filterBatchTable('APPROVED')">
-                                    <span>Approved</span>
+                                    <span>Criteria Satisfied</span>
                                     <span class="filter-count" id="filter-count-approved">0</span>
                                 </button>
                                 <button type="button" class="batch-filter-pill filter-denied" id="filter-denied" onclick="filterBatchTable('DENIED')">
-                                    <span>Denied</span>
+                                    <span>Criteria Unmet</span>
                                     <span class="filter-count" id="filter-count-denied">0</span>
                                 </button>
                                 <button type="button" class="batch-filter-pill" id="filter-pending" onclick="filterBatchTable('PENDING')"><span>Pending</span><span class="filter-count" id="filter-count-pending">0</span></button>
@@ -2345,7 +2345,7 @@
             </div>
 
             <div class="patient-cases-grid modal-cases-grid">
-                <div class="patient-tile active" id="modal-tile-heart-failure" role="button" tabindex="0" aria-label="Select synthetic sample case" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectModalSample(this,'preset-icd-qualifying');}" onclick="selectModalSample(this, 'preset-icd-qualifying')">
+                <div class="patient-tile active" id="modal-tile-heart-failure" role="button" tabindex="0" aria-label="Select synthetic sample case: Heart Failure, meets all coverage rules" aria-pressed="true" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectModalSample(this,'preset-icd-qualifying');}" onclick="selectModalSample(this, 'preset-icd-qualifying')">
                     <div class="tile-icon tile-blue">
                         <span class="med-icon">
                             <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path><path d="M3.5 12h3l2-4 3 8 2-5 2 2h4"></path></svg>
@@ -2361,7 +2361,7 @@
                     </div>
                 </div>
 
-                <div class="patient-tile" id="modal-tile-sleep-apnea" role="button" tabindex="0" aria-label="Select synthetic sample case" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectModalSample(this,'preset-cpap-qualifying');}" onclick="selectModalSample(this, 'preset-cpap-qualifying')">
+                <div class="patient-tile" id="modal-tile-sleep-apnea" role="button" tabindex="0" aria-label="Select synthetic sample case: Sleep Apnea, meets all coverage rules" aria-pressed="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectModalSample(this,'preset-cpap-qualifying');}" onclick="selectModalSample(this, 'preset-cpap-qualifying')">
                     <div class="tile-icon tile-cyan">
                         <span class="med-icon">
                             <svg viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path></svg>
@@ -2377,7 +2377,7 @@
                     </div>
                 </div>
 
-                <div class="patient-tile" id="modal-tile-missing-duration" role="button" tabindex="0" aria-label="Select synthetic sample case" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectModalSample(this,'preset-icd-inadequate-gdmt');}" onclick="selectModalSample(this, 'preset-icd-inadequate-gdmt')">
+                <div class="patient-tile" id="modal-tile-missing-duration" role="button" tabindex="0" aria-label="Select synthetic sample case: Borderline, needs doctor clarification" aria-pressed="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectModalSample(this,'preset-icd-inadequate-gdmt');}" onclick="selectModalSample(this, 'preset-icd-inadequate-gdmt')">
                     <div class="tile-icon tile-amber">
                         <span class="med-icon">
                             <svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
@@ -2393,7 +2393,7 @@
                     </div>
                 </div>
 
-                <div class="patient-tile" id="modal-tile-recent-mi" role="button" tabindex="0" aria-label="Select synthetic sample case" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectModalSample(this,'preset-icd-disqualified');}" onclick="selectModalSample(this, 'preset-icd-disqualified')">
+                <div class="patient-tile" id="modal-tile-recent-mi" role="button" tabindex="0" aria-label="Select synthetic sample case: Recent Heart Attack, excluded by policy" aria-pressed="false" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectModalSample(this,'preset-icd-disqualified');}" onclick="selectModalSample(this, 'preset-icd-disqualified')">
                     <div class="tile-icon tile-red">
                         <span class="med-icon">
                             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
