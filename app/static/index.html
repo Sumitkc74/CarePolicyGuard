@@ -241,7 +241,7 @@
                 <p style="margin:0 0 8px;font-size:0.82rem;color:#94A3B8;line-height:1.5;">CarePolicyGuard checks a synthetic clinical note against CMS Medicare coverage policies (NCD/LCD) and shows which criteria are met, unmet, or need human review, with the supporting evidence quoted.</p>
                 <p style="margin:0 0 8px;font-size:0.82rem;color:#94A3B8;line-height:1.5;"><strong style="color:#F8FAFC;">Who it is for:</strong> researchers and reviewers evaluating evidence-grounded coverage checking. <strong style="color:#F8FAFC;">How it works:</strong> policy retrieval, criterion-by-criterion evidence checks, and deferral to a human when evidence is insufficient.</p>
                 <p style="margin:0 0 8px;font-size:0.82rem;color:#94A3B8;line-height:1.5;"><strong style="color:#F8FAFC;">Limitations:</strong> synthetic demo only — not a Medicare decision, not for real patient data, and not independently clinically validated. Use the demo account above to try it.</p>
-                <p style="margin:0;font-size:0.82rem;"><a href="https://github.com/Sumitkc74/CarePolicyGuard" target="_blank" rel="noopener">View the repository on GitHub</a></p>
+                <p style="margin:0;font-size:0.82rem;"><a href="#about">Open the full About page</a> &bull; <a href="https://github.com/Sumitkc74/CarePolicyGuard" target="_blank" rel="noopener">View the repository on GitHub</a></p>
             </section>
 
             <div class="login-gate-footer">
@@ -249,6 +249,30 @@
             </div>
         </div>
     </div>
+
+    <!-- HASH-ROUTED PUBLIC LANDING PAGE (#about, accessible before sign-in) -->
+    <section id="about-view" class="hidden" aria-labelledby="about-view-title" style="position:fixed;inset:0;z-index:10001;background:rgba(10,15,30,0.92);overflow-y:auto;padding:32px 16px;box-sizing:border-box;">
+        <div class="audit-ledger-card" style="max-width:860px;margin:0 auto;">
+            <div class="card-header">
+                <div>
+                    <h2 id="about-view-title" tabindex="-1" style="margin:0 0 6px;color:#F8FAFC;">CarePolicyGuard — About</h2>
+                    <p class="card-subtitle">Healthcare coverage research prototype &bull; synthetic demo only</p>
+                </div>
+                <button type="button" class="btn-secondary" onclick="closeAboutView()">Back</button>
+            </div>
+            <p style="font-size:0.9rem;color:#CBD5E1;line-height:1.6;">CarePolicyGuard checks a synthetic clinical note against CMS Medicare coverage policies (NCD/LCD) and shows which criteria are met, unmet, or need human review, with the supporting evidence quoted from the note.</p>
+            <h3 style="color:#F8FAFC;font-size:0.95rem;">Who it is for</h3>
+            <p style="font-size:0.88rem;color:#94A3B8;line-height:1.6;">Researchers and reviewers evaluating evidence-grounded coverage checking. It is a capstone research prototype, not a clinical or payer system.</p>
+            <h3 style="color:#F8FAFC;font-size:0.95rem;">How it works</h3>
+            <p style="font-size:0.88rem;color:#94A3B8;line-height:1.6;">Policy retrieval shortlists candidate CMS policies, each criterion is checked against quoted note evidence, and the system defers to a human when evidence is insufficient instead of guessing.</p>
+            <h3 style="color:#F8FAFC;font-size:0.95rem;">Limitations</h3>
+            <p style="font-size:0.88rem;color:#94A3B8;line-height:1.6;">Synthetic demo only — do not enter real patient data. Results are advisory, are not a Medicare coverage decision, and are not independently clinically validated. For real data, run CarePolicyGuard locally with Ollama so notes never leave your machine.</p>
+            <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px;">
+                <button type="button" class="btn-primary" onclick="closeAboutView()">Try the demo</button>
+                <a class="btn-secondary" href="https://github.com/Sumitkc74/CarePolicyGuard" target="_blank" rel="noopener" style="text-decoration:none;">View the repository on GitHub</a>
+            </div>
+        </div>
+    </section>
 
     <!-- TOP NAVIGATION BAR -->
     <header class="app-header">
@@ -274,8 +298,10 @@
                 <button class="nav-btn" id="tab-users-btn" onclick="switchMainTab('users')" style="display: none;">User Management</button>
                 <button class="nav-btn" id="tab-review-btn" onclick="switchMainTab('review')" style="display: none;">Human Review</button>
                 <button class="nav-btn" id="tab-telemetry-btn" onclick="switchMainTab('telemetry')">System Monitoring</button>
+                <button class="nav-btn" id="tab-settings-btn" onclick="switchMainTab('settings')">Settings</button>
+                <button class="nav-btn" id="tab-about-btn" onclick="window.location.hash='about'">About</button>
             </nav>
-            <div class="user-profile-badge" id="user-badge" role="button" tabindex="0" aria-label="Provider profile and settings" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleAuthModal();}" onclick="toggleAuthModal()" title="Provider Profile &amp; Settings">
+            <div class="user-profile-badge" id="user-badge" role="button" tabindex="0" aria-label="Provider profile and settings" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();switchMainTab('settings');}" onclick="switchMainTab('settings')" title="Provider Profile &amp; Settings">
                 <span class="user-role-tag" id="user-role-label">Reviewer</span>
                 <span class="user-name" id="user-name-label">Profile</span>
                 <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"></polyline></svg></span>
@@ -1060,6 +1086,18 @@
                     <span id="policy-library-count" role="status" style="font-size:0.78rem;color:#94A3B8;"></span>
                 </div>
                 <div id="policy-library-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+            </div>
+        </section>
+
+        <section id="settings-view" class="view-panel" aria-labelledby="settings-view-title">
+            <div class="audit-ledger-card">
+                <div class="card-header">
+                    <div>
+                        <h3 id="settings-view-title" tabindex="-1">Settings</h3>
+                        <p class="card-subtitle">Profile, credentials, security, and sessions. Demo credentials are simulated and not independently verified.</p>
+                    </div>
+                </div>
+                <div id="settings-content"><!-- Profile content is moved here from the profile modal by the hash router. --></div>
             </div>
         </section>
 

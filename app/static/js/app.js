@@ -208,10 +208,112 @@ document.addEventListener("DOMContentLoaded", async () => {
     populatePacketDocument();
 });
 
+
+// =============================================================================
+// HASH ROUTER (#about landing, #settings, and main tabs)
+// =============================================================================
+const HASH_TAB_ROUTES = ["adjudicate", "batch", "audit", "policies", "benchmark", "crd", "users", "review", "telemetry", "settings"];
+let _hashRouteApplying = false;
+let _settingsPlaceholders = [];
+
+function currentHashRoute() {
+    return (window.location.hash || "").replace(/^#\/?/, "").split(/[/?]/)[0].toLowerCase();
+}
+
+function isAuthenticatedSession() {
+    return !!(currentToken || sessionStorage.getItem("carepolicyguard_token"));
+}
+
+function showAboutView() {
+    const view = document.getElementById("about-view");
+    if (!view) return;
+    view.classList.remove("hidden");
+    const title = document.getElementById("about-view-title");
+    if (title) title.focus({ preventScroll: true });
+}
+
+function hideAboutView() {
+    const view = document.getElementById("about-view");
+    if (view) view.classList.add("hidden");
+}
+
+function closeAboutView() {
+    hideAboutView();
+    if (isAuthenticatedSession()) {
+        switchMainTab(currentRole === "Auditor" ? "audit" : currentRole === "Admin" ? "telemetry" : "adjudicate");
+    } else {
+        history.pushState(null, "", window.location.pathname + window.location.search);
+        showLoginGate();
+    }
+}
+
+// Reuse the exact profile modal content (same IDs/handlers) inside #settings.
+function mountSettingsContent() {
+    const host = document.getElementById("settings-content");
+    const modal = document.getElementById("auth-modal");
+    if (!host || !modal || _settingsPlaceholders.length) return;
+    const parts = [
+        modal.querySelector(".profile-tab-strip"),
+        modal.querySelector(".profile-modal-body"),
+        modal.querySelector(".modal-actions"),
+    ].filter(Boolean);
+    parts.forEach(part => {
+        const placeholder = document.createElement("div");
+        placeholder.className = "hidden";
+        placeholder.dataset.settingsPlaceholder = "1";
+        part.parentNode.insertBefore(placeholder, part);
+        _settingsPlaceholders.push({ part, placeholder, maxHeight: part.style.maxHeight, overflowY: part.style.overflowY });
+        host.appendChild(part);
+    });
+    const body = host.querySelector(".profile-modal-body");
+    if (body) { body.style.maxHeight = "none"; body.style.overflowY = "visible"; body.scrollTop = 0; }
+}
+
+function unmountSettingsContent() {
+    _settingsPlaceholders.forEach(({ part, placeholder, maxHeight, overflowY }) => {
+        part.style.maxHeight = maxHeight || "";
+        part.style.overflowY = overflowY || "";
+        if (placeholder.parentNode) placeholder.parentNode.insertBefore(part, placeholder);
+        placeholder.remove();
+    });
+    _settingsPlaceholders = [];
+}
+
+function applyHashRoute() {
+    const route = currentHashRoute();
+    _hashRouteApplying = true;
+    try {
+        if (route === "about") {
+            showAboutView();
+            return true;
+        }
+        hideAboutView();
+        if (HASH_TAB_ROUTES.includes(route)) {
+            if (!isAuthenticatedSession()) {
+                showLoginGate();
+                return true;
+            }
+            hideLoginGate();
+            switchMainTab(route);
+            return true;
+        }
+        return false;
+    } finally {
+        _hashRouteApplying = false;
+    }
+}
+
+window.addEventListener("hashchange", applyHashRoute);
+window.addEventListener("popstate", applyHashRoute);
+
 // =============================================================================
 // NAVIGATION & TABS
 // =============================================================================
 function switchMainTab(tabName) {
+    if (tabName !== "settings") unmountSettingsContent();
+    if (HASH_TAB_ROUTES.includes(tabName) && currentHashRoute() !== tabName) {
+        history.pushState(null, "", "#" + tabName);
+    }
     document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.remove("active"));
     document.querySelectorAll(".view-panel").forEach(panel => panel.classList.remove("active"));
 
@@ -286,6 +388,21 @@ function switchMainTab(tabName) {
         if (view) view.classList.add("active");
         loadHumanReviewQueue();
         loadTauDerivationPanel();
+    } else if (tabName === "settings") {
+        if (!isAuthenticatedSession()) {
+            showLoginGate();
+            return;
+        }
+        const btn = document.getElementById("tab-settings-btn");
+        if (btn) btn.classList.add("active");
+        const view = document.getElementById("settings-view");
+        if (view) view.classList.add("active");
+        mountSettingsContent();
+        renderClinicianProfile();
+        if (typeof cancelClinicianProfileEdit === "function") cancelClinicianProfileEdit();
+        loadAuthModalSecurityDetails();
+        const title = document.getElementById("settings-view-title");
+        if (title) title.focus({ preventScroll: true });
     } else if (tabName === "telemetry") {
         if (currentRole !== "Admin") {
             showToast("Operational Telemetry & System Health is restricted to IT Administrators.", "warning");
@@ -316,13 +433,14 @@ async function checkSessionOrShowGate() {
         hideLoginGate();
         renderClinicianProfile();
         updateUserBadge();
-        routeToRoleDefaultTab();
+        if (!applyHashRoute()) routeToRoleDefaultTab();
         await syncUserProfileFromServer();
         await loadPolicies();
         await loadPresets();
         await loadAuditLogs();
     } else {
         showLoginGate();
+        applyHashRoute();
     }
 }
 
@@ -1301,6 +1419,10 @@ function updateRoleBasedNavigation() {
 }
 
 function routeToRoleDefaultTab() {
+    const route = currentHashRoute();
+    if (route === "about" || HASH_TAB_ROUTES.includes(route)) {
+        if (applyHashRoute()) return;
+    }
     if (currentRole === "Clinician") {
         switchMainTab("adjudicate");
     } else if (currentRole === "Auditor") {
@@ -1406,6 +1528,10 @@ function updateMfaChallengeCardUI(data) {
 }
 
 function toggleAuthModal() {
+    if (_settingsPlaceholders.length) {
+        switchMainTab("settings");
+        return;
+    }
     const modal = document.getElementById("auth-modal");
     if (modal) {
         modal.classList.toggle("hidden");
@@ -3888,6 +4014,37 @@ async function fetchPolicyClauses(policyId, policyVersion) {
     }
 }
 
+
+// Evidence alignment: distinguish what kind of policy clause is shown, so a
+// definition is never presented as proof a threshold/requirement was met.
+function classifyPolicyClause(clause, crit) {
+    const section = String((clause && clause.source_section) || (crit && crit.source_section) || "");
+    const text = [
+        section,
+        (clause && clause.source_text_excerpt) || (crit && crit.source_text_excerpt) || "",
+        (clause && clause.description) || (crit && crit.description) || "",
+        (clause && clause.clinical_intent) || "",
+    ].join(" ");
+    const thresholdValue = clause && clause.threshold != null ? clause.threshold
+        : crit && crit.threshold != null ? crit.threshold : null;
+    if (/definition|glossary/i.test(section) || /\b(is defined as|defined as|definition of|means)\b/i.test(text)) {
+        return { kind: "definition", label: "Definition clause",
+            note: "Defines terms only. A definition does not by itself prove the coverage requirement or any threshold was met — check the note passage against the requirement." };
+    }
+    if (thresholdValue != null || /\b(threshold|at least|no more than|greater than|less than|exceeds?|minimum of|maximum of)\b[^.]{0,40}\d/i.test(text)
+        || /[≥≤<>]\s*\d/.test(text)) {
+        return { kind: "threshold", label: "Threshold clause",
+            note: "Sets a numeric threshold. The note passage must show a value meeting this threshold; mentioning the condition or its definition alone is insufficient evidence." };
+    }
+    return { kind: "requirement", label: "Coverage requirement clause",
+        note: "States a coverage requirement (not a definition). The note passage must document this requirement itself." };
+}
+
+function insufficientEvidenceText(crit) {
+    return "Insufficient evidence: no verified note passage was found for this criterion. "
+        + "That does not prove the requirement is unmet — add the missing documentation or send the case to human review.";
+}
+
 function renderPolicyClauseHtml(clause, crit) {
     const excerpt = (clause && clause.source_text_excerpt) || (crit && crit.source_text_excerpt) || null;
     const section = (clause && clause.source_section) || (crit && crit.source_section) || "Policy Criteria";
@@ -3899,13 +4056,17 @@ function renderPolicyClauseHtml(clause, crit) {
     const excerptHtml = excerpt
         ? `&ldquo;${escapeHtml(excerpt)}&rdquo;`
         : `<span style="color: #94a3b8;">No verbatim policy excerpt available.</span>`;
+    const clauseKind = classifyPolicyClause(clause, crit);
+    const kindColor = clauseKind.kind === "definition" ? "#fbbf24" : clauseKind.kind === "threshold" ? "#38bdf8" : "#93c5fd";
     return `
         <div class="policy-clause-box" style="margin-top: 8px; padding: 8px 10px; background: rgba(30, 41, 59, 0.65); border: 1px solid rgba(148, 163, 184, 0.25); border-radius: 6px; font-size: 0.78rem; line-height: 1.4;">
             <div style="display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; margin-bottom: 4px;">
                 <strong style="color: #93c5fd;">Policy Clause (${escapeHtml(section)}):</strong>
+                <span style="color: ${kindColor}; font-weight: 600;">${clauseKind.label}</span>
                 <span>${statusBadge}</span>
             </div>
             <div style="color: #e2e8f0;">${excerptHtml}</div>
+            <div style="color: #94a3b8; margin-top: 4px;">${clauseKind.note}</div>
         </div>
     `;
 }
@@ -4037,7 +4198,7 @@ function renderCriteriaCards(data) {
         } else {
             passageHtml = `
                 <div class="crit-evidence-missing" style="margin-top: 8px; font-size: 0.78rem; color: #94a3b8;">
-                    <strong>Note Passage:</strong> Not documented in note
+                    <strong>Note Passage:</strong> ${insufficientEvidenceText(crit)}
                 </div>
             `;
         }
@@ -4251,7 +4412,7 @@ function openCriterionModal(idx) {
                         <span class="med-icon icon-xs icon-amber">
                             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                         </span>
-                        <strong>What is needed for approval:</strong>
+                        <strong>${crit.status === "INSUFFICIENT_EVIDENCE" ? "Insufficient evidence — what is needed:" : "What is needed for approval:"}</strong>
                     </div>
                     <p>${escapeHtml(crit.description || 'Detailed clinical justification matching policy terms.')}</p>
                 </div>
@@ -4277,7 +4438,7 @@ function openCriterionModal(idx) {
         } else {
             evidenceElem.innerHTML = `
                 <div class="missing-alert-box">
-                    <strong>No Documentation Found in Record:</strong> No matching diagnostic measurements, medications, or clinical statements were found in the patient's note for this criterion.
+                    <strong>Insufficient evidence:</strong> ${insufficientEvidenceText(crit)}
                 </div>
             `;
         }
