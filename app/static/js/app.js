@@ -224,27 +224,43 @@ function isAuthenticatedSession() {
     return !!(currentToken || sessionStorage.getItem("carepolicyguard_token"));
 }
 
+let _lastMainRoute = "";
+let _aboutReturnRoute = "";
 function showAboutView() {
     const view = document.getElementById("about-view");
-    if (!view) return;
+    if (!view || !view.classList.contains("hidden")) return;
+    // Hash is already #about here, so return to the last main tab seen
+    // (e.g. Settings), not a role default.
+    _aboutReturnRoute = _lastMainRoute;
     view.classList.remove("hidden");
-    const title = document.getElementById("about-view-title");
-    if (title) title.focus({ preventScroll: true });
+    if (typeof enableModalFocusTrap === "function") {
+        // Trap focuses the first control (Back); focusing the title here
+        // would let Shift+Tab escape behind the overlay.
+        enableModalFocusTrap("about-view", "About CarePolicyGuard", closeAboutView);
+    } else {
+        const title = document.getElementById("about-view-title");
+        if (title) title.focus({ preventScroll: true });
+    }
 }
 
 function hideAboutView() {
     const view = document.getElementById("about-view");
-    if (view) view.classList.add("hidden");
+    if (view && !view.classList.contains("hidden")) {
+        view.classList.add("hidden");
+        if (typeof disableModalFocusTrap === "function") disableModalFocusTrap("about-view");
+    }
 }
 
 function closeAboutView() {
     hideAboutView();
     if (isAuthenticatedSession()) {
-        switchMainTab(currentRole === "Auditor" ? "audit" : currentRole === "Admin" ? "telemetry" : "adjudicate");
+        const fallback = currentRole === "Auditor" ? "audit" : currentRole === "Admin" ? "telemetry" : "adjudicate";
+        switchMainTab(HASH_TAB_ROUTES.includes(_aboutReturnRoute) ? _aboutReturnRoute : fallback);
     } else {
         history.pushState(null, "", window.location.pathname + window.location.search);
         showLoginGate();
     }
+    _aboutReturnRoute = "";
 }
 
 // Reuse the exact profile modal content (same IDs/handlers) inside #settings.
@@ -310,6 +326,7 @@ window.addEventListener("popstate", applyHashRoute);
 // NAVIGATION & TABS
 // =============================================================================
 function switchMainTab(tabName) {
+    if (HASH_TAB_ROUTES.includes(tabName)) _lastMainRoute = tabName;
     if (tabName !== "settings") unmountSettingsContent();
     if (HASH_TAB_ROUTES.includes(tabName) && currentHashRoute() !== tabName) {
         history.pushState(null, "", "#" + tabName);
@@ -2219,6 +2236,14 @@ function renderPolicyLibrary(query) {
         </button>`).join("");
 }
 
+function clearPolicyLibraryFilters() {
+    ["policy-library-search", "policy-library-type", "policy-library-category", "policy-library-jurisdiction"]
+        .forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+    const sort = document.getElementById("policy-library-sort");
+    if (sort) sort.value = "title";
+    renderPolicyLibrary("");
+}
+
 async function checkCmsSyncStatus() {
     try {
         const res = await fetch("/api/v1/policies/sync-status");
@@ -4053,6 +4078,42 @@ function classifyPolicyClause(clause, crit) {
     return CLAUSE_KIND_INFO.requirement;
 }
 
+
+// Evidence provenance: normalized structured-JSON lines must not be shown
+// as verbatim original quotations. Backend spans carry no provenance field
+// yet, so use explicit fields if present, the flattened-line pattern, and
+// offset vs the original (JSON) note; otherwise say not recorded.
+function evidenceProvenance(span) {
+    const s = span || {};
+    const text = String(s.source_text || s.text || s.quote || s.exact_quote || s.span_text || "");
+    const explicit = String(s.provenance || s.source_kind || "").toLowerCase();
+    if (s.is_normalized === true || /normali[sz]ed|structured/.test(explicit)) {
+        return { kind: "normalized", label: "Normalized from structured JSON (not a verbatim original quotation)" };
+    }
+    if (/original|verbatim/.test(explicit)) {
+        return { kind: "original", label: "Original note quotation" };
+    }
+    if (/structured value:/i.test(text)
+        || /^-\s+.+:\s+.+\s\([A-Za-z0-9]+(?:[._][A-Za-z0-9]+)+\)$/.test(text.trim())) {
+        return { kind: "normalized", label: "Normalized from structured JSON (not a verbatim original quotation)" };
+    }
+    const origEl = document.getElementById("ehr-input");
+    const orig = origEl ? origEl.value.trim() : "";
+    if (orig && text && orig.includes(text)) {
+        return { kind: "original", label: "Original note quotation" };
+    }
+    const looksStructured = /^\s*[\[{]/.test(orig) || /doc_facts/.test(orig);
+    if (orig && looksStructured && typeof s.start_char === "number" && s.start_char >= orig.length) {
+        return { kind: "normalized", label: "Normalized from structured JSON (not a verbatim original quotation)" };
+    }
+    return { kind: "unknown", label: "Note evidence (provenance not recorded)" };
+}
+function evidenceProvenanceHtml(span) {
+    const prov = evidenceProvenance(span);
+    const color = prov.kind === "normalized" ? "#fbbf24" : prov.kind === "original" ? "#34d399" : "#94a3b8";
+    return `<span style="color: ${color}; font-weight: 600;">${prov.label}</span>`;
+}
+
 function insufficientEvidenceText(crit) {
     return "Insufficient evidence: no verified note passage was found for this criterion. "
         + "That does not prove the requirement is unmet — add the missing documentation or send the case to human review.";
@@ -4205,7 +4266,7 @@ function renderCriteriaCards(data) {
             passageHtml = `
                 <div class="evidence-quote-box" style="margin-top: 8px; font-size: 0.78rem;">
                     <div class="quote-text"><strong>Note Passage:</strong> &ldquo;${escapeHtml(firstSpan.source_text)}&rdquo;</div>
-                    <div class="quote-meta">Section: <strong>${escapeHtml(firstSpan.clinical_section || "Clinical Note")}</strong> (Characters ${firstSpan.start_char}&ndash;${firstSpan.end_char})</div>
+                    <div class="quote-meta">${evidenceProvenanceHtml(firstSpan)} &bull; Section: <strong>${escapeHtml(firstSpan.clinical_section || "Clinical Note")}</strong> (Characters ${firstSpan.start_char}&ndash;${firstSpan.end_char})</div>
                 </div>
             `;
         } else {
@@ -4439,6 +4500,7 @@ function openCriterionModal(idx) {
             evidenceElem.innerHTML = crit.verified_spans.map(s => `
                 <div class="evidence-quote-box modal-quote-box">
                     <div class="quote-text">“${escapeHtml(s.source_text)}”</div>
+                    <div class="quote-meta">${evidenceProvenanceHtml(s)}</div>
                     <div class="quote-meta">
                         <span>EHR Section: <strong>${escapeHtml(s.clinical_section || 'Clinical Note')}</strong></span>
                         <span class="meta-sep">&bull;</span>
@@ -4897,7 +4959,7 @@ async function viewAuditRecordDetails(caseId) {
                 qDiv.style.marginBottom = "6px";
                 qDiv.innerHTML = `
                     <div class="audit-quote-text">"${escapeHtml(quoteText)}"</div>
-                    <div class="audit-quote-sub">Referenced for <strong>${escapeHtml(codeText)}</strong> (Offset: [${startChar}-${endChar}])</div>
+                    <div class="audit-quote-sub">${evidenceProvenanceHtml(sp)} &bull; Referenced for <strong>${escapeHtml(codeText)}</strong> (Offset: [${startChar}-${endChar}])</div>
                 `;
                 evidBox.appendChild(qDiv);
             });
@@ -7371,9 +7433,10 @@ async function handleBatchRosterFileUpload(event) {
         if (defEl) defEl.textContent = "--";
         if (latEl) latEl.textContent = "-- ms";
 
+        resetBatchSearchAndFilter();
         renderBatchTablePending();
-        showToast(`Successfully extracted ${currentBatchRoster.length} patient cases into roster! Running verification...`, "info");
-        await executeBatchAdjudication();
+        updateBatchActionStates();
+        showToast(`Loaded ${currentBatchRoster.length} patient case(s) for preview. Review the roster, then click Run Batch Verification to start.`, "info");
     } catch (err) {
         console.error("Batch roster upload error:", err);
         showToast(`Failed to parse batch files: ${err.message}`, "error");
@@ -7457,7 +7520,7 @@ function clearCustomCohort() {
     showToast("Cleared patient roster. Roster reset to 0 patients.", "info");
 }
 
-async function switchBatchCohort(cohortType, autoRun = false) {
+async function switchBatchCohort(cohortType) {
     if (!cohortType || cohortType === "none" || cohortType === "") {
         renderBatchEmptyState();
         return;
@@ -7475,7 +7538,7 @@ async function switchBatchCohort(cohortType, autoRun = false) {
         uploadBtn.classList.remove("active");
         uploadBtn.innerHTML = `<span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg></span> <span>+ Add Roster</span>`;
     }
-    currentBatchFilter = 'ALL';
+    resetBatchSearchAndFilter();
 
     if (cohortType === 'upload') {
         if (clearBtn) clearBtn.style.display = "";
@@ -7483,20 +7546,21 @@ async function switchBatchCohort(cohortType, autoRun = false) {
         loadSampleBatchRoster(cohortType);
     }
 
-    if (autoRun && currentBatchRoster && currentBatchRoster.length > 0) {
-        const cohortPrettyNames = {
-            cardiology: "Cardiology Clinic",
-            pulmonology: "Pulmonology & Sleep",
-            wound_care: "Wound Care & HBOT",
-            mixed: "Mixed Specialty",
-            upload: "Custom Uploaded"
-        };
-        const pretty = cohortPrettyNames[cohortType] || cohortType;
-        showToast(`Loaded ${pretty} cohort (${currentBatchRoster.length} patients). Running automated verification...`, "info");
-        await executeBatchAdjudication();
-    }
+    // Preview only: verification starts only via Run Batch Verification.
 }
 
+function resetBatchSearchAndFilter() {
+    const bs = document.getElementById("batch-search-input");
+    if (bs) bs.value = "";
+    currentBatchFilter = "ALL";
+    document.querySelectorAll(".batch-filter-pill").forEach(pill => pill.classList.remove("active"));
+    const allPill = document.getElementById("filter-all");
+    if (allPill) allPill.classList.add("active");
+}
+function clearBatchFilters() {
+    resetBatchSearchAndFilter();
+    applyBatchFilters();
+}
 function applyBatchFilters() {
     const q = (document.getElementById("batch-search-input")?.value || "").toLowerCase().trim();
     const rows = [...document.querySelectorAll("#batch-table-body tr[data-decision]")];
@@ -7587,6 +7651,9 @@ function loadSampleBatchRoster(rosterType) {
     }
     window._activeBatchLoaded = true;
     currentBatchCohortType = rosterType;
+    const cohortSelect = document.getElementById("batch-cohort-select");
+    if (cohortSelect) cohortSelect.value = rosterType;
+    resetBatchSearchAndFilter();
     currentBatchRoster = JSON.parse(JSON.stringify(SAMPLE_BATCH_ROSTERS[rosterType] || []));
     if (currentBatchRoster.length === 0) {
         renderBatchEmptyState();
