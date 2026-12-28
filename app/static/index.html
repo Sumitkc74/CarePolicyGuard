@@ -971,7 +971,7 @@
                 <div class="card-header">
                     <div>
                         <h3>Tamper-evident case history</h3>
-                        <p class="card-subtitle">Tamper-evident chain-of-custody seals certifying record integrity, immutability, and deterministic reproducibility (does not certify medical correctness)</p>
+                        <p class="card-subtitle">Tamper-evident seals that help detect later changes to a record. A hash does not guarantee immutability or reproducibility, and does not certify medical correctness.</p>
                     </div>
                     <div class="header-action-group">
                         <button class="btn-secondary" id="btn-export-audit" disabled onclick="exportAuditTrailCsv()" title="Download official RFC 4180 CSV audit trail for Medicare RAC/MAC auditor inspection">
@@ -1048,7 +1048,15 @@
                 </div>
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
                     <label for="policy-library-search" style="font-size:0.82rem;color:#94A3B8;">Search policies</label>
-                    <input type="search" id="policy-library-search" placeholder="Search by ID, title, or category..." oninput="renderPolicyLibrary(this.value)" style="flex:1;min-width:240px;padding:8px 12px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.14);border-radius:8px;font-size:0.82rem;color:#F8FAFC;box-sizing:border-box;">
+                    <input type="search" id="policy-library-search" placeholder="Search by ID, title, or category..." oninput="renderPolicyLibrary()" style="flex:1;min-width:240px;padding:8px 12px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.14);border-radius:8px;font-size:0.82rem;color:#F8FAFC;box-sizing:border-box;">
+                    <label for="policy-library-type" style="font-size:0.82rem;color:#94A3B8;">Type</label>
+                    <select id="policy-library-type" onchange="renderPolicyLibrary()" style="padding:8px 12px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.14);border-radius:8px;font-size:0.82rem;color:#F8FAFC;box-sizing:border-box;"><option value="">All types</option><option value="NCD">NCD (national)</option><option value="LCD">LCD (local)</option></select>
+                    <label for="policy-library-category" style="font-size:0.82rem;color:#94A3B8;">Category</label>
+                    <select id="policy-library-category" onchange="renderPolicyLibrary()" style="padding:8px 12px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.14);border-radius:8px;font-size:0.82rem;color:#F8FAFC;box-sizing:border-box;"><option value="">All categories</option></select>
+                    <label for="policy-library-jurisdiction" style="font-size:0.82rem;color:#94A3B8;">Jurisdiction</label>
+                    <select id="policy-library-jurisdiction" onchange="renderPolicyLibrary()" style="padding:8px 12px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.14);border-radius:8px;font-size:0.82rem;color:#F8FAFC;box-sizing:border-box;"><option value="">All jurisdictions</option></select>
+                    <label for="policy-library-sort" style="font-size:0.82rem;color:#94A3B8;">Sort</label>
+                    <select id="policy-library-sort" onchange="renderPolicyLibrary()" style="padding:8px 12px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.14);border-radius:8px;font-size:0.82rem;color:#F8FAFC;box-sizing:border-box;"><option value="title">Title A-Z</option><option value="official">Official ID</option><option value="effective">Newest effective</option></select>
                     <span id="policy-library-count" role="status" style="font-size:0.78rem;color:#94A3B8;"></span>
                 </div>
                 <div id="policy-library-list" style="display:flex;flex-direction:column;gap:8px;"></div>
@@ -1559,7 +1567,7 @@
                                     <th>Adjudication Decision</th>
                                     <th style="min-width: 110px;">Evidence Sufficiency</th>
                                     <th>Safety Gate</th>
-                                    <th style="text-align: right;">Action</th>
+                                    <th class="batch-action-col" style="text-align: right;">Action</th>
                                 </tr>
                             </thead>
                             <tbody id="batch-table-body">
@@ -2029,7 +2037,7 @@
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid rgba(255,255,255,0.08);">
                             <div style="display:flex;align-items:center;gap:8px;">
                                 <span class="med-icon icon-sm icon-green"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></span>
-                                <span style="font-size:0.85rem;font-weight:600;color:#F8FAFC;">Practitioner Identity (Legal Sign-Off)</span>
+                                <span style="font-size:0.85rem;font-weight:600;color:#F8FAFC;">Practitioner Identity (simulated)</span>
                             </div>
                             <span style="font-size:0.75rem;color:#10B981;font-weight:500;">Simulated provider identity</span>
                         </div>
@@ -2040,7 +2048,7 @@
                                 <div class="profile-row-content">
                                     <span class="profile-k">Preferred Display Name:</span>
                                     <strong class="profile-v" id="disp-profile-display-name" style="color:#38BDF8;">Dr. Sarah Jenkins</strong>
-                                    <div style="font-size:0.7rem;color:#94A3B8;margin-top:2px;">Visible in UI header and greetings. Statutory CMS packets use verified legal name.</div>
+                                    <div style="font-size:0.7rem;color:#94A3B8;margin-top:2px;">Visible in UI header and greetings. Simulated profile; not independently verified.</div>
                                 </div>
                                 <button type="button" class="btn-item-edit" onclick="openIndividualEdit('display-name')">Edit</button>
                             </div>
@@ -2062,11 +2070,11 @@
                             <div class="profile-row-view" id="view-row-name">
                                 <div class="profile-row-content">
                                     <div style="display:flex;align-items:center;gap:6px;">
-                                        <span class="profile-k">Legal Treating Physician:</span>
+                                        <span class="profile-k">Treating Physician (simulated):</span>
                                         <span style="font-size:0.65rem;background:rgba(16,185,129,0.15);color:#10B981;border:1px solid rgba(16,185,129,0.3);padding:1px 6px;border-radius:4px;font-weight:600;">Credential on file</span>
                                     </div>
                                     <strong class="profile-v" id="disp-profile-name" style="color:#F8FAFC;">Dr. Sarah Jenkins, MD, FACC</strong>
-                                    <div style="font-size:0.7rem;color:#64748B;margin-top:2px;">Locked to authenticated medical license for CMS-0057-F and False Claims Act compliance.</div>
+                                    <div style="font-size:0.7rem;color:#64748B;margin-top:2px;">Simulated profile name. Not an authenticated medical license.</div>
                                 </div>
                             </div>
                         </div>
@@ -2313,7 +2321,7 @@
                         <span class="med-icon text-cyan"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span>
                         <h4>4. Cryptographic Proof &amp; Chain-of-Custody (SHA-256)</h4>
                     </div>
-                    <p>When an adjudication is recorded into the audit trail, an immutable SHA-256 cryptographic seal is generated binding the timestamp, de-identified patient criteria, exact CMS clause citations, and calibrated confidence score. This prevents retroactive tampering and ensures non-repudiation for CMS administrative audits.</p>
+                    <p>When an adjudication is recorded into the audit trail, a SHA-256 hash seal is generated binding the timestamp, de-identified patient criteria, exact CMS clause citations, and calibrated confidence score. This helps detect later changes to the recorded fields. It does not by itself guarantee immutability, prevent tampering, or establish legal non-repudiation.</p>
                 </div>
 
                 <!-- Section 5: Physician Attestation & False Claims Act -->

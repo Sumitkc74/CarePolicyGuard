@@ -1083,7 +1083,7 @@ function saveIndividualEdit(fieldName) {
         localStorage.setItem(`carepolicyguard_display_name_${userKey}`, val);
         renderClinicianProfile();
         cancelIndividualEdit("display-name");
-        showToast("Preferred display name updated. (Statutory CMS packets will continue using your verified legal name).");
+        showToast("Preferred display name updated.");
     } else if (fieldName === "pin") {
         const inp = document.getElementById("inp-profile-pin");
         const val = inp ? inp.value.trim() : "";
@@ -1409,12 +1409,14 @@ function toggleAuthModal() {
     const modal = document.getElementById("auth-modal");
     if (modal) {
         modal.classList.toggle("hidden");
+        if (modal.classList.contains("hidden")) disableModalFocusTrap("auth-modal");
         if (!modal.classList.contains("hidden")) {
             const modalBody = document.querySelector(".profile-modal-body");
             if (modalBody) modalBody.scrollTop = 0;
             renderClinicianProfile();
             cancelClinicianProfileEdit();
             loadAuthModalSecurityDetails();
+            enableModalFocusTrap("auth-modal", "Profile and settings", toggleAuthModal);
         }
     }
 }
@@ -1615,6 +1617,20 @@ async function loadAuthModalSecurityDetails() {
     await loadUserSessionsList();
 }
 
+
+function readableDeviceName(session) {
+    const raw = String((session && (session.device_name || session.user_agent)) || "").trim();
+    if (!raw) return "Web browser";
+    const looksLikeUa = /Mozilla\/|AppleWebKit|Gecko\//.test(raw) || raw.length > 48;
+    if (!looksLikeUa) return raw;
+    const browser = /Edg\//.test(raw) ? "Edge" : /OPR\/|Opera/.test(raw) ? "Opera"
+        : /Firefox\//.test(raw) ? "Firefox" : /Chrome\//.test(raw) ? "Chrome"
+        : /Safari\//.test(raw) ? "Safari" : "Web browser";
+    const os = /Windows/.test(raw) ? "Windows" : /Android/.test(raw) ? "Android"
+        : /iPhone|iPad|iOS/.test(raw) ? "iOS" : /Mac OS|Macintosh/.test(raw) ? "macOS"
+        : /Linux/.test(raw) ? "Linux" : "";
+    return os ? `${browser} on ${os}` : browser;
+}
 async function loadUserSessionsList() {
     if (!currentToken) return;
     const container = document.getElementById("active-sessions-list-container");
@@ -1638,7 +1654,7 @@ async function loadUserSessionsList() {
 
                 const info = document.createElement("div");
                 const currentBadge = s.is_current ? '<span style="color: #38bdf8; font-weight: 700; margin-left: 4px;">[Current Session]</span>' : '';
-                info.innerHTML = `<div><strong>${s.device_name || "Web Client"}</strong> ${currentBadge}</div><div style="color: #94a3b8; font-size: 10px;">IP: ${s.ip_address || "Unknown"} &bull; Last active: ${new Date(s.last_active_at).toLocaleTimeString()}</div>`;
+                info.innerHTML = `<div><strong>${escapeHtml(readableDeviceName(s))}</strong> ${currentBadge}</div><div style="color: #94a3b8; font-size: 10px;">IP: ${s.ip_address || "Unknown"} &bull; Last active: ${new Date(s.last_active_at).toLocaleTimeString()}</div>`;
 
                 row.appendChild(info);
 
@@ -2027,22 +2043,53 @@ async function loadPolicyLibrary() {
     renderPolicyLibrary(q ? q.value : "");
 }
 
+function _policyType(p) {
+    const id = String((p && (p.official_cms_id || p.policy_id)) || "").toUpperCase();
+    if (id.startsWith("NCD")) return "NCD";
+    if (id.startsWith("LCD")) return "LCD";
+    return "";
+}
+function _fillPolicyFilter(id, values, allLabel) {
+    const el = document.getElementById(id);
+    if (!el) return "";
+    const current = el.value;
+    const opts = [...new Set(values.filter(Boolean))].sort((a, b) => String(a).localeCompare(String(b)));
+    el.innerHTML = `<option value="">${allLabel}</option>` + opts.map(v => `<option value="${escapeHtml(v)}">${escapeHtml(v)}</option>`).join("");
+    el.value = opts.includes(current) ? current : "";
+    return el.value;
+}
 function renderPolicyLibrary(query) {
     const list = document.getElementById("policy-library-list");
     const count = document.getElementById("policy-library-count");
     if (!list) return;
     const all = Array.isArray(cachedPoliciesList) ? cachedPoliciesList : [];
-    const needle = String(query || "").trim().toLowerCase();
-    const rows = all.filter(p => !needle || [p.policy_id, p.official_cms_id, officialPolicyId(p.policy_id), p.title, p.category, p.jurisdiction].join(" ").toLowerCase().includes(needle));
+    const searchEl = document.getElementById("policy-library-search");
+    const needle = String(query !== undefined ? query : (searchEl ? searchEl.value : "")).trim().toLowerCase();
+    const typeEl = document.getElementById("policy-library-type");
+    const sortEl = document.getElementById("policy-library-sort");
+    const type = typeEl ? typeEl.value : "";
+    const category = _fillPolicyFilter("policy-library-category", all.map(p => p.category), "All categories");
+    const jurisdiction = _fillPolicyFilter("policy-library-jurisdiction", all.map(p => p.jurisdiction), "All jurisdictions");
+    const rows = all.filter(p =>
+        (!needle || [p.policy_id, p.official_cms_id, officialPolicyId(p.policy_id), p.title, p.category, p.jurisdiction].join(" ").toLowerCase().includes(needle)) &&
+        (!type || _policyType(p) === type) &&
+        (!category || p.category === category) &&
+        (!jurisdiction || p.jurisdiction === jurisdiction));
+    const sort = sortEl ? sortEl.value : "title";
+    rows.sort((a, b) => sort === "official"
+        ? String(officialPolicyId(a.policy_id)).localeCompare(String(officialPolicyId(b.policy_id)))
+        : sort === "effective"
+            ? String(b.effective_date || "").localeCompare(String(a.effective_date || ""))
+            : String(a.title || "").localeCompare(String(b.title || "")));
     if (count) count.textContent = `Showing ${rows.length} of ${all.length} policies`;
     if (rows.length === 0) {
-        list.innerHTML = `<p class="card-subtitle" role="status">${all.length === 0 ? "Policies unavailable. Sign in and try again." : "No policies match your search."}</p>`;
+        list.innerHTML = `<p class="card-subtitle" role="status">${all.length === 0 ? "Policies unavailable. Sign in and try again." : "No policies match your search and filters."}</p>`;
         return;
     }
     list.innerHTML = rows.map(p => `
         <button type="button" class="btn-secondary" style="text-align:left;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;" onclick="openPolicyDocumentModal('${String(p.policy_id).replace(/[^A-Za-z0-9._-]/g,'')}')">
             <span><strong>${escapeHtml(officialPolicyId(p.policy_id) || p.policy_id)}</strong> &mdash; ${escapeHtml(p.title || "")}</span>
-            <span style="color:#94A3B8;">${escapeHtml(p.category || "")}${p.jurisdiction ? " &bull; " + escapeHtml(p.jurisdiction) : ""}</span>
+            <span style="color:#94A3B8;">${escapeHtml(p.category || "")}${p.jurisdiction ? " &bull; " + escapeHtml(p.jurisdiction) : ""}${p.effective_date ? " &bull; Effective " + escapeHtml(p.effective_date) : ""}</span>
         </button>`).join("");
 }
 
@@ -2284,6 +2331,39 @@ function _sampleTrapKeydown(event) {
     } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
         event.preventDefault(); first.focus();
     }
+}
+
+// Generic focus trap for profile/policy modals (same behaviour as sample modal)
+const _modalTraps = {};
+function enableModalFocusTrap(modalId, label, closeFn) {
+    const modal = document.getElementById(modalId);
+    if (!modal || _modalTraps[modalId]) return;
+    modal.setAttribute("role", "dialog"); modal.setAttribute("aria-modal", "true");
+    if (label) modal.setAttribute("aria-label", label);
+    const handler = (event) => {
+        if (modal.classList.contains("hidden")) return;
+        if (event.key === "Escape") { event.preventDefault(); closeFn(); return; }
+        if (event.key !== "Tab") return;
+        const items = _sampleFocusable(modal);
+        if (items.length === 0) { event.preventDefault(); return; }
+        const first = items[0], last = items[items.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+            event.preventDefault(); last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+            event.preventDefault(); first.focus();
+        }
+    };
+    _modalTraps[modalId] = { handler, returnFocus: document.activeElement };
+    document.addEventListener("keydown", handler, true);
+    const f = modal.querySelector(".modal-close-btn, button, [href], input, select, textarea");
+    if (f) f.focus();
+}
+function disableModalFocusTrap(modalId) {
+    const trap = _modalTraps[modalId];
+    if (!trap) return;
+    document.removeEventListener("keydown", trap.handler, true);
+    delete _modalTraps[modalId];
+    if (trap.returnFocus && trap.returnFocus.focus) trap.returnFocus.focus();
 }
 function openSampleTutorialModal() {
     const modal = document.getElementById("sample-tutorial-modal");
@@ -4287,7 +4367,7 @@ async function loadAuditLogs() {
                         <span class="med-icon icon-sm" style="flex-shrink: 0;"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
                         <div style="flex:1;">
                             <strong> CMS RAC/MAC Regulatory Auditor Oversight:</strong>
-                            Authorized for forensic inspection. Full character-grounded clinical quotes, offsets, calibration scores, and SHA-256 cryptographic verification seals are displayed. Direct patient PHI is masked (<code>PT-***</code>) under HIPAA Safe Harbor. Audit logs are immutable; deletion and purging controls are disabled.
+                            Authorized for forensic inspection. Full character-grounded clinical quotes, offsets, calibration scores, and SHA-256 cryptographic verification seals are displayed. Direct patient PHI is masked (<code>PT-***</code>) under HIPAA Safe Harbor. Audit log hashes help detect later changes; they do not guarantee immutability.
                         </div>
                         ${closeBtnHtml}
                     `;
@@ -4386,7 +4466,7 @@ function filterAuditLogs(query) {
         } else {
             emptyMsg = "No adjudication audit logs recorded yet in the system.";
         }
-        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 32px;">${emptyMsg}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 32px;"><div style="margin-bottom:12px;">${emptyMsg}</div><button type="button" class="btn-secondary" onclick="switchMainTab('adjudicate')" style="padding: 6px 14px; font-size: 0.78rem;">Create New Case</button></td></tr>`;
         return;
     }
 
@@ -6062,7 +6142,7 @@ function printPacketDocument() {
     <div class="section-header">Section D: Clinical Necessity &amp; Justification Summary</div>
     <div class="narrative-block">${escapeHtml(clinicalSummary || "Patient meets all specified clinical criteria under governing Medicare guidelines. Clinical chart supports procedure necessity.")}</div>
 
-    <div class="section-header">Section E: Attesting Physician Certification &amp; Legal Sign-Off</div>
+    <div class="section-header">Section E: Physician Attestation (simulation)</div>
     <div class="attestation-box">
         <div class="attestation-text">
             <strong>Statutory Certification:</strong> I certify that I am the treating physician for this patient and that the clinical observations, diagnostic findings, and procedure justifications documented above are authentic and medically accurate. I understand that submitting false or misleading information to Medicare or Medicaid constitutes a violation of the Federal False Claims Act (31 U.S.C. &sect;&sect; 3729&ndash;3733).
@@ -7444,7 +7524,7 @@ function renderBatchTablePending() {
             </td>
             <td><span style="color:var(--text-muted);font-size:0.75rem;">--</span></td>
             <td><span style="color:var(--text-muted);font-size:0.75rem;">--</span></td>
-            <td style="text-align: right;">
+            <td class="batch-action-col" style="text-align: right;">
                 <button type="button" class="btn-batch-action" onclick="inspectBatchItemNote(${idx})">
                     <span>Inspect Note</span>
                     <span style="font-size:0.8rem;">&rarr;</span>
@@ -7618,7 +7698,7 @@ function renderBatchResults(results) {
                 </div>
             </td>
             <td>${gateBadge}</td>
-            <td style="text-align: right;">
+            <td class="batch-action-col" style="text-align: right;">
                 <button type="button" class="btn-batch-action" onclick="viewBatchItemInWizard(${item.index - 1})">
                     <span>Open Case</span>
                     <span style="font-size:0.8rem;">&rarr;</span>
@@ -8259,11 +8339,13 @@ function openPolicyDocumentModal(policyId) {
     }
 
     modal.classList.remove("hidden");
+    enableModalFocusTrap("policy-document-modal", "Policy document", closePolicyDocumentModal);
 }
 
 function closePolicyDocumentModal() {
     const modal = document.getElementById("policy-document-modal");
     if (modal) modal.classList.add("hidden");
+    disableModalFocusTrap("policy-document-modal");
 }
 
 function toggleGroundedEHRViewer() {

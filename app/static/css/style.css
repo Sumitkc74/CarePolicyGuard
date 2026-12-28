@@ -6504,6 +6504,19 @@ body {
     background: rgba(255, 255, 255, 0.02);
 }
 
+/* Keep batch actions visible while the table scrolls sideways */
+.batch-table th.batch-action-col,
+.batch-table td.batch-action-col {
+    position: sticky;
+    right: 0;
+    z-index: 2;
+    background: #1E293B;
+    box-shadow: -8px 0 12px -8px rgba(0, 0, 0, 0.6);
+}
+.batch-table th.batch-action-col {
+    background: #0F172A;
+}
+
 /* Patient Chip */
 .patient-chip {
     display: inline-flex;
