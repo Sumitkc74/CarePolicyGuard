@@ -161,10 +161,28 @@ def _extract_embedded(text: str) -> Any | None:
     return None
 
 
+def _collect_signature_lines(data: Any, out: list[str]) -> None:
+    """Emit explicit signature-gate evidence lines for JSON doc_facts/orders."""
+    if isinstance(data, dict):
+        fields = data.get("fields") if isinstance(data.get("fields"), dict) else data
+        if "signed" in fields and isinstance(fields["signed"], bool):
+            kind = str(data.get("kind") or fields.get("kind") or "order").strip().lower()
+            if fields["signed"]:
+                out.append(f"signed {kind}: yes (practitioner signature present)")
+            else:
+                out.append(f"unsigned {kind}: signature missing (not signed)")
+        for v in data.values():
+            _collect_signature_lines(v, out)
+    elif isinstance(data, list):
+        for item in data:
+            _collect_signature_lines(item, out)
+
+
 def flatten_structured_facts(data: Any) -> list[str]:
     """Flatten parsed JSON facts into narrative evidence lines."""
     lines: list[str] = []
     _flatten(data, [], lines, 0)
+    _collect_signature_lines(data, lines)
     return lines
 
 

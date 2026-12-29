@@ -81,3 +81,10 @@ def test_declarative_engine_json_below_threshold_not_met():
         if a.criterion_code == "CRIT-CPAP-01"
     )
     assert ahi.status == DeterminationStatus.NOT_MET
+
+
+def test_signature_gate_json_notes():
+    signed_note = json.dumps({"doc_facts": [{"kind": "order", "fields": {"signed": True}}]})
+    unsigned_note = json.dumps({"doc_facts": [{"kind": "order", "fields": {"signed": False}}]})
+    assert "signed order: yes (practitioner signature present)" in normalize_structured_note(signed_note)
+    assert "unsigned order: signature missing (not signed)" in normalize_structured_note(unsigned_note)
