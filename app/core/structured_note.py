@@ -126,7 +126,7 @@ def _maybe_parse_json(value: Any) -> Any:
     text = value.strip()
     if text.startswith("```"):
         text = re.sub(r"^```(?:json)?\s*|\s*```$", "", text, flags=re.IGNORECASE).strip()
-    if not (text.startswith("{") or text.startswith("[")):
+    if not text.startswith(("{", "[")):
         return value
     try:
         return json.loads(text)

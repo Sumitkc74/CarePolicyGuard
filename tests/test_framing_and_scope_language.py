@@ -73,7 +73,8 @@ def test_scope_and_signoff_in_docs_and_ui():
 
     assert "determination-scope-banner" in index_html
     assert "PENDING CLINICAL SIGN-OFF" in index_html
-    assert "Tamper-evident chain-of-custody seals" in index_html
+    assert "Tamper-evident seals that help detect later changes" in index_html
+    assert "does not guarantee immutability" in index_html
 
 
 def test_heldout_evaluation_wording_uses_route_a_and_b_not_clinician_sign_off():
