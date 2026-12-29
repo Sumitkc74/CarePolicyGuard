@@ -17,7 +17,7 @@ from app.agents.policy_retriever import PolicyRetrievalAgent
 from app.agents.state_machine import ClinicalAdjudicationStateMachine
 from app.core.config import settings
 from app.core.security import compute_audit_hash, sanitize_phi
-from app.core.structured_note import normalize_structured_note
+from app.core.structured_note import annotate_span_provenance, normalize_structured_note
 from app.db.models import AdjudicationLog, MedicarePolicy
 from app.schemas.contracts import (
     AdjudicationDecision,
@@ -194,7 +194,9 @@ class MultiAgentVerificationPipeline:
             self.llm_proposer.reset_case_budget()
 
         # 1. Structured JSON/doc_facts notes -> flattened evidence lines (original kept as prefix)
+        _raw_ehr_narrative = ehr_narrative
         ehr_narrative = normalize_structured_note(ehr_narrative)
+        _structured_appended = ehr_narrative != _raw_ehr_narrative
         # 1b. Compliance Layer: PHI Sanitization
         sanitized_ehr = sanitize_phi(ehr_narrative) if settings.ENABLE_PHI_MASKING else ehr_narrative
         masked_patient_id = f"PT-***{patient_id[-4:]}" if len(patient_id) > 4 else f"PT-***"
@@ -2070,6 +2072,13 @@ class MultiAgentVerificationPipeline:
             llm_proposal_metadata["mind_changes"] = [mc.model_dump() for mc in toolbelt.mind_changes] if 'toolbelt' in locals() else []
             llm_proposal_metadata["fallback_activated"] = fallback_activated if 'fallback_activated' in locals() else False
             llm_proposal_metadata["fallback_reason"] = fallback_reason if 'fallback_reason' in locals() else None
+
+        # Evidence provenance: spans from flattened structured-JSON lines
+        # are not verbatim original quotations (offsets are into
+        # sanitized_ehr, which keeps the marker section).
+        if _structured_appended:
+            for ca in criteria_assessments:
+                annotate_span_provenance(ca.verified_spans, sanitized_ehr)
 
         # 6. Cryptographic Chain-of-Custody Seal (SHA-256)
         all_spans = []

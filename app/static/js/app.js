@@ -4080,9 +4080,10 @@ function classifyPolicyClause(clause, crit) {
 
 
 // Evidence provenance: normalized structured-JSON lines must not be shown
-// as verbatim original quotations. Backend spans carry no provenance field
-// yet, so use explicit fields if present, the flattened-line pattern, and
-// offset vs the original (JSON) note; otherwise say not recorded.
+// as verbatim original quotations. Backend spans carry an authoritative
+// provenance field ("original" | "normalized_json") and it wins; the
+// flattened-line pattern and offset checks below are only a fallback for
+// older stored records without the field.
 function evidenceProvenance(span) {
     const s = span || {};
     const text = String(s.source_text || s.text || s.quote || s.exact_quote || s.span_text || "");

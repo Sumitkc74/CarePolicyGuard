@@ -16,6 +16,16 @@ class AdjudicationDecision(str, Enum):
     DENIED = "DENIED"
     DEFERRED_TO_HUMAN = "DEFERRED_TO_HUMAN"
 
+class EvidenceProvenance(str, Enum):
+    """Where an evidence span's text came from.
+
+    ORIGINAL: verbatim slice of the note as submitted.
+    NORMALIZED_JSON: slice of a flattened evidence line generated from
+    structured JSON/doc_facts input -- not a verbatim original quotation.
+    """
+    ORIGINAL = "original"
+    NORMALIZED_JSON = "normalized_json"
+
 class ClinicalEvidenceSpan(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -31,6 +41,7 @@ class ClinicalEvidenceSpan(BaseModel):
     negation_valid: bool = Field(default=True, description="True if unnegated in active clinical clause")
     value_in_range: bool = Field(default=True, description="True if numeric measurement falls within statutory threshold")
     semantic_invalidation_reasons: list[str] = Field(default_factory=list, description="Specific semantic failure reasons if disqualified")
+    provenance: EvidenceProvenance = Field(default=EvidenceProvenance.ORIGINAL, description="original = verbatim submitted note text; normalized_json = generated flattened line from structured JSON/doc_facts")
 
     @model_validator(mode="after")
     def derive_confidence(self):

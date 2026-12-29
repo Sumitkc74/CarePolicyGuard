@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Dict, Any, Optional, List, Tuple
 from app.schemas.declarative_policy import DeclarativeCriterion, CriterionType, DeclarativePolicy
 from app.schemas.contracts import CriterionAssessment, ClinicalEvidenceSpan, DeterminationStatus
-from app.core.structured_note import normalize_structured_note
+from app.core.structured_note import annotate_span_provenance, normalize_structured_note
 from app.core.clinical_core import (
     ClinicalScopeAnalyzer,
     ClinicalSectionDetector,
@@ -207,7 +207,9 @@ class DeclarativePolicyEngine:
         Deterministically evaluates a DeclarativeCriterion against raw EHR narrative.
         Ensures exact character slice grounding, negation scoping, and explicit rationales.
         """
-        ehr_text = normalize_structured_note(ehr_text or "")
+        _raw_ehr_text = ehr_text or ""
+        ehr_text = normalize_structured_note(_raw_ehr_text)
+        _structured_appended = ehr_text != _raw_ehr_text
         spans: List[ClinicalEvidenceSpan] = []
         status = DeterminationStatus.INSUFFICIENT_EVIDENCE
         rationale = "No documented clinical evidence matching statutory criteria."
@@ -529,6 +531,8 @@ class DeclarativePolicyEngine:
                         rationale = f"Mandatory safety finding not met: pre-procedural imaging confirmed presence of left atrial thrombus: '{span_obj.source_text}'."
                         found = True
 
+        if _structured_appended:
+            annotate_span_provenance(spans, ehr_text)
         return CriterionAssessment(
             criterion_id=criterion.criterion_code,
             criterion_code=criterion.criterion_code,

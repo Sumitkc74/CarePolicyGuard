@@ -185,3 +185,32 @@ def normalize_structured_note(text: str) -> str:
     if not lines:
         return text
     return f"{text}\n\n{MARKER}\n" + "\n".join(lines) + "\n"
+
+
+def provenance_for_offset(normalized_text: str, start_char: int) -> str:
+    """Provenance of a span starting at ``start_char`` in normalized text.
+
+    The original note is an exact prefix and flattened lines live after
+    MARKER, so offsets at/after the marker are normalized_json and
+    earlier offsets are original.  Text without the marker is all
+    original.
+    """
+    marker_at = normalized_text.find(MARKER)
+    if marker_at == -1 or start_char < marker_at:
+        return "original"
+    return "normalized_json"
+
+
+def annotate_span_provenance(spans, normalized_text: str) -> None:
+    """Set ``provenance`` on each span from its offset in normalized text.
+
+    Callers should pass text where structured-note normalisation actually
+    appended the flattened section (or any text; without MARKER every
+    span stays original).
+    """
+    from app.schemas.contracts import EvidenceProvenance
+
+    for span in spans:
+        span.provenance = EvidenceProvenance(
+            provenance_for_offset(normalized_text, span.start_char)
+        )
