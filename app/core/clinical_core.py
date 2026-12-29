@@ -1381,7 +1381,7 @@ class ClinicalCoreEvaluator:
             )
 
         # AHI threshold
-        ahi_m = re.search(r'(?i)\b(?:ahi|apnea-hypopnea index|apnea hypopnea index)\s*(?:is|of|:)?\s*([<>]?=?\s*(\d+(?:\.\d+)?))\b', ehr_text)
+        ahi_m = re.search(r'(?i)\b(?:ahi|apnea-hypopnea index|apnea hypopnea index)(?:[_\s]+events?[_\s]+(?:per[_\s]+(?:hour|hr)|/\s*(?:hour|hr)))?["\']?\s*(?:is|of|:|=)?\s*([<>]?=?\s*(\d+(?:\.\d+)?))\b', ehr_text)
         if ahi_m:
             val = float(ahi_m.group(2))
             s_idx = ahi_m.start()

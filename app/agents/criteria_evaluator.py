@@ -341,7 +341,7 @@ class CriteriaEvaluationAgent:
         # =========================================================================
         elif "crit-cpap-01" in code.lower() or "ahi" in code.lower() or "sleep study" in name.lower() or "polysomnography" in name.lower() or "apnea" in desc.lower():
             # AHI >= 15 or AHI 5-14 with symptoms (hypertension, excessive daytime sleepiness, stroke)
-            ahi_match = re.search(r'(?i)\b(ahi|apnea-hypopnea index|rdi)\b(?:\s*\([a-z0-9]+\))?\s*(?:of|is|:)?\s*(\d{1,3}(?:\.\d+)?)\s*(?:events\/hr)?\b', ehr_text)
+            ahi_match = re.search(r'(?i)\b(ahi|apnea-hypopnea index|rdi)(?:[_\s]+events?[_\s]+(?:per[_\s]+(?:hour|hr)|/\s*(?:hour|hr)))?\b(?:\s*\([a-z0-9]+\))?["\']?\s*(?:of|is|:|=)?\s*(\d{1,3}(?:\.\d+)?)\s*(?:events\s*(?:/hr|per\s+hour))?\b', ehr_text)
             if not ahi_match:
                 ahi_match = re.search(r'(?i)\b(?:ahi|rdi)\s*(?:of|is|:)?\s*(\d{1,3}(?:\.\d+)?)', ehr_text)
 

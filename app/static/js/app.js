@@ -3092,7 +3092,7 @@ function renderPolicyShortlistResults(data) {
     if (subtitleElem) {
         if (data.status === "PRESELECTED") {
             const marginStr = margin != null ? margin.toFixed(3) : "Unavailable";
-            subtitleElem.innerHTML = `Shortlist ranked by unified evidence & criteria. <strong style="color: #34d399;">Pre-selected: ${data.preselected_policy_id}</strong> (Score margin: ${marginStr} &ge; 0.08, coverage &ge; 33%).`;
+            subtitleElem.innerHTML = `Shortlist ranked by unified evidence & criteria. <strong style="color: #34d399;">Pre-selected: ${officialPolicyId(data.preselected_policy_id)}</strong> (Score margin: ${marginStr} &ge; 0.08, coverage &ge; 33%).`;
         } else {
             subtitleElem.innerHTML = `<span style="color: #f59e0b; font-weight: 700;">${escapeHtml(data.message || "Select a policy before running coverage.")}</span>`;
         }
@@ -3747,7 +3747,7 @@ function renderAdjudicationResults(data, options = {}) {
     // Policy name and summary cards
     const policyNameElem = document.getElementById("metric-policy-name");
     if (policyNameElem) {
-        policyNameElem.textContent = data.policy_id || "Active Policy";
+        policyNameElem.textContent = officialPolicyId(data.policy_id) || "Active Policy";
     }
 
     const resPolicyCode = document.getElementById("res-policy-code");
@@ -3769,7 +3769,7 @@ function renderAdjudicationResults(data, options = {}) {
             const isAuto = (meta.chooser === "auto");
             const chooserLabel = isAuto ? "Automated Pre-Selection" : "Clinician Selection";
             const marginStr = (meta.score_margin != null) ? meta.score_margin.toFixed(3) : "N/A";
-            const runnerUpStr = meta.runner_up_policy_id || "None";
+            const runnerUpStr = meta.runner_up_policy_id ? officialPolicyId(meta.runner_up_policy_id) : "None";
             provContainer.style.display = "block";
             provContainer.innerHTML = `
                 <div style="background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px; padding: 12px 16px; margin-bottom: 16px;">
@@ -3778,7 +3778,7 @@ function renderAdjudicationResults(data, options = {}) {
                         <span style="font-size: 0.75rem; padding: 2px 8px; border-radius: 9999px; background: ${isAuto ? 'rgba(16, 185, 129, 0.2)' : 'rgba(56, 189, 248, 0.2)'}; color: ${isAuto ? '#34d399' : '#38bdf8'}; font-weight: 600;">${chooserLabel}</span>
                     </div>
                     <div style="font-size: 0.88rem; color: #e2e8f0; line-height: 1.4;">
-                        <strong>Chosen Policy:</strong> <span style="color: #f8fafc; font-weight: 600;">${escapeHtml(data.policy_id)}</span> &mdash; ${escapeHtml(data.policy_title || "Medicare Directive")}
+                        <strong>Chosen Policy:</strong> <span style="color: #f8fafc; font-weight: 600;">${escapeHtml(officialPolicyId(data.policy_id))}</span> &mdash; ${escapeHtml(data.policy_title || "Medicare Directive")}
                     </div>
                     <div style="display: flex; gap: 16px; margin-top: 6px; font-size: 0.8rem; color: #94a3b8;">
                         <span><strong>Selected By:</strong> ${chooserLabel}</span>
@@ -3945,7 +3945,7 @@ async function loadAndShowCoveragePacket(caseId) {
             if (banner) {
                 banner.classList.remove("hidden");
                 const title = document.getElementById("packet-banner-title");
-                if (title) title.textContent = `CMS Coverage Document Auto-Filled [${currentCoveragePacket.policy_id}]`;
+                if (title) title.textContent = `CMS Coverage Document Auto-Filled [${officialPolicyId(currentCoveragePacket.policy_id)}]`;
             }
         }
     } catch (e) {

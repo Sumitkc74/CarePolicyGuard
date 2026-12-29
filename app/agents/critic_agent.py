@@ -322,7 +322,7 @@ class CriticAgent:
             if "ICD-01" in crit_code or "LVEF" in ca.name.upper():
                 patterns_to_check.append(r"\b(?:lvef|ejection\s+fraction)\s*(?:is|of|measures|measures\s*at|was|shows)?\s*(\d{1,2})%?")
             elif "CPAP-01" in crit_code or "AHI" in ca.name.upper():
-                patterns_to_check.append(r"\b(?:ahi|apnea-hypopnea\s+index|rdi)\s*(?:is|of|measured\s*at|at)?\s*(\d{1,3})")
+                patterns_to_check.append(r"\b(?:ahi|apnea-hypopnea\s+index|rdi)(?:[_\s]+events?[_\s]+(?:per[_\s]+(?:hour|hr)|/\s*(?:hour|hr)))?[\"']?\s*(?:is|of|measured\s*at|at|:|=)?\s*(\d{1,3}(?:\.\d+)?)")
 
             for sec in auth_sections:
                 clauses = SectionDiscourseParser.split_into_clauses(sec["text"])

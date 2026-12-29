@@ -88,3 +88,27 @@ def test_signature_gate_json_notes():
     unsigned_note = json.dumps({"doc_facts": [{"kind": "order", "fields": {"signed": False}}]})
     assert "signed order: yes (practitioner signature present)" in normalize_structured_note(signed_note)
     assert "unsigned order: signature missing (not signed)" in normalize_structured_note(unsigned_note)
+
+
+def test_criteria_evaluator_json_ahi_events_per_hour():
+    from app.agents.criteria_evaluator import CriteriaEvaluationAgent
+
+    crit = {
+        "criterion_code": "CRIT-CPAP-01",
+        "name": "Diagnostic Polysomnography AHI/RDI",
+        "description": "AHI >= 15 events/hr",
+    }
+    note = json.dumps({"doc_facts": {"ahi_events_per_hour": 22, "clinical_evaluation": True}})
+    normalized = normalize_structured_note(note)
+    result = CriteriaEvaluationAgent().evaluate_criterion(crit, normalized)
+    assert result.status == DeterminationStatus.MET
+    assert result.verified_spans
+    span = result.verified_spans[0]
+    assert normalized[span.start_char:span.end_char] == span.source_text
+    assert "22" in span.source_text
+
+    low = json.dumps({"doc_facts": {"ahi_events_per_hour": 3}})
+    low_result = CriteriaEvaluationAgent().evaluate_criterion(
+        crit, normalize_structured_note(low)
+    )
+    assert low_result.status == DeterminationStatus.NOT_MET
