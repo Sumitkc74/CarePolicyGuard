@@ -652,7 +652,8 @@ class PolicyOnboardingAgent:
             policy_id=policy_slug,
             title=doc.get("title", clinical_subject),
             jurisdiction=doc.get("jurisdiction", "Medicare Administrative Contractor (MAC)"),
-            effective_date=datetime.now(UTC).strftime("%Y-%m-%d"),
+            # Recorded source date only; onboarding day is not an effective date.
+            effective_date=doc.get("rev_eff_date") or doc.get("effective_date") or None,
             category="Specialized Procedures",
             description=f"CMS coverage policy for {clinical_subject} (DRAFT - Pending Independent Verification).",
             policy_version="DRAFT-0.1",

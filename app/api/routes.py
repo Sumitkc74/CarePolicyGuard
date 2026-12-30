@@ -16,6 +16,7 @@ from app.api.batch_routes import register_batch_route
 from app.api.route_helpers import (  # noqa: F401  (re-exported; used below / by batch_routes)
     ALLOWED_EXTENSIONS,
     MAX_FILE_SIZE,
+    _enrich_policy_out,
     _ensure_aware_utc,
     _login_throttle_key,
     _recorded_policy_version,
@@ -486,65 +487,6 @@ def get_current_user_profile(
 # MEDICARE POLICIES (NCD & LCD)
 # =============================================================================
 
-def _enrich_policy_out(policy: MedicarePolicy) -> PolicyOut:
-    """Attaches centralized policy metadata and per-criterion clause/traceability metadata without upgrading unverified statuses.
-
-    Identity fields (internal/official id, official type/title, jurisdiction
-    authority, version, effective date, official source URL) come from
-    app.core.policy_metadata, the single registry merging
-    official_cms_ids.json with the declarative policy JSON.  Fields with no
-    source data stay null.  Title/jurisdiction/effective_date/category fall
-    back to the DB row only when the registry has no value.
-    """
-    from app.core.policy_metadata import PolicyMetadataRegistry
-    from app.services.declarative_engine import DeclarativePolicyEngine
-
-    out = PolicyOut.model_validate(policy)
-    meta = PolicyMetadataRegistry.get(policy.policy_id)
-    out.internal_id = meta.internal_id
-    out.official_id = meta.official_id
-    out.official_cms_id = meta.official_id
-    out.policy_type = meta.policy_type
-    out.official_document_number = meta.official_document_number
-    out.mcd_id = meta.mcd_id
-    out.mcd_id_kind = meta.mcd_id_kind
-    out.official_title = meta.official_title
-    out.jurisdiction_authority = meta.jurisdiction_authority
-    out.official_source_url = meta.official_source_url
-    out.source_url_basis = meta.source_url_basis
-    out.provenance_status = meta.provenance_status
-    out.provenance_checked_date = meta.provenance_checked_date
-    if meta.title:
-        out.title = meta.title
-    if meta.jurisdiction:
-        out.jurisdiction = meta.jurisdiction
-    if meta.effective_date:
-        out.effective_date = meta.effective_date
-    if meta.category:
-        out.category = meta.category
-    out.version = meta.version
-    out.policy_version = meta.version
-    decl = DeclarativePolicyEngine.load_policy(policy.policy_id)
-    if decl is not None:
-        decl_by_code = {c.criterion_code: c for c in (decl.criteria or [])}
-        for c_out in out.criteria:
-            dc = decl_by_code.get(c_out.criterion_code)
-            if dc is not None:
-                c_out.source_text_excerpt = dc.source_text_excerpt
-                c_out.source_section = dc.source_section
-                c_out.source_traceability_status = dc.source_traceability_status
-                c_out.criterion_role = getattr(dc, "criterion_role", None) or "medical_necessity"
-                # Server-derived clause kind, using the declarative
-                # threshold/type the DB row does not carry.
-                c_out.clause_type = derive_clause_type(
-                    source_section=c_out.source_section,
-                    source_text_excerpt=c_out.source_text_excerpt,
-                    description=c_out.description,
-                    clinical_intent=c_out.clinical_intent,
-                    threshold=getattr(dc, "threshold", None),
-                    criterion_type=getattr(getattr(dc, "criterion_type", None), "value", getattr(dc, "criterion_type", None)),
-                )
-    return out
 
 
 @api_router.get("/policies", response_model=List[PolicyOut], summary="List Medicare Policies & Criteria")

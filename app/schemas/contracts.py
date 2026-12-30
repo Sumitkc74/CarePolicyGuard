@@ -601,7 +601,7 @@ class PolicyOut(BaseModel):
     policy_id: str
     title: str
     jurisdiction: str
-    effective_date: str
+    effective_date: str | None = None
     description: str
     category: str
     policy_version: str | None = None

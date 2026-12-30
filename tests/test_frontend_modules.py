@@ -13,7 +13,7 @@ JS_DIR = ROOT / "app" / "static" / "js"
 INDEX = ROOT / "app" / "static" / "index.html"
 MODULES = ["policy-ids.js", "text-utils.js", "validation-utils.js", "evidence-utils.js",
            "note-utils.js", "benchmark-utils.js", "sample-rosters.js", "packet-utils.js",
-           "determination-utils.js"]
+           "determination-utils.js", "trace-utils.js"]
 
 
 def test_all_frontend_js_parses():
@@ -152,3 +152,32 @@ def test_demo_pin_packet_and_completeness_labels():
     # Completeness, not authenticity.
     assert "Document Completeness" in app and "Document Completeness" in html
     assert "not verified authenticity" in app and "not verified authenticity" in html
+
+
+def test_trace_utils_builders():
+    node = shutil.which("node")
+    if not node:
+        pytest.fail("Node.js runtime not found on PATH.")
+    script = """
+const trace = require(process.argv[1]);
+const assert = require("assert");
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;");
+assert.ok(trace.evidenceProvenanceHtml({}, () => ({kind: "normalized", label: "Normalized"}))
+    .includes("Normalized"));
+const clause = trace.renderPolicyClauseHtml(
+    {source_text_excerpt: "<AHI>", source_section: "S",
+     source_traceability_status: "VERIFIED_FROM_MCD"}, null, esc,
+    () => ({kind: "threshold", label: "Threshold", note: "n"}));
+assert.ok(clause.includes("&lt;AHI>") && clause.includes("VERIFIED_FROM_MCD"));
+assert.ok(trace.renderPolicyClauseHtml(null, null, esc,
+    () => ({kind: "requirement", label: "Requirement", note: "n"}))
+    .includes("No verbatim policy excerpt available."));
+assert.strictEqual(trace.renderCriterionTraceHtml(null, "MET", esc), "");
+assert.ok(trace.renderCriterionTraceHtml(
+    {criterion_code: "C1", evaluator_proposal: {proposed_evidence_quote: "q"}},
+    "MET", esc).includes("Agent Trace"));
+console.log("ok");
+"""
+    res = subprocess.run([node, "-e", script, str(JS_DIR / "trace-utils.js")],
+                         capture_output=True, text=True, check=False)
+    assert res.returncode == 0, res.stderr

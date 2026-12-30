@@ -125,7 +125,8 @@ class MedicarePolicy(Base):
     policy_id = Column(String(50), unique=True, index=True, nullable=False)  # e.g., 'NCD-20.4', 'LCD-L33829'
     title = Column(String(255), nullable=False)
     jurisdiction = Column(String(100), nullable=False, default="National")
-    effective_date = Column(String(50), nullable=False)
+    # Null = not recorded on the policy definition; never invented.
+    effective_date = Column(String(50), nullable=True)
     description = Column(Text, nullable=False)
     category = Column(String(100), nullable=False, default="Cardiology")
     created_at = Column(DateTime(timezone=True), default=utcnow, index=True, nullable=False)

@@ -71,7 +71,7 @@ class DeclarativePolicy(BaseModel):
     policy_id: str = Field(..., description="CMS Policy Identifier e.g. NCD-20.4 or LCD-L33829")
     title: str = Field(..., description="Official Policy Title")
     jurisdiction: str = Field(default="National Coverage Determination (NCD)", description="Jurisdiction")
-    effective_date: str = Field(default="2024-01-01", description="Statutory effective date")
+    effective_date: str | None = Field(default=None, description="Statutory effective date recorded on the policy definition; null when not recorded (never invented)")
     category: str = Field(default="General Medicine", description="Clinical domain")
     description: str = Field(..., description="Summary of policy coverage")
     policy_version: str | None = Field(default=None, description="Policy version recorded on the policy definition; null when not recorded (never invented)")

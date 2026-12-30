@@ -382,6 +382,6 @@ class PolicyRetrievalAgent:
             "source": "Unregistered Policy",
             "cms_manual": "CMS Coverage Database",
             "chapter_section": "N/A",
-            "effective_date": "2024-01-01",
+            "effective_date": None,
             "statutory_text_excerpt": f"Standard Medicare coverage criteria for {policy_id}."
         }
