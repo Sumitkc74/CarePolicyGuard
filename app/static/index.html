@@ -139,7 +139,7 @@
                     <div class="login-form-row">
                         <div class="login-form-group">
                             <label for="reg-fullname">Provider Full Name:</label>
-                            <input type="text" id="reg-fullname" class="login-input" placeholder="e.g. Dr. Sarah Jenkins" required>
+                            <input type="text" id="reg-fullname" class="login-input" placeholder="e.g. Dr. Jane Demo" required>
                         </div>
                         <div class="login-form-group">
                             <label for="reg-credential">Clinical Credential:</label>
@@ -168,7 +168,7 @@
                         <div class="login-form-group">
                             <label for="reg-npi">10-Digit CMS NPI Number:</label>
                             <div class="npi-input-wrapper">
-                                <input type="text" id="reg-npi" class="login-input" placeholder="e.g. 1043256787" maxlength="10" required oninput="handleNpiInputLive(this.value)">
+                                <input type="text" id="reg-npi" class="login-input" placeholder="10-digit NPI" maxlength="10" required oninput="handleNpiInputLive(this.value)">
                                 <span class="npi-status-badge" id="npi-live-badge">10 Digits</span>
                             </div>
                         </div>
@@ -414,7 +414,7 @@
                         <div class="auth-checks-grid">
                             <div class="auth-check-item">
                                 <span class="auth-check-icon" id="auth-doc-name-icon"></span>
-                                <span>Physician Name: <strong id="auth-doc-name-val">Dr. Sarah Jenkins, MD</strong></span>
+                                <span>Physician Name: <strong id="auth-doc-name-val">Not recorded</strong></span>
                             </div>
                             <div class="auth-check-item">
                                 <span class="auth-check-icon" id="auth-doc-sig-icon"></span>
@@ -1626,7 +1626,7 @@
                                     <th>Medicare Policy</th>
                                     <th>Requested Procedure</th>
                                     <th>Clinical Indication &amp; Summary</th>
-                                    <th>Adjudication Decision</th>
+                                    <th>Coverage Evaluation Outcome</th>
                                     <th style="min-width: 110px;">Evidence Sufficiency</th>
                                     <th>Safety Gate</th>
                                     <th class="batch-action-col" style="text-align: right;">Action</th>
@@ -1831,7 +1831,7 @@
                 <div class="card-base" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px;">
                     <div style="font-size: 12px; color: #94a3b8; margin-bottom: 6px;">Approval rate</div>
                     <div id="telemetry-approval-rate" style="font-size: 28px; font-weight: 700; color: #10b981;">--</div>
-                    <div style="font-size: 11px; color: #64748b; margin-top: 4px;">Approved / total</div>
+                    <div style="font-size: 11px; color: #64748b; margin-top: 4px;">Criteria satisfied / total</div>
                 </div>
 
                 <div class="card-base" style="background: var(--bg-card); border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 16px;">
@@ -1854,7 +1854,7 @@
                     <div style="display: flex; flex-direction: column; gap: 12px;">
                         <div>
                             <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
-                                <span style="color: #cbd5e1;">Approved</span>
+                                <span style="color: #cbd5e1;">Criteria satisfied</span>
                                 <strong id="telemetry-count-approved" style="color: #10b981;">0</strong>
                             </div>
                             <div style="width: 100%; height: 6px; background: #334155; border-radius: 3px; overflow: hidden;">
@@ -1863,7 +1863,7 @@
                         </div>
                         <div>
                             <div style="display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 4px;">
-                                <span style="color: #cbd5e1;">Denied</span>
+                                <span style="color: #cbd5e1;">Criteria unmet</span>
                                 <strong id="telemetry-count-denied" style="color: #f43f5e;">0</strong>
                             </div>
                             <div style="width: 100%; height: 6px; background: #334155; border-radius: 3px; overflow: hidden;">
@@ -2109,7 +2109,7 @@
                             <div class="profile-row-view" id="view-row-display-name">
                                 <div class="profile-row-content">
                                     <span class="profile-k">Preferred Display Name:</span>
-                                    <strong class="profile-v" id="disp-profile-display-name" style="color:#38BDF8;">Dr. Sarah Jenkins</strong>
+                                    <strong class="profile-v" id="disp-profile-display-name" style="color:#38BDF8;">Clinician</strong>
                                     <div style="font-size:0.7rem;color:#94A3B8;margin-top:2px;">Visible in UI header and greetings. Simulated profile; not independently verified.</div>
                                 </div>
                                 <button type="button" class="btn-item-edit" onclick="openIndividualEdit('display-name')">Edit</button>
@@ -2117,7 +2117,7 @@
                             <div class="profile-row-edit hidden" id="edit-row-display-name">
                                 <label class="profile-field-label" for="inp-profile-display-name">Preferred Display Name (Greeting Name)</label>
                                 <div class="inline-edit-group">
-                                    <input type="text" id="inp-profile-display-name" class="form-input" placeholder="e.g. Dr. Sarah Jenkins or Sarah" />
+                                    <input type="text" id="inp-profile-display-name" class="form-input" placeholder="e.g. Dr. Jane Demo" />
                                     <div class="inline-edit-actions">
                                         <button type="button" class="btn-secondary btn-xs" onclick="cancelIndividualEdit('display-name')">Cancel</button>
                                         <button type="button" class="btn-primary btn-xs" onclick="saveIndividualEdit('display-name')">Save</button>
@@ -2135,7 +2135,7 @@
                                         <span class="profile-k">Treating Physician (simulated):</span>
                                         <span style="font-size:0.65rem;background:rgba(16,185,129,0.15);color:#10B981;border:1px solid rgba(16,185,129,0.3);padding:1px 6px;border-radius:4px;font-weight:600;">Credential on file</span>
                                     </div>
-                                    <strong class="profile-v" id="disp-profile-name" style="color:#F8FAFC;">Dr. Sarah Jenkins, MD, FACC</strong>
+                                    <strong class="profile-v" id="disp-profile-name" style="color:#F8FAFC;">Not recorded</strong>
                                     <div style="font-size:0.7rem;color:#64748B;margin-top:2px;">Simulated profile name. Not an authenticated medical license.</div>
                                 </div>
                             </div>
@@ -2149,7 +2149,7 @@
                                         <span class="profile-k">10-Digit CMS NPI:</span>
                                         <span style="font-size:0.65rem;background:rgba(16,185,129,0.15);color:#10B981;border:1px solid rgba(16,185,129,0.3);padding:1px 6px;border-radius:4px;font-weight:600;">Sample provider identifier</span>
                                     </div>
-                                    <strong class="profile-v mono" id="disp-profile-npi" style="color:#38BDF8;">1043256787</strong>
+                                    <strong class="profile-v mono" id="disp-profile-npi" style="color:#38BDF8;">Not recorded</strong>
                                     <div style="font-size:0.7rem;color:#64748B;margin-top:2px;">Immutable National Provider Identifier bound to treating provider record.</div>
                                 </div>
                             </div>
@@ -2160,7 +2160,7 @@
                             <div class="profile-row-view" id="view-row-specialty">
                                 <div class="profile-row-content">
                                     <span class="profile-k">Primary Specialty:</span>
-                                    <span class="profile-v" id="disp-profile-specialty">Cardiology / Electrophysiology</span>
+                                    <span class="profile-v" id="disp-profile-specialty">Not recorded</span>
                                 </div>
                             </div>
                         </div>
@@ -2170,7 +2170,7 @@
                             <div class="profile-row-view" id="view-row-facility">
                                 <div class="profile-row-content">
                                     <span class="profile-k">Healthcare Facility:</span>
-                                    <span class="profile-v" id="disp-profile-facility">MetroHealth Heart &amp; Vascular Institute</span>
+                                    <span class="profile-v" id="disp-profile-facility">Not recorded</span>
                                 </div>
                             </div>
                         </div>
@@ -2728,14 +2728,14 @@
                             <label class="form-label">Signing Physician Name</label>
                             <span style="font-size:0.65rem;background:rgba(16,185,129,0.15);color:#10B981;border:1px solid rgba(16,185,129,0.3);padding:1px 6px;border-radius:4px;font-weight:600;">Immutable</span>
                         </div>
-                        <input type="text" id="addendum-physician-name" class="form-input" value="Dr. Sarah Jenkins, MD, FACC" readonly style="background:rgba(15,23,42,0.6);color:#F8FAFC;cursor:not-allowed;" title="Bound to authenticated practitioner identity." />
+                        <input type="text" id="addendum-physician-name" class="form-input" value="" placeholder="Not recorded" readonly style="background:rgba(15,23,42,0.6);color:#F8FAFC;cursor:not-allowed;" title="Bound to authenticated practitioner identity." />
                     </div>
                     <div class="form-group half-width">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                             <label class="form-label">10-Digit CMS NPI</label>
                             <span style="font-size:0.65rem;background:rgba(16,185,129,0.15);color:#10B981;border:1px solid rgba(16,185,129,0.3);padding:1px 6px;border-radius:4px;font-weight:600;">NPPES Verified</span>
                         </div>
-                        <input type="text" id="addendum-physician-npi" class="form-input" value="1043256787" readonly style="background:rgba(15,23,42,0.6);color:#F8FAFC;cursor:not-allowed;" title="Immutable CMS NPI bound to provider." />
+                        <input type="text" id="addendum-physician-npi" class="form-input" value="" placeholder="Not recorded" readonly style="background:rgba(15,23,42,0.6);color:#F8FAFC;cursor:not-allowed;" title="Immutable CMS NPI bound to provider." />
                     </div>
                 </div>
                 <div class="addendum-compliance-note">
@@ -3006,6 +3006,9 @@
     <div id="toast" class="toast hidden"></div>
 
     <script src="/static/js/policy-ids.js" defer></script>
+    <script src="/static/js/text-utils.js" defer></script>
+    <script src="/static/js/validation-utils.js" defer></script>
+    <script src="/static/js/evidence-utils.js" defer></script>
     <script src="/static/js/app.js?v=20261224_demo_login" defer></script>
 
     <!-- GOOGLE WORKSPACE OAUTH MODAL -->
@@ -3021,7 +3024,7 @@
                     </svg>
                     <div>
                         <h3 style="margin: 0; font-size: 1.05rem; font-weight: 600; color: #F8FAFC;">Sign in with Google</h3>
-                        <p style="margin: 2px 0 0 0; font-size: 0.75rem; color: #94A3B8;">Choose an account to continue to CarePolicyGuard</p>
+                        <p style="margin: 2px 0 0 0; font-size: 0.75rem; color: #94A3B8;">Simulated demo accounts — not real Google sign-in</p>
                     </div>
                 </div>
                 <button class="modal-close-btn" onclick="closeGoogleOAuthModal()">&times;</button>
@@ -3031,22 +3034,22 @@
                     <button type="button" onclick="selectGoogleAccount('s.jenkins@pacificheart.org')" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: rgba(30,41,59,0.7); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; cursor: pointer; text-align: left; transition: all 0.2s;" onmouseover="this.style.background='rgba(56,189,248,0.1)';this.style.borderColor='#38BDF8'" onmouseout="this.style.background='rgba(30,41,59,0.7)';this.style.borderColor='rgba(255,255,255,0.08)'">
                         <div style="width: 36px; height: 36px; border-radius: 50%; background: #0284c7; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem;">SJ</div>
                         <div style="flex: 1;">
-                            <div style="font-weight: 600; font-size: 0.88rem; color: #F8FAFC;">Dr. Sarah Jenkins, MD, FACC</div>
-                            <div style="font-size: 0.75rem; color: #94A3B8;">s.jenkins@pacificheart.org &bull; Cardiologist</div>
+                            <div style="font-weight: 600; font-size: 0.88rem; color: #F8FAFC;">Demo clinician (simulated)</div>
+                            <div style="font-size: 0.75rem; color: #94A3B8;">demo account &bull; simulated</div>
                         </div>
                     </button>
                     <button type="button" onclick="selectGoogleAccount('m.vance@hospital.org')" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: rgba(30,41,59,0.7); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; cursor: pointer; text-align: left; transition: all 0.2s;" onmouseover="this.style.background='rgba(56,189,248,0.1)';this.style.borderColor='#38BDF8'" onmouseout="this.style.background='rgba(30,41,59,0.7)';this.style.borderColor='rgba(255,255,255,0.08)'">
                         <div style="width: 36px; height: 36px; border-radius: 50%; background: #059669; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem;">MV</div>
                         <div style="flex: 1;">
-                            <div style="font-weight: 600; font-size: 0.88rem; color: #F8FAFC;">Dr. Marcus Vance, MD</div>
-                            <div style="font-size: 0.75rem; color: #94A3B8;">m.vance@hospital.org &bull; Attending Physician</div>
+                            <div style="font-weight: 600; font-size: 0.88rem; color: #F8FAFC;">Demo attending (simulated)</div>
+                            <div style="font-size: 0.75rem; color: #94A3B8;">demo account &bull; simulated</div>
                         </div>
                     </button>
                     <button type="button" onclick="selectGoogleAccount('e.reed@woundcare.org')" style="display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: rgba(30,41,59,0.7); border: 1px solid rgba(255,255,255,0.08); border-radius: 10px; cursor: pointer; text-align: left; transition: all 0.2s;" onmouseover="this.style.background='rgba(56,189,248,0.1)';this.style.borderColor='#38BDF8'" onmouseout="this.style.background='rgba(30,41,59,0.7)';this.style.borderColor='rgba(255,255,255,0.08)'">
                         <div style="width: 36px; height: 36px; border-radius: 50%; background: #9333ea; color: white; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 0.9rem;">ER</div>
                         <div style="flex: 1;">
-                            <div style="font-weight: 600; font-size: 0.88rem; color: #F8FAFC;">Dr. Evelyn Reed, MD</div>
-                            <div style="font-size: 0.75rem; color: #94A3B8;">e.reed@woundcare.org &bull; Wound Specialist</div>
+                            <div style="font-weight: 600; font-size: 0.88rem; color: #F8FAFC;">Demo specialist (simulated)</div>
+                            <div style="font-size: 0.75rem; color: #94A3B8;">demo account &bull; simulated</div>
                         </div>
                     </button>
                 </div>

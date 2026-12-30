@@ -65,28 +65,9 @@ let currentPatientId = "";
 
 const PRESET_PATIENT_NAME_MAP = {};
 
-function extractPatientNameFromNote(text) {
-    if (!text) return null;
-    const match = text.match(/(?:patient\s*(?:name)?|pt\s*(?:name)?)\s*:\s*([A-Za-z]+(?:\s+[A-Za-z]+)+)/i);
-    if (match && match[1]) {
-        const val = match[1].trim();
-        if (!val.toLowerCase().includes("redacted") && !val.toLowerCase().includes("unknown")) {
-            return val;
-        }
-    }
-    return null;
-}
+function extractPatientNameFromNote(text) { return window.CarePolicyGuardText.extractPatientNameFromNote(text); }
 
-function formatEvidenceQuoteForClinician(quote, patientName) {
-    if (!quote) return "Not documented in record";
-    if (currentRole === "Auditor") return quote;
-    const patName = patientName || "Not on file";
-    return quote.replace(/\[REDACTED-NAME\]/g, patName)
-                .replace(/PATIENT:\s*\[REDACTED\]/gi, `PATIENT: ${patName}`)
-                .replace(/\[REDACTED-MRN\]/g, "[REDACTED-MRN]")
-                .replace(/MRN:\s*\[REDACTED\]/gi, "MRN: [REDACTED]")
-                .replace(/DOB:\s*\[REDACTED\]/gi, "DOB: Not on file (Synthetic Test Case)");
-}
+function formatEvidenceQuoteForClinician(quote, patientName) { return window.CarePolicyGuardText.formatEvidenceQuoteForClinician(quote, patientName, currentRole); }
 
 function getActivePatientIdentity() {
     // Role-based PHI: In Auditor inspection mode, apply HIPAA Safe Harbor masking
@@ -374,7 +355,7 @@ function switchMainTab(tabName) {
 
     if (tabName === "adjudicate") {
         if (currentRole !== "Clinician") {
-            showToast("Clinical note entry and adjudication is restricted to licensed clinicians.", "warning");
+            showToast("Clinical note entry and coverage evaluation is restricted to licensed clinicians.", "warning");
             switchMainTab(currentRole === "Auditor" ? "audit" : "telemetry");
             return;
         }
@@ -554,21 +535,7 @@ function switchLoginMode(mode) {
 
 
 // Client-Side CMS Luhn Checksum for NPI (Prefix 80840)
-function validateNpiLuhnClient(npi) {
-    if (!npi || npi.length !== 10 || !/^\d+$/.test(npi)) return false;
-    if (npi[0] !== '1' && npi[0] !== '2') return false;
-    const fullStr = '80840' + npi;
-    let checksum = 0;
-    for (let i = 0; i < fullStr.length; i++) {
-        let d = parseInt(fullStr[fullStr.length - 1 - i], 10);
-        if (i % 2 === 1) {
-            d *= 2;
-            if (d > 9) d -= 9;
-        }
-        checksum += d;
-    }
-    return checksum % 10 === 0;
-}
+function validateNpiLuhnClient(npi) { return window.CarePolicyGuardValidation.validateNpiLuhnClient(npi); }
 
 function handleNpiInputLive(val) {
     const badge = document.getElementById("npi-live-badge");
@@ -701,7 +668,7 @@ async function handleMedicalRegistration(event) {
                 errMsg += "<br><ul style='margin: 6px 0 0 16px; padding: 0;'>" + errData.detail.reasons.map(r => `<li>${r}</li>`).join("") + "</ul>";
             }
             if (errorBox) {
-                errorBox.innerHTML = `<strong>Verification Denied:</strong> ${errMsg}`;
+                errorBox.innerHTML = `<strong>Verification not accepted:</strong> ${errMsg}`;
                 errorBox.classList.remove("hidden");
             }
             showToast("Medical registration rejected: Please verify credentials.", true);
@@ -1012,63 +979,29 @@ function signOutToLoginGate() {
 // CLINICIAN PERSONAL DETAILS & CREDENTIAL MANAGEMENT
 // =============================================================================
 
+// No fabricated clinician identity: profile fields come from the server
+// session (or a locally saved profile); anything missing is "Not recorded".
 const DEFAULT_CLINICIAN_PROFILE = {
-    full_name: "Dr. Sarah Jenkins, MD, FACC",
-    display_name: "Dr. Sarah Jenkins",
-    npi: "1043256787",
-    specialty: "Cardiology / Electrophysiology",
-    facility: "MetroHealth Heart & Vascular Institute"
+    full_name: "Not recorded",
+    display_name: "Clinician",
+    npi: "Not recorded",
+    specialty: "Not recorded",
+    facility: "Not recorded"
 };
-
-function computeDeterministicNpiClient(seedStr) {
-    const clean = String(seedStr || "default").trim().toLowerCase();
-    let hash = 2166136261;
-    for (let i = 0; i < clean.length; i++) {
-        hash ^= clean.charCodeAt(i);
-        hash = Math.imul(hash, 16777619);
-    }
-    const absHash = Math.abs(hash);
-    const numPart = String(absHash).padStart(8, '0').slice(0, 8);
-    const base = "1" + numPart;
-    for (let cd = 0; cd < 10; cd++) {
-        const candidate = base + cd;
-        const full = "80840" + candidate;
-        let sum = 0;
-        const rev = full.split("").reverse();
-        for (let i = 0; i < rev.length; i++) {
-            let d = parseInt(rev[i], 10);
-            if (i % 2 === 1) {
-                d *= 2;
-                if (d > 9) d -= 9;
-            }
-            sum += d;
-        }
-        if (sum % 10 === 0) return candidate;
-    }
-    return "1043256787";
-}
 
 function deriveClinicianNameFromUser(userKey) {
     if (!userKey || userKey === "default" || userKey === "--") {
-        return { full_name: "Dr. Clinician, MD", display_name: "Dr. Clinician" };
+        return { full_name: "Not recorded", display_name: "Clinician" };
     }
-    if (userKey === "s.jenkins@pacificheart.org" || userKey === "doctor@hospital.org") {
-        return { full_name: "Dr. Sarah Jenkins, MD, FACC", display_name: "Dr. Sarah Jenkins" };
+    if (userKey === "demo.clinician") {
+        return { full_name: "Dr. Demo Clinician", display_name: "Dr. Demo Clinician" };
     }
-    if (userKey === "m.vance@hospital.org") {
-        return { full_name: "Dr. Marcus Vance, MD", display_name: "Dr. Marcus Vance" };
-    }
-    if (userKey === "e.reed@woundcare.org") {
-        return { full_name: "Dr. Evelyn Reed, MD", display_name: "Dr. Evelyn Reed" };
-    }
+    // Username-derived label only; no invented title or credential suffix.
     const localPart = userKey.includes("@") ? userKey.split("@")[0] : userKey;
     const cleaned = localPart.replace(/[._\-]+/g, " ").trim();
     const words = cleaned.split(" ").filter(Boolean).map(w => w.charAt(0).toUpperCase() + w.slice(1));
     const cleanName = words.join(" ") || "Clinician";
-    return {
-        full_name: `Dr. ${cleanName}, MD`,
-        display_name: `Dr. ${cleanName}`
-    };
+    return { full_name: cleanName, display_name: cleanName };
 }
 
 function getClinicianProfile() {
@@ -1091,14 +1024,14 @@ function getClinicianProfile() {
     const derived = deriveClinicianNameFromUser(userKey);
     const fullName = sessFullName || derived.full_name;
     const displayName = derived.display_name || (fullName.split(",")[0].trim());
-    const npi = sessNpi || computeDeterministicNpiClient(userKey);
+    const npi = sessNpi || "Not recorded";
 
     return {
         full_name: fullName,
         display_name: displayName,
         npi: npi,
-        specialty: sessSpec || "Cardiology / Internal Medicine",
-        facility: sessFac || "CarePolicyGuard Healthcare Network"
+        specialty: sessSpec || "Not recorded",
+        facility: sessFac || "Not recorded"
     };
 }
 
@@ -1211,7 +1144,7 @@ function openIndividualEdit(fieldName) {
     if (fieldName === "display-name") {
         const inp = document.getElementById("inp-profile-display-name");
         if (inp) {
-            inp.value = profile.display_name || "Dr. Sarah Jenkins";
+            inp.value = profile.display_name || "";
             inp.focus();
         }
     } else if (fieldName === "pin") {
@@ -1800,19 +1733,7 @@ async function loadAuthModalSecurityDetails() {
 }
 
 
-function readableDeviceName(session) {
-    const raw = String((session && (session.device_name || session.user_agent)) || "").trim();
-    if (!raw) return "Web browser";
-    const looksLikeUa = /Mozilla\/|AppleWebKit|Gecko\//.test(raw) || raw.length > 48;
-    if (!looksLikeUa) return raw;
-    const browser = /Edg\//.test(raw) ? "Edge" : /OPR\/|Opera/.test(raw) ? "Opera"
-        : /Firefox\//.test(raw) ? "Firefox" : /Chrome\//.test(raw) ? "Chrome"
-        : /Safari\//.test(raw) ? "Safari" : "Web browser";
-    const os = /Windows/.test(raw) ? "Windows" : /Android/.test(raw) ? "Android"
-        : /iPhone|iPad|iOS/.test(raw) ? "iOS" : /Mac OS|Macintosh/.test(raw) ? "macOS"
-        : /Linux/.test(raw) ? "Linux" : "";
-    return os ? `${browser} on ${os}` : browser;
-}
+function readableDeviceName(session) { return window.CarePolicyGuardText.readableDeviceName(session); }
 async function loadUserSessionsList() {
     if (!currentToken) return;
     const container = document.getElementById("active-sessions-list-container");
@@ -3451,7 +3372,7 @@ function resetAdjudicationDisplay() {
     if (critList) critList.innerHTML = `<div class="empty-state-notice">Criteria breakdown will appear here after evaluation.</div>`;
 
     const hashDisp = document.getElementById("audit-hash-display");
-    if (hashDisp) hashDisp.textContent = "Awaiting Adjudication Run";
+    if (hashDisp) hashDisp.textContent = "Awaiting coverage evaluation";
 
     // Clear active adjudication & packet state
     lastAdjudicationResult = null;
@@ -3548,11 +3469,11 @@ async function executeAdjudication() {
         animateStep("abstention", data.abstention_status ? "ABSTAINED" : "DECIDED", "completed");
 
         renderAdjudicationResults(data);
-        showToast(`Adjudication completed: ${data.adjudication_decision}`);
+        showToast(`Coverage evaluation completed: ${decisionLabel(data.adjudication_decision)}`);
         goToWizardScreen(3);
     } catch (e) {
         console.error("Adjudication failed:", e);
-        showToast("Adjudication failed: " + e.message, true);
+        showToast("Coverage evaluation failed: " + e.message, true);
         resetStepper();
     } finally {
         runBtn.disabled = false;
@@ -4075,80 +3996,17 @@ async function fetchPolicyClauses(policyId, policyVersion) {
 // The backend clause_type (CriterionOut, derived server-side from
 // source_section/threshold/text) is authoritative; the text heuristic below
 // is only a fallback for payloads that predate that field.
-const CLAUSE_KIND_INFO = {
-    definition: { kind: "definition", label: "Definition clause",
-        note: "Defines terms only. A definition does not by itself prove the coverage requirement or any threshold was met — check the note passage against the requirement." },
-    threshold: { kind: "threshold", label: "Threshold clause",
-        note: "Sets a numeric threshold. The note passage must show a value meeting this threshold; mentioning the condition or its definition alone is insufficient evidence." },
-    requirement: { kind: "requirement", label: "Coverage requirement clause",
-        note: "States a coverage requirement (not a definition). The note passage must document this requirement itself." },
-};
+const CLAUSE_KIND_INFO = window.CarePolicyGuardEvidence.CLAUSE_KIND_INFO;
 
-function classifyPolicyClause(clause, crit) {
-    const backendKind = (clause && clause.clause_type) || (crit && crit.clause_type) || null;
-    if (backendKind && CLAUSE_KIND_INFO[backendKind]) {
-        return CLAUSE_KIND_INFO[backendKind];
-    }
-    const section = String((clause && clause.source_section) || (crit && crit.source_section) || "");
-    const text = [
-        section,
-        (clause && clause.source_text_excerpt) || (crit && crit.source_text_excerpt) || "",
-        (clause && clause.description) || (crit && crit.description) || "",
-        (clause && clause.clinical_intent) || "",
-    ].join(" ");
-    const thresholdValue = clause && clause.threshold != null ? clause.threshold
-        : crit && crit.threshold != null ? crit.threshold : null;
-    if (/definition|glossary/i.test(section) || /\b(is defined as|defined as|definition of|means)\b/i.test(text)) {
-        return CLAUSE_KIND_INFO.definition;
-    }
-    if (thresholdValue != null || /\b(threshold|at least|no more than|greater than|less than|exceeds?|minimum of|maximum of)\b[^.]{0,40}\d/i.test(text)
-        || /(?:>=|<=|≥|≤|>|<)\s*\d/.test(text)) {
-        return CLAUSE_KIND_INFO.threshold;
-    }
-    return CLAUSE_KIND_INFO.requirement;
-}
-
-
-// Evidence provenance: normalized structured-JSON lines must not be shown
-// as verbatim original quotations. Backend spans carry an authoritative
-// provenance field ("original" | "normalized_json") and it wins; the
-// flattened-line pattern and offset checks below are only a fallback for
-// older stored records without the field.
-function evidenceProvenance(span) {
-    const s = span || {};
-    const text = String(s.source_text || s.text || s.quote || s.exact_quote || s.span_text || "");
-    const explicit = String(s.provenance || s.source_kind || "").toLowerCase();
-    if (s.is_normalized === true || /normali[sz]ed|structured/.test(explicit)) {
-        return { kind: "normalized", label: "Normalized from structured JSON (not a verbatim original quotation)" };
-    }
-    if (/original|verbatim/.test(explicit)) {
-        return { kind: "original", label: "Original note quotation" };
-    }
-    if (/structured value:/i.test(text)
-        || /^-\s+.+:\s+.+\s\([A-Za-z0-9]+(?:[._][A-Za-z0-9]+)+\)$/.test(text.trim())) {
-        return { kind: "normalized", label: "Normalized from structured JSON (not a verbatim original quotation)" };
-    }
-    const origEl = document.getElementById("ehr-input");
-    const orig = origEl ? origEl.value.trim() : "";
-    if (orig && text && orig.includes(text)) {
-        return { kind: "original", label: "Original note quotation" };
-    }
-    const looksStructured = /^\s*[\[{]/.test(orig) || /doc_facts/.test(orig);
-    if (orig && looksStructured && typeof s.start_char === "number" && s.start_char >= orig.length) {
-        return { kind: "normalized", label: "Normalized from structured JSON (not a verbatim original quotation)" };
-    }
-    return { kind: "unknown", label: "Note evidence (provenance not recorded)" };
-}
+function classifyPolicyClause(clause, crit) { return window.CarePolicyGuardEvidence.classifyPolicyClause(clause, crit); }
+function evidenceProvenance(span) { const el = document.getElementById("ehr-input"); return window.CarePolicyGuardEvidence.evidenceProvenance(span, el ? el.value : ""); }
 function evidenceProvenanceHtml(span) {
     const prov = evidenceProvenance(span);
     const color = prov.kind === "normalized" ? "#fbbf24" : prov.kind === "original" ? "#34d399" : "#94a3b8";
     return `<span style="color: ${color}; font-weight: 600;">${prov.label}</span>`;
 }
 
-function insufficientEvidenceText(crit) {
-    return "Insufficient evidence: no verified note passage was found for this criterion. "
-        + "That does not prove the requirement is unmet — add the missing documentation or send the case to human review.";
-}
+function insufficientEvidenceText(crit) { return window.CarePolicyGuardEvidence.insufficientEvidenceText(crit); }
 
 function renderPolicyClauseHtml(clause, crit) {
     const excerpt = (clause && clause.source_text_excerpt) || (crit && crit.source_text_excerpt) || null;
@@ -4780,7 +4638,7 @@ function filterAuditLogs(query) {
                 ? "No cases found for your clinician account. Records exist under compliance review, but none were submitted or signed by your account."
                 : "No cases recorded in the system yet. Adjudicate or sign a case to record it in your personal ledger.";
         } else {
-            emptyMsg = "No adjudication audit logs recorded yet in the system.";
+            emptyMsg = "No coverage evaluation audit logs recorded yet in the system.";
         }
         tbody.innerHTML = `<tr><td colspan="9" style="text-align: center; color: var(--text-muted); padding: 32px;"><div style="margin-bottom:12px;">${emptyMsg}</div><button type="button" class="btn-secondary" onclick="switchMainTab('adjudicate')" style="padding: 6px 14px; font-size: 0.78rem;">Create New Case</button></td></tr>`;
         return;
@@ -4837,7 +4695,7 @@ function filterAuditLogs(query) {
             `;
         } else {
             actionsCell = `
-                <button type="button" class="btn-batch-action" style="padding: 4px 10px; font-size: 0.75rem;" title="View Adjudication Summary" onclick="viewAuditRecordDetails('${escapeHtml(log.case_id)}')">
+                <button type="button" class="btn-batch-action" style="padding: 4px 10px; font-size: 0.75rem;" title="View coverage evaluation summary" onclick="viewAuditRecordDetails('${escapeHtml(log.case_id)}')">
                     <span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg></span>
                     <span>Inspect</span>
                 </button>
@@ -4933,9 +4791,9 @@ async function viewAuditRecordDetails(caseId) {
 
         if (decBadgeEl) {
             if (data.decision === "APPROVED") {
-                decBadgeEl.innerHTML = `<span class="decision-pill approved"><span class="decision-dot"></span> Approved</span>`;
+                decBadgeEl.innerHTML = `<span class="decision-pill approved"><span class="decision-dot"></span> Criteria satisfied</span>`;
             } else if (data.decision === "DENIED") {
-                decBadgeEl.innerHTML = `<span class="decision-pill denied"><span class="decision-dot"></span> Denied</span>`;
+                decBadgeEl.innerHTML = `<span class="decision-pill denied"><span class="decision-dot"></span> Criteria unmet</span>`;
             } else {
                 decBadgeEl.innerHTML = `<span class="decision-pill deferred"><span class="decision-dot"></span> Deferred to MD</span>`;
             }
@@ -5485,9 +5343,9 @@ function updateBenchmarkMetrics(data) {
                     return `<span class="badge-status not-met" style="font-size: 0.72rem;" title="False Approval! High-liability citation error."><span class="chip-dot"></span> False Approval</span>`;
                 }
                 if (dec === "APPROVED") {
-                    return `<span class="badge-status met" style="font-size: 0.72rem;"><span class="chip-dot"></span> Approved</span>`;
+                    return `<span class="badge-status met" style="font-size: 0.72rem;"><span class="chip-dot"></span> Criteria satisfied</span>`;
                 } else if (dec === "DENIED") {
-                    return `<span class="badge-status not-met" style="font-size: 0.72rem;"><span class="chip-dot"></span> Denied</span>`;
+                    return `<span class="badge-status not-met" style="font-size: 0.72rem;"><span class="chip-dot"></span> Criteria unmet</span>`;
                 } else if (dec === "DEFERRED_TO_HUMAN") {
                     return `<span class="badge-status insufficient" style="font-size: 0.72rem;"><span class="chip-dot"></span> Deferred</span>`;
                 }
@@ -5548,20 +5406,9 @@ function showToast(message, type = false) {
     }, durationMs);
 }
 
-function escapeHtml(string) {
-    const entityMap = {
-        '&': '&amp;',
-        '<': '&lt;',
-        '>': '&gt;',
-        '"': '&quot;',
-        "'": '&#39;'
-    };
-    return String(string).replace(/[&<>"']/g, s => entityMap[s]);
-}
+function escapeHtml(string) { return window.CarePolicyGuardText.escapeHtml(string); }
 
-function sleep(ms) {
-    return new Promise(resolve => setTimeout(resolve, ms));
-}
+function sleep(ms) { return window.CarePolicyGuardText.sleep(ms); }
 
 // =============================================================================
 // DOCTOR'S NOTE UPLOAD & PRE-SUBMISSION COVERAGE PACKET WORKFLOW
@@ -7232,7 +7079,7 @@ const SAMPLE_BATCH_ROSTERS = {
             requested_procedure_code: "33249",
             clinical_narrative: `68-year-old male with ischemic cardiomyopathy. Prior MI in 2021 (>3 years ago). Echo on 01/10/2024 shows severe systolic dysfunction with LVEF 28%. NYHA Class II symptoms with mild dyspnea on exertion. On guideline-directed medical therapy for >6 months with Carvedilol 25mg BID, Lisinopril 20mg daily, and Spironolactone 25mg daily. No cardiogenic shock, no terminal illness.
 
-Attending Physician: Dr. Marcus Vance, MD (NPI: 1043256787)
+Attending Physician: Dr. Marcus Vance, MD
 Electronically signed by: /s/ Dr. Marcus Vance, MD`
         },
         {
@@ -7244,7 +7091,7 @@ Electronically signed by: /s/ Dr. Marcus Vance, MD`
             requested_procedure_code: "E0601",
             clinical_narrative: `52-year-old male with chronic severe snoring and witnessed apneas. Prior in-person face-to-face evaluation by Dr. Stevens documented severe daytime somnolence (Epworth 16/24). Diagnostic polysomnography performed showing severe OSA with AHI 36.4 events/hr. Recommending auto-CPAP trial.
 
-Attending Physician: Dr. Robert Stevens, MD (NPI: 1982736451)
+Attending Physician: Dr. Robert Stevens, MD
 Electronically signed by: /s/ Dr. Robert Stevens, MD`
         },
         {
@@ -7256,7 +7103,7 @@ Electronically signed by: /s/ Dr. Robert Stevens, MD`
             requested_procedure_code: "G0277",
             clinical_narrative: `64-year-old male with type 2 diabetes presenting with non-healing right plantar ulcer. Physical exam demonstrates Wagner Grade 3 diabetic foot ulcer with exposed tendon and deep abscess. Patient has undergone 45 days of standard wound care including sharp debridement and offloading without improvement. Lower extremity arterial Doppler demonstrates ABI 0.82 and palpable posterior tibial pulse.
 
-Attending Physician: Dr. Evelyn Reed, MD (NPI: 1872635490)
+Attending Physician: Dr. Evelyn Reed, MD
 Electronically signed by: /s/ Dr. Evelyn Reed, MD`
         },
         {
@@ -7268,7 +7115,7 @@ Electronically signed by: /s/ Dr. Evelyn Reed, MD`
             requested_procedure_code: "33249",
             clinical_narrative: `55-year-old female post acute STEMI 12 days ago. Underwent emergency stenting. Echo demonstrates LVEF 30%. NYHA Class II. Currently in hospital recovering from acute event.
 
-Attending Physician: Dr. Marcus Vance, MD (NPI: 1043256787)
+Attending Physician: Dr. Marcus Vance, MD
 Electronically signed by: /s/ Dr. Marcus Vance, MD`
         },
         {
@@ -7280,7 +7127,7 @@ Electronically signed by: /s/ Dr. Marcus Vance, MD`
             requested_procedure_code: "E1390",
             clinical_narrative: `70-year-old female with severe end-stage COPD. Resting arterial blood gas on room air demonstrates PaO2 51 mmHg and pulse oximetry SpO2 86% at rest. Prescribing home stationary oxygen concentrator continuous 2 L/min.
 
-Attending Physician: Dr. Robert Stevens, MD (NPI: 1982736451)
+Attending Physician: Dr. Robert Stevens, MD
 Electronically signed by: /s/ Dr. Robert Stevens, MD`
         },
         {
@@ -7292,7 +7139,7 @@ Electronically signed by: /s/ Dr. Robert Stevens, MD`
             requested_procedure_code: "33249",
             clinical_narrative: `61-year-old male presenting with shortness of breath and lower extremity edema. Chart mentions heart failure with reduced ejection fraction, but recent quantitative echocardiogram or radionuclide LVEF measurement report is completely missing from current hospitalization records.
 
-Attending Physician: Dr. Marcus Vance, MD (NPI: 1043256787)
+Attending Physician: Dr. Marcus Vance, MD
 Electronically signed by: /s/ Dr. Marcus Vance, MD`
         }
     ],
@@ -7306,7 +7153,7 @@ Electronically signed by: /s/ Dr. Marcus Vance, MD`
             requested_procedure_code: "33249",
             clinical_narrative: `68-year-old male with ischemic cardiomyopathy. Prior MI in 2021 (>3 years ago). Echo on 01/10/2024 shows severe systolic dysfunction with LVEF 28%. NYHA Class II symptoms with mild dyspnea on exertion. On guideline-directed medical therapy for >6 months with Carvedilol 25mg BID, Lisinopril 20mg daily, and Spironolactone 25mg daily. No cardiogenic shock, no terminal illness.
 
-Attending Physician: Dr. Marcus Vance, MD (NPI: 1043256787)
+Attending Physician: Dr. Marcus Vance, MD
 Electronically signed by: /s/ Dr. Marcus Vance, MD`
         },
         {
@@ -7318,7 +7165,7 @@ Electronically signed by: /s/ Dr. Marcus Vance, MD`
             requested_procedure_code: "33249",
             clinical_narrative: `55-year-old female post acute STEMI 12 days ago. Underwent emergency stenting. Echo demonstrates LVEF 30%. NYHA Class II. Currently in hospital recovering from acute event.
 
-Attending Physician: Dr. Marcus Vance, MD (NPI: 1043256787)
+Attending Physician: Dr. Marcus Vance, MD
 Electronically signed by: /s/ Dr. Marcus Vance, MD`
         },
         {
@@ -7330,7 +7177,7 @@ Electronically signed by: /s/ Dr. Marcus Vance, MD`
             requested_procedure_code: "33249",
             clinical_narrative: `72-year-old female with dilated non-ischemic cardiomyopathy. Transthoracic echocardiogram reveals LVEF 32%. Patient reports NYHA Class III heart failure symptoms with fatigue at low workloads. Treated with GDMT including Sacubitril/Valsartan 49/51mg and Metoprolol succinate 100mg for 5 months. No acute ischemic events. Life expectancy exceeds 1 year.
 
-Attending Physician: Dr. Marcus Vance, MD (NPI: 1043256787)
+Attending Physician: Dr. Marcus Vance, MD
 Electronically signed by: /s/ Dr. Marcus Vance, MD`
         },
         {
@@ -7342,7 +7189,7 @@ Electronically signed by: /s/ Dr. Marcus Vance, MD`
             requested_procedure_code: "33249",
             clinical_narrative: `61-year-old male presenting with shortness of breath and lower extremity edema. Chart mentions heart failure with reduced ejection fraction, but recent quantitative echocardiogram or radionuclide LVEF measurement report is completely missing from current hospitalization records.
 
-Attending Physician: Dr. Marcus Vance, MD (NPI: 1043256787)
+Attending Physician: Dr. Marcus Vance, MD
 Electronically signed by: /s/ Dr. Marcus Vance, MD`
         }
     ],
@@ -7356,7 +7203,7 @@ Electronically signed by: /s/ Dr. Marcus Vance, MD`
             requested_procedure_code: "E0601",
             clinical_narrative: `52-year-old male with chronic severe snoring and witnessed apneas. Prior in-person face-to-face evaluation by Dr. Stevens documented severe daytime somnolence (Epworth 16/24). Diagnostic polysomnography performed showing severe OSA with AHI 36.4 events/hr. Recommending auto-CPAP trial.
 
-Attending Physician: Dr. Robert Stevens, MD (NPI: 1982736451)
+Attending Physician: Dr. Robert Stevens, MD
 Electronically signed by: /s/ Dr. Robert Stevens, MD`
         },
         {
@@ -7368,7 +7215,7 @@ Electronically signed by: /s/ Dr. Robert Stevens, MD`
             requested_procedure_code: "E1390",
             clinical_narrative: `70-year-old female with severe end-stage COPD. Resting arterial blood gas on room air demonstrates PaO2 51 mmHg and pulse oximetry SpO2 86% at rest. Prescribing home stationary oxygen concentrator continuous 2 L/min.
 
-Attending Physician: Dr. Robert Stevens, MD (NPI: 1982736451)
+Attending Physician: Dr. Robert Stevens, MD
 Electronically signed by: /s/ Dr. Robert Stevens, MD`
         },
         {
@@ -7380,7 +7227,7 @@ Electronically signed by: /s/ Dr. Robert Stevens, MD`
             requested_procedure_code: "E0601",
             clinical_narrative: `48-year-old male presenting with habitual snoring and morning sluggishness. Epworth Sleepiness Scale score is 11/24. No diagnostic overnight polysomnography or home sleep apnea test has been conducted to quantify apnea-hypopnea index (AHI).
 
-Attending Physician: Dr. Robert Stevens, MD (NPI: 1982736451)
+Attending Physician: Dr. Robert Stevens, MD
 Electronically signed by: /s/ Dr. Robert Stevens, MD`
         }
     ],
@@ -7394,7 +7241,7 @@ Electronically signed by: /s/ Dr. Robert Stevens, MD`
             requested_procedure_code: "G0277",
             clinical_narrative: `64-year-old male with type 2 diabetes presenting with non-healing right plantar ulcer. Physical exam demonstrates Wagner Grade 3 diabetic foot ulcer with exposed tendon and deep abscess. Patient has undergone 45 days of standard wound care including sharp debridement and offloading without improvement. Lower extremity arterial Doppler demonstrates ABI 0.82 and palpable posterior tibial pulse.
 
-Attending Physician: Dr. Evelyn Reed, MD (NPI: 1872635490)
+Attending Physician: Dr. Evelyn Reed, MD
 Electronically signed by: /s/ Dr. Evelyn Reed, MD`
         },
         {
@@ -7406,7 +7253,7 @@ Electronically signed by: /s/ Dr. Evelyn Reed, MD`
             requested_procedure_code: "G0277",
             clinical_narrative: `58-year-old female with type 2 diabetes with superficial Wagner Grade 1 neuropathic ulcer on lateral malleolus for 8 days. Conventional standard wound dressings applied for 1 week only. No osteomyelitis, deep abscess, or tendon involvement.
 
-Attending Physician: Dr. Evelyn Reed, MD (NPI: 1872635490)
+Attending Physician: Dr. Evelyn Reed, MD
 Electronically signed by: /s/ Dr. Evelyn Reed, MD`
         },
         {
@@ -7418,7 +7265,7 @@ Electronically signed by: /s/ Dr. Evelyn Reed, MD`
             requested_procedure_code: "G0277",
             clinical_narrative: `71-year-old male with end-stage peripheral arterial disease and rapidly ascending wet gangrene with hemodynamic instability. Distal pulses absent. Non-compressible heavily calcified arteries with unrecordable ABI. Requires immediate surgical debridement and vascular intervention prior to any hyperbaric evaluation.
 
-Attending Physician: Dr. Evelyn Reed, MD (NPI: 1872635490)
+Attending Physician: Dr. Evelyn Reed, MD
 Electronically signed by: /s/ Dr. Evelyn Reed, MD`
         }
     ],
@@ -7432,7 +7279,7 @@ Electronically signed by: /s/ Dr. Evelyn Reed, MD`
             requested_procedure_code: "33249",
             clinical_narrative: `68-year-old male with ischemic cardiomyopathy. Prior MI in 2021 (>3 years ago). Echo on 01/10/2024 shows severe systolic dysfunction with LVEF 28%. NYHA Class II symptoms with mild dyspnea on exertion. On guideline-directed medical therapy for >6 months with Carvedilol 25mg BID, Lisinopril 20mg daily, and Spironolactone 25mg daily. No cardiogenic shock, no terminal illness.
 
-Attending Physician: Dr. Marcus Vance, MD (NPI: 1043256787)
+Attending Physician: Dr. Marcus Vance, MD
 Electronically signed by: /s/ Dr. Marcus Vance, MD`
         },
         {
@@ -7444,7 +7291,7 @@ Electronically signed by: /s/ Dr. Marcus Vance, MD`
             requested_procedure_code: "E0601",
             clinical_narrative: `52-year-old male with chronic severe snoring and witnessed apneas. Prior in-person face-to-face evaluation by Dr. Stevens documented severe daytime somnolence (Epworth 16/24). Diagnostic polysomnography performed showing severe OSA with AHI 36.4 events/hr. Recommending auto-CPAP trial.
 
-Attending Physician: Dr. Robert Stevens, MD (NPI: 1982736451)
+Attending Physician: Dr. Robert Stevens, MD
 Electronically signed by: /s/ Dr. Robert Stevens, MD`
         },
         {
@@ -7456,7 +7303,7 @@ Electronically signed by: /s/ Dr. Robert Stevens, MD`
             requested_procedure_code: "G0277",
             clinical_narrative: `64-year-old male with type 2 diabetes presenting with non-healing right plantar ulcer. Physical exam demonstrates Wagner Grade 3 diabetic foot ulcer with exposed tendon and deep abscess. Patient has undergone 45 days of standard wound care including sharp debridement and offloading without improvement. Lower extremity arterial Doppler demonstrates ABI 0.82 and palpable posterior tibial pulse.
 
-Attending Physician: Dr. Evelyn Reed, MD (NPI: 1872635490)
+Attending Physician: Dr. Evelyn Reed, MD
 Electronically signed by: /s/ Dr. Evelyn Reed, MD`
         },
         {
@@ -7468,7 +7315,7 @@ Electronically signed by: /s/ Dr. Evelyn Reed, MD`
             requested_procedure_code: "E1390",
             clinical_narrative: `70-year-old female with severe end-stage COPD. Resting arterial blood gas on room air demonstrates PaO2 51 mmHg and pulse oximetry SpO2 86% at rest. Prescribing home stationary oxygen concentrator continuous 2 L/min.
 
-Attending Physician: Dr. Robert Stevens, MD (NPI: 1982736451)
+Attending Physician: Dr. Robert Stevens, MD
 Electronically signed by: /s/ Dr. Robert Stevens, MD`
         }
     ]
@@ -7506,31 +7353,7 @@ function renderBatchImportPreview(errors, warnings) {
     box.classList.remove("hidden");
 }
 
-function validateBatchImportItems(items) {
-    const errors = [];
-    const warnings = [];
-    const valid = [];
-    const seenPatientIds = new Set();
-    (Array.isArray(items) ? items : []).forEach((item, idx) => {
-        const row = idx + 1;
-        if (!item || !String(item.clinical_narrative || "").trim()) {
-            errors.push(`Row ${row}: missing clinical narrative.`);
-            return;
-        }
-        if (!item.patient_id) warnings.push(`Row ${row}: missing patient ID.`);
-        else if (seenPatientIds.has(item.patient_id)) {
-            warnings.push(`Row ${row}: duplicate patient ID ${item.patient_id}.`);
-        } else seenPatientIds.add(item.patient_id);
-        if (!item.policy_id || item.policy_id === "AUTO") {
-            warnings.push(`Row ${row}: no policy specified (AUTO); policy will be matched automatically.`);
-        }
-        if (!item.requested_procedure_code) {
-            warnings.push(`Row ${row}: missing procedure code.`);
-        }
-        valid.push(item);
-    });
-    return { valid, errors, warnings };
-}
+function validateBatchImportItems(items) { return window.CarePolicyGuardValidation.validateBatchImportItems(items); }
 
 async function handleBatchRosterFileUpload(event) {
     const allFiles = Array.from(event.target.files || []);
@@ -7811,7 +7634,7 @@ function exportBatchRosterCSV() {
         return;
     }
 
-    const headers = ["Index", "Patient ID", "Patient Name", "Demographics", "Policy ID", "CPT/HCPCS", "Procedure Description", "Adjudication Decision", "Evidence Sufficiency", "Safety Gate", "Clinical Summary"];
+    const headers = ["Index", "Patient ID", "Patient Name", "Demographics", "Policy ID", "CPT/HCPCS", "Procedure Description", "Coverage Evaluation Outcome", "Evidence Sufficiency", "Safety Gate", "Clinical Summary"];
 
     const rows = currentBatchRoster.map((item, idx) => {
         let decision = "PENDING";
@@ -9345,11 +9168,7 @@ function reviewElement(id) {
     return document.getElementById("review-" + id);
 }
 
-function formatReviewValue(value) {
-    const labels = { PENDING_HUMAN_REVIEW: "Needs decision", ACCEPT_CANDIDATE: "Accept candidate",
-        REJECT_CANDIDATE: "Reject candidate", NEEDS_HUMAN_JUDGMENT: "Needs human judgment" };
-    return labels[value] || String(value ?? "").toLowerCase().replace(/_/g, " ").replace(/^./, letter => letter.toUpperCase());
-}
+function formatReviewValue(value) { return window.CarePolicyGuardText.formatReviewValue(value); }
 
 function scheduleHumanReviewQueue() {
     clearTimeout(reviewSearchTimer);
@@ -9370,13 +9189,7 @@ function resetReviewDetail() {
     reviewElement("confirm-overwrite").closest("details").open = false;
 }
 
-function _reviewEscapeHtml(val) {
-    return String(val ?? "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-}
+function _reviewEscapeHtml(val) { return window.CarePolicyGuardText.escapeHtml(val ?? ""); }
 
 function switchReviewSubtab(subtab) {
     currentReviewSubtab = subtab;
