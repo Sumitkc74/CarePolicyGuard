@@ -5,6 +5,7 @@ from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
+from app.core.llm_egress import hosted_demo_mode
 from app.core.security import decode_access_token, UserRole
 from app.db.session import get_db
 from app.db.models import User, UserSession
@@ -106,6 +107,36 @@ def get_optional_current_user(
         return None
 
 
+SIMULATED_DEMO_CLINICIAN_USERNAME = "demo.clinician"
+SIMULATED_DEMO_SIGNER_LABEL = "Simulated demo clinician (demo.clinician)"
+SIMULATED_DEMO_SIGNER_CREDENTIALS = (
+    "Simulated demo clinician (not verified)"
+)
+
+
+def is_simulated_demo_clinician(current_user: User) -> bool:
+    """True only for the hosted synthetic-demo clinician account.
+
+    This is not credential verification: the account remains unverified
+    and carries no NPI/licence. It exists so the synthetic demo can show
+    the sign-off step, with the signer labelled as simulated.
+    """
+    return bool(
+        hosted_demo_mode()
+        and current_user.role == UserRole.CLINICIAN.value
+        and getattr(current_user, "is_demo_user", False)
+        and current_user.username == SIMULATED_DEMO_CLINICIAN_USERNAME
+    )
+
+
+def _require_clinician_role(current_user: User) -> None:
+    if current_user.role != UserRole.CLINICIAN.value:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail=f"Access denied: Clinical sign-off requires role '{UserRole.CLINICIAN.value}', but user has role '{current_user.role}'."
+        )
+
+
 def get_verified_clinician_user(
     current_user: User = Depends(get_current_user)
 ) -> User:
@@ -114,11 +145,7 @@ def get_verified_clinician_user(
     is explicitly verified as a medical professional in the system records,
     and credential verification has not expired.
     """
-    if current_user.role != UserRole.CLINICIAN.value:
-        raise HTTPException(
-            status_code=status.HTTP_403_FORBIDDEN,
-            detail=f"Access denied: Clinical sign-off requires role '{UserRole.CLINICIAN.value}', but user has role '{current_user.role}'."
-        )
+    _require_clinician_role(current_user)
     if not getattr(current_user, "is_verified_medical_pro", False):
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
@@ -137,6 +164,23 @@ def get_verified_clinician_user(
                 detail=f"Access denied: Clinician credential verification expired on {expires_at.strftime('%Y-%m-%d')}. Annual re-verification required before signing determinations."
             )
     return current_user
+
+
+def get_signoff_clinician_user(
+    current_user: User = Depends(get_current_user)
+) -> User:
+    """Sign-off gate: verified clinician, or the hosted demo clinician.
+
+    Real (non-demo) accounts still require primary-source verification.
+    The demo exception is narrow: hosted synthetic-demo mode only, the
+    seeded demo.clinician account only, and the recorded signer is
+    labelled simulated (see routes.sign_off_clinical_determination).
+    Override/submit/assessment keep using get_verified_clinician_user.
+    """
+    _require_clinician_role(current_user)
+    if is_simulated_demo_clinician(current_user):
+        return current_user
+    return get_verified_clinician_user(current_user=current_user)
 
 
 def verify_case_record_access(
@@ -232,9 +276,13 @@ def verify_case_record_access(
 from app.api.release import require_releasable_determination
 
 __all__ = [
+    "SIMULATED_DEMO_SIGNER_CREDENTIALS",
+    "SIMULATED_DEMO_SIGNER_LABEL",
     "get_current_user",
     "get_optional_current_user",
+    "get_signoff_clinician_user",
     "get_verified_clinician_user",
+    "is_simulated_demo_clinician",
     "oauth2_scheme",
     "require_releasable_determination",
     "require_role",

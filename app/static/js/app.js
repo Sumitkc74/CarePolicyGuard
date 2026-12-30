@@ -3404,10 +3404,11 @@ window.handleClinicalSignOff = async function(checkboxEl) {
         const res = await fetch(`/api/v1/determination/${caseId}/sign-off`, {
             method: "POST",
             headers: getAuthHeaders({ "Content-Type": "application/json" }),
+            // Signer identity comes from the authenticated account on the
+            // server (verified clinician, or labelled simulated demo
+            // clinician in the hosted synthetic demo) - never from here.
             body: JSON.stringify({
-                signed_by: "Dr. Attending Physician, MD",
-                clinician_credentials: "MD, Board Certified",
-                attestation_notes: "Clinical review completed; determination verified and released."
+                attestation_notes: "Clinical review completed."
             })
         });
         if (res.ok) {
@@ -3420,7 +3421,7 @@ window.handleClinicalSignOff = async function(checkboxEl) {
                 window._LAST_ADJUDICATION_DATA.signed_off_at = data.signed_off_at;
                 renderAdjudicationResults(window._LAST_ADJUDICATION_DATA);
             }
-            showToast("Determination signed off and finalized.", "success");
+            showToast(data.message || "Determination signed off and finalized.", "success");
         } else {
             if (checkboxEl) checkboxEl.checked = false;
             const err = await res.json().catch(() => ({}));

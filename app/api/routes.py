@@ -84,6 +84,10 @@ from app.api.deps import (
     get_optional_current_user,
     require_role,
     get_verified_clinician_user,
+    get_signoff_clinician_user,
+    is_simulated_demo_clinician,
+    SIMULATED_DEMO_SIGNER_LABEL,
+    SIMULATED_DEMO_SIGNER_CREDENTIALS,
     verify_case_record_access
 )
 from app.api.release import require_releasable_determination, rebuild_coverage_packet
@@ -1574,7 +1578,7 @@ def get_coverage_packet(
 def sign_off_clinical_determination(
     case_id: str,
     request: SignOffRequest,
-    current_user: User = Depends(get_verified_clinician_user),
+    current_user: User = Depends(get_signoff_clinician_user),
     db: Session = Depends(get_db)
 ):
     """
@@ -1584,13 +1588,31 @@ def sign_off_clinical_determination(
     Signer identity and clinical credentials are established from verified system records.
     Only after sign-off can the determination be released, exported as final,
     or transmitted to external payers / EHR systems.
+
+    Hosted synthetic-demo exception: demo.clinician may complete this step
+    so visitors can see the full flow, but the signer is recorded as a
+    simulated demo clinician with no NPI/credential and no verified claim;
+    any identity supplied in the request is ignored for that account.
     """
     from datetime import UTC
     now = datetime.now(UTC)
-    cred = current_user.credential_title or request.clinician_credentials
-    signed_name = f"{current_user.username}, {cred}" if cred else current_user.username
-    signer_npi = current_user.npi_number or request.clinician_npi
-    signer_credentials = cred
+    simulated_demo = is_simulated_demo_clinician(current_user)
+    if simulated_demo:
+        cred = SIMULATED_DEMO_SIGNER_CREDENTIALS
+        signed_name = SIMULATED_DEMO_SIGNER_LABEL
+        signer_npi = None
+        signer_credentials = cred
+        attestation_notes = (
+            "[Simulated demo sign-off - synthetic data only; "
+            "not a verified medical professional]"
+            + (f" {request.attestation_notes}" if request.attestation_notes else "")
+        )
+    else:
+        cred = current_user.credential_title or request.clinician_credentials
+        signed_name = f"{current_user.username}, {cred}" if cred else current_user.username
+        signer_npi = current_user.npi_number or request.clinician_npi
+        signer_credentials = cred
+        attestation_notes = request.attestation_notes
 
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
     if not log and case_id not in _EPHEMERAL_PACKETS:
@@ -1611,7 +1633,7 @@ def sign_off_clinical_determination(
             signed_by=signed_name,
             clinician_npi=signer_npi,
             clinician_credentials=signer_credentials,
-            notes=request.attestation_notes
+            notes=attestation_notes
         )
         signed_adj.determination_stage = "FINAL"
         signed_adj.is_releasable = True
@@ -1622,8 +1644,8 @@ def sign_off_clinical_determination(
         rebuilt_packet.signed_by = signed_name
         rebuilt_packet.signer_npi = signer_npi
         rebuilt_packet.signed_at = now.isoformat()
-        if request.attestation_notes:
-            rebuilt_packet.clinician_action_notes = ((rebuilt_packet.clinician_action_notes or "") + f"\n[Sign-Off Attestation]: {request.attestation_notes}").strip()
+        if attestation_notes:
+            rebuilt_packet.clinician_action_notes = ((rebuilt_packet.clinician_action_notes or "") + f"\n[Sign-Off Attestation]: {attestation_notes}").strip()
         _EPHEMERAL_PACKETS[case_id] = rebuilt_packet
         if log:
             log.full_packet_json = rebuilt_packet.model_dump_json()
@@ -1647,8 +1669,8 @@ def sign_off_clinical_determination(
         packet.signed_by = signed_name
         packet.signer_npi = signer_npi
         packet.signed_at = now.isoformat()
-        if request.attestation_notes:
-            packet.clinician_action_notes = ((packet.clinician_action_notes or "") + f"\n[Sign-Off Attestation]: {request.attestation_notes}").strip()
+        if attestation_notes:
+            packet.clinician_action_notes = ((packet.clinician_action_notes or "") + f"\n[Sign-Off Attestation]: {attestation_notes}").strip()
         if log:
             log.full_packet_json = packet.model_dump_json()
         try:
@@ -1670,8 +1692,8 @@ def sign_off_clinical_determination(
             packet.signed_by = signed_name
             packet.signer_npi = signer_npi
             packet.signed_at = now.isoformat()
-            if request.attestation_notes:
-                packet.clinician_action_notes = ((packet.clinician_action_notes or "") + f"\n[Sign-Off Attestation]: {request.attestation_notes}").strip()
+            if attestation_notes:
+                packet.clinician_action_notes = ((packet.clinician_action_notes or "") + f"\n[Sign-Off Attestation]: {attestation_notes}").strip()
             _EPHEMERAL_PACKETS[case_id] = packet
             log.full_packet_json = packet.model_dump_json()
         except Exception:
@@ -1687,8 +1709,8 @@ def sign_off_clinical_determination(
         log.submission_status = "SIGNED_OFF"
         log.signer_npi = signer_npi
         log.signer_credentials = signer_credentials
-        if request.attestation_notes:
-            log.required_clinician_action_notes = ((log.required_clinician_action_notes or "") + f"\n[Sign-Off Attestation]: {request.attestation_notes}").strip()
+        if attestation_notes:
+            log.required_clinician_action_notes = ((log.required_clinician_action_notes or "") + f"\n[Sign-Off Attestation]: {attestation_notes}").strip()
         if adj:
             log.full_adjudication_json = adj.model_dump_json()
         if case_id in _EPHEMERAL_PACKETS:
@@ -1726,7 +1748,12 @@ def sign_off_clinical_determination(
         is_releasable=True,
         signed_off_by=signed_name,
         signed_off_at=now.isoformat(),
-        message="Determination successfully signed off. Lifecycle stage is now FINAL (releasable)."
+        message=(
+            "Simulated demo sign-off recorded for synthetic data only. "
+            "This is not sign-off by a verified medical professional."
+            if simulated_demo else
+            "Determination successfully signed off. Lifecycle stage is now FINAL (releasable)."
+        )
     )
 
 

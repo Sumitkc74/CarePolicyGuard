@@ -152,8 +152,9 @@ def seed_hosted_demo_clinician(db: Session):
             credential_title=None,
             specialty="Demo Clinician",
             organization="CarePolicyGuard Synthetic Demo",
-            # Synthetic demo account: login/adjudication work, but it is
-            # not a verified medical professional and cannot sign off.
+            # Synthetic demo account: not a verified medical professional.
+            # It may complete the demo sign-off step only as a labelled
+            # simulated demo clinician (no NPI/credential/verified claim).
             is_verified_medical_pro=False,
             verification_method=None,
             mfa_enabled=True,
