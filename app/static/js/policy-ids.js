@@ -61,7 +61,14 @@
         return decision ? String(decision) : "Not measured";
     }
 
-    const api = { officialPolicyIdFrom, policyOfficialUrl, computeScoreMargin, decisionLabel };
+    function policyType(p) {
+        const id = String((p && (p.official_cms_id || p.policy_id)) || "").toUpperCase();
+        if (id.startsWith("NCD")) return "NCD";
+        if (id.startsWith("LCD")) return "LCD";
+        return "";
+    }
+
+    const api = { officialPolicyIdFrom, policyOfficialUrl, computeScoreMargin, decisionLabel, policyType };
     global.CarePolicyGuardPolicyIds = api;
     if (typeof module !== "undefined" && module.exports) module.exports = api;
 })(typeof window !== "undefined" ? window : globalThis);

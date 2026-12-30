@@ -11,7 +11,8 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 JS_DIR = ROOT / "app" / "static" / "js"
 INDEX = ROOT / "app" / "static" / "index.html"
-MODULES = ["policy-ids.js", "text-utils.js", "validation-utils.js", "evidence-utils.js", "note-utils.js"]
+MODULES = ["policy-ids.js", "text-utils.js", "validation-utils.js", "evidence-utils.js",
+           "note-utils.js", "benchmark-utils.js", "sample-rosters.js"]
 
 
 def test_all_frontend_js_parses():
@@ -45,3 +46,33 @@ def test_coverage_terminology_in_static():
     assert "Adjudication Decision" not in app
     assert "Adjudication Decision" not in html
     assert "Coverage Evaluation Outcome" in html
+
+
+def test_extracted_modules_export_expected_api():
+    node = shutil.which("node")
+    if not node:
+        pytest.fail("Node.js runtime not found on PATH.")
+    script = """
+const rosters = require(process.argv[1]);
+const bench = require(process.argv[2]);
+const ids = require(process.argv[3]);
+const assert = require("assert");
+assert.ok(Object.keys(rosters.SAMPLE_BATCH_ROSTERS).length >= 4);
+for (const rows of Object.values(rosters.SAMPLE_BATCH_ROSTERS)) assert.ok(rows.length > 0);
+assert.strictEqual(rosters.getProcedureDescription("E0601"), "Continuous Airway Pressure (CPAP)");
+assert.strictEqual(rosters.getProcedureDescription("XXXXX"), "Medical Procedure");
+const text = v => String(v);
+assert.ok(bench.benchmarkStats([["Cases", 84, "dev"]], text).includes("<strong>84</strong>"));
+assert.ok(bench.benchmarkFields([["Tau", "0.858"]], text).includes("<dd>0.858</dd>"));
+assert.ok(bench.benchmarkDecisionBadge("APPROVED", text).includes("Approved"));
+assert.strictEqual(bench.benchmarkDecisionBadge("OTHER", text), "OTHER");
+assert.strictEqual(ids.policyType({ official_cms_id: "LCD L33718" }), "LCD");
+assert.strictEqual(ids.policyType({ policy_id: "NCD-20.4" }), "NCD");
+assert.strictEqual(ids.policyType(null), "");
+console.log("ok");
+"""
+    res = subprocess.run(
+        [node, "-e", script, str(JS_DIR / "sample-rosters.js"),
+         str(JS_DIR / "benchmark-utils.js"), str(JS_DIR / "policy-ids.js")],
+        capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
