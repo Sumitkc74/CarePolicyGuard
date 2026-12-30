@@ -25,7 +25,7 @@ import json
 import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any, ClassVar
 
 _DATA_DIR = Path(__file__).resolve().parent.parent / "data"
 _OFFICIAL_IDS_PATH = _DATA_DIR / "official_cms_ids.json"
@@ -44,29 +44,29 @@ _MCD_URL_TEMPLATE = (
 @dataclass(frozen=True)
 class PolicyMetadata:
     internal_id: str
-    official_id: Optional[str] = None
-    policy_type: Optional[str] = None  # official document type: LCD | NCD
-    official_document_number: Optional[str] = None  # e.g. L33718, 240.2
-    mcd_id: Optional[int] = None
-    mcd_id_kind: Optional[str] = None  # lcdid | ncdid
-    title: Optional[str] = None
-    official_title: Optional[str] = None
-    jurisdiction: Optional[str] = None
-    jurisdiction_authority: Optional[str] = None
-    category: Optional[str] = None
-    version: Optional[str] = None
-    effective_date: Optional[str] = None
-    official_source_url: Optional[str] = None
+    official_id: str | None = None
+    policy_type: str | None = None  # official document type: LCD | NCD
+    official_document_number: str | None = None  # e.g. L33718, 240.2
+    mcd_id: int | None = None
+    mcd_id_kind: str | None = None  # lcdid | ncdid
+    title: str | None = None
+    official_title: str | None = None
+    jurisdiction: str | None = None
+    jurisdiction_authority: str | None = None
+    category: str | None = None
+    version: str | None = None
+    effective_date: str | None = None
+    official_source_url: str | None = None
     # "cms_reference.url" | "derived_from_mcd_id" | None
-    source_url_basis: Optional[str] = None
-    provenance_status: Optional[str] = None
-    provenance_checked_date: Optional[str] = None
+    source_url_basis: str | None = None
+    provenance_status: str | None = None
+    provenance_checked_date: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
 
 
-def parse_official_id(official_id: Optional[str]) -> dict[str, Any]:
+def parse_official_id(official_id: str | None) -> dict[str, Any]:
     """Parse an official CMS citation; unparseable/missing -> all None."""
     parsed: dict[str, Any] = {
         "policy_type": None,
@@ -94,8 +94,8 @@ def parse_official_id(official_id: Optional[str]) -> dict[str, Any]:
 
 
 def derive_official_source_url(
-    mcd_id: Optional[int], mcd_id_kind: Optional[str]
-) -> Optional[str]:
+    mcd_id: int | None, mcd_id_kind: str | None
+) -> str | None:
     """Derive the MCD document URL from an MCD id (verified catalog pattern)."""
     if mcd_id is None or mcd_id_kind not in ("lcdid", "ncdid"):
         return None
@@ -108,8 +108,8 @@ def derive_official_source_url(
 
 def build_policy_metadata(
     internal_id: str,
-    official_id: Optional[str] = None,
-    policy_doc: Optional[dict[str, Any]] = None,
+    official_id: str | None = None,
+    policy_doc: dict[str, Any] | None = None,
 ) -> PolicyMetadata:
     """Build metadata from already-loaded sources (pure; unit-testable)."""
     doc = policy_doc or {}
@@ -158,8 +158,8 @@ class PolicyMetadataRegistry:
     process working directory.
     """
 
-    _cache: dict[str, PolicyMetadata] = {}
-    _cache_mtimes: dict[str, tuple[Optional[float], Optional[float]]] = {}
+    _cache: ClassVar[dict[str, PolicyMetadata]] = {}
+    _cache_mtimes: ClassVar[dict[str, tuple[float | None, float | None]]] = {}
 
     @classmethod
     def clear_cache(cls) -> None:
@@ -167,7 +167,7 @@ class PolicyMetadataRegistry:
         cls._cache_mtimes.clear()
 
     @staticmethod
-    def _mtime(path: Path) -> Optional[float]:
+    def _mtime(path: Path) -> float | None:
         try:
             return path.stat().st_mtime
         except OSError:
@@ -182,7 +182,7 @@ class PolicyMetadataRegistry:
             return {}
 
     @classmethod
-    def _policy_doc_path(cls, internal_id: str) -> Optional[Path]:
+    def _policy_doc_path(cls, internal_id: str) -> Path | None:
         for directory in _POLICY_DIRS:
             candidate = directory / f"{internal_id}.json"
             if candidate.exists():
@@ -201,7 +201,7 @@ class PolicyMetadataRegistry:
         if clean_id in cls._cache and cls._cache_mtimes.get(clean_id) == mtimes:
             return cls._cache[clean_id]
 
-        policy_doc: Optional[dict[str, Any]] = None
+        policy_doc: dict[str, Any] | None = None
         if doc_path is not None:
             try:
                 loaded = json.loads(doc_path.read_text(encoding="utf-8"))

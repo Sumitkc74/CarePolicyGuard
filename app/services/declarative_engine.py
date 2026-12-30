@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Dict, Any, Optional, List, Tuple
 from app.schemas.declarative_policy import DeclarativeCriterion, CriterionType, DeclarativePolicy
 from app.schemas.contracts import CriterionAssessment, ClinicalEvidenceSpan, DeterminationStatus
-from app.core.structured_note import annotate_span_provenance, normalize_structured_note
+from app.core.structured_note import MARKER, annotate_span_provenance, normalize_structured_note
 from app.core.clinical_core import (
     ClinicalScopeAnalyzer,
     ClinicalSectionDetector,
@@ -279,6 +279,7 @@ class DeclarativePolicyEngine:
                 classify_ahi_mentions,
                 combine_mentions,
                 extract_numeric_mentions,
+                unanimous_satisfies,
                 usable_mentions,
             )
 
@@ -302,6 +303,26 @@ class DeclarativePolicyEngine:
                 op = criterion.operator or "<="
                 thresh = criterion.threshold if criterion.threshold is not None else 35.0
                 current_mentions = usable_mentions(raw_mentions)
+                # A structured-JSON note keeps the raw JSON as a prefix and
+                # appends flattened lines after MARKER, so the same value is
+                # mentioned twice. Keep the normalized mention and drop the
+                # raw-prefix duplicate of the same interval, otherwise the
+                # evidence list shows one fact twice with two provenances.
+                marker_at = ehr_text.find(MARKER)
+                if marker_at != -1:
+                    normalized_intervals = {
+                        (m.low, m.low_inclusive, m.high, m.high_inclusive)
+                        for m in current_mentions
+                        if m.start >= marker_at
+                    }
+                    if normalized_intervals:
+                        current_mentions = [
+                            m
+                            for m in current_mentions
+                            if m.start >= marker_at
+                            or (m.low, m.low_inclusive, m.high, m.high_inclusive)
+                            not in normalized_intervals
+                        ]
                 if not current_mentions:
                     historical = usable_mentions(raw_mentions, include_historical=True)
                     if historical:
@@ -326,16 +347,28 @@ class DeclarativePolicyEngine:
                             confidence=1.0
                         ))
                     combined = combine_mentions(current_mentions)
-                    if combined is None:
+                    is_ahi = "ahi" in [t.lower() for t in search_terms] or "rdi" in [t.lower() for t in search_terms]
+                    ahi = classify_ahi_mentions(current_mentions) if is_ahi else None
+                    unanimous = unanimous_satisfies(current_mentions, op, thresh)
+                    # Repeated measurements that differ exactly but decide
+                    # the threshold/band identically are not a conflict.
+                    conflicting = combined is None and unanimous is None and not (
+                        ahi is not None
+                        and ahi.classification is not AhiClassification.CONFLICTING
+                    )
+                    if conflicting:
                         values = ", ".join(m.describe() for m in current_mentions)
                         status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                         rationale = (
                             f"Conflicting metric values documented ({values}); "
                             f"reconciliation required before determination."
                         )
-                    elif "ahi" in [t.lower() for t in search_terms] or "rdi" in [t.lower() for t in search_terms]:
-                        ahi = classify_ahi_mentions(current_mentions)
-                        described = combined.describe()
+                    elif is_ahi:
+                        described = (
+                            combined.describe()
+                            if combined is not None
+                            else ", ".join(m.describe() for m in current_mentions)
+                        )
                         if ahi.classification is AhiClassification.SEVERE:
                             status = DeterminationStatus.MET
                             rationale = f"Statutory metric verified: AHI/RDI documented as {described} satisfies >= 15 threshold."
@@ -373,17 +406,26 @@ class DeclarativePolicyEngine:
                             status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                             rationale = f"AHI/RDI documented as {described}, which does not decide the 5/15 events/hr coverage bands; an exact value is required."
                     else:
-                        outcome = combined.satisfies(op, thresh)
+                        outcome = (
+                            combined.satisfies(op, thresh)
+                            if combined is not None
+                            else unanimous
+                        )
+                        described = (
+                            combined.describe()
+                            if combined is not None
+                            else ", ".join(m.describe() for m in current_mentions)
+                        )
                         if outcome is True:
                             status = DeterminationStatus.MET
-                            rationale = f"Statutory metric verified: {combined.describe()} satisfies {op} {thresh} threshold."
+                            rationale = f"Statutory metric verified: {described} satisfies {op} {thresh} threshold."
                         elif outcome is False:
                             status = DeterminationStatus.NOT_MET
-                            rationale = f"Metric fails statutory threshold: {combined.describe()} does not satisfy {op} {thresh}."
+                            rationale = f"Metric fails statutory threshold: {described} does not satisfy {op} {thresh}."
                         else:
                             status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                             rationale = (
-                                f"Metric documented as {combined.describe()}, which does not "
+                                f"Metric documented as {described}, which does not "
                                 f"decide the {op} {thresh} threshold; an exact value is required."
                             )
                     raw_confidence = 1.0

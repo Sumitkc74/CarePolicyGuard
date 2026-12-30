@@ -86,6 +86,7 @@ class CriteriaEvaluationAgent:
             from app.core.numerical_extraction import (
                 combine_mentions,
                 extract_numeric_mentions,
+                unanimous_satisfies,
                 usable_mentions,
             )
 
@@ -127,10 +128,21 @@ class CriteriaEvaluationAgent:
                 else:
                     modality_name = "Diagnostic Imaging"
 
-                if combined is None:
+                unanimous = unanimous_satisfies(current_mentions, "<=", 35.0)
+                if combined is None and unanimous is None:
                     values = ", ".join(m.describe() for m in current_mentions)
                     status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                     rationale = f"Conflicting LVEF values documented ({values}); reconciliation required before determination."
+                    raw_confidence = 1.0
+                elif combined is None and unanimous is True:
+                    values = ", ".join(m.describe() for m in current_mentions)
+                    status = DeterminationStatus.MET
+                    rationale = f"Documented LVEF values ({values}) confirmed by {modality_name}, each meeting the mandatory primary prevention threshold of ≤35% (HFrEF)."
+                    raw_confidence = 1.0
+                elif combined is None and unanimous is False:
+                    values = ", ".join(m.describe() for m in current_mentions)
+                    status = DeterminationStatus.NOT_MET
+                    rationale = f"Documented LVEF values ({values}) via {modality_name} do not satisfy the Medicare NCD 20.4 primary prevention threshold of ≤35%."
                     raw_confidence = 1.0
                 elif combined.satisfies("<=", 35.0) is True:
                     status = DeterminationStatus.MET

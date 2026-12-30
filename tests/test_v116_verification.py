@@ -32,10 +32,10 @@ def test_legacy_span_faithfulness_ratios_and_empty_spans():
 
     response = BenchmarkRunner().run_benchmark()
     by_name = {cfg.config_name: cfg for cfg in response.configs}
-    assert by_name["Config B"].evidence_faithfulness == 0.735
-    assert "25/34" in by_name["Config B"].metric_provenance
+    assert by_name["Config B"].evidence_faithfulness == 0.763  # 29/38, re-measured after shared numerical extraction (was 25/34)
+    assert "29/38" in by_name["Config B"].metric_provenance
     assert by_name["Config C"].evidence_faithfulness == 1.0
-    assert "37/37" in by_name["Config C"].metric_provenance
+    assert "41/41" in by_name["Config C"].metric_provenance  # was 37/37 pre-extraction
     assert by_name["Config D"].evidence_faithfulness == 1.0
     assert "39/39" in by_name["Config D"].metric_provenance
 

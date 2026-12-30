@@ -17,19 +17,20 @@ from __future__ import annotations
 
 import math
 import re
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from enum import Enum
-from typing import Iterable, Optional, Sequence
 
 __all__ = [
-    "NumericMention",
-    "extract_numeric_mentions",
-    "usable_mentions",
-    "combine_mentions",
-    "interval_gap",
-    "AhiClassification",
-    "classify_ahi_mentions",
     "AHI_TERMS",
+    "AhiClassification",
+    "NumericMention",
+    "classify_ahi_mentions",
+    "combine_mentions",
+    "extract_numeric_mentions",
+    "interval_gap",
+    "unanimous_satisfies",
+    "usable_mentions",
 ]
 
 AHI_TERMS: tuple[str, ...] = (
@@ -60,14 +61,14 @@ class NumericMention:
     raw_text: str
     start: int
     end: int
-    operator: Optional[str] = None
-    value: Optional[float] = None
-    bound: Optional[float] = None
+    operator: str | None = None
+    value: float | None = None
+    bound: float | None = None
     low: float = -math.inf
     low_inclusive: bool = False
     high: float = math.inf
     high_inclusive: bool = False
-    unit: Optional[str] = None
+    unit: str | None = None
     is_approximate: bool = False
     is_negated: bool = False
     is_historical: bool = False
@@ -100,14 +101,14 @@ class NumericMention:
         """True when every value consistent with the mention lies in the band."""
         if self.low < low or (self.low == low and self.low_inclusive and not low_inclusive):
             return False
-        if self.high > high or (self.high == high and self.high_inclusive and not high_inclusive):
-            return False
-        return True
+        return not (
+            self.high > high or (self.high == high and self.high_inclusive and not high_inclusive)
+        )
 
-    def overlaps(self, other: "NumericMention") -> bool:
+    def overlaps(self, other: NumericMention) -> bool:
         return interval_gap(self, other) == 0.0 and not _disjoint(self, other)
 
-    def satisfies(self, operator: str, threshold: float) -> Optional[bool]:
+    def satisfies(self, operator: str, threshold: float) -> bool | None:
         """Does the documented interval decide ``value <operator> threshold``?
 
         True/False when the whole interval is on one side, None when it
@@ -151,9 +152,7 @@ def _disjoint(a: NumericMention, b: NumericMention) -> bool:
         return True
     if a.high == b.low and not (a.high_inclusive and b.low_inclusive):
         return True
-    if b.high == a.low and not (b.high_inclusive and a.low_inclusive):
-        return True
-    return False
+    return bool(b.high == a.low and not (b.high_inclusive and a.low_inclusive))
 
 
 def interval_gap(a: NumericMention, b: NumericMention) -> float:
@@ -187,9 +186,30 @@ def usable_mentions(
     ]
 
 
+def unanimous_satisfies(
+    mentions: Sequence[NumericMention], operator: str, threshold: float
+) -> bool | None:
+    """True/False when every mention decides the threshold the same way.
+
+    Repeated measurements rarely agree exactly ("LVEF 25%" + repeat
+    "LVEF 24%"), so their intervals do not intersect and
+    :func:`combine_mentions` returns None -- but both decide "<= 35"
+    identically, which is not a conflict for the coverage question.
+    Returns None when mentions disagree or any is indeterminate.
+    """
+    if not mentions:
+        return None
+    outcomes = {m.satisfies(operator, threshold) for m in mentions}
+    if outcomes == {True}:
+        return True
+    if outcomes == {False}:
+        return False
+    return None
+
+
 def combine_mentions(
     mentions: Sequence[NumericMention],
-) -> Optional[NumericMention]:
+) -> NumericMention | None:
     """Intersect consistent mentions; None when they conflict (empty overlap).
 
     "AHI 20" + "AHI >=15" combine to exactly 20.  "AHI 8" + "AHI 34"
@@ -278,7 +298,7 @@ _UNIT_PATTERN = (
 )
 
 
-def _normalize_unit(raw: Optional[str]) -> Optional[str]:
+def _normalize_unit(raw: str | None) -> str | None:
     if not raw:
         return None
     unit = re.sub(r"\s+", " ", raw.strip().lower())
@@ -385,7 +405,7 @@ def _scope_flags(text: str, start: int, end: int) -> dict[str, bool]:
     if len(segments) > 1 and _PURE_TRIGGER_SEGMENT_RE.match(segments[-2]):
         active_before = segments[-2] + "," + active_before
     # Conjunctions reset negation scope ("no HTN, but AHI 34").
-    conj = list(re.finditer(r"\b(?:but|however|nevertheless|although|except|yet)\b", active_before, re.I))
+    conj = list(re.finditer(r"\b(?:but|however|nevertheless|although|except|yet)\b", active_before, re.IGNORECASE))
     if conj:
         active_before = active_before[conj[-1].end():]
     negation_probe = _BOUND_PHRASE_RE.sub("", active_before)
@@ -434,9 +454,9 @@ def extract_numeric_mentions(
         if unit is None and m.group("pre_unit"):
             unit = "events/hr"
 
-        operator: Optional[str] = None
-        value: Optional[float] = None
-        bound: Optional[float] = None
+        operator: str | None = None
+        value: float | None = None
+        bound: float | None = None
         low, low_inc, high, high_inc = -math.inf, False, math.inf, False
         approximate = False
 
@@ -528,7 +548,7 @@ class AhiClassification(str, Enum):
 @dataclass(frozen=True)
 class AhiAssessment:
     classification: AhiClassification
-    combined: Optional[NumericMention] = None
+    combined: NumericMention | None = None
     mentions: tuple[NumericMention, ...] = field(default_factory=tuple)
 
 
@@ -551,6 +571,20 @@ def classify_ahi_mentions(mentions: Sequence[NumericMention]) -> AhiAssessment:
 
     combined = combine_mentions(current)
     if combined is None:
+        # Repeated studies rarely agree exactly ("AHI 22" + "AHI 24"):
+        # not a conflict when every mention falls in the same band.
+        bands = [
+            AhiClassification.SEVERE
+            if m.is_subset_of(15.0, True)
+            else AhiClassification.BAND
+            if m.is_subset_of(5.0, True, 15.0, False)
+            else AhiClassification.BELOW_MINIMUM
+            if m.is_subset_of(high=5.0, high_inclusive=False)
+            else None
+            for m in current
+        ]
+        if bands[0] is not None and len(set(bands)) == 1:
+            return AhiAssessment(bands[0], None, tuple(current))
         return AhiAssessment(AhiClassification.CONFLICTING, None, tuple(current))
 
     if combined.is_subset_of(15.0, True):
