@@ -311,7 +311,7 @@ def test_signed_off_determination_can_be_retrieved_as_final_and_released():
         }
     )
     assert push_res.status_code == 200
-    assert push_res.json()["status"] == "SUCCESS_TRANSMITTED"
+    assert push_res.json()["status"] == "SIMULATED_NOT_SENT"
 
 
 def test_system_restart_survival_for_determinations_packets_and_deferral_queue():

@@ -13,6 +13,14 @@ from app.api.session_routes import register_session_management_routes
 from app.api.smart_fhir_routes import register_smart_fhir_routes
 from app.api.pdf_routes import register_pdf_routes
 from app.api.batch_routes import register_batch_route
+from app.api.route_helpers import (  # noqa: F401  (re-exported; used below / by batch_routes)
+    ALLOWED_EXTENSIONS,
+    MAX_FILE_SIZE,
+    _ensure_aware_utc,
+    _login_throttle_key,
+    _unmask_preset_ehr,
+    validate_and_sanitize_upload,
+)
 import logging
 import io
 import re
@@ -88,6 +96,7 @@ from app.api.deps import (
     is_simulated_demo_clinician,
     SIMULATED_DEMO_SIGNER_LABEL,
     SIMULATED_DEMO_SIGNER_CREDENTIALS,
+    SIMULATED_DEMO_SIGN_OFF_STATUS,
     verify_case_record_access
 )
 from app.api.release import require_releasable_determination, rebuild_coverage_packet
@@ -107,45 +116,23 @@ api_router = APIRouter()
 # =============================================================================
 # SECURITY & PRIVACY GUARDRAILS
 # =============================================================================
-MAX_FILE_SIZE = 15 * 1024 * 1024  # 15 MB maximum upload limit
-ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".png", ".jpg", ".jpeg", ".tiff", ".bmp", ".webp", ".csv", ".xlsx", ".xls", ".json"}
-
 # In-memory ephemeral store for Zero-Retention mode (not persisted to disk)
 _EPHEMERAL_PACKETS: Dict[str, CMSCoveragePacket] = {}
 _EPHEMERAL_EHR_TEXTS: Dict[str, str] = {}
 _EPHEMERAL_ADJUDICATIONS: Dict[str, FinalAdjudication] = {}
 
-def validate_and_sanitize_upload(filename: str, content: bytes) -> str:
+def _recorded_policy_version(policy_id: str | None) -> str | None:
+    """Policy version recorded on the policy definition, or None.
+
+    The declarative schema/pipeline default ("2024.1") is not evidence a
+    version was recorded, so read the raw registry metadata instead and
+    never substitute a fabricated fallback.
     """
-    Validates uploaded document size, sanitizes filename against path traversal,
-    and enforces strict extension whitelisting for medical document safety.
-    """
-    if not content or len(content) == 0:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Uploaded file is empty."
-        )
+    if not policy_id:
+        return None
+    from app.core.policy_metadata import PolicyMetadataRegistry
+    return PolicyMetadataRegistry.get(policy_id).version
 
-    if len(content) > MAX_FILE_SIZE:
-        raise HTTPException(
-            status_code=status.HTTP_413_CONTENT_TOO_LARGE,
-            detail=f"Uploaded document exceeds the maximum 15 MB limit ({len(content) / (1024 * 1024):.1f} MB provided)."
-        )
-
-    import os
-    import re
-    # Strip directory traversal sequences, slashes, and null bytes
-    safe_name = os.path.basename(filename or "upload.txt")
-    safe_name = re.sub(r'[\x00/\\:*?"<>|]', '_', safe_name)
-    ext = os.path.splitext(safe_name)[1].lower()
-
-    if ext not in ALLOWED_EXTENSIONS:
-        raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail=f"File extension '{ext}' is not permitted. Allowed: {', '.join(sorted(ALLOWED_EXTENSIONS))}."
-        )
-
-    return safe_name
 
 # =============================================================================
 # AUTHENTICATION ENDPOINTS
@@ -159,18 +146,6 @@ LOGIN_LOCKOUT_DURATION_SECONDS = 300
 _LOGIN_THROTTLE_LOCK = threading.Lock()
 
 
-def _login_throttle_key(request: Request, username: str) -> str:
-    client_ip = request.client.host if request.client else "unknown"
-    return f"{client_ip}:{username.strip().lower()}"
-
-
-def _ensure_aware_utc(dt: datetime | None) -> datetime | None:
-    if dt is None:
-        return None
-    if dt.tzinfo is None:
-        from datetime import UTC
-        return dt.replace(tzinfo=UTC)
-    return dt
 
 
 @api_router.post("/auth/login", response_model=TokenResponse, summary="OAuth2 / JWT Token Authentication")
@@ -682,13 +657,14 @@ async def scan_all_policies(
     custom_tau = request.options.get("tau") if request.options else None
 
     result = await pipeline.adjudicate_all_policies(
-        patient_id=request.patient_id,
+        patient_id=request.patient_id or "",
         ehr_narrative=request.ehr_narrative,
         custom_tau=custom_tau
     )
 
     # Ephemeral caching for approved policies (PHI minimized: sanitized clinical text only)
     for match in result.all_matches:
+        match.adjudication.policy_version = _recorded_policy_version(match.adjudication.policy_id)
         _EPHEMERAL_EHR_TEXTS[match.adjudication.case_id] = match.adjudication.sanitized_ehr_text
         _EPHEMERAL_ADJUDICATIONS[match.adjudication.case_id] = match.adjudication
         if match.decision.value == "APPROVED":
@@ -800,7 +776,7 @@ async def adjudicate_record(
             return FinalAdjudication(**payload)
 
     result = await pipeline.adjudicate(
-        patient_id=request.patient_id,
+        patient_id=request.patient_id or "",
         policy_id=request.policy_id,
         ehr_narrative=request.ehr_narrative,
         user_id=current_user.id if current_user else None,
@@ -819,10 +795,12 @@ async def adjudicate_record(
             payload_hash=payload_hash,
         )
 
+    result.policy_version = _recorded_policy_version(result.policy_id)
     # In-memory ephemeral packet caching (ensures instant availability without disk footprint; PHI sanitized)
     packet = CoveragePacketGenerator.generate_packet(result)
     packet.patient_id = request.patient_id or result.patient_id_masked
     packet.patient_name = request.patient_name or "Not on file"
+    packet.policy_version = getattr(result, "policy_version", None)
     packet.user_id = current_user.id if current_user else None
     _EPHEMERAL_PACKETS[result.case_id] = packet
     _EPHEMERAL_EHR_TEXTS[result.case_id] = result.sanitized_ehr_text
@@ -838,9 +816,7 @@ async def adjudicate_record(
             run_number = existing_runs_count + 1
             run_id = f"RUN-{result.case_id}-{run_number:02d}"
 
-            from app.services.declarative_engine import DeclarativePolicyEngine
-            pol_def = DeclarativePolicyEngine.load_policy(result.policy_id)
-            policy_version = getattr(pol_def, "policy_version", None) or getattr(result, "policy_version", None) or "2024.1"
+            policy_version = _recorded_policy_version(result.policy_id)
 
             result.run_id = run_id
             result.policy_version = policy_version
@@ -1101,19 +1077,6 @@ def delete_single_audit_log(
 # CLINICAL PRESETS & BENCHMARK LAB
 # =============================================================================
 
-def _unmask_preset_ehr(ehr: str, patient_name: str, patient_id: str) -> str:
-    display_name = patient_name if (patient_name and patient_name != "Not on file") else "Not on file"
-    header = "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\n"
-    res = (
-        ehr.replace("PATIENT: [REDACTED]", f"PATIENT: {display_name}")
-           .replace("[REDACTED-NAME]", display_name)
-           .replace("DOB: [REDACTED]", "DOB: Not on file (Synthetic Test Case)")
-           .replace("[REDACTED-MRN]", patient_id)
-           .replace("MRN: [REDACTED]", f"MRN: {patient_id}")
-    )
-    if not res.startswith("[SYNTHETIC TEST DATA"):
-        res = header + res
-    return res
 
 @api_router.get("/presets", summary="Clinical Ingestion Presets")
 def get_clinical_presets():
@@ -1404,7 +1367,7 @@ def verify_clinical_note(payload: Dict[str, str]):
 async def upload_clinical_note(
     file: UploadFile = File(...),
     policy_id: Optional[str] = Form(None),
-    patient_id: Optional[str] = Form("PT-UPLOADED"),
+    patient_id: Optional[str] = Form(None),
     tau: Optional[float] = Form(0.85),
     zero_retention: Optional[bool] = Form(False),
     db: Session = Depends(get_db)
@@ -1438,15 +1401,17 @@ async def upload_clinical_note(
 
     # Execute Adjudication Pipeline
     adjudication = await pipeline.adjudicate(
-        patient_id=patient_id or "PT-UPLOADED",
+        patient_id=patient_id or "",
         policy_id=policy_id,
         ehr_narrative=extracted_text,
         custom_tau=tau,
         save_record=not zero_retention
     )
 
+    adjudication.policy_version = _recorded_policy_version(adjudication.policy_id)
     # Generate Filled Prior Authorization Document Packet for Review (PHI minimized: stores sanitized text)
     packet = CoveragePacketGenerator.generate_packet(adjudication)
+    packet.policy_version = adjudication.policy_version
     _EPHEMERAL_PACKETS[adjudication.case_id] = packet
     _EPHEMERAL_EHR_TEXTS[adjudication.case_id] = adjudication.sanitized_ehr_text
     _EPHEMERAL_ADJUDICATIONS[adjudication.case_id] = adjudication
@@ -1493,7 +1458,7 @@ def get_coverage_packet(
                     except (ValueError, KeyError) as err:
                         logger.debug(f"Could not parse full_adjudication_json for {case_id}: {err}")
                 if adj is not None:
-                    packet = rebuild_coverage_packet(adj, existing_packet=packet)
+                    packet = rebuild_coverage_packet(adj, existing_packet=packet, log=log)
                     _EPHEMERAL_PACKETS[case_id] = packet.model_copy(deep=True)
                 elif log.full_packet_json:
                     try:
@@ -1560,6 +1525,17 @@ def get_coverage_packet(
         packet.payer_transaction_id = log.payer_transaction_id
         _EPHEMERAL_PACKETS[case_id] = packet.model_copy(deep=True)
 
+    # Patient identity binding: the case log's masked id is authoritative.
+    # If the cached/stored packet's masked id does not match the log, its
+    # patient_id/name do not belong to this case and are dropped rather
+    # than shown (no request/frontend fallback identity).
+    if log is not None and packet.patient_id_masked != log.patient_id_masked:
+        packet.patient_id_masked = log.patient_id_masked
+        packet.patient_id = log.patient_id_masked
+        packet.patient_name = "Not on file"
+    elif log is not None:
+        packet.patient_id_masked = log.patient_id_masked
+
     # Return deep copy with role-specific PHI view to avoid mutating cached instances
     res_packet = packet.model_copy(deep=True)
     if current_user.role in (UserRole.AUDITOR.value, "Auditor"):
@@ -1592,7 +1568,10 @@ def sign_off_clinical_determination(
     Hosted synthetic-demo exception: demo.clinician may complete this step
     so visitors can see the full flow, but the signer is recorded as a
     simulated demo clinician with no NPI/credential and no verified claim;
-    any identity supplied in the request is ignored for that account.
+    any identity supplied in the request is ignored for that account. A
+    simulated sign-off does NOT become FINAL/releasable: the stage stays
+    PROVISIONAL, is_releasable stays False, and the status is
+    SIMULATED_DEMO_SIGN_OFF, so the release gate keeps rejecting it.
     """
     from datetime import UTC
     now = datetime.now(UTC)
@@ -1613,6 +1592,11 @@ def sign_off_clinical_determination(
         signer_npi = current_user.npi_number or request.clinician_npi
         signer_credentials = cred
         attestation_notes = request.attestation_notes
+
+    # Lifecycle outcome: only a verified clinician sign-off is FINAL.
+    result_stage = "PROVISIONAL" if simulated_demo else "FINAL"
+    result_releasable = not simulated_demo
+    result_status = SIMULATED_DEMO_SIGN_OFF_STATUS if simulated_demo else "SIGNED_OFF"
 
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
     if not log and case_id not in _EPHEMERAL_PACKETS:
@@ -1635,12 +1619,12 @@ def sign_off_clinical_determination(
             clinician_credentials=signer_credentials,
             notes=attestation_notes
         )
-        signed_adj.determination_stage = "FINAL"
-        signed_adj.is_releasable = True
-        signed_adj.human_sign_off_status = "SIGNED_OFF"
+        signed_adj.determination_stage = result_stage
+        signed_adj.is_releasable = result_releasable
+        signed_adj.human_sign_off_status = result_status
         _EPHEMERAL_ADJUDICATIONS[case_id] = signed_adj
 
-        rebuilt_packet = rebuild_coverage_packet(signed_adj, existing_packet=_EPHEMERAL_PACKETS.get(case_id))
+        rebuilt_packet = rebuild_coverage_packet(signed_adj, existing_packet=_EPHEMERAL_PACKETS.get(case_id), log=log)
         rebuilt_packet.signed_by = signed_name
         rebuilt_packet.signer_npi = signer_npi
         rebuilt_packet.signed_at = now.isoformat()
@@ -1652,9 +1636,9 @@ def sign_off_clinical_determination(
         try:
             latest_run = db.query(EvaluationRun).filter(EvaluationRun.case_id == case_id).order_by(EvaluationRun.run_number.desc()).first()
             if latest_run:
-                latest_run.determination_stage = "FINAL"
-                latest_run.is_releasable = True
-                latest_run.human_sign_off_status = "SIGNED_OFF"
+                latest_run.determination_stage = result_stage
+                latest_run.is_releasable = result_releasable
+                latest_run.human_sign_off_status = result_status
                 latest_run.full_packet_json = rebuilt_packet.model_dump_json()
                 if adj:
                     latest_run.full_adjudication_json = adj.model_dump_json()
@@ -1663,9 +1647,9 @@ def sign_off_clinical_determination(
             pass
     elif case_id in _EPHEMERAL_PACKETS:
         packet = _EPHEMERAL_PACKETS[case_id]
-        packet.determination_stage = "FINAL"
-        packet.is_releasable = True
-        packet.human_sign_off_status = "SIGNED_OFF"
+        packet.determination_stage = result_stage
+        packet.is_releasable = result_releasable
+        packet.human_sign_off_status = result_status
         packet.signed_by = signed_name
         packet.signer_npi = signer_npi
         packet.signed_at = now.isoformat()
@@ -1676,9 +1660,9 @@ def sign_off_clinical_determination(
         try:
             latest_run = db.query(EvaluationRun).filter(EvaluationRun.case_id == case_id).order_by(EvaluationRun.run_number.desc()).first()
             if latest_run:
-                latest_run.determination_stage = "FINAL"
-                latest_run.is_releasable = True
-                latest_run.human_sign_off_status = "SIGNED_OFF"
+                latest_run.determination_stage = result_stage
+                latest_run.is_releasable = result_releasable
+                latest_run.human_sign_off_status = result_status
                 latest_run.full_packet_json = packet.model_dump_json()
                 db.commit()
         except Exception:
@@ -1686,9 +1670,9 @@ def sign_off_clinical_determination(
     elif log and log.full_packet_json:
         try:
             packet = CMSCoveragePacket.model_validate_json(log.full_packet_json)
-            packet.determination_stage = "FINAL"
-            packet.is_releasable = True
-            packet.human_sign_off_status = "SIGNED_OFF"
+            packet.determination_stage = result_stage
+            packet.is_releasable = result_releasable
+            packet.human_sign_off_status = result_status
             packet.signed_by = signed_name
             packet.signer_npi = signer_npi
             packet.signed_at = now.isoformat()
@@ -1700,13 +1684,13 @@ def sign_off_clinical_determination(
             pass
 
     if log:
-        log.determination_stage = "FINAL"
-        log.is_releasable = True
-        log.human_sign_off_status = "SIGNED_OFF"
+        log.determination_stage = result_stage
+        log.is_releasable = result_releasable
+        log.human_sign_off_status = result_status
         log.signed_by = signed_name
         log.signer_user_id = current_user.id
         log.signed_at = now
-        log.submission_status = "SIGNED_OFF"
+        log.submission_status = result_status
         log.signer_npi = signer_npi
         log.signer_credentials = signer_credentials
         if attestation_notes:
@@ -1721,16 +1705,16 @@ def sign_off_clinical_determination(
         pkt = _EPHEMERAL_PACKETS[case_id]
         log = AdjudicationLog(
             case_id=case_id,
-            patient_id_masked=pkt.patient_id_masked or pkt.patient_id or "PT-UNKNOWN",
+            patient_id_masked=pkt.patient_id_masked,
             policy_id=pkt.policy_id,
             decision=pkt.adjudication_decision,
             full_packet_json=pkt.model_dump_json(),
-            determination_stage="FINAL",
-            is_releasable=True,
-            human_sign_off_status="SIGNED_OFF",
+            determination_stage=result_stage,
+            is_releasable=result_releasable,
+            human_sign_off_status=result_status,
             signed_by=signed_name,
             signed_at=now,
-            submission_status="SIGNED_OFF",
+            submission_status=result_status,
             signer_npi=signer_npi,
             signer_credentials=signer_credentials,
             user_id=current_user.id
@@ -1743,14 +1727,15 @@ def sign_off_clinical_determination(
 
     return SignOffResponse(
         case_id=case_id,
-        determination_stage="FINAL",
-        human_sign_off_status="SIGNED_OFF",
-        is_releasable=True,
+        determination_stage=result_stage,
+        human_sign_off_status=result_status,
+        is_releasable=result_releasable,
         signed_off_by=signed_name,
         signed_off_at=now.isoformat(),
         message=(
             "Simulated demo sign-off recorded for synthetic data only. "
-            "This is not sign-off by a verified medical professional."
+            "This is not sign-off by a verified medical professional, and the "
+            "determination stays PROVISIONAL and not releasable."
             if simulated_demo else
             "Determination successfully signed off. Lifecycle stage is now FINAL (releasable)."
         )
@@ -1970,11 +1955,21 @@ def get_determination_record(
             pass
 
     dummy_packet = get_coverage_packet(case_id, current_user=current_user, db=db)
-    stage = log.determination_stage if log and log.determination_stage else (
-        "FINAL" if (log and log.signed_by) or (dummy_packet and dummy_packet.determination_stage == "FINAL") else "PROVISIONAL"
+    simulated_signoff = bool(log) and (
+        log.human_sign_off_status == SIMULATED_DEMO_SIGN_OFF_STATUS
+        or "simulated demo" in (log.signed_by or "").lower()
     )
-    releasable = log.is_releasable if log and log.is_releasable is not None else (stage == "FINAL")
-    signoff_status = log.human_sign_off_status if log and log.human_sign_off_status else ("SIGNED_OFF" if releasable else "PENDING_CLINICAL_SIGN_OFF")
+    if simulated_signoff:
+        # Never infer FINAL/releasable from a simulated demo signer.
+        stage, releasable, signoff_status = (
+            "PROVISIONAL", False, SIMULATED_DEMO_SIGN_OFF_STATUS,
+        )
+    else:
+        stage = log.determination_stage if log and log.determination_stage else (
+            "FINAL" if (log and log.signed_by) or (dummy_packet and dummy_packet.determination_stage == "FINAL") else "PROVISIONAL"
+        )
+        releasable = log.is_releasable if log and log.is_releasable is not None else (stage == "FINAL")
+        signoff_status = log.human_sign_off_status if log and log.human_sign_off_status else ("SIGNED_OFF" if releasable else "PENDING_CLINICAL_SIGN_OFF")
 
     return FinalAdjudication(
         case_id=case_id,
@@ -2149,7 +2144,7 @@ def export_fhir_bundle(
         require_releasable_determination(packet)
     return FHIRExportService.generate_fhir_bundle(packet)
 
-@api_router.post("/packet/{case_id}/ehr-push", response_model=EHRPushReceipt, summary="Direct Interoperability Push to Hospital EHR")
+@api_router.post("/packet/{case_id}/ehr-push", response_model=EHRPushReceipt, summary="Simulated EHR Push (nothing sent)")
 def push_packet_to_ehr(
     case_id: str,
     request: Optional[EHRPushRequest] = None,
@@ -2157,9 +2152,10 @@ def push_packet_to_ehr(
     db: Session = Depends(get_db)
 ):
     """
-    Pushes the verified, cryptographically signed prior authorization packet directly
-    into the hospital EHR (Epic / Cerner) as an official FHIR DocumentReference.
-    Strictly requires authentication, case access validation, and human sign-off.
+    Simulated EHR push: no EHR gateway exists, so nothing is sent to any
+    hospital EHR; the receipt is labelled SIMULATED_NOT_SENT with a
+    SIMULATED- reference. Still strictly requires authentication, case
+    access validation, and a releasable (verified sign-off) determination.
     """
     packet = get_coverage_packet(case_id, current_user=current_user, db=db)
     require_releasable_determination(packet)
@@ -2169,7 +2165,10 @@ def push_packet_to_ehr(
 async def append_clinical_addendum(
     case_id: str,
     request: ClinicalAddendumRequest,
-    current_user: User = Depends(get_current_user),
+    # Verified clinician, or the hosted simulated demo clinician only.
+    # Unauthenticated -> 401; Admin/Auditor/unverified -> 403. Case
+    # ownership/assignment is then enforced below (non-owner -> 403).
+    current_user: User = Depends(get_signoff_clinician_user),
     db: Session = Depends(get_db)
 ):
     """
@@ -2186,7 +2185,9 @@ async def append_clinical_addendum(
     # 1. Retrieve original clinical narrative & metadata
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
     target = log or _EPHEMERAL_PACKETS.get(case_id)
-    verify_case_record_access(case_id, target, current_user, db=db)
+    # Modification check only (no preceding read check): a verified clinician
+    # who neither owns nor is assigned to the case gets an explicit 403,
+    # while a missing case still gets 404.
     verify_case_record_access(
         case_id,
         target,
@@ -2197,7 +2198,7 @@ async def append_clinical_addendum(
 
     original_text = _EPHEMERAL_EHR_TEXTS.get(case_id)
     policy_id = None
-    patient_id = "PT-10829"
+    patient_id = None  # bound from the case log/packet below, never a default
     prior_decision = "DENIED"
 
     if log:
@@ -2220,12 +2221,16 @@ async def append_clinical_addendum(
         original_text = "Clinical progress note."
 
     # 2. Format legally compliant clinical addendum block bound to the authenticated caller
-    caller_name = (
-        f"{current_user.username}, {current_user.credential_title}"
-        if current_user.credential_title
-        else current_user.username
-    )
-    caller_npi = current_user.npi_number or "Not on file"
+    if is_simulated_demo_clinician(current_user):
+        caller_name = SIMULATED_DEMO_SIGNER_LABEL
+        caller_npi = "Not recorded"
+    else:
+        caller_name = (
+            f"{current_user.username}, {current_user.credential_title}"
+            if current_user.credential_title
+            else current_user.username
+        )
+        caller_npi = current_user.npi_number or "Not recorded"
     addendum_block = (
         f"\n\n--- CLINICAL ADDENDUM [{now.strftime('%Y-%m-%d %H:%M:%S UTC')}] ---\n"
         f"Author: {caller_name} (NPI: {caller_npi})\n"
@@ -2246,11 +2251,28 @@ async def append_clinical_addendum(
         save_record=False
     )
     updated_adj.case_id = case_id
+    updated_adj.determination_stage = "PROVISIONAL"
+    updated_adj.is_releasable = False
+    updated_adj.human_sign_off_status = "PENDING_CLINICAL_SIGN_OFF"
+    updated_adj.policy_version = _recorded_policy_version(updated_adj.policy_id)
 
     # 4. Update Ephemeral Stores under the original case_id (PHI minimized: sanitized text only)
     _EPHEMERAL_EHR_TEXTS[case_id] = updated_adj.sanitized_ehr_text
     _EPHEMERAL_ADJUDICATIONS[case_id] = updated_adj
     new_packet = CoveragePacketGenerator.generate_packet(updated_adj, physician_name=caller_name)
+    # Patient identity stays bound to the original case record, not to the
+    # addendum request: masked id from the log, intake id/name only from the
+    # existing packet for this same case.
+    existing_packet = _EPHEMERAL_PACKETS.get(case_id)
+    if log is not None:
+        new_packet.patient_id_masked = log.patient_id_masked
+    if existing_packet is not None and existing_packet.patient_id_masked == new_packet.patient_id_masked:
+        new_packet.patient_id = existing_packet.patient_id or new_packet.patient_id_masked
+        new_packet.patient_name = existing_packet.patient_name or "Not on file"
+    else:
+        new_packet.patient_id = new_packet.patient_id_masked
+        new_packet.patient_name = "Not on file"
+    new_packet.policy_version = getattr(updated_adj, "policy_version", None)
     new_packet.user_id = log.user_id if log and log.user_id is not None else current_user.id
     _EPHEMERAL_PACKETS[case_id] = new_packet
 
@@ -2265,9 +2287,7 @@ async def append_clinical_addendum(
             run_number = existing_runs_count + 1
             run_id = f"RUN-{target_case_id}-{run_number:02d}"
 
-            from app.services.declarative_engine import DeclarativePolicyEngine
-            pol_def = DeclarativePolicyEngine.load_policy(updated_adj.policy_id)
-            policy_version = getattr(pol_def, "policy_version", None) or getattr(updated_adj, "policy_version", None) or "2024.1"
+            policy_version = _recorded_policy_version(updated_adj.policy_id)
 
             updated_adj.run_id = run_id
             updated_adj.policy_version = policy_version
@@ -2309,6 +2329,11 @@ async def append_clinical_addendum(
             pass
 
     if log:
+        # Re-adjudication after addendum needs fresh verified sign-off:
+        # a previously FINAL/releasable case does not stay releasable.
+        log.determination_stage = "PROVISIONAL"
+        log.is_releasable = False
+        log.human_sign_off_status = "PENDING_CLINICAL_SIGN_OFF"
         log.decision = updated_adj.adjudication_decision.value
         log.abstention_status = updated_adj.abstention_status
         log.abstention_reason = updated_adj.abstention_reason
@@ -2797,9 +2822,7 @@ def list_case_evaluation_runs(
         # Fallback synthesized run for legacy records
         import hashlib
 
-        from app.services.declarative_engine import DeclarativePolicyEngine
-        pol_def = DeclarativePolicyEngine.load_policy(log.policy_id)
-        policy_version = getattr(pol_def, "policy_version", None) or "2024.1"
+        policy_version = _recorded_policy_version(log.policy_id)
         n_hash = hashlib.sha256((log.full_ehr_text or log.sanitized_ehr_preview or "").encode("utf-8")).hexdigest()
         return [EvaluationRunOut(
             run_id=f"RUN-{case_id[:8]}-01",

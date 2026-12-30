@@ -184,11 +184,13 @@ def sanitize_phi(text: str) -> str:
 
 
 def check_document_structure(text: str) -> dict[str, Any]:
-    """Structural completeness check only. Does not prove authenticity."""
-    """
-    Verifies that a submitted clinical document is authentic by validating:
+    """Structural completeness check only. Does not prove authenticity.
+
+    Checks completeness signals only (signature text present, provider
+    name present, clinical vocabulary present); it cannot establish that
+    a document is genuine or who wrote it:
     1. Provider / Physician Name and Credentials (e.g., Dr. Name, MD, DO, NP, PA-C)
-    2. Electronic or Written Signature / Attestation block
+    2. Electronic or Written Signature / Attestation text present
     3. Clinical Structure & Medical Content (SOAP components, clinical terminology)
 
     Returns a detailed verification result:
@@ -210,7 +212,7 @@ def check_document_structure(text: str) -> dict[str, Any]:
             "doctor_name": None,
             "signature_text": None,
             "clinical_confidence": 0.0,
-            "reasons": ["Text is too short to be an authentic clinical encounter note."]
+            "reasons": ["Text is too short to assess clinical-note completeness."]
         }
 
     raw = text.strip()
@@ -278,7 +280,7 @@ def check_document_structure(text: str) -> dict[str, Any]:
             break
 
     # 3. CLINICAL CONTENT & TERMINOLOGY DENSITY
-    # Check for authentic medical sections and vocabulary
+    # Check for clinical sections and vocabulary (completeness signal only)
     clinical_keywords = [
         "patient", "history", "assessment", "plan", "diagnosis", "symptoms",
         "examination", "physical exam", "medications", "vital", "cardio",
@@ -297,10 +299,13 @@ def check_document_structure(text: str) -> dict[str, Any]:
     if clinical_density < 0.5:
         reasons.append("Insufficient clinical terminology or documentation structure (SOAP/H&P).")
 
-    is_authentic = has_doctor_name and has_doctor_signature and (clinical_density >= 0.5)
+    # Completeness only: name + signature text present + clinical density.
+    is_structurally_complete = has_doctor_name and has_doctor_signature and (clinical_density >= 0.5)
 
     return {
-        "is_authentic_clinical_note": is_authentic,
+        # Legacy key name retained for API compatibility; means structurally
+        # complete (signature text present), not proven authentic.
+        "is_authentic_clinical_note": is_structurally_complete,
         "has_doctor_name": has_doctor_name,
         "has_doctor_signature": has_doctor_signature,
         "doctor_name": doctor_name,

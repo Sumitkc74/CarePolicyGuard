@@ -421,7 +421,7 @@ def test_v79_simulated_restart_exports_read_from_persisted_state():
         json={"case_id": case_id, "ehr_system": "Epic Systems Hyperdrive"}
     )
     assert res_ehr.status_code == 200
-    assert res_ehr.json()["status"] == "SUCCESS_TRANSMITTED"
+    assert res_ehr.json()["status"] == "SIMULATED_NOT_SENT"
 
     # (d) Appeal Letter Export
     res_appeal = client.post(

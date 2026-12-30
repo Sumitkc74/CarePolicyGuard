@@ -143,6 +143,21 @@ function decisionLabel(decision) {
     return (api && typeof api.decisionLabel === "function")
         ? api.decisionLabel(decision) : (decision ? String(decision) : "Not measured");
 }
+function packetHashLabel(value) {
+    const api = (typeof window !== "undefined") ? window.CarePolicyGuardPacket : null;
+    return (api && typeof api.packetHashLabel === "function") ? api.packetHashLabel(value) : "Not recorded";
+}
+function packetStatusLabel(packet) {
+    const api = (typeof window !== "undefined") ? window.CarePolicyGuardPacket : null;
+    return (api && typeof api.packetStatusLabel === "function")
+        ? api.packetStatusLabel(packet) : "STATUS: DRAFT - SIMULATION, NOT SUBMITTED";
+}
+function demoPinSignerLabel(signerBase) {
+    const api = (typeof window !== "undefined") ? window.CarePolicyGuardPacket : null;
+    return (api && typeof api.demoPinSignerLabel === "function")
+        ? api.demoPinSignerLabel(signerBase)
+        : `${signerBase} (Demo PIN entered (not server verified))`;
+}
 function computeScoreMargin(candidates) {
     const api = (typeof window !== "undefined") ? window.CarePolicyGuardPolicyIds : null;
     return (api && typeof api.computeScoreMargin === "function")
@@ -598,7 +613,7 @@ async function handleMedicalRegistration(event) {
 
     if (!validateNpiLuhnClient(npi)) {
         if (errorBox) {
-            errorBox.innerHTML = `<strong>NPI Checksum Error:</strong> National Provider Identifier '${npi}' failed CMS standard Luhn validation. Please provide an authentic 10-digit NPI number.`;
+            errorBox.innerHTML = `<strong>NPI Checksum Error:</strong> National Provider Identifier '${npi}' failed CMS standard Luhn validation. Please provide a valid 10-digit NPI number.`;
             errorBox.classList.remove("hidden");
         }
         showToast("Invalid NPI: Check digit checksum failure.", true);
@@ -1165,19 +1180,19 @@ function saveIndividualEdit(fieldName) {
         const inp = document.getElementById("inp-profile-pin");
         const val = inp ? inp.value.trim() : "";
         if (!val) {
-            showToast("Signing PIN cannot be empty. Please enter a 4-digit numeric PIN.", true);
+            showToast("Demo PIN (browser only, not server-verified) cannot be empty. Please enter a 4-digit numeric PIN.", true);
             if (inp) inp.focus();
             return;
         }
         if (!/^\d{4}$/.test(val)) {
-            showToast("Invalid PIN format: Clinician Signing PIN must be exactly 4 numeric digits.", true);
+            showToast("Invalid PIN format: Demo PIN (browser only, not server-verified) must be exactly 4 numeric digits.", true);
             if (inp) inp.focus();
             return;
         }
         localStorage.setItem("clinician_signing_pin", val);
         renderClinicianProfile();
         cancelIndividualEdit("pin");
-        showToast("Clinician signing PIN updated successfully.");
+        showToast("Demo PIN (browser only, not server-verified) updated in this browser only.");
     } else {
         showToast("Legal physician credentials are verified and locked to prevent statutory impersonation.", true);
     }
@@ -2688,7 +2703,7 @@ async function handleActualFileUpload(event) {
         updateStep1ContinueState();
         if (subElem) subElem.textContent = `Text extracted successfully! Please review the text below and click "Continue to Policy Match" when ready.`;
 
-        // Render Doctor Name & Signature Authenticity
+        // Render Document Completeness (name / signature-text presence only)
         if (data.authenticity) {
             renderAuthenticityCard(data.authenticity);
         } else {
@@ -2735,24 +2750,24 @@ function renderAuthenticityCard(auth) {
 
     if (auth.has_doctor_name && auth.has_doctor_signature) {
         // Fully Verified
-        title.textContent = "Document Completeness Check";
-        desc.textContent = "Signature-like text present. Credentials not independently verified.";
+        title.textContent = "Document Completeness";
+        desc.textContent = "Name and signature text present. Signature text present is not verified authenticity: credentials and identity were not independently verified.";
         iconBadge.innerHTML = `<span class="med-icon icon-sm icon-green"><svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg></span>`;
     } else if (auth.has_doctor_name || auth.has_doctor_signature) {
         card.classList.add("auth-warning");
-        title.textContent = "Incomplete Provider Documentation";
-        desc.textContent = "Doctor's name or signature line is missing. Medicare requires attesting provider details.";
+        title.textContent = "Document Completeness: incomplete";
+        desc.textContent = "Doctor name or signature text is missing. This checks document completeness only, not verified authenticity.";
         iconBadge.innerHTML = `<span class="med-icon icon-sm icon-amber"><svg viewBox="0 0 24 24"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg></span>`;
     } else {
         card.classList.add("auth-invalid");
-        title.textContent = "Document completeness: signature text not found";
-        desc.textContent = "No physician name or signature detected. Please ensure the note includes the treating doctor's name and signature.";
+        title.textContent = "Document Completeness: signature text not found";
+        desc.textContent = "No physician name or signature text detected. Signature text present would still not be verified authenticity.";
         iconBadge.innerHTML = `<span class="med-icon icon-sm icon-red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></span>`;
     }
 
     if (nameVal && nameIcon) {
         if (auth.has_doctor_name) {
-            nameVal.textContent = auth.doctor_name || "Doctor Identified";
+            nameVal.textContent = auth.doctor_name || "Name text present";
             nameVal.style.color = "#166534";
             nameIcon.textContent = "";
             nameIcon.className = "auth-check-icon";
@@ -2766,12 +2781,12 @@ function renderAuthenticityCard(auth) {
 
     if (sigVal && sigIcon) {
         if (auth.has_doctor_signature) {
-            sigVal.textContent = "Signature text present";
+            sigVal.textContent = "Signature text present (not verified authenticity)";
             sigVal.style.color = "#166534";
             sigIcon.textContent = "";
             sigIcon.className = "auth-check-icon";
         } else {
-            sigVal.textContent = "Missing Signature";
+            sigVal.textContent = "Signature text missing";
             sigVal.style.color = "#B91C1C";
             sigIcon.textContent = "";
             sigIcon.className = "auth-check-icon icon-missing";
@@ -2814,11 +2829,11 @@ function proceedToStep2() {
     if (!auth.has_doctor_name || !auth.has_doctor_signature) {
         const missingParts = [];
         if (!auth.has_doctor_name) missingParts.push("doctor/physician name (e.g. Dr. Name, MD)");
-        if (!auth.has_doctor_signature) missingParts.push("electronic signature or attestation line");
+        if (!auth.has_doctor_signature) missingParts.push("signature text or attestation line");
         showToast(`Document requires: ${missingParts.join(" and ")}. Please append below or certify.`, true);
 
         // If user wants to proceed anyway, allow them after warning or let them edit
-        const proceedConfirmed = confirm(`Clinical Document Verification Warning:\n\nThis note is missing ${missingParts.join(" and ")}.\n\nMedicare Part B prior authorization requires treating physician identification and signature.\n\nDo you want to proceed to Step 2 anyway and supply attestation on the official form?`);
+        const proceedConfirmed = confirm(`Document Completeness Warning:\n\nThis note is missing ${missingParts.join(" and ")}.\n\nThis is a completeness check only: signature text present is not verified authenticity.\n\nDo you want to proceed to Step 2 anyway?`);
         if (!proceedConfirmed) {
             return;
         }
@@ -3363,7 +3378,7 @@ async function executeAdjudication() {
         showToast(`Coverage evaluation completed: ${decisionLabel(data.adjudication_decision)}`);
         goToWizardScreen(3);
     } catch (e) {
-        console.error("Adjudication failed:", e);
+        console.error("Coverage evaluation failed:", e);
         showToast("Coverage evaluation failed: " + e.message, true);
         resetStepper();
     } finally {
@@ -3416,7 +3431,7 @@ window.handleClinicalSignOff = async function(checkboxEl) {
                 window._LAST_ADJUDICATION_DATA.signed_off_at = data.signed_off_at;
                 renderAdjudicationResults(window._LAST_ADJUDICATION_DATA);
             }
-            showToast(data.message || "Determination signed off and finalized.", "success");
+            showToast("Clinician sign-off recorded (simulated). This is not a Medicare decision.", "success");
         } else {
             if (checkboxEl) checkboxEl.checked = false;
             const err = await res.json().catch(() => ({}));
@@ -3441,7 +3456,7 @@ function renderAdjudicationResults(data, options = {}) {
     const isFinal = isDeterminationReleased(data);
     const stageBadge = document.getElementById("determination-stage-badge");
     if (stageBadge) {
-        stageBadge.textContent = isFinal ? "FINAL (RELEASED)" : "PROVISIONAL (ADVISORY - NOT RELEASABLE)";
+        stageBadge.textContent = isFinal ? "SIGNED OFF (SIMULATED - NOT A MEDICARE DECISION)" : "PROVISIONAL (ADVISORY - NOT SIGNED OFF)";
         stageBadge.style.color = isFinal ? "#10b981" : "#f59e0b";
     }
     const signoffChk = document.getElementById("chk-clinical-signoff");
@@ -3451,7 +3466,9 @@ function renderAdjudicationResults(data, options = {}) {
     }
     const signoffBadge = document.getElementById("human-signoff-badge");
     if (signoffBadge) {
-        signoffBadge.textContent = data.human_sign_off_status || "PENDING CLINICAL SIGN-OFF";
+        signoffBadge.textContent = data.human_sign_off_status === "SIGNED_OFF" ? "CLINICIAN SIGN-OFF RECORDED (SIMULATED)"
+            : data.human_sign_off_status === "OVERRIDDEN_FINAL" ? "CLINICIAN OVERRIDE RECORDED (SIMULATED)"
+            : "PENDING CLINICAL SIGN-OFF";
         signoffBadge.style.color = isFinal ? "#10b981" : "#38bdf8";
     }
     const explPanel = document.getElementById("decision-explanation-panel");
@@ -3485,7 +3502,7 @@ function renderAdjudicationResults(data, options = {}) {
     }
     const disclaimerText = document.getElementById("plain-language-disclaimer-text");
     if (disclaimerText && data.plain_language_disclaimer) {
-        disclaimerText.innerHTML = `<strong>What was checked:</strong> Curated statutory CMS criteria. <strong>What was not checked:</strong> Plan-specific rules, member eligibility, network authorization.<br><strong>Requirement:</strong> A licensed clinical professional must review and sign off before this determination leaves the system.`;
+        disclaimerText.innerHTML = `<strong>What was checked:</strong> Curated statutory CMS criteria. <strong>What was not checked:</strong> Plan-specific rules, member eligibility, network authorization.<br><strong>Requirement:</strong> This coverage evaluation is provisional and simulated; a licensed clinical professional must review it before any real-world use.`;
     }
 
     // 1. Big Verdict Card & Ribbon Updates
@@ -3520,7 +3537,7 @@ function renderAdjudicationResults(data, options = {}) {
         if (verdictCard) verdictCard.className = "big-verdict-card verdict-denied";
         if (verdictBubble) verdictBubble.innerHTML = `<span class="med-icon icon-lg icon-red"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg></span>`;
         if (verdictTitle) verdictTitle.textContent = "System recommendation: criteria not satisfied (advisory, not a Medicare decision)";
-        if (verdictSubtitle) verdictSubtitle.textContent = "Disqualifying policy exclusion rule prevents approval. Available for internal review.";
+        if (verdictSubtitle) verdictSubtitle.textContent = "A disqualifying policy exclusion means the criteria are unmet (advisory, not a Medicare decision). Available for internal review.";
         if (abstentionBadge) abstentionBadge.textContent = "Criteria not satisfied (advisory)";
 
         if (heroContainer) heroContainer.classList.remove("hidden");
@@ -3659,8 +3676,8 @@ function renderAdjudicationResults(data, options = {}) {
 
     const step3ActionGroup = document.getElementById("step3-action-buttons");
     if (data.adjudication_decision === "DENIED") {
-        if (resNextTitle) resNextTitle.textContent = "Coverage Excluded by Rule";
-        if (resNextSub) resNextSub.textContent = "Submission blocked. Update chart or review advisory.";
+        if (resNextTitle) resNextTitle.textContent = "Criteria Unmet (Coverage Evaluation)";
+        if (resNextSub) resNextSub.textContent = "Simulated submission blocked. Update chart or review this advisory evaluation.";
         if (step3ActionGroup) {
             step3ActionGroup.innerHTML = `
                 <button type="button" class="btn-primary btn-wizard-hero" onclick="goToWizardScreen(1)">
@@ -3677,7 +3694,7 @@ function renderAdjudicationResults(data, options = {}) {
                 </button>
                 <button type="button" class="btn-secondary" onclick="goToWizardScreen(4)">
                     <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line></svg></span>
-                    Inspect Denial Notice (Internal Only)
+                    Inspect Criteria-Unmet Notice (Internal Only)
                 </button>
             `;
         }
@@ -3693,7 +3710,7 @@ function renderAdjudicationResults(data, options = {}) {
             `;
         }
     } else {
-        if (resNextTitle) resNextTitle.textContent = "Ready for Sign & Submit";
+        if (resNextTitle) resNextTitle.textContent = "Ready for Simulated Sign-off";
         if (resNextSub) resNextSub.textContent = "All criteria met with verified citations";
         if (step3ActionGroup) {
             step3ActionGroup.innerHTML = `
@@ -4268,7 +4285,7 @@ function openCriterionModal(idx) {
                         <span class="med-icon icon-xs icon-amber">
                             <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="8" x2="12" y2="12"></line><line x1="12" y1="16" x2="12.01" y2="16"></line></svg>
                         </span>
-                        <strong>${crit.status === "INSUFFICIENT_EVIDENCE" ? "Insufficient evidence — what is needed:" : "What is needed for approval:"}</strong>
+                        <strong>${crit.status === "INSUFFICIENT_EVIDENCE" ? "Insufficient evidence — what is needed:" : "What is needed to satisfy this criterion:"}</strong>
                     </div>
                     <p>${escapeHtml(crit.description || 'Detailed clinical justification matching policy terms.')}</p>
                 </div>
@@ -4528,7 +4545,7 @@ function filterAuditLogs(query) {
         if (currentRole === "Clinician") {
             emptyMsg = (window._cachedAuditTotalSystemRecords && window._cachedAuditTotalSystemRecords > 0)
                 ? "No cases found for your clinician account. Records exist under compliance review, but none were submitted or signed by your account."
-                : "No cases recorded in the system yet. Adjudicate or sign a case to record it in your personal ledger.";
+                : "No cases recorded in the system yet. Run a coverage evaluation to record it in your personal ledger.";
         } else {
             emptyMsg = "No coverage evaluation audit logs recorded yet in the system.";
         }
@@ -5434,7 +5451,7 @@ function renderPacketUnavailable(message) {
     setText("doc-validity-period", unavailable);
     setText("doc-sdm-text", unavailable);
     setText("doc-signature-date", unavailable);
-    setText("doc-seal-hash", unavailable);
+    setText("doc-seal-hash", "Not recorded");
     setText("pin-modal-patient", unavailable);
     setText("pin-modal-patient-id", unavailable);
     const statusChip = document.getElementById("doc-packet-status-chip");
@@ -5513,16 +5530,8 @@ function populatePacketDocument() {
     // Status chip
     const statusChip = document.getElementById("doc-packet-status-chip");
     if (statusChip) {
-        if (p.submission_status === "RECORDED_NOT_SENT_TO_PAYER") {
-            statusChip.textContent = `STATUS: SUBMITTED (${p.payer_transaction_id || "recorded"})`;
-            statusChip.style.color = "var(--accent-green)";
-        } else if (p.abstention_status) {
-            statusChip.textContent = "STATUS: DOCTOR REVIEW REQUIRED (ABSTAINED)";
-            statusChip.style.color = "var(--accent-amber)";
-        } else {
-            statusChip.textContent = "STATUS: DRAFT REVIEW - READY FOR TRANSMISSION";
-            statusChip.style.color = "var(--accent-cyan)";
-        }
+        statusChip.textContent = packetStatusLabel(p);
+        statusChip.style.color = p.abstention_status ? "var(--accent-amber)" : "var(--accent-cyan)";
     }
 
     const renderChips = (id, codes) => {
@@ -5595,9 +5604,9 @@ function populatePacketDocument() {
         sigInput.readOnly = true;
     }
     setText("doc-signature-date", p.signed_at || p.date_of_service || "Unavailable");
-    setText("doc-seal-hash", p.audit_hash || "Unavailable");
+    setText("doc-seal-hash", packetHashLabel(p.audit_hash));
 
-    // Denial & Exclusion Safeguard: Block Medicare Submission if Excluded
+    // Criteria-unmet safeguard: block the simulated submission if excluded
     const exclusionBanner = document.getElementById("step4-exclusion-warning-banner");
     const submitBtn = document.getElementById("btn-final-submit-insurance");
     const step4Title = document.getElementById("step4-screen-title");
@@ -5607,8 +5616,8 @@ function populatePacketDocument() {
 
     if (isDenied) {
         if (exclusionBanner) exclusionBanner.classList.remove("hidden");
-        if (step4Title) step4Title.textContent = "Medicare Clinical Coverage Denial Advisory";
-        if (step4Sub) step4Sub.textContent = "Coverage is excluded by Medicare criteria. Under CMS regulations, this document is restricted to internal hospital review and peer-to-peer appeal preparation.";
+        if (step4Title) step4Title.textContent = "Coverage Evaluation: Criteria Unmet (Advisory)";
+        if (step4Sub) step4Sub.textContent = "Criteria are unmet under the evaluated policy. Simulation only - not submitted to Medicare or any payer; for internal review and appeal preparation.";
         if (submitBtn) {
             submitBtn.disabled = true;
             submitBtn.classList.add("btn-disabled-blocked");
@@ -5620,7 +5629,7 @@ function populatePacketDocument() {
         }
     } else {
         if (exclusionBanner) exclusionBanner.classList.add("hidden");
-        if (step4Title) step4Title.textContent = "Prior Authorization Packet";
+        if (step4Title) step4Title.textContent = "Simulated Coverage Packet";
         if (step4Sub) step4Sub.textContent = "Draft Coverage Assessment Packet — simulation only, not submitted to Medicare or any payer.";
         if (submitBtn) {
             submitBtn.disabled = false;
@@ -5635,7 +5644,10 @@ function populatePacketDocument() {
 }
 
 // =============================================================================
-// CLINICIAN SIGNING PIN & NON-REPUDIATION ATTESTATION
+// DEMO PIN (BROWSER ONLY, NOT SERVER-VERIFIED)
+// Client-only localStorage check (default 1234). There is deliberately no
+// server PIN endpoint: entering it proves nothing to the server and gives
+// no non-repudiation, so every label below says exactly that.
 // =============================================================================
 
 function getClinicianSigningPin() {
@@ -5644,30 +5656,30 @@ function getClinicianSigningPin() {
 
 function submitPacketToInsurance() {
     if (!currentCoveragePacket) {
-        showToast("No coverage packet found: please run Step 2 (Policy Check) to generate a coverage packet before submitting.", "error");
+        showToast("No coverage packet found: please run Step 2 (Policy Check) to generate a coverage packet before recording a simulated submission.", "error");
         return;
     }
 
     const determination = window._LAST_ADJUDICATION_DATA;
     if (!isDeterminationReleased(determination) || determination.case_id !== currentCoveragePacket.case_id) {
         document.getElementById("chk-clinical-signoff")?.scrollIntoView({ behavior: "smooth", block: "center" });
-        showToast("Please complete 'Sign Off & Release' below the form before submitting.", "error");
+        showToast("Please complete clinician sign-off (simulated) below the form before recording a simulated submission.", "error");
         return;
     }
 
     if (lastAdjudicationResult && lastAdjudicationResult.adjudication_decision === "DENIED") {
-        showToast("Submission Blocked: This patient's condition is excluded under Medicare policy. Excluded treatments cannot be submitted for prior authorization.", "error");
+        showToast("Simulated submission blocked: criteria are unmet under the evaluated policy.", "error");
         return;
     }
 
     if (currentRole === "Auditor") {
-        showToast("Auditor access is read-only: Transmitting and signing prior-authorization packets to insurance requires an authenticated Verified Clinician.", "error");
+        showToast("Auditor access is read-only: recording a simulated submission requires a clinician account.", "error");
         return;
     }
 
     const certifyCheck = document.getElementById("doc-certify-check");
     if (certifyCheck && !certifyCheck.checked) {
-        showToast("Attestation required: please check the certification box confirming clinical necessity before transmitting.", "warning");
+        showToast("Attestation required: please check the simulated attestation box before continuing.", "warning");
         return;
     }
 
@@ -5744,30 +5756,30 @@ function saveNewSigningPin() {
     if (!curInput || !newInput) return;
 
     if (!curInput.value.trim()) {
-        showToast("Current PIN cannot be empty. Please enter your current PIN.", "error");
+        showToast("Current Demo PIN (browser only, not server-verified) cannot be empty.", "error");
         curInput.focus();
         return;
     }
     if (curInput.value.trim() !== currentPin) {
-        showToast("Current PIN does not match. Default demo PIN is 1234.", "error");
+        showToast("Current Demo PIN (browser only, not server-verified) does not match. Default is 1234.", "error");
         curInput.focus();
         return;
     }
 
     const newPin = newInput.value.trim();
     if (!newPin) {
-        showToast("New PIN cannot be empty. Please enter a 4-digit PIN.", "error");
+        showToast("New Demo PIN (browser only, not server-verified) cannot be empty. Please enter a 4-digit PIN.", "error");
         newInput.focus();
         return;
     }
     if (!/^\d{4}$/.test(newPin)) {
-        showToast("Invalid PIN format: new PIN must be exactly 4 numeric digits.", "error");
+        showToast("Invalid PIN format: new Demo PIN (browser only, not server-verified) must be exactly 4 numeric digits.", "error");
         newInput.focus();
         return;
     }
 
     localStorage.setItem("clinician_signing_pin", newPin);
-    showToast("Clinician Signing PIN updated successfully.", "success");
+    showToast("Demo PIN (browser only, not server-verified) updated in this browser only.", "success");
     curInput.value = "";
     newInput.value = "";
     toggleChangePinDrawer();
@@ -5833,7 +5845,7 @@ function verifyAndExecuteSubmission() {
             }
         });
         if (fb) {
-            fb.textContent = "Invalid Signing PIN. Please try again (Demo default: 1234).";
+            fb.textContent = "Invalid Demo PIN (browser only, not server-verified). Please try again (default: 1234).";
             fb.className = "pin-feedback-msg error";
         }
         if (d1) d1.focus();
@@ -5853,14 +5865,14 @@ async function executePacketSubmission() {
         showToast("Signer unavailable: submit is disabled until the attesting clinician is loaded.", true);
         return;
     }
-    const signerName = `${signerBase} (PIN-Verified Attestation)`;
+    const signerName = demoPinSignerLabel(signerBase);
     const notesInput = document.getElementById("doc-clinical-summary");
     const clinicianNotes = notesInput ? notesInput.value.trim() : (currentCoveragePacket.clinical_summary || "");
 
     const submitBtn = document.getElementById("btn-final-submit-insurance");
     if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.innerHTML = `Transmitting to Medicare Clearinghouse...`;
+        submitBtn.innerHTML = `Recording simulated submission...`;
     }
 
     const token = getAuthToken();
@@ -5875,7 +5887,7 @@ async function executePacketSubmission() {
                 case_id: currentCoveragePacket.case_id,
                 signed_by: signerName,
                 clinician_notes: clinicianNotes,
-                payer_name: "CMS Medicare Part B / Regional MAC"
+                payer_name: "Simulation - not submitted to Medicare or any payer"
             })
         });
 
@@ -5901,15 +5913,15 @@ async function executePacketSubmission() {
         showSubmissionReceipt(receipt);
         goToWizardScreen(5);
 
-        // Automatically trigger background EHR synchronization upon successful submission
+        // Simulated EHR receipt only - nothing is sent to any EHR
         pushToHospitalEhr(false);
 
         loadAuditLogs();
-        showToast("Clinician PIN authenticated. Simulated submission recorded locally — nothing sent to Medicare.", "success");
+        showToast("Demo PIN entered (not server verified). Simulated submission recorded - nothing sent to Medicare.", "success");
     } catch (e) {
         console.error("Submission failed:", e);
         const msg = (e.message && (e.message.includes("Sign Off & Release") || e.message.includes("PROVISIONAL")))
-            ? "Please tick 'Sign Off & Release' below the form/PDF before submitting."
+            ? "Please tick clinician sign-off (simulated) below the form/PDF before recording a simulated submission."
             : ("Submission failed: " + e.message);
         showToast(msg, "error");
     } finally {
@@ -5938,7 +5950,7 @@ function showSubmissionReceipt(receipt) {
     if (caseElem) caseElem.textContent = receipt.case_id;
     if (signerElem) signerElem.textContent = receipt.signed_by;
     if (timeElem) timeElem.textContent = new Date(receipt.signed_at).toLocaleString();
-    if (hashElem) hashElem.textContent = receipt.audit_hash;
+    if (hashElem) hashElem.textContent = packetHashLabel(receipt.audit_hash);
 }
 
 function closeReceiptModal() {
@@ -5967,7 +5979,7 @@ function printPacketDocument() {
     const clinicalSummary = summaryElem ? summaryElem.value.trim() : (p.clinical_summary || "");
     const sigElem = document.getElementById("doc-physician-signature");
     const signature = (sigElem && sigElem.value.trim()) || p.signed_by || "Unavailable";
-    const auditHash = p.audit_hash || "Unavailable";
+    const auditHash = packetHashLabel(p.audit_hash);
 
     // Build criteria rows
     let criteriaRows = "";
@@ -6013,7 +6025,7 @@ function printPacketDocument() {
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>CMS Prior Authorization Request - ${escapeHtml(patientId)}</title>
+    <title>SIMULATION - Not Submitted - Simulated Coverage Packet - ${escapeHtml(patientId)}</title>
     <style>
         @page {
             size: letter portrait;
@@ -6137,6 +6149,18 @@ function printPacketDocument() {
             font-weight: 700;
             font-size: 13px;
         }
+        .simulation-watermark {
+            position: fixed; top: 42%; left: 50%; z-index: 0;
+            transform: translate(-50%, -50%) rotate(-32deg);
+            font-size: 64px; font-weight: 900; letter-spacing: 0.08em;
+            color: rgba(185, 28, 28, 0.14); white-space: nowrap;
+            pointer-events: none; text-transform: uppercase;
+        }
+        .simulation-banner {
+            border: 2px solid #B91C1C; color: #B91C1C; font-weight: 800;
+            text-align: center; padding: 8px 12px; margin-bottom: 14px;
+            text-transform: uppercase; letter-spacing: 0.04em;
+        }
         .seal-footer {
             margin-top: 24px;
             padding-top: 8px;
@@ -6150,15 +6174,17 @@ function printPacketDocument() {
     </style>
 </head>
 <body>
+    <div class="simulation-watermark" aria-hidden="true">SIMULATION</div>
+    <div class="simulation-banner">Simulation - not submitted to Medicare or any payer</div>
     <table class="header-table">
         <tr>
             <td>
-                <div class="header-title">Centers for Medicare &amp; Medicaid Services (CMS)</div>
-                <div class="header-sub">Medicare Part B Prior Authorization Request Form</div>
+                <div class="header-title">CarePolicyGuard Simulated Coverage Packet</div>
+                <div class="header-sub">Provisional coverage evaluation (simulation only, not a Medicare form or decision)</div>
             </td>
             <td class="form-id-badge">
-                FORM ID: ${escapeHtml(packetId)}<br>
-                <span style="font-weight: normal; font-size: 11px; color: #6B7280;">Electronic Standard 837P / 278</span>
+                PACKET ID: ${escapeHtml(packetId)}<br>
+                <span style="font-weight: normal; font-size: 11px; color: #6B7280;">${escapeHtml(packetStatusLabel(p))}</span>
             </td>
         </tr>
     </table>
@@ -6203,11 +6229,11 @@ function printPacketDocument() {
         </tr>
     </table>
 
-    <div class="section-header">Section C: Policy Coverage Criteria Verification &amp; Extracted Clinical Citations</div>
+    <div class="section-header">Section C: Coverage Evaluation Criteria &amp; Extracted Clinical Citations</div>
     <table class="criteria-table">
         <thead>
             <tr>
-                <th>Medicare Requirement</th>
+                <th>Policy Requirement</th>
                 <th style="text-align: center;">Status</th>
                 <th>Evidence Cited From Medical Record</th>
                 <th>Physician Attestation</th>
@@ -6221,20 +6247,20 @@ function printPacketDocument() {
     <div class="section-header">Section D: Clinical Necessity &amp; Justification Summary</div>
     <div class="narrative-block">${escapeHtml(clinicalSummary || "Not recorded in packet.")}</div>
 
-    <div class="section-header">Section E: Physician Attestation (simulation)</div>
+    <div class="section-header">Section E: Simulated Physician Attestation</div>
     <div class="attestation-box">
         <div class="attestation-text">
-            <strong>Statutory Certification:</strong> I certify that I am the treating physician for this patient and that the clinical observations, diagnostic findings, and procedure justifications documented above are authentic and medically accurate. I understand that submitting false or misleading information to Medicare or Medicaid constitutes a violation of the Federal False Claims Act (31 U.S.C. &sect;&sect; 3729&ndash;3733).
+            <strong>Simulated attestation:</strong> This packet is a simulation with synthetic data. It is not submitted to Medicare or any payer, is not a Medicare decision, and the demo PIN (browser only, not server-verified) does not verify the signer.
         </div>
         <table class="signature-table">
             <tr>
                 <td style="width: 60%;">
-                    <div class="field-label">Attesting Physician Signature</div>
+                    <div class="field-label">Signer (demo PIN entered, not server verified)</div>
                     <div class="sig-line">${escapeHtml(signature)}</div>
                 </td>
                 <td style="width: 10%;"></td>
                 <td style="width: 30%;">
-                    <div class="field-label">Certification Date</div>
+                    <div class="field-label">Date of Service</div>
                     <div class="sig-line">${escapeHtml(dos)}</div>
                 </td>
             </tr>
@@ -6242,8 +6268,8 @@ function printPacketDocument() {
     </div>
 
     <div class="seal-footer">
-        <span>CMS Tamper-Evident SHA-256 Audit Seal: ${escapeHtml(auditHash)}</span>
-        <span>Generated by CarePolicyGuard &bull; In-Memory HIPAA Safe Harbor</span>
+        <span>Packet audit hash: ${escapeHtml(auditHash)}</span>
+        <span>SIMULATION - not submitted &bull; Generated by CarePolicyGuard</span>
     </div>
 
     <script>
@@ -6497,7 +6523,7 @@ function downloadFhirJsonFile() {
 async function pushToHospitalEhr(isManualRetry = false) {
     if (!lastAdjudicationResult && !currentCoveragePacket) {
         if (isManualRetry) {
-            showToast("No evaluated case found: please evaluate a patient note on Step 2 before syncing to EHR.", true);
+            showToast("No evaluated case found: please evaluate a patient note on Step 2 before creating a simulated EHR receipt.", true);
         }
         return;
     }
@@ -6505,7 +6531,7 @@ async function pushToHospitalEhr(isManualRetry = false) {
     const token = getAuthToken();
     if (!token) {
         if (isManualRetry) {
-            showToast("Please sign in to authenticate EHR synchronization.", "warning");
+            showToast("Please sign in first.", "warning");
             showLoginGate();
         }
         return;
@@ -6542,7 +6568,7 @@ async function pushToHospitalEhr(isManualRetry = false) {
                 statusEl.textContent = "Auth Required (Sign in)";
                 statusEl.className = "badge-status not-met";
             }
-            showToast("Your session has expired. Please sign in again to sync EHR.", "warning");
+            showToast("Your session has expired. Please sign in again.", "warning");
             showLoginGate();
             return;
         }
@@ -6553,31 +6579,31 @@ async function pushToHospitalEhr(isManualRetry = false) {
                 statusEl.textContent = "Provisional (Sign-off Required)";
                 statusEl.className = "badge-status not-met";
             }
-            showToast(errJson.detail || "Determination is provisional and cannot be pushed to EHR without clinician sign-off.", true);
+            showToast(errJson.detail || "Determination is provisional and cannot create an EHR receipt without clinician sign-off.", true);
             return;
         }
 
         if (!res.ok) {
             const errJson = await res.json().catch(() => ({}));
-            throw new Error(errJson.detail || `EHR sync returned status ${res.status}`);
+            throw new Error(errJson.detail || `Simulated EHR receipt returned status ${res.status}`);
         }
 
         const receipt = await res.json();
         if (statusEl) {
-            statusEl.textContent = `Synchronized (${receipt.ehr_document_id})`;
+            statusEl.textContent = `Simulated receipt (${receipt.ehr_document_id}) - not sent`;
             statusEl.className = "badge-status met";
         }
         if (isManualRetry) {
-            showToast(`EHR Synchronized! Stored under Epic Document ID: ${receipt.ehr_document_id}`, "success");
+            showToast(`Simulated EHR receipt created (${receipt.ehr_document_id}) - nothing was sent to any EHR.`, "success");
         }
     } catch (e) {
-        console.error("EHR sync error:", e);
+        console.error("Simulated EHR receipt error:", e);
         if (statusEl) {
-            statusEl.textContent = "Sync Pending (Click Re-sync)";
+            statusEl.textContent = "Simulated receipt pending";
             statusEl.className = "badge-status not-met";
         }
         if (isManualRetry) {
-            showToast(e.message || "EHR sync failed", true);
+            showToast(e.message || "Simulated EHR receipt failed", true);
         }
     }
 }
@@ -6785,7 +6811,7 @@ function openAddendumModalForCriterion(code, name, desc) {
     // Leave the textarea empty so the physician directly types their authentic note!
     if (inputElem) {
         inputElem.value = "";
-        inputElem.placeholder = "Enter authentic clinician attestation with exact patient observations, dates, and dosages...";
+        inputElem.placeholder = "Enter clinician attestation with exact patient observations, dates, and dosages...";
     }
 
     modal.classList.remove("hidden");
@@ -6842,7 +6868,7 @@ async function submitClinicalAddendum() {
     const btn = document.getElementById("btn-submit-addendum");
     if (btn) {
         btn.disabled = true;
-        btn.innerHTML = `<span class="spinner-small"></span> Re-Adjudicating...`;
+        btn.innerHTML = `<span class="spinner-small"></span> Re-evaluating...`;
     }
 
     try {
@@ -6884,7 +6910,7 @@ async function submitClinicalAddendum() {
     } finally {
         if (btn) {
             btn.disabled = false;
-            btn.innerHTML = `<span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Sign Addendum &amp; Re-Adjudicate`;
+            btn.innerHTML = `<span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><polyline points="20 6 9 17 4 12"></polyline></svg></span> Record Addendum &amp; Re-evaluate`;
         }
     }
 }
@@ -7433,7 +7459,7 @@ async function executeBatchAdjudication() {
     const btn = document.getElementById("btn-run-batch-adjudication");
     const originalText = btn.innerHTML;
     btn.disabled = true;
-    btn.innerHTML = `<span class="med-icon icon-sm spinning"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-linecap="round"></circle></svg></span> Adjudicating Roster...`;
+    btn.innerHTML = `<span class="med-icon icon-sm spinning"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" stroke-dasharray="32" stroke-linecap="round"></circle></svg></span> Evaluating Roster...`;
 
     try {
         const payload = {
@@ -7451,7 +7477,7 @@ async function executeBatchAdjudication() {
         });
 
         if (!res.ok) {
-            throw new Error(`Batch adjudication failed: ${res.statusText}`);
+            throw new Error(`Batch coverage evaluation failed: ${res.statusText}`);
         }
 
         const data = await res.json();
@@ -7682,7 +7708,7 @@ function loadRosterItemIntoWizard(idx) {
     updateWorkflowRibbon(1);
     verifyCurrentNoteAuthenticity();
     goToWizardScreen(1);
-    showToast(`Loaded authenticated chart note for ${item.patient_id} into Prior Auth wizard.`, "info");
+    showToast(`Loaded chart note for ${item.patient_id} into the coverage evaluation wizard.`, "info");
 }
 
 // =============================================================================
@@ -8533,7 +8559,7 @@ async function handleHumanOverrideSubmit(e) {
             throw new Error(err.detail || `HTTP ${res.status}`);
         }
         const data = await res.json();
-        showToast(`Clinical override recorded: Determination is now FINAL (${dec})`, "success");
+        showToast(`Clinical override recorded (simulated): ${decisionLabel(dec)}`, "success");
         closeHumanOverrideModal();
         // Update local adjudication view
         if (lastAdjudicationResult) {

@@ -136,3 +136,87 @@ def test_appeal_and_fhir_use_real_signer_npi_when_recorded():
         if e["resource"]["resourceType"] == "Practitioner"
     )
     assert practitioner["identifier"][0]["value"] == "1234567890"
+
+
+def test_fhir_doc_status_and_simulated_ehr_receipt():
+    # Provisional / simulated sign-off: preliminary, never final.
+    for overrides in (
+        {},
+        {"determination_stage": "PROVISIONAL", "is_releasable": False,
+         "human_sign_off_status": "SIMULATED_DEMO_SIGN_OFF"},
+        {"determination_stage": "FINAL", "is_releasable": True,
+         "human_sign_off_status": "SIMULATED_DEMO_SIGN_OFF"},
+    ):
+        bundle = FHIRExportService.generate_fhir_bundle(_packet(**overrides))
+        doc = next(e["resource"] for e in bundle["entry"]
+                   if e["resource"]["resourceType"] == "DocumentReference")
+        assert doc["docStatus"] == "preliminary"
+    final_packet = _packet(
+        determination_stage="FINAL", is_releasable=True,
+        human_sign_off_status="SIGNED_OFF",
+        signed_by="jane.doe, MD", signer_npi="1234567890",
+    )
+    bundle = FHIRExportService.generate_fhir_bundle(final_packet)
+    doc = next(e["resource"] for e in bundle["entry"]
+               if e["resource"]["resourceType"] == "DocumentReference")
+    assert doc["docStatus"] == "final"
+
+    receipt = FHIRExportService.push_to_ehr(final_packet)
+    assert receipt.status == "SIMULATED_NOT_SENT"
+    assert receipt.simulated is True
+    assert receipt.transmitted is False
+    assert receipt.transmitted_at is None
+    assert receipt.simulated_at is not None
+    assert receipt.ehr_document_id.startswith("SIMULATED-")
+    assert "EPIC-DOC-" not in receipt.ehr_document_id
+    assert "nothing was sent" in receipt.message
+
+
+def test_rebuild_packet_identity_bound_to_case_log():
+    from datetime import datetime, timezone
+
+    from app.api.release import rebuild_coverage_packet, require_releasable_determination
+    from app.schemas.contracts import FinalAdjudication
+    from fastapi import HTTPException
+    import pytest
+
+    adj = FinalAdjudication(
+        case_id="CASE-1", patient_id_masked="PT-***1234", policy_id="NCD-20.4",
+        policy_title="ICD", adjudication_decision="APPROVED",
+        abstention_status=False, raw_aggregate_confidence=0.9,
+        audit_hash="abc", sanitized_ehr_text="Synthetic.",
+        timestamp=datetime.now(timezone.utc),
+    )
+    assert adj.policy_version is None  # no fabricated version default
+    existing = _packet(
+        patient_id="PT-REAL-1234", patient_name="Intake Name",
+        patient_id_masked="PT-***1234",
+    )
+
+    class _Log:
+        patient_id_masked = "PT-***1234"
+
+    packet = rebuild_coverage_packet(adj, existing_packet=existing, log=_Log())
+    assert packet.patient_id_masked == "PT-***1234"
+    assert packet.patient_id == "PT-REAL-1234"
+    assert packet.patient_name == "Intake Name"
+    assert packet.policy_version is None
+
+    # Identity from a different case must not be carried over.
+    other = _packet(
+        case_id="CASE-OTHER", patient_id="PT-OTHER", patient_name="Other Name",
+        patient_id_masked="PT-***9999",
+    )
+    packet2 = rebuild_coverage_packet(adj, existing_packet=other, log=_Log())
+    assert packet2.patient_id == "PT-***1234"
+    assert packet2.patient_name == "Not on file"
+
+    # Release gate rejects simulated sign-off even if marked FINAL.
+    simulated_final = _packet(
+        determination_stage="FINAL", is_releasable=True,
+        human_sign_off_status="SIMULATED_DEMO_SIGN_OFF",
+        signed_by="Simulated demo clinician (demo.clinician)",
+    )
+    with pytest.raises(HTTPException) as exc:
+        require_releasable_determination(simulated_final)
+    assert exc.value.status_code == 412

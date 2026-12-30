@@ -1,4 +1,6 @@
 // Pure note/identity helpers extracted from app.js (loaded before app.js).
+// Document-completeness check only: name/signature text present is not
+// verified authenticity (function and field names are kept for callers).
 // No DOM, network, or app state here.
 (function (global) {
     "use strict";
@@ -101,7 +103,7 @@ function checkNoteAuthenticity(text) {
 
     const reasons = [];
     if (!hasDoctorName) reasons.append ? reasons.append("Missing doctor name") : reasons.push("Missing doctor/physician name (e.g., Dr. Name, MD).");
-    if (!hasSignature) reasons.push("Missing doctor signature or attestation line.");
+    if (!hasSignature) reasons.push("Missing signature text or attestation line (completeness only; signature text present is not verified authenticity).");
 
     return {
         is_authentic_clinical_note: hasDoctorName && hasSignature,

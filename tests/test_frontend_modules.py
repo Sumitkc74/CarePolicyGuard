@@ -12,7 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 JS_DIR = ROOT / "app" / "static" / "js"
 INDEX = ROOT / "app" / "static" / "index.html"
 MODULES = ["policy-ids.js", "text-utils.js", "validation-utils.js", "evidence-utils.js",
-           "note-utils.js", "benchmark-utils.js", "sample-rosters.js"]
+           "note-utils.js", "benchmark-utils.js", "sample-rosters.js", "packet-utils.js"]
 
 
 def test_all_frontend_js_parses():
@@ -56,6 +56,7 @@ def test_extracted_modules_export_expected_api():
 const rosters = require(process.argv[1]);
 const bench = require(process.argv[2]);
 const ids = require(process.argv[3]);
+const packet = require(process.argv[4]);
 const assert = require("assert");
 assert.ok(Object.keys(rosters.SAMPLE_BATCH_ROSTERS).length >= 4);
 for (const rows of Object.values(rosters.SAMPLE_BATCH_ROSTERS)) assert.ok(rows.length > 0);
@@ -69,10 +70,43 @@ assert.strictEqual(bench.benchmarkDecisionBadge("OTHER", text), "OTHER");
 assert.strictEqual(ids.policyType({ official_cms_id: "LCD L33718" }), "LCD");
 assert.strictEqual(ids.policyType({ policy_id: "NCD-20.4" }), "NCD");
 assert.strictEqual(ids.policyType(null), "");
+assert.strictEqual(packet.DEMO_PIN_LABEL, "Demo PIN (browser only, not server-verified)");
+assert.strictEqual(packet.demoPinSignerLabel("Dr. Demo"), "Dr. Demo (Demo PIN entered (not server verified))");
+assert.strictEqual(packet.packetHashLabel(""), "Not recorded");
+assert.strictEqual(packet.packetHashLabel("0".repeat(64)), "Not recorded");
+assert.strictEqual(packet.packetHashLabel("not-a-hash"), "Not recorded");
+assert.strictEqual(packet.packetHashLabel("a".repeat(64)), "a".repeat(64));
+assert.ok(packet.packetStatusLabel({submission_status: "RECORDED_NOT_SENT_TO_PAYER"}).includes("NOT SUBMITTED"));
+assert.ok(packet.packetStatusLabel({}).includes("SIMULATION, NOT SUBMITTED"));
 console.log("ok");
 """
     res = subprocess.run(
         [node, "-e", script, str(JS_DIR / "sample-rosters.js"),
-         str(JS_DIR / "benchmark-utils.js"), str(JS_DIR / "policy-ids.js")],
+         str(JS_DIR / "benchmark-utils.js"), str(JS_DIR / "policy-ids.js"),
+         str(JS_DIR / "packet-utils.js")],
         capture_output=True, text=True)
     assert res.returncode == 0, res.stderr
+
+
+def test_demo_pin_packet_and_completeness_labels():
+    app = (JS_DIR / "app.js").read_text(encoding="utf-8")
+    html = INDEX.read_text(encoding="utf-8")
+    css = (ROOT / "app" / "static" / "css" / "style.css").read_text(encoding="utf-8")
+    pin = "Demo PIN (browser only, not server-verified)"
+    assert pin in app and pin in html
+    assert "Demo PIN entered (not server verified)" in app
+    for banned in ("PIN-Verified", "Authorize &amp; Transmit", "Transmitting to Medicare",
+                   "FINAL (RELEASED)", "NOT RELEASABLE", "READY FOR TRANSMISSION",
+                   "CMS Tamper-Evident", "Doctor's Note Verified"):
+        assert banned not in app and banned not in html, banned
+    # Printable + on-page packet: simulation watermark/banner, no CMS branding.
+    assert "simulation-watermark" in app and "simulation-watermark" in html
+    assert "simulation-watermark" in css
+    assert "SIMULATION - not submitted" in app
+    assert "Centers for Medicare &amp; Medicaid Services (CMS)" not in app
+    assert "CENTERS FOR MEDICARE & MEDICAID SERVICES (CMS)" not in html
+    assert "packetHashLabel(p.audit_hash)" in app
+    assert 'id="doc-seal-hash">Not recorded<' in html
+    # Completeness, not authenticity.
+    assert "Document Completeness" in app and "Document Completeness" in html
+    assert "not verified authenticity" in app and "not verified authenticity" in html

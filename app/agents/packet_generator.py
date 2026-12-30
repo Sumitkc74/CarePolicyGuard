@@ -180,7 +180,7 @@ class CoveragePacketGenerator:
                     ) if adjudication.policy_id else None
                 )
                 or getattr(adjudication, "policy_version", None)
-                or "2024.1"
+                or None  # unknown version stays unknown; never invent one
             ),
             engine_version=(
                 getattr(adjudication, "engine_version", None)

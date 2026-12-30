@@ -451,6 +451,8 @@ def test_fhir_bundle_export_and_ehr_push_endpoints():
     assert bundle["type"] == "collection"
     assert len(bundle["entry"]) >= 4
 
+    doc_ref = next(e["resource"] for e in bundle["entry"] if e["resource"]["resourceType"] == "DocumentReference")
+    assert doc_ref["docStatus"] == "preliminary"  # not final before verified sign-off
     resource_types = [e["resource"]["resourceType"] for e in bundle["entry"]]
     assert "Patient" in resource_types
     assert "Practitioner" in resource_types
@@ -508,8 +510,12 @@ def test_fhir_bundle_export_and_ehr_push_endpoints():
     )
     assert push_res.status_code == 200
     push_data = push_res.json()
-    assert push_data["status"] == "SUCCESS_TRANSMITTED"
-    assert push_data["ehr_document_id"].startswith("EPIC-DOC-")
+    assert push_data["status"] == "SIMULATED_NOT_SENT"
+    assert push_data["simulated"] is True
+    assert push_data["transmitted"] is False
+    assert push_data["transmitted_at"] is None
+    assert push_data["ehr_document_id"].startswith("SIMULATED-")
+    assert "nothing was sent" in push_data["message"]
     assert push_data["case_id"] == case_id
     assert "Epic Systems Hyperdrive" in push_data["ehr_system"]
 
@@ -604,11 +610,41 @@ def test_clinical_timeline_waiting_period_reasoning():
     assert mi_comp["status"] == "SATISFIED"
     assert mi_comp["elapsed_days"] >= 40
 
+def _get_verified_clinician_headers(npi_number=None) -> dict:
+    db = SessionLocal()
+    username = f"clinician_test_{secrets.token_hex(4)}@carepolicyguard.med"
+    user = User(
+        username=username,
+        email=username,
+        hashed_password=get_password_hash(secrets.token_urlsafe(16)),
+        role="Clinician",
+        is_active=True,
+        is_verified_medical_pro=True,
+        npi_number=npi_number,
+    )
+    db.add(user)
+    db.commit()
+    db.refresh(user)
+    token = create_access_token(
+        {"sub": username, "role": "Clinician", "uid": user.id},
+        expires_delta=timedelta(minutes=30),
+    )
+    db.close()
+    return {"Authorization": f"Bearer {token}"}
+
+
 def test_smart_addendum_deficiency_resolution_and_readjudication():
-    """Verify one-click Smart Addendum generation to resolve missing clinical criteria."""
+    """Verify one-click Smart Addendum generation to resolve missing clinical criteria.
+
+    The addendum author is the authenticated verified case owner. Identity
+    supplied in the request body is ignored: this clinician has no NPI on
+    file, so signed_npi is honestly None (not the fabricated request NPI).
+    """
+    owner_headers = _get_verified_clinician_headers(npi_number=None)
     # 1. Adjudicate note missing GDMT duration (LVEF and NYHA present, but GDMT absent)
     init_res = client.post(
         "/api/v1/adjudicate",
+        headers=owner_headers,
         json={
             "patient_id": "PT-ADDENDUM-TEST",
             "policy_id": "NCD-20.4",
@@ -622,22 +658,41 @@ def test_smart_addendum_deficiency_resolution_and_readjudication():
     case_id = init_res.json()["case_id"]
     init_decision = init_res.json()["adjudication_decision"]
 
-    # 2. Append attested clinician addendum supplying GDMT compliance
-    addendum_res = client.post(
+    # 2. Unauthenticated addendum -> 401; non-owner verified clinician -> 403;
+    #    Admin (not a verified clinician) -> 403.
+    payload = {
+        "criterion_code": "CRIT-ICD-04",
+        "addendum_text": "Patient has been compliant on optimal GDMT with Carvedilol 25mg BID and Entresto 49/51mg BID for > 120 days with good tolerance.",
+        "clinician_name": "Dr. Eleanor Vance, MD",
+        "clinician_npi": "1043256787"
+    }
+    assert client.post(f"/api/v1/packet/{case_id}/addendum", json=payload).status_code == 401
+    non_owner = client.post(
+        f"/api/v1/packet/{case_id}/addendum",
+        headers=_get_verified_clinician_headers(),
+        json=payload,
+    )
+    assert non_owner.status_code == 403
+    admin_attempt = client.post(
         f"/api/v1/packet/{case_id}/addendum",
         headers=_get_admin_headers(),
-        json={
-            "criterion_code": "CRIT-ICD-04",
-            "addendum_text": "Patient has been compliant on optimal GDMT with Carvedilol 25mg BID and Entresto 49/51mg BID for > 120 days with good tolerance.",
-            "clinician_name": "Dr. Eleanor Vance, MD",
-            "clinician_npi": "1043256787"
-        }
+        json=payload,
     )
-    assert addendum_res.status_code == 200
+    assert admin_attempt.status_code == 403
+
+    # 3. Case owner appends attested clinician addendum supplying GDMT compliance
+    addendum_res = client.post(
+        f"/api/v1/packet/{case_id}/addendum",
+        headers=owner_headers,
+        json=payload,
+    )
+    assert addendum_res.status_code == 200, addendum_res.text
     addendum_data = addendum_res.json()
     assert addendum_data["status"] == "ADDENDUM_APPLIED"
     assert addendum_data["addendum_id"].startswith("ADDENDUM-")
-    assert addendum_data["signed_npi"] == "1043256787"
+    assert addendum_data["signed_npi"] is None
+    assert "1043256787" not in addendum_res.text
+    assert "Eleanor Vance" not in addendum_res.text
     assert addendum_data["updated_decision"] == "APPROVED"
     assert addendum_data["updated_sufficiency_score"] >= 0.85
     assert addendum_data["updated_confidence"] is None

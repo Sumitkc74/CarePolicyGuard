@@ -112,6 +112,9 @@ SIMULATED_DEMO_SIGNER_LABEL = "Simulated demo clinician (demo.clinician)"
 SIMULATED_DEMO_SIGNER_CREDENTIALS = (
     "Simulated demo clinician (not verified)"
 )
+# A simulated demo sign-off is never a real sign-off: it must not move a
+# determination to FINAL/releasable (see routes + release gate).
+SIMULATED_DEMO_SIGN_OFF_STATUS = "SIMULATED_DEMO_SIGN_OFF"
 
 
 def is_simulated_demo_clinician(current_user: User) -> bool:
@@ -209,7 +212,9 @@ def verify_case_record_access(
             detail=not_found_detail,
         )
 
-    # Auditor and Admin have full organizational compliance/audit inspection rights
+    # Auditor and Admin have full organizational compliance/audit inspection rights.
+    # (Clinical write routes additionally gate on verified/demo clinician role,
+    # so this bypass cannot be used to addendum/sign-off/override as Admin.)
     if current_user.role in (UserRole.AUDITOR.value, UserRole.ADMIN.value, "Auditor", "Admin"):
         return log
 
@@ -278,6 +283,7 @@ from app.api.release import require_releasable_determination
 __all__ = [
     "SIMULATED_DEMO_SIGNER_CREDENTIALS",
     "SIMULATED_DEMO_SIGNER_LABEL",
+    "SIMULATED_DEMO_SIGN_OFF_STATUS",
     "get_current_user",
     "get_optional_current_user",
     "get_signoff_clinician_user",

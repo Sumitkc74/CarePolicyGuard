@@ -41,8 +41,27 @@ def require_releasable_determination(
     if sign_off_status is None and adjudication is not None:
         sign_off_status = getattr(adjudication, "human_sign_off_status", None)
 
+    # Simulated demo sign-off is never releasable, even on legacy rows that
+    # were recorded as FINAL/SIGNED_OFF before this gate existed.
+    signer = (
+        getattr(target, "signed_by", None)
+        or getattr(target, "signed_off_by", None)
+        or (getattr(log, "signed_by", None) if log is not None else None)
+        or (getattr(adjudication, "signed_off_by", None) if adjudication is not None else None)
+        or ""
+    )
+    simulated = (
+        sign_off_status == "SIMULATED_DEMO_SIGN_OFF"
+        or "simulated demo" in str(signer).lower()
+    )
+
     # Check conditions
     missing: list[str] = []
+    if simulated:
+        missing.append(
+            "simulated demo sign-off is not sign-off by a verified medical "
+            "professional and cannot release a determination"
+        )
     if stage != "FINAL":
         missing.append(f"determination_stage must be 'FINAL' (found '{stage or 'PROVISIONAL'}')")
     if not is_releasable:
@@ -64,6 +83,7 @@ def require_releasable_determination(
 def rebuild_coverage_packet(
     adjudication: FinalAdjudication,
     existing_packet: CMSCoveragePacket | None = None,
+    log: Any | None = None,
 ) -> CMSCoveragePacket:
     """
     Task 3: Rebuilds the CMSCoveragePacket from the authoritative FinalAdjudication record
@@ -92,8 +112,38 @@ def rebuild_coverage_packet(
     if adjudication.required_clinician_action_notes:
         packet.clinician_action_notes = adjudication.required_clinician_action_notes
 
-    if hasattr(adjudication, "policy_version") and adjudication.policy_version:
-        packet.policy_version = adjudication.policy_version
+    # Patient identity binding: the case log's masked id is authoritative.
+    # Intake identity recorded on the existing case packet is preserved only
+    # when it belongs to this same case (masked ids match); identity from a
+    # later request/frontend fallback is never substituted. Without a
+    # matching case record, name is "Not on file", not an invented fallback.
+    masked = (
+        getattr(log, "patient_id_masked", None)
+        or adjudication.patient_id_masked
+        or (existing_packet.patient_id_masked if existing_packet else None)
+    )
+    packet.patient_id_masked = masked
+    same_case_packet = (
+        existing_packet is not None
+        and existing_packet.case_id == adjudication.case_id
+        and existing_packet.patient_id_masked == masked
+    )
+    if same_case_packet and existing_packet.patient_id:
+        packet.patient_id = existing_packet.patient_id
+    elif getattr(adjudication, "patient_id", None):
+        packet.patient_id = adjudication.patient_id
+    else:
+        packet.patient_id = masked
+    if same_case_packet and existing_packet.patient_name and "[REDACTED" not in existing_packet.patient_name:
+        packet.patient_name = existing_packet.patient_name
+    elif getattr(adjudication, "patient_name", None):
+        packet.patient_name = adjudication.patient_name
+    else:
+        packet.patient_name = "Not on file"
+
+    # Policy version comes only from the adjudication/policy definition;
+    # null when not recorded (never the packet generator's old "2024.1").
+    packet.policy_version = getattr(adjudication, "policy_version", None)
     if hasattr(adjudication, "engine_version") and adjudication.engine_version:
         packet.engine_version = adjudication.engine_version
     if hasattr(adjudication, "note_version") and adjudication.note_version:

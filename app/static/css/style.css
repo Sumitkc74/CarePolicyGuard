@@ -1916,7 +1916,7 @@ body {
     white-space: nowrap;
 }
 
-/* CLINICAL NOTE AUTHENTICITY BADGE */
+/* DOCUMENT COMPLETENESS CARD (signature text present != verified authenticity) */
 .note-authenticity-card {
     background: #F8FAFC;
     border: 1px solid #CBD5E1;
@@ -8065,3 +8065,20 @@ body {
 .audit-table { min-width: 900px; }
 .policy-doc-crit-table { min-width: 560px; }
 .packet-requires-loaded:disabled { opacity: 0.55; cursor: not-allowed; }
+
+/* Simulated packet watermark/banner: the on-page packet must read as a
+   simulation at a glance, matching the printed packet. */
+#printable-packet-content { position: relative; overflow: hidden; }
+#printable-packet-content .simulation-watermark {
+    position: absolute; top: 42%; left: 50%; z-index: 0;
+    transform: translate(-50%, -50%) rotate(-32deg);
+    font-size: clamp(3rem, 10vw, 6rem); font-weight: 900;
+    letter-spacing: 0.08em; color: rgba(185, 28, 28, 0.13);
+    white-space: nowrap; pointer-events: none; text-transform: uppercase;
+}
+#printable-packet-content .simulation-banner {
+    position: relative; z-index: 1; border: 2px solid #b91c1c;
+    color: #b91c1c; font-weight: 800; text-align: center;
+    padding: 8px 12px; margin: 0 0 14px; text-transform: uppercase;
+    letter-spacing: 0.04em; background: rgba(185, 28, 28, 0.06);
+}

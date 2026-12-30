@@ -1,4 +1,5 @@
-"""Hosted demo clinician can sign off as simulated; real users stay gated."""
+"""Hosted demo clinician sign-off is simulated only: it never becomes
+FINAL/releasable. Real users stay gated."""
 import secrets
 
 from fastapi.testclient import TestClient
@@ -86,6 +87,9 @@ def test_hosted_demo_clinician_signs_off_as_simulated(monkeypatch):
     )
     assert res.status_code == 200, res.text
     data = res.json()
+    assert data["determination_stage"] == "PROVISIONAL"
+    assert data["is_releasable"] is False
+    assert data["human_sign_off_status"] == "SIMULATED_DEMO_SIGN_OFF"
     assert data["signed_off_by"] == "Simulated demo clinician (demo.clinician)"
     assert "Simulated demo sign-off" in data["message"]
     assert "not sign-off by a verified medical professional" in data["message"]
@@ -95,7 +99,9 @@ def test_hosted_demo_clinician_signs_off_as_simulated(monkeypatch):
     db = SessionLocal()
     try:
         log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).one()
-        assert log.human_sign_off_status == "SIGNED_OFF"
+        assert log.determination_stage == "PROVISIONAL"
+        assert log.is_releasable is False
+        assert log.human_sign_off_status == "SIMULATED_DEMO_SIGN_OFF"
         assert log.signed_by == "Simulated demo clinician (demo.clinician)"
         assert log.signer_npi is None
         assert log.signer_credentials == "Simulated demo clinician (not verified)"
@@ -107,6 +113,22 @@ def test_hosted_demo_clinician_signs_off_as_simulated(monkeypatch):
         assert demo.credential_title is None
     finally:
         db.close()
+
+    # Release gate still rejects: final retrieval and EHR push are blocked.
+    headers = _headers("demo.clinician", demo_id)
+    final_res = client.get(f"/api/v1/determination/{case_id}/final", headers=headers)
+    assert final_res.status_code == 412
+    push_res = client.post(
+        f"/api/v1/packet/{case_id}/ehr-push",
+        headers=headers,
+        json={"case_id": case_id, "ehr_system": "Epic Systems Hyperdrive"},
+    )
+    assert push_res.status_code == 412
+    packet_res = client.get(f"/api/v1/packet/{case_id}", headers=headers)
+    assert packet_res.status_code == 200
+    assert packet_res.json()["determination_stage"] == "PROVISIONAL"
+    assert packet_res.json()["is_releasable"] is False
+    assert packet_res.json()["human_sign_off_status"] == "SIMULATED_DEMO_SIGN_OFF"
 
 
 def test_real_unverified_clinician_still_cannot_sign_off(monkeypatch):

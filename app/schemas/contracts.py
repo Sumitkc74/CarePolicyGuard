@@ -232,7 +232,7 @@ class FinalAdjudication(BaseModel):
     policy_shortlist: list[dict[str, Any]] | None = Field(default=None, description="Task 5: Shortlist of candidate Medicare policies evaluated with unified scores and criteria coverage")
     policy_choice_metadata: dict[str, Any] | None = Field(default=None, description="Task 5: Persistence of who chose the policy (clinician vs auto), margin, coverage, and timestamp")
     explainability: dict[str, Any] | None = Field(default=None, description="Task 1: Measurable explainability fields (deferral_reason, criteria_counts, unproven_mandatory, calibrated_confidence, why, missing_items)")
-    policy_version: str | None = Field(default="2024.1", description="Governing Medicare policy version")
+    policy_version: str | None = Field(default=None, description="Governing Medicare policy version; null when not recorded on the policy definition")
     engine_version: str | None = Field(default="qwen2.5:3b (carepolicyguard-multiagent-v80)", description="Adjudication model and pipeline version")
     note_version: str | None = Field(default=None, description="SHA-256 integrity hash of sanitized EHR note text")
     run_id: str | None = Field(default=None, description="Unique execution run identifier")
@@ -265,7 +265,7 @@ class PolicyShortlistCandidate(BaseModel):
 
 class PolicyShortlistRequest(BaseModel):
     ehr_narrative: str = Field(..., description="Clinical documentation narrative")
-    patient_id: str | None = Field(default="PT-SHORTLIST", description="Patient identifier")
+    patient_id: str | None = Field(default=None, description="Patient identifier; null when not supplied")
     top_k: int = Field(default=5, ge=1, le=10, description="Maximum shortlist entries to return (3-5)")
 
 class PolicyShortlistResponse(BaseModel):
@@ -323,7 +323,7 @@ class PolicyMatchSummary(BaseModel):
     adjudication: FinalAdjudication
 
 class MultiPolicyScanRequest(BaseModel):
-    patient_id: str = Field(default="PT-10829", description="Patient or record identifier")
+    patient_id: str | None = Field(default=None, description="Patient or record identifier; null when not supplied, never a fabricated default")
     ehr_narrative: str = Field(..., min_length=20, description="Raw clinical EHR documentation / progress note")
     options: dict[str, Any] | None = Field(default_factory=dict, description="Pipeline configuration overrides (e.g. tau, debug)")
 
@@ -341,7 +341,7 @@ class MultiPolicyScanResponse(BaseModel):
     timestamp: datetime
 
 class AdjudicationRequest(BaseModel):
-    patient_id: str = Field(default="PT-10829", description="Patient or record identifier")
+    patient_id: str | None = Field(default=None, description="Patient or record identifier; null when not supplied, never a fabricated default")
     patient_name: str | None = Field(default=None, description="Patient legal name for clinical attestation")
     policy_id: str | None = Field(default="AUTO", description="Selected Medicare LCD or NCD policy ID (e.g., NCD-20.4), or 'AUTO' for hybrid retrieval auto-discovery")
     ehr_narrative: str = Field(default="", description="Raw clinical EHR documentation / progress note")
@@ -793,7 +793,7 @@ class CMSCoveragePacket(BaseModel):
     clinician_action_notes: str | None = None
     authorization_validity_period: str | None = "180 calendar days from date of determination"
     shared_decision_making_attestation: str | None = None
-    policy_version: str | None = Field(default="2024.1", description="Governing Medicare policy version")
+    policy_version: str | None = Field(default=None, description="Governing Medicare policy version; null when not recorded on the policy definition")
     engine_version: str | None = Field(default="qwen2.5:3b (carepolicyguard-multiagent-v80)", description="Adjudication model and pipeline version")
     note_version: str | None = Field(default=None, description="SHA-256 integrity hash of sanitized EHR note text")
     run_id: str | None = Field(default=None, description="Unique execution run identifier")
@@ -841,9 +841,12 @@ class SignOffRequest(BaseModel):
 
 class SignOffResponse(BaseModel):
     case_id: str
-    determination_stage: str = "FINAL"
-    human_sign_off_status: str = "SIGNED_OFF"
-    is_releasable: bool = True
+    # Honest defaults: a response object alone never claims FINAL/releasable.
+    # Real verified sign-off passes FINAL/SIGNED_OFF/True explicitly;
+    # simulated demo sign-off passes PROVISIONAL/SIMULATED_DEMO_SIGN_OFF/False.
+    determination_stage: str = "PROVISIONAL"
+    human_sign_off_status: str = "PENDING_CLINICAL_SIGN_OFF"
+    is_releasable: bool = False
     signed_off_by: str
     signed_off_at: str
     message: str
@@ -902,7 +905,13 @@ class EHRPushReceipt(BaseModel):
     case_id: str
     patient_id_masked: str
     fhir_resource_type: str = "Bundle"
-    transmitted_at: str
+    # No real EHR gateway exists: receipts are simulated and nothing is
+    # transmitted. transmitted_at stays null; simulated_at records when the
+    # simulated receipt was produced. Extra fields are backwards compatible.
+    transmitted_at: str | None = None
+    simulated_at: str | None = None
+    simulated: bool = True
+    transmitted: bool = False
     audit_hash: str
     message: str
 

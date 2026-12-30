@@ -142,7 +142,18 @@ class FHIRExportService:
                 "resourceType": "DocumentReference",
                 "id": f"docref-{packet.case_id.lower()}",
                 "status": "current",
-                "docStatus": "final",
+                # "final" only for a genuinely final, releasable determination
+                # signed off by a verified clinician; provisional or simulated
+                # demo sign-off documents are preliminary.
+                "docStatus": (
+                    "final"
+                    if (
+                        packet.determination_stage == "FINAL"
+                        and packet.is_releasable
+                        and packet.human_sign_off_status in ("SIGNED_OFF", "OVERRIDDEN_FINAL")
+                    )
+                    else "preliminary"
+                ),
                 "type": {
                     "coding": [
                         {
@@ -214,18 +225,27 @@ class FHIRExportService:
         request: Optional[EHRPushRequest] = None
     ) -> EHRPushReceipt:
         ehr_system = (request and request.ehr_system) or "Epic Systems FHIR R4 / Da Vinci PAS Gateway"
-        ehr_doc_id = f"EPIC-DOC-{uuid.uuid4().hex[:12].upper()}"
+        # Simulated only: there is no EHR gateway, nothing is sent, and the
+        # reference is labelled SIMULATED- so it cannot be mistaken for a
+        # real Epic/Cerner document id.
+        ehr_doc_id = f"SIMULATED-{uuid.uuid4().hex[:12].upper()}"
         now_str = datetime.now(timezone.utc).isoformat()
 
         return EHRPushReceipt(
-            status="SUCCESS_TRANSMITTED",
+            status="SIMULATED_NOT_SENT",
             ehr_system=ehr_system,
             ehr_document_id=ehr_doc_id,
             case_id=packet.case_id,
             patient_id_masked=packet.patient_id_masked,
             fhir_resource_type="Bundle",
-            transmitted_at=now_str,
+            transmitted_at=None,
+            simulated_at=now_str,
+            simulated=True,
+            transmitted=False,
             audit_hash=packet.audit_hash,
-            message=f"Prior authorization coverage packet successfully synchronized into {ehr_system} under DocumentReference ID {ehr_doc_id}."
+            message=(
+                f"Simulated EHR push only: nothing was sent to {ehr_system} "
+                f"and no EHR document was created. Local simulated reference: {ehr_doc_id}."
+            ),
         )
 
