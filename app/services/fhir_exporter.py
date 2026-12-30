@@ -18,7 +18,7 @@ class FHIRExportService:
         now_iso = datetime.now(timezone.utc).isoformat()
 
         patient_ref = f"Patient/{packet.patient_id_masked.replace('*', 'X')}"
-        practitioner_ref = f"Practitioner/NPI-{packet.signed_by.replace(' ', '-').lower() if packet.signed_by else 'provider-default'}"
+        practitioner_ref = f"Practitioner/{packet.signed_by.replace(' ', '-').lower() if packet.signed_by else 'not-recorded'}"
         claim_id = f"claim-preauth-{packet.case_id.lower()}"
 
         # 1. Patient Resource
@@ -43,16 +43,16 @@ class FHIRExportService:
             "resource": {
                 "resourceType": "Practitioner",
                 "id": practitioner_ref.split("/")[1],
-                "identifier": [
-                    {
-                        "system": "http://hl7.org/fhir/sid/us-npi",
-                        "value": "1043256787"
-                    }
-                ],
+                # NPI identifier only when a real signer NPI is on the
+                # packet; never substitute a fabricated default.
+                "identifier": (
+                    [{"system": "http://hl7.org/fhir/sid/us-npi", "value": packet.signer_npi}]
+                    if packet.signer_npi else []
+                ),
                 "name": [
                     {
                         "use": "official",
-                        "text": packet.signed_by or "Attending Physician, MD"
+                        "text": packet.signed_by or "Not recorded"
                     }
                 ]
             }

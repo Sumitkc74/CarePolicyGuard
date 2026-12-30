@@ -23,7 +23,7 @@ class PASClaimRequest(BaseModel):
     id: Optional[str] = None
     use: str = Field(default="preauthorization", description="Pre-authorization use")
     patient: Dict[str, str] = Field(..., description="Reference to Patient, e.g. {'reference': 'Patient/PT-101'}")
-    provider: Dict[str, str] = Field(..., description="Reference to Practitioner, e.g. {'reference': 'Practitioner/NPI-1043256787'}")
+    provider: Dict[str, str] = Field(..., description="Reference to Practitioner, e.g. {'reference': 'Practitioner/<practitioner-id>'}")
     insurance: Optional[List[Dict[str, Any]]] = None
     item: Optional[List[PASClaimItem]] = None
     supportingInfo: Optional[List[Dict[str, Any]]] = Field(

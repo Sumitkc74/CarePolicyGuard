@@ -53,15 +53,9 @@ class OAuthService:
                 email_part = credential[len("mock_google_"):] or "clinician.google@hospital.org"
             else:
                 email_part = credential[len("test_google_"):] or "clinician.google@hospital.org"
-            clean_name = email_part.split("@")[0].replace(".", " ").replace("_", " ").title()
-            if "jenkins" in clean_name.lower():
-                full_display = "Dr. Sarah Jenkins"
-            elif "vance" in clean_name.lower():
-                full_display = "Dr. Marcus Vance"
-            elif "reed" in clean_name.lower():
-                full_display = "Dr. Evelyn Reed"
-            else:
-                full_display = f"Dr. {clean_name}"
+            # Mock profile name is only the supplied email local part;
+            # never map it to an invented person or title.
+            full_display = email_part.split("@")[0].replace(".", " ").replace("_", " ").title()
             return {
                 "email": email_part,
                 "sub": f"google-sub-{uuid.uuid4().hex[:12]}",
@@ -85,7 +79,7 @@ class OAuthService:
                     return {
                         "email": email.lower(),
                         "sub": sub,
-                        "name": data.get("name", "Google Clinician"),
+                        "name": data.get("name"),
                         "email_verified": data.get("email_verified", "true") in [True, "true"],
                         "provider": "google"
                     }
@@ -117,7 +111,7 @@ class OAuthService:
             return {
                 "email": email_part,
                 "sub": f"apple-sub-{uuid.uuid4().hex[:12]}",
-                "name": f"Dr. {clean_name}",
+                "name": clean_name,
                 "email_verified": True,
                 "provider": "apple"
             }
@@ -160,9 +154,9 @@ class OAuthService:
 
         # 2. Auto-provision new UNVERIFIED Clinician if first-time user
         if not user:
+            # Provider-supplied name, else email local part. No invented
+            # "Dr." title: OAuth does not verify medical credentials.
             derived_name = raw_name or email.split("@")[0].replace(".", " ").replace("_", " ").title()
-            if not derived_name.lower().startswith("dr.") and not derived_name.lower().startswith("dr "):
-                derived_name = f"Dr. {derived_name}"
             user = User(
                 username=email,
                 email=email,
@@ -190,8 +184,6 @@ class OAuthService:
             changed = False
             if not getattr(user, "full_name", None):
                 user.full_name = raw_name or email.split("@")[0].replace(".", " ").replace("_", " ").title()
-                if not user.full_name.lower().startswith("dr.") and not user.full_name.lower().startswith("dr "):
-                    user.full_name = f"Dr. {user.full_name}"
                 changed = True
             if changed:
                 db.commit()

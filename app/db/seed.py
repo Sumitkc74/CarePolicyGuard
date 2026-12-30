@@ -56,14 +56,8 @@ def seed_demo_users(db: Session):
             "email": "clinician@hospital.org",
             "password": settings.DEMO_CLINICIAN_PASSWORD,
             "role": UserRole.CLINICIAN.value,
-            "npi_number": "1043256787",
-            "medical_license": "C194820",
-            "license_state": "CA",
-            "credential_title": "MD",
-            "specialty": "Cardiology & Electrophysiology",
-            "organization": "Pacific Heart & Vascular Institute",
-            "is_verified_medical_pro": True,
-            "verification_method": "NPPES_API_VERIFIED",
+            # Demo account only: no invented NPI, licence, credential,
+            # specialty, organization, or verification claim.
             "mfa_enabled": True,
             "mfa_method": "email_otp"
         },
@@ -72,14 +66,6 @@ def seed_demo_users(db: Session):
             "email": "doctor@hospital.org",
             "password": settings.DEMO_DOCTOR_PASSWORD,
             "role": UserRole.CLINICIAN.value,
-            "npi_number": "1043256787",
-            "medical_license": "C12345",
-            "license_state": "CA",
-            "credential_title": "MD",
-            "specialty": "Cardiology",
-            "organization": "General Hospital",
-            "is_verified_medical_pro": True,
-            "verification_method": "NPPES_API_VERIFIED",
             "mfa_enabled": True,
             "mfa_method": "email_otp",
             "mfa_enabled_methods": "email_otp,totp_app"
@@ -117,6 +103,19 @@ def seed_demo_users(db: Session):
         else:
             existing.hashed_password = get_password_hash(u_data["password"])
             existing.is_demo_user = True
+            # Clear any identity/verification fabricated by older seeds.
+            existing.npi_number = None
+            existing.medical_license = None
+            existing.license_state = None
+            existing.credential_title = None
+            existing.specialty = None
+            existing.organization = None
+            existing.is_verified_medical_pro = False
+            existing.verification_method = None
+            existing.verified_at = None
+            existing.verified_by = None
+            existing.verification_reference = None
+            existing.verification_expires_at = None
             if totp_sec:
                 existing.totp_secret = totp_sec
                 existing.mfa_enabled_methods = u_data.get("mfa_enabled_methods")
@@ -150,11 +149,13 @@ def seed_hosted_demo_clinician(db: Session):
             email="demo.clinician@carepolicyguard.demo",
             hashed_password=get_password_hash(password),
             role=UserRole.CLINICIAN.value,
-            credential_title="MD",
+            credential_title=None,
             specialty="Demo Clinician",
             organization="CarePolicyGuard Synthetic Demo",
-            is_verified_medical_pro=True,
-            verification_method="HOSTED_DEMO",
+            # Synthetic demo account: login/adjudication work, but it is
+            # not a verified medical professional and cannot sign off.
+            is_verified_medical_pro=False,
+            verification_method=None,
             mfa_enabled=True,
             mfa_method="email_otp",
             mfa_enabled_methods="email_otp",
@@ -172,6 +173,17 @@ def seed_hosted_demo_clinician(db: Session):
         existing.must_setup_mfa = False
         existing.is_active = True
         existing.is_demo_user = True
+        # Clear identity/verification fabricated by older seeds.
+        existing.npi_number = None
+        existing.medical_license = None
+        existing.license_state = None
+        existing.credential_title = None
+        existing.is_verified_medical_pro = False
+        existing.verification_method = None
+        existing.verified_at = None
+        existing.verified_by = None
+        existing.verification_reference = None
+        existing.verification_expires_at = None
     db.commit()
 
 

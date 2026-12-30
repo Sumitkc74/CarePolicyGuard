@@ -1504,6 +1504,7 @@ def get_coverage_packet(
             packet.is_releasable = log.is_releasable if log.is_releasable is not None else False
             packet.human_sign_off_status = log.human_sign_off_status or packet.human_sign_off_status
             packet.signed_by = log.signed_by or packet.signed_by
+            packet.signer_npi = log.signer_npi or packet.signer_npi
             packet.signed_at = log.signed_at.isoformat() if log.signed_at else packet.signed_at
             packet.payer_transaction_id = log.payer_transaction_id or packet.payer_transaction_id
             _EPHEMERAL_PACKETS[case_id] = packet.model_copy(deep=True)
@@ -1550,6 +1551,7 @@ def get_coverage_packet(
         packet.is_releasable = log.is_releasable if log.is_releasable is not None else False
         packet.human_sign_off_status = log.human_sign_off_status or "PENDING_CLINICAL_SIGN_OFF"
         packet.signed_by = log.signed_by
+        packet.signer_npi = log.signer_npi
         packet.signed_at = log.signed_at.isoformat() if log.signed_at else None
         packet.payer_transaction_id = log.payer_transaction_id
         _EPHEMERAL_PACKETS[case_id] = packet.model_copy(deep=True)
@@ -1618,6 +1620,7 @@ def sign_off_clinical_determination(
 
         rebuilt_packet = rebuild_coverage_packet(signed_adj, existing_packet=_EPHEMERAL_PACKETS.get(case_id))
         rebuilt_packet.signed_by = signed_name
+        rebuilt_packet.signer_npi = signer_npi
         rebuilt_packet.signed_at = now.isoformat()
         if request.attestation_notes:
             rebuilt_packet.clinician_action_notes = ((rebuilt_packet.clinician_action_notes or "") + f"\n[Sign-Off Attestation]: {request.attestation_notes}").strip()
@@ -1642,6 +1645,7 @@ def sign_off_clinical_determination(
         packet.is_releasable = True
         packet.human_sign_off_status = "SIGNED_OFF"
         packet.signed_by = signed_name
+        packet.signer_npi = signer_npi
         packet.signed_at = now.isoformat()
         if request.attestation_notes:
             packet.clinician_action_notes = ((packet.clinician_action_notes or "") + f"\n[Sign-Off Attestation]: {request.attestation_notes}").strip()
@@ -1664,6 +1668,7 @@ def sign_off_clinical_determination(
             packet.is_releasable = True
             packet.human_sign_off_status = "SIGNED_OFF"
             packet.signed_by = signed_name
+            packet.signer_npi = signer_npi
             packet.signed_at = now.isoformat()
             if request.attestation_notes:
                 packet.clinician_action_notes = ((packet.clinician_action_notes or "") + f"\n[Sign-Off Attestation]: {request.attestation_notes}").strip()
@@ -1782,8 +1787,8 @@ def override_clinical_determination(
 
     from datetime import UTC
     now = datetime.now(UTC)
-    cred = current_user.credential_title or "MD"
-    signed_name = f"{current_user.username}, {cred}"
+    cred = current_user.credential_title
+    signed_name = f"{current_user.username}, {cred}" if cred else current_user.username
 
     from app.services.deferral_queue import HumanOverrideService
     from app.schemas.contracts import AdjudicationDecision
@@ -1807,6 +1812,7 @@ def override_clinical_determination(
 
     rebuilt_packet = rebuild_coverage_packet(overridden_adj, existing_packet=_EPHEMERAL_PACKETS.get(case_id))
     rebuilt_packet.signed_by = signed_name
+    rebuilt_packet.signer_npi = current_user.npi_number
     rebuilt_packet.signed_at = now.isoformat()
     if request.override_reason:
         rebuilt_packet.clinician_action_notes = ((rebuilt_packet.clinician_action_notes or "") + f"\n[Human Override]: {request.override_reason}").strip()
@@ -2006,7 +2012,7 @@ def submit_coverage_to_insurance(
         local_ref = f"LOCAL-SUBMISSION-REF-CMS-EDI-837-{now.strftime('%Y%m%d')}-{uuid.uuid4().hex[:6].upper()}"
 
         # Verify signer identity: signed_by must match authenticated clinician if supplied
-        cred = current_user.credential_title or "MD"
+        cred = current_user.credential_title
         auth_signer = f"{current_user.username}, {cred}" if cred else current_user.username
         if request.signed_by and request.signed_by.strip():
             req_signer_clean = request.signed_by.strip().lower()
@@ -2284,7 +2290,7 @@ async def append_clinical_addendum(
         log.audit_hash = updated_adj.audit_hash
         log.required_clinician_action_notes = (
             (log.required_clinician_action_notes or "") +
-            f"\n[ADDENDUM {addendum_id} by NPI {request.clinician_npi}]: {request.addendum_text}"
+            f"\n[ADDENDUM {addendum_id} by NPI {caller_npi}]: {request.addendum_text}"
         )
         db.commit()
 
@@ -2294,8 +2300,8 @@ async def append_clinical_addendum(
         addendum_id=addendum_id,
         criterion_addressed=request.criterion_code,
         appended_at=now.isoformat(),
-        signed_by=request.clinician_name or "Attending Physician",
-        signed_npi=request.clinician_npi,
+        signed_by=caller_name,
+        signed_npi=current_user.npi_number,
         prior_decision=prior_decision,
         updated_decision=updated_adj.adjudication_decision.value,
         updated_confidence=updated_adj.calibrated_aggregate_confidence,
@@ -2903,8 +2909,8 @@ def create_human_assessment(
 
     crit_val = request.criterion_assessments
     crit_json = json.dumps(crit_val if isinstance(crit_val, (dict, list)) else [c.model_dump() for c in crit_val])
-    cred = current_user.credential_title or "MD"
-    rev_name = f"{current_user.username}, {cred}"
+    cred = current_user.credential_title
+    rev_name = f"{current_user.username}, {cred}" if cred else current_user.username
 
     assessment = db.query(HumanAssessmentRecord).filter(
         HumanAssessmentRecord.case_id == case_id,

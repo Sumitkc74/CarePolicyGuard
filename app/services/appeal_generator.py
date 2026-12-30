@@ -52,9 +52,10 @@ class PeerToPeerAppealService:
         appeal_id = f"APL-{uuid.uuid4().hex[:10].upper()}"
         appeal_date = datetime.now(timezone.utc).strftime("%B %d, %Y")
         
-        doctor_name = (request and request.physician_name) or packet.signed_by or "Attending Clinical Specialist, MD"
-        doctor_npi = (request and request.physician_npi) or "1043256787"
-        doctor_specialty = (request and request.physician_specialty) or "Clinical Specialist / Attending Physician"
+        doctor_name = (request and request.physician_name) or packet.signed_by or "Not recorded"
+        doctor_npi = (request and request.physician_npi) or packet.signer_npi or None
+        doctor_npi_display = doctor_npi or "Not recorded"
+        doctor_specialty = (request and request.physician_specialty) or "Not recorded"
         reconsideration_notes = (request and request.reconsideration_notes) or ""
 
         # Identify unmet / exclusion criteria
@@ -114,9 +115,9 @@ Medicare Administrative Contractor (MAC) / Medical Review Department
 Attention: Medical Director for Prior Authorization & Coverage Appeals
 
 FROM:
-{doctor_name}, NPI: {doctor_npi}
+{doctor_name}, NPI: {doctor_npi_display}
 Title / Specialty: {doctor_specialty}
-Facility / Organization: Clinical Healthcare Center
+Facility / Organization: Not recorded
 
 SUBJECT: 
 REQUEST FOR IMMEDIATE PEER-TO-PEER RECONSIDERATION FOR {packet.policy_title.upper()}
@@ -149,7 +150,7 @@ I certify under penalty of perjury under the laws of the United States that the 
 Sincerely,
 
 Electronically Signed: {doctor_name}
-NPI: {doctor_npi} | Date: {appeal_date}
+NPI: {doctor_npi_display} | Date: {appeal_date}
 Cryptographic Chain-of-Custody Seal: {packet.audit_hash}
 """
 

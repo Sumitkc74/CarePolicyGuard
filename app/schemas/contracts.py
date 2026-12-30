@@ -787,6 +787,7 @@ class CMSCoveragePacket(BaseModel):
     audit_hash: str
     submission_status: str  # PENDING_CLINICIAN_REVIEW, RECORDED_NOT_SENT_TO_PAYER (simulated)
     signed_by: str | None = None
+    signer_npi: str | None = None
     signed_at: str | None = None
     payer_transaction_id: str | None = None
     clinician_action_notes: str | None = None
@@ -879,7 +880,7 @@ class PeerToPeerAppealLetter(BaseModel):
     policy_id: str
     policy_title: str
     physician_name: str
-    physician_npi: str
+    physician_npi: str | None = None
     date_of_service: str
     appeal_date: str
     denial_rationale: str
@@ -908,8 +909,8 @@ class EHRPushReceipt(BaseModel):
 class ClinicalAddendumRequest(BaseModel):
     criterion_code: str | None = Field(default=None, description="Criterion code being addressed, e.g. CRIT-ICD-04")
     addendum_text: str = Field(..., min_length=10, description="Clinician's attested addendum narrative")
-    clinician_name: str | None = Field(default="Attending Physician", description="Name of signing clinician")
-    clinician_npi: str | None = Field(default="1043256787", description="10-digit NPI of signing clinician")
+    clinician_name: str | None = Field(default=None, description="Optional clinician name; authenticated caller identity is authoritative")
+    clinician_npi: str | None = Field(default=None, description="Optional clinician NPI; authenticated caller record is authoritative")
 
 class ClinicalAddendumResponse(BaseModel):
     case_id: str
@@ -918,7 +919,7 @@ class ClinicalAddendumResponse(BaseModel):
     criterion_addressed: str | None
     appended_at: str
     signed_by: str
-    signed_npi: str
+    signed_npi: str | None = None
     prior_decision: str
     updated_decision: str
     updated_confidence: float | None = None

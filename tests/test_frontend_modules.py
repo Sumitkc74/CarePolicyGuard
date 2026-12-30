@@ -11,7 +11,7 @@ import pytest
 ROOT = Path(__file__).resolve().parent.parent
 JS_DIR = ROOT / "app" / "static" / "js"
 INDEX = ROOT / "app" / "static" / "index.html"
-MODULES = ["policy-ids.js", "text-utils.js", "validation-utils.js", "evidence-utils.js"]
+MODULES = ["policy-ids.js", "text-utils.js", "validation-utils.js", "evidence-utils.js", "note-utils.js"]
 
 
 def test_all_frontend_js_parses():
