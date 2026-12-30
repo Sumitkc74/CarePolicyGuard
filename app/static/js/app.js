@@ -143,6 +143,10 @@ function decisionLabel(decision) {
     return (api && typeof api.decisionLabel === "function")
         ? api.decisionLabel(decision) : (decision ? String(decision) : "Not measured");
 }
+function provenanceBadgeHtml(label, kind) {
+    const api = (typeof window !== "undefined") ? window.CarePolicyGuardProvenance : null;
+    return (api && typeof api.provenanceBadgeHtml === "function") ? api.provenanceBadgeHtml(label, kind, escapeHtml) : "";
+}
 function packetHashLabel(value) {
     const api = (typeof window !== "undefined") ? window.CarePolicyGuardPacket : null;
     return (api && typeof api.packetHashLabel === "function") ? api.packetHashLabel(value) : "Not recorded";
@@ -2151,17 +2155,11 @@ function renderPolicyLibrary(query) {
     const type = typeEl ? typeEl.value : "";
     const category = _fillPolicyFilter("policy-library-category", all.map(p => p.category), "All categories");
     const jurisdiction = _fillPolicyFilter("policy-library-jurisdiction", all.map(p => p.jurisdiction), "All jurisdictions");
-    const rows = all.filter(p =>
-        (!needle || [p.policy_id, p.official_cms_id, officialPolicyId(p.policy_id), p.title, p.category, p.jurisdiction].join(" ").toLowerCase().includes(needle)) &&
-        (!type || _policyType(p) === type) &&
-        (!category || p.category === category) &&
-        (!jurisdiction || p.jurisdiction === jurisdiction));
+    const libApi = window.CarePolicyGuardPolicyLibrary;
+    const rows = libApi.filterPolicies(all, { needle, type, category, jurisdiction },
+        { officialPolicyId, policyType: _policyType });
     const sort = sortEl ? sortEl.value : "title";
-    rows.sort((a, b) => sort === "official"
-        ? String(officialPolicyId(a.policy_id)).localeCompare(String(officialPolicyId(b.policy_id)))
-        : sort === "effective"
-            ? String(b.effective_date || "").localeCompare(String(a.effective_date || ""))
-            : String(a.title || "").localeCompare(String(b.title || "")));
+    libApi.sortPolicies(rows, sort, { officialPolicyId });
     if (count) count.textContent = `Showing ${rows.length} of ${all.length} policies`;
     if (rows.length === 0) {
         list.innerHTML = `<p class="card-subtitle" role="status">${all.length === 0 ? "Policies unavailable. Sign in and try again." : "No policies match your search and filters."}</p>`;
@@ -2173,7 +2171,7 @@ function renderPolicyLibrary(query) {
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;">
         <button type="button" class="btn-secondary" style="text-align:left;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;flex:1;min-width:240px;" onclick="openPolicyDocumentModal('${String(p.policy_id).replace(/[^A-Za-z0-9._-]/g,'')}')">
             <span><strong>${escapeHtml(officialPolicyId(p.policy_id, p.official_cms_id))}</strong> &mdash; ${escapeHtml(p.title || "Title unavailable")}</span>
-            <span style="color:#94A3B8;">${escapeHtml(p.category || "Category unavailable")}${p.jurisdiction ? " &bull; " + escapeHtml(p.jurisdiction) : ""}${p.effective_date ? " &bull; Effective " + escapeHtml(p.effective_date) : ""}</span>
+            <span style="color:#94A3B8;">${escapeHtml(p.category || "Category unavailable")}${p.jurisdiction ? " &bull; " + escapeHtml(p.jurisdiction) : ""}${p.effective_date ? " &bull; Effective " + escapeHtml(p.effective_date) : ""}${provenanceBadgeHtml(p.effective_date_provenance, "Effective date")}</span>
         </button>
         ${officialUrl ? `<a class="btn-secondary" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;">Official policy</a>` : ""}
         </div>`;
@@ -3726,16 +3724,16 @@ function renderAdjudicationResults(data, options = {}) {
 
     // v80: Populate version pins
     const polVerElem = document.getElementById("res-policy-ver");
-    if (polVerElem) polVerElem.textContent = data.policy_version || "2024.1";
+    if (polVerElem) polVerElem.textContent = data.policy_version || "Not recorded";
     const engVerElem = document.getElementById("res-engine-ver");
     if (engVerElem) engVerElem.textContent = window._hostedModel ? `Hosted model: ${window._hostedModel}` : (data.engine_version || "Model not measured");
     const runIdElem = document.getElementById("res-run-id");
-    if (runIdElem) runIdElem.textContent = data.run_id || "RUN-01";
+    if (runIdElem) runIdElem.textContent = data.run_id || "Not recorded";
 
     // Load evaluation runs & human assessment for this case (unless switching runs, which already fetched them)
     if (!options.skipRemoteRefresh) {
         loadCaseEvaluationRuns(data.case_id);
-        loadCaseHumanAssessment(data.case_id, data.run_id || "RUN-01");
+        if (data.run_id) loadCaseHumanAssessment(data.case_id, data.run_id);
     }
 
     // 4b. CMS Billing & Medical Coding Verification Panel
@@ -4515,7 +4513,7 @@ function filterAuditLogs(query) {
         tr.innerHTML = `
             <td class="mono-cell" style="color: var(--accent-cyan); font-weight: 600; cursor: pointer;" title="Click to inspect audit record" onclick="viewAuditRecordDetails('${escapeHtml(log.case_id)}')"><span style="border-bottom: 1px dashed rgba(56, 189, 248, 0.4);">${escapeHtml(log.case_id)}</span></td>
             <td class="mono-cell">${patientCellContent}</td>
-            <td><strong>${escapeHtml(officialPolicyId(log.policy_id) || "--")}</strong></td>
+            <td><strong>${escapeHtml(officialPolicyId(log.policy_id) || "--")}</strong>${provenanceBadgeHtml(((cachedPoliciesList || []).find(p => p.policy_id === log.policy_id) || {}).effective_date_provenance, "Effective date")}</td>
             <td>${decisionChip}</td>
             <td class="mono-cell">${log.abstention_status ? "<strong style='color: var(--accent-amber);'>YES</strong>" : "NO"}</td>
             <td class="mono-cell">${(typeof (log.sufficiency_score ?? log.raw_confidence) === 'number' ? ((log.sufficiency_score ?? log.raw_confidence) * 100).toFixed(1) : "Not measured")}%</td>
@@ -8189,7 +8187,7 @@ async function openPolicyDocumentModal(policyId) {
             <div class="policy-doc-section">
                 <div class="policy-doc-section-title">Source</div>
                 <p class="policy-doc-text" style="font-size: 0.78rem;">
-                    Shown from policy metadata returned by the server for ${escapeHtml(officialPolicyId(policyId, policy.official_cms_id))}.
+                    Shown from policy metadata returned by the server for ${escapeHtml(officialPolicyId(policyId, policy.official_cms_id))}.${provenanceBadgeHtml(policy.effective_date_provenance, "Effective date")}
                     ${officialUrl ? "Use the official policy link above for the source document." : "No official policy URL was included in the server metadata, so no link is shown."}
                 </p>
             </div>
@@ -8578,8 +8576,8 @@ async function switchEvaluationRun(caseId, runId) {
             case_id: runData.case_id || caseId,
             run_id: runData.run_id || runId,
             policy_id: runData.policy_id || baseAdj.policy_id,
-            policy_version: runData.policy_version || baseAdj.policy_version || "2024.1",
-            engine_version: runData.engine_version || baseAdj.engine_version || "v80.0.0",
+            policy_version: runData.policy_version || baseAdj.policy_version || null,
+            engine_version: runData.engine_version || baseAdj.engine_version || null,
             note_version: runData.note_version || baseAdj.note_version,
             adjudication_decision: runData.decision || baseAdj.adjudication_decision,
             determination_stage: runData.determination_stage || baseAdj.determination_stage || "PROVISIONAL",

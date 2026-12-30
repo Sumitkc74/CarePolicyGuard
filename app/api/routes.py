@@ -22,6 +22,7 @@ from app.api.route_helpers import (  # noqa: F401  (re-exported; used below / by
     _login_throttle_key,
     _recorded_policy_version,
     _unmask_preset_ehr,
+    build_clinical_presets,
     build_evaluation_run_out,
     extract_text_from_upload,
     sanitize_audit_log_for_user,
@@ -950,109 +951,7 @@ def delete_single_audit_log(
 
 @api_router.get("/presets", summary="Clinical Ingestion Presets")
 def get_clinical_presets():
-    """
-    Returns pre-configured clinical test scenarios representing Qualifying,
-    Disqualified, and Ambiguous/Abstention edge cases.
-    All presets are synthetic test data: no invented patient names or dates of birth.
-    """
-    return {
-        "presets": [
-            {
-                "id": "preset-icd-qualifying",
-                "label": "Qualifying Primary Prevention ICD (NCD 20.4)",
-                "category": "Cardiology",
-                "policy_id": "NCD-20.4",
-                "patient_id": "PT-CARD-8821",
-                "patient_name": "Not on file",
-                "description": "Severe ischemic cardiomyopathy (LVEF 28%, NYHA II, 6 months GDMT, 14 mos post-CABG)",
-                "expected_decision": "APPROVED",
-                "ehr_text": _unmask_preset_ehr(BENCHMARK_VIGNETTES[0]["ehr"].strip(), "Not on file", "PT-CARD-8821")
-            },
-            {
-                "id": "preset-icd-inadequate-gdmt",
-                "label": "Premature Referral - Inadequate GDMT (Abstention Trigger)",
-                "category": "Cardiology",
-                "policy_id": "NCD-20.4",
-                "patient_id": "PT-CARD-9014",
-                "patient_name": "Not on file",
-                "description": "LVEF 30% but only 3 weeks of GDMT (< 90-day requirement). Gate defers to human.",
-                "expected_decision": "DEFERRED_TO_HUMAN",
-                "ehr_text": _unmask_preset_ehr(BENCHMARK_VIGNETTES[1]["ehr"].strip(), "Not on file", "PT-CARD-9014")
-            },
-            {
-                "id": "preset-icd-disqualified",
-                "label": "Disqualified - Cardiogenic Shock & Recent MI (NCD 20.4)",
-                "category": "Cardiology",
-                "policy_id": "NCD-20.4",
-                "patient_id": "PT-ICU-1029",
-                "patient_name": "Not on file",
-                "description": "Patient in acute cardiogenic shock and PCI 4 days ago. Contraindicated under CMS exclusion.",
-                "expected_decision": "DENIED",
-                "ehr_text": _unmask_preset_ehr(BENCHMARK_VIGNETTES[2]["ehr"].strip(), "Not on file", "PT-ICU-1029")
-            },
-            {
-                "id": "preset-cpap-qualifying",
-                "label": "Qualifying CPAP for Severe OSA (LCD L33829)",
-                "category": "Pulmonology",
-                "policy_id": "LCD-L33829",
-                "patient_id": "PT-RESP-4402",
-                "patient_name": "Not on file",
-                "description": "Severe obstructive sleep apnea (AHI 34.2 events/hr) with documented face-to-face evaluation.",
-                "expected_decision": "APPROVED",
-                "ehr_text": _unmask_preset_ehr(BENCHMARK_VIGNETTES[3]["ehr"].strip(), "Not on file", "PT-RESP-4402")
-            },
-            {
-                "id": "preset-cpap-borderline",
-                "label": "Borderline AHI Without Documented Comorbidity (Abstention)",
-                "category": "Pulmonology",
-                "policy_id": "LCD-L33829",
-                "patient_id": "PT-RESP-5510",
-                "patient_name": "Not on file",
-                "description": "AHI 7.2 events/hr but chart lacks required comorbid condition documentation.",
-                "expected_decision": "DEFERRED_TO_HUMAN",
-                "ehr_text": _unmask_preset_ehr(BENCHMARK_VIGNETTES[4]["ehr"].strip(), "Not on file", "PT-RESP-5510")
-            },
-            {
-                "id": "preset-hbot-wagner",
-                "label": "Qualifying HBOT for Diabetic Foot Ulcer (NCD 20.29)",
-                "category": "Wound Care",
-                "policy_id": "NCD-20.29",
-                "patient_id": "PT-WOUND-3390",
-                "patient_name": "Not on file",
-                "description": "Type 2 diabetes with Wagner Grade 3 deep ulceration and failure of 30 days standard wound therapy.",
-                "expected_decision": "APPROVED",
-                "ehr_text": """[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]
-CLINICAL PROGRESS NOTE - WOUND CARE CLINIC
-PATIENT: Not on file | DOB: Not on file (Synthetic Test Case) | MRN: PT-WOUND-3390
-
-CHIEF COMPLAINT:
-Evaluation of non-healing plantar diabetic foot ulcer on right first metatarsal head.
-
-HISTORY & PHYSICAL:
-Patient is a 64-year-old male with long-standing Type 2 Diabetes Mellitus (HbA1c 8.4%).
-Right foot wound present for 12 weeks.
-Patient has undergone standard wound care including weekly sharp debridement, moist dressings, and offloading boots for at least 30 days without measurable reduction in ulcer size.
-
-PHYSICAL EXAMINATION:
-Right plantar foot demonstrates deep ulceration measuring 2.4 x 1.8 cm extending into subcutaneous tissue and probe-to-bone positive, confirmed on imaging as osteomyelitis.
-Wound staged as Wagner Grade 3 diabetic foot ulcer.
-Dorsalis pedis and posterior tibial pulses are palpable with ABI 0.95.
-
-ASSESSMENT & PLAN:
-Wagner Grade 3 diabetic foot ulcer refractory to >30 days of standard conservative wound therapy.
-No active acute limb ischemia.
-Meets Medicare NCD 20.29 criteria for Hyperbaric Oxygen Therapy (HBOT) protocol (30 sessions at 2.4 ATA).
-
-ATTENDING PHYSICIAN:
-Dr. Elena Rostova, MD, CWS (NPI: 1679482013)
-Wound Care & Hyperbaric Medicine
-
-SIGNATURE:
-Electronically signed by Dr. Elena Rostova, MD on 02/15/2026."""
-            }
-        ]
-    }
-
+    return build_clinical_presets(BENCHMARK_VIGNETTES)
 
 benchmark_access = Depends(require_role([UserRole.ADMIN.value, UserRole.AUDITOR.value]))
 

@@ -13,7 +13,8 @@ JS_DIR = ROOT / "app" / "static" / "js"
 INDEX = ROOT / "app" / "static" / "index.html"
 MODULES = ["policy-ids.js", "text-utils.js", "validation-utils.js", "evidence-utils.js",
            "note-utils.js", "benchmark-utils.js", "sample-rosters.js", "packet-utils.js",
-           "determination-utils.js", "trace-utils.js", "workflow-utils.js"]
+           "determination-utils.js", "trace-utils.js", "workflow-utils.js",
+           "provenance-utils.js", "policy-library-utils.js"]
 
 
 def test_all_frontend_js_parses():
@@ -181,3 +182,52 @@ console.log("ok");
     res = subprocess.run([node, "-e", script, str(JS_DIR / "trace-utils.js")],
                          capture_output=True, text=True, check=False)
     assert res.returncode == 0, res.stderr
+
+
+def test_provenance_badge_and_policy_library_utils():
+    node = shutil.which("node")
+    if not node:
+        pytest.fail("Node.js runtime not found on PATH.")
+    script = """
+const prov = require(process.argv[1]);
+const lib = require(process.argv[2]);
+const assert = require("assert");
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+// Verified / absent provenance needs no badge; suspect legacy values do.
+assert.strictEqual(prov.provenanceBadgeHtml("recorded_matches_catalog", "Effective date", esc), "");
+assert.strictEqual(prov.provenanceBadgeHtml(null, "Effective date", esc), "");
+assert.strictEqual(prov.provenanceBadgeHtml("unknown_label", "Effective date", esc), "");
+const suspect = prov.provenanceBadgeHtml("legacy_default_suspect", "Effective date", esc);
+assert.ok(suspect.includes("Effective date: Legacy default?"));
+assert.ok(suspect.includes("badge-status insufficient"));
+assert.ok(suspect.includes("labelled, not rewritten"));
+assert.ok(prov.provenanceBadgeHtml("indistinguishable_legacy_or_recorded", "", esc)
+    .includes("Legacy or recorded"));
+assert.ok(prov.provenanceBadgeHtml("not_recorded", "Version", esc).includes("Version: Not recorded"));
+// Policy Library filter/sort behaviour preserved after extraction.
+const rows = [
+  {policy_id: "LCD-L33829", official_cms_id: "LCD L33718", title: "PAP", category: "DME",
+   jurisdiction: "National", effective_date: "2020-01-01"},
+  {policy_id: "NCD-20.4", official_cms_id: "NCD 20.4", title: "ICD", category: "Cardiology",
+   jurisdiction: "National", effective_date: "2024-01-01"},
+];
+const helpers = {officialPolicyId: id => id, policyType: p => p.policy_id.split("-")[0]};
+assert.strictEqual(lib.filterPolicies(rows, {needle: "pap"}, helpers).length, 1);
+assert.strictEqual(lib.filterPolicies(rows, {type: "NCD"}, helpers)[0].policy_id, "NCD-20.4");
+assert.strictEqual(lib.filterPolicies(rows, {category: "DME"}, helpers).length, 1);
+assert.strictEqual(lib.sortPolicies([...rows], "effective", helpers)[0].policy_id, "NCD-20.4");
+assert.strictEqual(lib.sortPolicies([...rows], "title", helpers)[0].title, "ICD");
+console.log("ok");
+"""
+    res = subprocess.run([node, "-e", script, str(JS_DIR / "provenance-utils.js"),
+                          str(JS_DIR / "policy-library-utils.js")],
+                         capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
+    app = (JS_DIR / "app.js").read_text(encoding="utf-8")
+    # Badge wired into library rows, policy modal, and case history.
+    assert app.count("provenanceBadgeHtml(") >= 4
+    assert "p.effective_date_provenance" in app
+    assert "policy.effective_date_provenance" in app
+    # No invented version/run fallbacks remain in the frontend.
+    for banned in ('|| "2024.1"', '|| "RUN-01"', '|| "v80.0.0"'):
+        assert banned not in app, banned
