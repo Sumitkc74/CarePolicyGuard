@@ -81,9 +81,11 @@ def test_declarative_narrative_spans_stay_original():
 
 
 def test_frontend_prefers_backend_provenance():
-    js = Path("app/static/js/app.js").read_text()
-    fn = js[js.index("function evidenceProvenance(span)"):]
-    fn = fn[: fn.index("\n}\n")]
+    # Logic lives in evidence-utils.js since the JS module split; app.js
+    # only keeps a same-name wrapper delegating to it.
+    js = Path("app/static/js/evidence-utils.js").read_text()
+    fn = js[js.index("function evidenceProvenance(span, originalNote)"):]
+    fn = fn[: fn.index("\n    function insufficientEvidenceText")]
     # Explicit backend field is checked before pattern/offset inference.
     assert fn.index("s.provenance") < fn.index("structured value:")
     assert "normalized" in fn and "original" in fn

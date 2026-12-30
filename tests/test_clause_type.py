@@ -83,9 +83,11 @@ def test_criterion_out_keeps_explicit_clause_type_and_serializes_value():
 
 
 def test_frontend_prefers_backend_clause_type():
-    js = (ROOT / "app/static/js/app.js").read_text(encoding="utf-8")
+    # Logic lives in evidence-utils.js since the JS module split; app.js
+    # only keeps a same-name wrapper delegating to it.
+    js = (ROOT / "app/static/js/evidence-utils.js").read_text(encoding="utf-8")
     body = js.split("function classifyPolicyClause(clause, crit) {", 1)[1].split(
-        "\nfunction insufficientEvidenceText", 1
+        "\n    function evidenceProvenance", 1
     )[0]
     assert "clause.clause_type" in body
     # Backend field is consulted before the text heuristic fallback.
