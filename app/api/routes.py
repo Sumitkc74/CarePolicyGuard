@@ -517,19 +517,45 @@ def get_current_user_profile(
 # =============================================================================
 
 def _enrich_policy_out(policy: MedicarePolicy) -> PolicyOut:
-    """Attaches declarative policy_version and per-criterion clause/traceability metadata without upgrading unverified statuses."""
+    """Attaches centralized policy metadata and per-criterion clause/traceability metadata without upgrading unverified statuses.
+
+    Identity fields (internal/official id, official type/title, jurisdiction
+    authority, version, effective date, official source URL) come from
+    app.core.policy_metadata, the single registry merging
+    official_cms_ids.json with the declarative policy JSON.  Fields with no
+    source data stay null.  Title/jurisdiction/effective_date/category fall
+    back to the DB row only when the registry has no value.
+    """
+    from app.core.policy_metadata import PolicyMetadataRegistry
     from app.services.declarative_engine import DeclarativePolicyEngine
 
     out = PolicyOut.model_validate(policy)
-    try:
-        import json as _json, pathlib as _pl
-        _m=_json.loads(_pl.Path("app/data/official_cms_ids.json").read_text())
-        out.official_cms_id=_m.get(policy.policy_id)
-    except Exception:
-        out.official_cms_id=None
+    meta = PolicyMetadataRegistry.get(policy.policy_id)
+    out.internal_id = meta.internal_id
+    out.official_id = meta.official_id
+    out.official_cms_id = meta.official_id
+    out.policy_type = meta.policy_type
+    out.official_document_number = meta.official_document_number
+    out.mcd_id = meta.mcd_id
+    out.mcd_id_kind = meta.mcd_id_kind
+    out.official_title = meta.official_title
+    out.jurisdiction_authority = meta.jurisdiction_authority
+    out.official_source_url = meta.official_source_url
+    out.source_url_basis = meta.source_url_basis
+    out.provenance_status = meta.provenance_status
+    out.provenance_checked_date = meta.provenance_checked_date
+    if meta.title:
+        out.title = meta.title
+    if meta.jurisdiction:
+        out.jurisdiction = meta.jurisdiction
+    if meta.effective_date:
+        out.effective_date = meta.effective_date
+    if meta.category:
+        out.category = meta.category
+    out.version = meta.version
+    out.policy_version = meta.version
     decl = DeclarativePolicyEngine.load_policy(policy.policy_id)
     if decl is not None:
-        out.policy_version = getattr(decl, "policy_version", None) or out.policy_version
         decl_by_code = {c.criterion_code: c for c in (decl.criteria or [])}
         for c_out in out.criteria:
             dc = decl_by_code.get(c_out.criterion_code)

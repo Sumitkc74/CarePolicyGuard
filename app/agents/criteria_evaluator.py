@@ -80,18 +80,33 @@ class CriteriaEvaluationAgent:
         # 1. CARDIAC CRITERIA (NCD 20.4 ICD Coverage)
         # =========================================================================
         if "lvef" in code.lower() or "ejection fraction" in name.lower() or "lvef" in desc.lower():
-            # Search for LVEF patterns e.g., "LVEF 25%", "LVEF of 30%", "LVEF <= 35%", "Left Ventricular Ejection Fraction (LVEF) of 28%"
-            lvef_match = re.search(r'(?i)\b(lvef|left ventricular ejection fraction)\s*(?:\([a-z0-9\s]+\)\s*)?(?:is|of|:)?\s*([<>]?=?\s*(\d{1,2}))%', ehr_text)
-            if lvef_match:
-                val = int(lvef_match.group(3))
-                span = ClinicalEvidenceSpan(
-                    source_text=ehr_text[lvef_match.start():lvef_match.end()],
-                    start_char=lvef_match.start(),
-                    end_char=lvef_match.end(),
-                    clinical_section=self.detect_clinical_section(ehr_text, lvef_match.start()),
-                    confidence=1.0
+            # Shared numerical extraction: "LVEF >35%" is a lower bound,
+            # never the exact value 35; negation/historical/conflicting
+            # mentions are handled there, identically to clinical_core.
+            from app.core.numerical_extraction import (
+                combine_mentions,
+                extract_numeric_mentions,
+                usable_mentions,
+            )
+
+            raw_mentions = [
+                m for m in extract_numeric_mentions(
+                    ehr_text,
+                    ("left ventricular ejection fraction", "ejection fraction", "lvef"),
                 )
-                spans.append(span)
+                if m.unit in (None, "%")
+            ]
+            current_mentions = usable_mentions(raw_mentions)
+            if current_mentions:
+                for mention in current_mentions:
+                    spans.append(ClinicalEvidenceSpan(
+                        source_text=ehr_text[mention.start:mention.end],
+                        start_char=mention.start,
+                        end_char=mention.end,
+                        clinical_section=self.detect_clinical_section(ehr_text, mention.start),
+                        confidence=1.0
+                    ))
+                combined = combine_mentions(current_mentions)
 
                 # Detect diagnostic imaging modality
                 mod_match = re.search(r'(?i)\b(tte|transthoracic echocardiogram|echocardiography|echocardiogram|echo|tee|transesophageal echocardiogram|cardiac mri|cmr|radionuclide ventriculography|muga|left ventriculography|ventriculogram)\b', ehr_text)
@@ -112,21 +127,38 @@ class CriteriaEvaluationAgent:
                 else:
                     modality_name = "Diagnostic Imaging"
 
-                if val <= 35:
+                if combined is None:
+                    values = ", ".join(m.describe() for m in current_mentions)
+                    status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+                    rationale = f"Conflicting LVEF values documented ({values}); reconciliation required before determination."
+                    raw_confidence = 1.0
+                elif combined.satisfies("<=", 35.0) is True:
                     status = DeterminationStatus.MET
-                    rationale = f"Documented LVEF is {val}% confirmed by {modality_name}, meeting the mandatory primary prevention threshold of ≤35% (HFrEF)."
+                    rationale = f"Documented LVEF is {combined.describe()} confirmed by {modality_name}, meeting the mandatory primary prevention threshold of ≤35% (HFrEF)."
                     raw_confidence = 1.0
-                elif 36 <= val <= 49:
+                elif combined.satisfies("<=", 35.0) is False:
                     status = DeterminationStatus.NOT_MET
-                    rationale = f"Documented LVEF is {val}% via {modality_name} (Heart Failure with Mildly Reduced Ejection Fraction / HFmrEF). Fails the Medicare NCD 20.4 primary prevention threshold of ≤35%."
+                    if combined.is_exact and 36 <= combined.value <= 49:
+                        rationale = f"Documented LVEF is {combined.describe()} via {modality_name} (Heart Failure with Mildly Reduced Ejection Fraction / HFmrEF). Fails the Medicare NCD 20.4 primary prevention threshold of ≤35%."
+                    elif combined.is_exact:
+                        rationale = f"Documented LVEF is {combined.describe()} via {modality_name} (Heart Failure with Preserved Ejection Fraction / HFpEF). CMS NCD 20.4 restricts primary prevention ICD coverage strictly to severe systolic dysfunction (HFrEF with LVEF ≤ 35%). Prophylactic device placement is not indicated for preserved systolic function."
+                    else:
+                        rationale = f"Documented LVEF is {combined.describe()} via {modality_name}, which does not satisfy the Medicare NCD 20.4 primary prevention threshold of ≤35%."
                     raw_confidence = 1.0
-                else:  # val >= 50%
-                    status = DeterminationStatus.NOT_MET
-                    rationale = f"Documented LVEF is {val}% via {modality_name} (Heart Failure with Preserved Ejection Fraction / HFpEF). CMS NCD 20.4 restricts primary prevention ICD coverage strictly to severe systolic dysfunction (HFrEF with LVEF ≤ 35%). Prophylactic device placement is not indicated for preserved systolic function."
+                else:
+                    status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+                    rationale = f"Documented LVEF is {combined.describe()} via {modality_name}, which does not decide the ≤35% threshold; an exact value is required."
                     raw_confidence = 1.0
             else:
+                historical = usable_mentions(raw_mentions, include_historical=True)
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
-                rationale = "No documented left ventricular ejection fraction (LVEF) measurement found in diagnostic reports."
+                rationale = (
+                    "Only historical LVEF documented ("
+                    + ", ".join(m.describe() for m in historical)
+                    + "); a current measurement is required."
+                    if historical
+                    else "No documented left ventricular ejection fraction (LVEF) measurement found in diagnostic reports."
+                )
                 raw_confidence = 1.0
 
         elif "nyha" in code.lower() or "functional class" in name.lower() or "nyha" in desc.lower():
@@ -340,70 +372,97 @@ class CriteriaEvaluationAgent:
         # 2. SLEEP APNEA / CPAP CRITERIA (LCD L33829)
         # =========================================================================
         elif "crit-cpap-01" in code.lower() or "ahi" in code.lower() or "sleep study" in name.lower() or "polysomnography" in name.lower() or "apnea" in desc.lower():
-            # AHI >= 15 or AHI 5-14 with symptoms (hypertension, excessive daytime sleepiness, stroke)
-            ahi_match = re.search(r'(?i)\b(ahi|apnea-hypopnea index|rdi)(?:[_\s]+events?[_\s]+(?:per[_\s]+(?:hour|hr)|/\s*(?:hour|hr)))?\b(?:\s*\([a-z0-9]+\))?["\']?\s*(?:of|is|:|=)?\s*(\d{1,3}(?:\.\d+)?)\s*(?:events\s*(?:/hr|per\s+hour))?\b', ehr_text)
-            if not ahi_match:
-                ahi_match = re.search(r'(?i)\b(?:ahi|rdi)\s*(?:of|is|:)?\s*(\d{1,3}(?:\.\d+)?)', ehr_text)
+            # AHI >= 15 or AHI 5-14 with symptoms, via the shared numerical
+            # extraction component: "AHI <15" is an upper bound, never the
+            # exact value 15; ranges/negation/historical/conflicting
+            # mentions are classified there, identically to clinical_core.
+            from app.core.numerical_extraction import (
+                AHI_TERMS,
+                AhiClassification,
+                classify_ahi_mentions,
+                extract_numeric_mentions,
+            )
 
-            if ahi_match:
-                # Capture the numerical value
-                num_match = re.search(r'\d+(?:\.\d+)?', ahi_match.group(0))
-                val = float(num_match.group(0)) if num_match else 0.0
-                span = ClinicalEvidenceSpan(
-                    source_text=ehr_text[ahi_match.start():ahi_match.end()],
-                    start_char=ahi_match.start(),
-                    end_char=ahi_match.end(),
-                    clinical_section=self.detect_clinical_section(ehr_text, ahi_match.start()),
+            assessment = classify_ahi_mentions(
+                extract_numeric_mentions(ehr_text, AHI_TERMS)
+            )
+            for mention in assessment.mentions:
+                spans.append(ClinicalEvidenceSpan(
+                    source_text=ehr_text[mention.start:mention.end],
+                    start_char=mention.start,
+                    end_char=mention.end,
+                    clinical_section=self.detect_clinical_section(ehr_text, mention.start),
                     confidence=1.0
-                )
-                spans.append(span)
-                if val >= 15.0:
-                    status = DeterminationStatus.MET
-                    rationale = f"Polysomnography demonstrates AHI of {val} events/hr (meets severe OSA threshold ≥15 events/hr)."
-                    raw_confidence = 1.0
-                elif val >= 5.0:
-                    # Check for comorbid symptoms (must be non-negated to qualify)
-                    symp_pattern = r'(?i)\b(excessive daytime sleepiness|eds|hypertension|htn|insomnia|ischemic heart disease|stroke)\b'
-                    found_qualifying_symp = False
-                    for m_s in re.finditer(symp_pattern, ehr_text):
-                        scope = self.analyze_clinical_scope(ehr_text, m_s.start(), m_s.end())
-                        if not scope["is_negated"]:
-                            span_symp = ClinicalEvidenceSpan(
-                                source_text=ehr_text[m_s.start():m_s.end()],
-                                start_char=m_s.start(),
-                                end_char=m_s.end(),
-                                clinical_section=self.detect_clinical_section(ehr_text, m_s.start()),
-                                confidence=1.0
-                            )
-                            spans.append(span_symp)
-                            status = DeterminationStatus.MET
-                            rationale = f"AHI of {val} events/hr accompanied by documented comorbid symptoms ({span_symp.source_text})."
-                            raw_confidence = 1.0
-                            found_qualifying_symp = True
-                            break
-                    if not found_qualifying_symp:
-                        # Check if comorbidities were explicitly evaluated/negated or completely absent
-                        neg_comorb_match = re.search(r'(?i)\b(?:denies|no|without|negative for)\b[^\.\n]*\b(daytime sleepiness|hypertension|stroke|insomnia)\b', ehr_text)
-                        if neg_comorb_match:
-                            span_neg = ClinicalEvidenceSpan(
-                                source_text=ehr_text[neg_comorb_match.start():neg_comorb_match.end()],
-                                start_char=neg_comorb_match.start(),
-                                end_char=neg_comorb_match.end(),
-                                clinical_section=self.detect_clinical_section(ehr_text, neg_comorb_match.start()),
-                                confidence=1.0
-                            )
-                            spans.append(span_neg)
-                            status = DeterminationStatus.NOT_MET
-                            rationale = f"AHI of {val} events/hr falls in the 5-14 band, but required comorbidities (hypertension, stroke, excessive daytime sleepiness) are explicitly absent/negated: '{span_neg.source_text}'."
-                            raw_confidence = 1.0
-                        else:
-                            status = DeterminationStatus.INSUFFICIENT_EVIDENCE
-                            rationale = f"AHI of {val} events/hr (5-14 range) requires comorbid condition documentation which is missing."
-                            raw_confidence = 1.0
-                else:
-                    status = DeterminationStatus.NOT_MET
-                    rationale = f"AHI of {val} events/hr fails the minimum diagnostic threshold for covered CPAP therapy (<5 events/hr)."
-                    raw_confidence = 1.0
+                ))
+            described = assessment.combined.describe() if assessment.combined else None
+
+            if assessment.classification is AhiClassification.SEVERE:
+                status = DeterminationStatus.MET
+                rationale = f"Polysomnography demonstrates AHI/RDI documented as {described} (meets severe OSA threshold ≥15 events/hr)."
+                raw_confidence = 1.0
+            elif assessment.classification in (
+                AhiClassification.BAND,
+                AhiClassification.AT_LEAST_BAND_MINIMUM,
+            ):
+                # Check for comorbid symptoms (must be non-negated to qualify)
+                symp_pattern = r'(?i)\b(excessive daytime sleepiness|eds|hypertension|htn|insomnia|ischemic heart disease|stroke)\b'
+                found_qualifying_symp = False
+                for m_s in re.finditer(symp_pattern, ehr_text):
+                    scope = self.analyze_clinical_scope(ehr_text, m_s.start(), m_s.end())
+                    if not scope["is_negated"]:
+                        span_symp = ClinicalEvidenceSpan(
+                            source_text=ehr_text[m_s.start():m_s.end()],
+                            start_char=m_s.start(),
+                            end_char=m_s.end(),
+                            clinical_section=self.detect_clinical_section(ehr_text, m_s.start()),
+                            confidence=1.0
+                        )
+                        spans.append(span_symp)
+                        status = DeterminationStatus.MET
+                        rationale = f"AHI/RDI documented as {described} accompanied by documented comorbid symptoms ({span_symp.source_text})."
+                        raw_confidence = 1.0
+                        found_qualifying_symp = True
+                        break
+                if not found_qualifying_symp:
+                    # Check if comorbidities were explicitly evaluated/negated or completely absent.
+                    # An exact/bounded value entirely inside the 5-14 band with
+                    # explicitly absent comorbidities is NOT_MET; an undecided
+                    # >=5 value could still be severe, so it defers instead.
+                    neg_comorb_match = re.search(r'(?i)\b(?:denies|no|without|negative for)\b[^\.\n]*\b(daytime sleepiness|hypertension|stroke|insomnia)\b', ehr_text)
+                    if neg_comorb_match and assessment.classification is AhiClassification.BAND:
+                        span_neg = ClinicalEvidenceSpan(
+                            source_text=ehr_text[neg_comorb_match.start():neg_comorb_match.end()],
+                            start_char=neg_comorb_match.start(),
+                            end_char=neg_comorb_match.end(),
+                            clinical_section=self.detect_clinical_section(ehr_text, neg_comorb_match.start()),
+                            confidence=1.0
+                        )
+                        spans.append(span_neg)
+                        status = DeterminationStatus.NOT_MET
+                        rationale = f"AHI/RDI documented as {described} falls in the 5-14 band, but required comorbidities (hypertension, stroke, excessive daytime sleepiness) are explicitly absent/negated: '{span_neg.source_text}'."
+                        raw_confidence = 1.0
+                    else:
+                        status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+                        rationale = f"AHI/RDI documented as {described} requires comorbid condition documentation which is missing."
+                        raw_confidence = 1.0
+            elif assessment.classification is AhiClassification.BELOW_MINIMUM:
+                status = DeterminationStatus.NOT_MET
+                rationale = f"AHI/RDI documented as {described} fails the minimum diagnostic threshold for covered CPAP therapy (<5 events/hr)."
+                raw_confidence = 1.0
+            elif assessment.classification is AhiClassification.CONFLICTING:
+                values = ", ".join(m.describe() for m in assessment.mentions)
+                status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+                rationale = f"Conflicting AHI/RDI values documented ({values}); reconciliation required before determination."
+                raw_confidence = 1.0
+            elif assessment.classification is AhiClassification.HISTORICAL_ONLY:
+                values = ", ".join(m.describe() for m in assessment.mentions)
+                status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+                rationale = f"Only historical AHI/RDI documented ({values}); a current diagnostic sleep study result is required."
+                raw_confidence = 1.0
+            elif assessment.classification is AhiClassification.INDETERMINATE:
+                status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+                rationale = f"AHI/RDI documented as {described}, which does not decide the 5/15 events/hr coverage bands; an exact value is required."
+                raw_confidence = 1.0
             else:
                 status = DeterminationStatus.INSUFFICIENT_EVIDENCE
                 rationale = "No documented polysomnography diagnostic study or Apnea-Hypopnea Index (AHI) found."

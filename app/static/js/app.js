@@ -61,7 +61,7 @@ let lastAdjudicationResult = null;
 let cachedPoliciesList = [];
 let currentCoveragePacket = null;
 let currentPatientName = "Not on file";
-let currentPatientId = "PT-CARD-8821";
+let currentPatientId = "";
 
 const PRESET_PATIENT_NAME_MAP = {};
 
@@ -83,8 +83,8 @@ function formatEvidenceQuoteForClinician(quote, patientName) {
     const patName = patientName || "Not on file";
     return quote.replace(/\[REDACTED-NAME\]/g, patName)
                 .replace(/PATIENT:\s*\[REDACTED\]/gi, `PATIENT: ${patName}`)
-                .replace(/\[REDACTED-MRN\]/g, "MRN-882104")
-                .replace(/MRN:\s*\[REDACTED\]/gi, "MRN: PT-CARD-8821")
+                .replace(/\[REDACTED-MRN\]/g, "[REDACTED-MRN]")
+                .replace(/MRN:\s*\[REDACTED\]/gi, "MRN: [REDACTED]")
                 .replace(/DOB:\s*\[REDACTED\]/gi, "DOB: Not on file (Synthetic Test Case)");
 }
 
@@ -100,7 +100,7 @@ function getActivePatientIdentity() {
     // to certify medical necessity without wrong-patient signing risk
     let patId = (document.getElementById("patient-id-input") && document.getElementById("patient-id-input").value.trim()) ||
                 (currentCoveragePacket && currentCoveragePacket.patient_id) ||
-                currentPatientId || "PT-CARD-8821";
+                currentPatientId || "Not on file";
 
     let name = currentPatientName;
 
@@ -144,8 +144,46 @@ function getPolicySpecialty(policyId) {
 }
 
 
-const OFFICIAL_CMS_IDS={"LCD-ACDF": "LCD L39758", "LCD-BREAST-PROSTHESIS": "LCD L33317", "LCD-CT-CHEST": "LCD L33459", "LCD-ESI": "LCD L36920", "LCD-FACET": "LCD L38773", "LCD-GLUCOSE-MONITOR": "LCD L33822", "LCD-HIP-ARTHRO": "LCD L34163", "LCD-IMRT": "LCD L39553", "LCD-KNEE-ORTHOSIS": "LCD L33318", "LCD-KYPHO": "LCD L33569", "LCD-L33829": "LCD L33718", "LCD-LUMBAR-DECOMP": "NCD 150.13", "LCD-LUMBAR-FUSION": "LCD L37848", "LCD-MRI-BRAIN": "LCD L34425", "LCD-MRI-LUMBAR": "LCD L34220", "LCD-OSTOMY": "LCD L33828", "LCD-PAD-ATHERO": "LCD L40228", "LCD-PCI": "LCD L33623", "LCD-POWER-WC": "LCD L33789", "LCD-PROTON": "LCD L33937", "LCD-RAD-NIV": "LCD L33800", "LCD-SBRT": "LCD L35076", "LCD-SHOULDER-ARTHRO": "LCD L39956", "LCD-SURGICAL-DRESSINGS": "LCD L33831", "LCD-TOTAL-KNEE-01": "LCD L36575", "LCD-WOUND-VAC": "LCD L33821", "NCD-100.1": "NCD 100.1", "NCD-110.23": "NCD 110.23", "NCD-160.18": "NCD 160.18", "NCD-160.24": "NCD 160.24", "NCD-20.19": "NCD 20.19", "NCD-20.29": "NCD 20.29", "NCD-20.33": "NCD 20.32", "NCD-20.4": "NCD 20.4", "NCD-20.7": "NCD 20.7", "NCD-210.3": "NCD 210.3", "NCD-220.13": "NCD 20.34", "NCD-240.1": "NCD 240.1", "NCD-240.2": "NCD 240.2", "NCD-240.4": "NCD 240.4", "NCD-260.1": "NCD 260.1", "NCD-260.3": "NCD 260.3", "NCD-30.3.3": "NCD 30.3.3", "NCD-50.3": "NCD 50.3", "NCD-CARDIAC-REHAB": "NCD 20.10.1", "NCD-CATARACT": "LCD L39905", "NCD-CCTA": "LCD L33947", "NCD-MPI-PET": "NCD 220.6.1", "NCD-PACEMAKER": "NCD 20.8", "NCD-PET-ONC": "NCD 220.6.17", "NCD-PUMP": "NCD 280.14", "NCD-SCS": "NCD 160.7", "NCD-SGD": "NCD 50.1", "OPD-BLEPH": "LCD L34194", "OPD-BOTOX": "LCD L39832", "OPD-CERV-DISC": "LCD L38033", "OPD-PANNI": "LCD L38914", "OPD-RHINO": "LCD L38914", "OPD-SI-FUSION": "LCD L36000", "OPD-VEIN": "LCD L34082"};
-function officialPolicyId(id){return OFFICIAL_CMS_IDS[id]||id||'';}
+// Official CMS ids come from backend metadata only (official_cms_id on
+// /api/v1/policies, cached in cachedPoliciesList by loadPolicies). There is
+// deliberately no hardcoded id map here: when the backend has no official id
+// for a policy, the internal id is shown labelled as internal.
+let _policiesCacheFetchStarted = false;
+function ensurePoliciesCached() {
+    if ((cachedPoliciesList && cachedPoliciesList.length > 0) || _policiesCacheFetchStarted) return;
+    if (typeof loadPolicies !== "function") return;
+    _policiesCacheFetchStarted = true;
+    Promise.resolve(loadPolicies())
+        .catch(() => {})
+        .finally(() => {
+            if (!cachedPoliciesList || cachedPoliciesList.length === 0) {
+                _policiesCacheFetchStarted = false;
+            }
+        });
+}
+function officialPolicyId(id, explicitOfficialId) {
+    const api = (typeof window !== "undefined") ? window.CarePolicyGuardPolicyIds : null;
+    if (api && typeof api.officialPolicyIdFrom === "function") {
+        if (!explicitOfficialId) ensurePoliciesCached();
+        return api.officialPolicyIdFrom(id, cachedPoliciesList, explicitOfficialId);
+    }
+    if (explicitOfficialId) return String(explicitOfficialId);
+    return id ? `Internal ID: ${id}` : "";
+}
+function policyOfficialUrl(policy) {
+    const api = (typeof window !== "undefined") ? window.CarePolicyGuardPolicyIds : null;
+    return (api && typeof api.policyOfficialUrl === "function") ? api.policyOfficialUrl(policy) : null;
+}
+function decisionLabel(decision) {
+    const api = (typeof window !== "undefined") ? window.CarePolicyGuardPolicyIds : null;
+    return (api && typeof api.decisionLabel === "function")
+        ? api.decisionLabel(decision) : (decision ? String(decision) : "Not measured");
+}
+function computeScoreMargin(candidates) {
+    const api = (typeof window !== "undefined") ? window.CarePolicyGuardPolicyIds : null;
+    return (api && typeof api.computeScoreMargin === "function")
+        ? api.computeScoreMargin(candidates) : null;
+}
 
 // Hosted synthetic-demo banner: visible only when the server reports
 // hosted_demo mode (ENABLE_REMOTE_LLM_EGRESS=true); labels the live model.
@@ -1133,7 +1171,8 @@ function renderClinicianProfile() {
     // Sync Step 4 physician signature input with IMMUTABLE LEGAL name
     const docSigInput = document.getElementById("doc-physician-signature");
     if (docSigInput) {
-        docSigInput.value = profile.full_name;
+        docSigInput.value = currentCoveragePacket ? profile.full_name : "";
+        if (!currentCoveragePacket) docSigInput.placeholder = "Unavailable";
     }
 
     const authDocName = document.getElementById("auth-doc-name-val");
@@ -2162,7 +2201,7 @@ async function loadPolicies() {
                         if (!p || !p.policy_id) return;
                         const opt = document.createElement("option");
                         opt.value = p.policy_id;
-                        opt.textContent = `${p.official_cms_id || p.policy_id} - ${p.title || ""} (${p.category || ""}${p.jurisdiction ? ", " + p.jurisdiction : ""})`;
+                        opt.textContent = `${p.official_cms_id || ("Internal ID: " + p.policy_id)} - ${p.title || "Title unavailable"} (${p.category || "Category unavailable"}${p.jurisdiction ? ", " + p.jurisdiction : ""})`;
                         select.appendChild(opt);
                     });
                 }
@@ -2229,11 +2268,17 @@ function renderPolicyLibrary(query) {
         list.innerHTML = `<p class="card-subtitle" role="status">${all.length === 0 ? "Policies unavailable. Sign in and try again." : "No policies match your search and filters."}</p>`;
         return;
     }
-    list.innerHTML = rows.map(p => `
-        <button type="button" class="btn-secondary" style="text-align:left;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;" onclick="openPolicyDocumentModal('${String(p.policy_id).replace(/[^A-Za-z0-9._-]/g,'')}')">
-            <span><strong>${escapeHtml(officialPolicyId(p.policy_id) || p.policy_id)}</strong> &mdash; ${escapeHtml(p.title || "")}</span>
-            <span style="color:#94A3B8;">${escapeHtml(p.category || "")}${p.jurisdiction ? " &bull; " + escapeHtml(p.jurisdiction) : ""}${p.effective_date ? " &bull; Effective " + escapeHtml(p.effective_date) : ""}</span>
-        </button>`).join("");
+    list.innerHTML = rows.map(p => {
+        const officialUrl = policyOfficialUrl(p);
+        return `
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;">
+        <button type="button" class="btn-secondary" style="text-align:left;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;flex:1;min-width:240px;" onclick="openPolicyDocumentModal('${String(p.policy_id).replace(/[^A-Za-z0-9._-]/g,'')}')">
+            <span><strong>${escapeHtml(officialPolicyId(p.policy_id, p.official_cms_id))}</strong> &mdash; ${escapeHtml(p.title || "Title unavailable")}</span>
+            <span style="color:#94A3B8;">${escapeHtml(p.category || "Category unavailable")}${p.jurisdiction ? " &bull; " + escapeHtml(p.jurisdiction) : ""}${p.effective_date ? " &bull; Effective " + escapeHtml(p.effective_date) : ""}</span>
+        </button>
+        ${officialUrl ? `<a class="btn-secondary" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;">Official policy</a>` : ""}
+        </div>`;
+    }).join("");
 }
 
 function clearPolicyLibraryFilters() {
@@ -2594,7 +2639,7 @@ function confirmLoadSampleAndProceed() {
     let sampleText = p ? p.ehr_text : (document.getElementById("ehr-input")?.value || "");
 
     const patientName = p ? (p.patient_name || "Not on file") : "Not on file";
-    const patientId = p ? (p.patient_id || "PT-CARD-8821") : "PT-CARD-8821";
+    const patientId = p ? (p.patient_id || "Not on file") : "Not on file";
 
     if (currentRole !== "Auditor" && sampleText) {
         sampleText = formatEvidenceQuoteForClinician(sampleText, patientName);
@@ -2674,7 +2719,7 @@ function syncPastedNoteToInput() { setTimeout(updateStep1ContinueState,0);
             currentNoteMode = "actual";
             if (banner) banner.classList.add("hidden");
         }
-        if (patElem && (!patElem.value || patElem.value.startsWith("PT-CARD-8821"))) {
+        if (patElem && (!patElem.value || patElem.value === "Not on file")) {
             patElem.value = "PT-ACTUAL-" + Math.floor(1000 + Math.random() * 9000);
         }
         updateWorkflowRibbon(currentActiveStep);
@@ -3091,8 +3136,8 @@ function renderPolicyShortlistResults(data) {
     // Subtitle update
     if (subtitleElem) {
         if (data.status === "PRESELECTED") {
-            const marginStr = margin != null ? margin.toFixed(3) : "Unavailable";
-            subtitleElem.innerHTML = `Shortlist ranked by unified evidence & criteria. <strong style="color: #34d399;">Pre-selected: ${officialPolicyId(data.preselected_policy_id)}</strong> (Score margin: ${marginStr} &ge; 0.08, coverage &ge; 33%).`;
+            const marginStr = margin != null ? margin.toFixed(3) : "Not measured";
+            subtitleElem.innerHTML = `Shortlist ranked by unified evidence & criteria. <strong style="color: #34d399;">Pre-selected: ${officialPolicyId(data.preselected_policy_id)}</strong> (Score margin: ${marginStr}${margin != null ? " &ge; 0.08" : ""}, coverage &ge; 33%).`;
         } else {
             subtitleElem.innerHTML = `<span style="color: #f59e0b; font-weight: 700;">${escapeHtml(data.message || "Select a policy before running coverage.")}</span>`;
         }
@@ -3117,18 +3162,18 @@ function renderPolicyShortlistResults(data) {
     if (countPill) countPill.textContent = String(otherCandidates.length);
 
     const isPreselected = (featuredCand.policy_id === data.preselected_policy_id);
-    const scorePct = Math.round((featuredCand.unified_score || 0) * 100);
+    const scorePct = (featuredCand.unified_score != null) ? Math.round(featuredCand.unified_score * 100) : null;
     const covPct = Math.round((featuredCand.coverage_ratio || 0) * 100);
 
     const preselectBadge = isPreselected
-        ? `<span class="badge-best-featured" style="background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #34d399;"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> PRE-SELECTED (MARGIN ${(margin ?? 0).toFixed(2)} &ge; 0.08)</span>`
+        ? `<span class="badge-best-featured" style="background: rgba(16, 185, 129, 0.2); border: 1px solid #10b981; color: #34d399;"><svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon></svg> PRE-SELECTED (${margin != null ? `MARGIN ${margin.toFixed(2)} &ge; 0.08` : "MARGIN NOT MEASURED"})</span>`
         : (data.status === "SELECTION_REQUIRED" && !userSelectedPolicyId)
             ? `<span class="badge-featured-status deferred" style="background: rgba(245, 158, 11, 0.2); border: 1px solid #f59e0b; color: #fbbf24;">SELECTION REQUIRED</span>`
             : `<span class="badge-custom-selected"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> CLINICIAN SELECTED</span>`;
 
     const activePill = (activeId === featuredCand.policy_id)
-        ? `<span class="featured-active-pill"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> ACTIVE DIRECTIVE</span>`
-        : `<button type="button" class="btn-subtle-doc" style="background: #0284c7; color: white;" onclick="selectPolicyFromShortlist('${featuredCand.policy_id}')">Select Directive</button>`;
+        ? `<span class="featured-active-pill"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg> ACTIVE POLICY</span>`
+        : `<button type="button" class="btn-subtle-doc" style="background: #0284c7; color: white;" onclick="selectPolicyFromShortlist('${featuredCand.policy_id}')">Select policy</button>`;
 
     const phraseChips = (featuredCand.matching_phrases && featuredCand.matching_phrases.length > 0)
         ? `<div style="display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0;">
@@ -3147,7 +3192,7 @@ function renderPolicyShortlistResults(data) {
                     </div>
                     <div class="featured-badges">
                         ${preselectBadge}
-                        <span class="badge-featured-status approved">Score: ${scorePct}%</span>
+                        <span class="badge-featured-status approved">Score: ${scorePct != null ? scorePct + "%" : "Not measured"}</span>
                     </div>
                 </div>
                 <div class="featured-title">${featuredCand.policy_title}</div>
@@ -3171,7 +3216,7 @@ function renderPolicyShortlistResults(data) {
         gridElem.innerHTML = "";
         otherCandidates.forEach((cand) => {
             const isCandActive = (cand.policy_id === activeId);
-            const cPct = Math.round((cand.unified_score || 0) * 100);
+            const cPct = (cand.unified_score != null) ? Math.round(cand.unified_score * 100) : null;
             const cov = Math.round((cand.coverage_ratio || 0) * 100);
 
             const card = document.createElement("div");
@@ -3190,13 +3235,13 @@ function renderPolicyShortlistResults(data) {
                         <span class="mini-rank-pill">#${cand.rank}</span>
                         <span class="mini-code">${officialPolicyId(cand.policy_id)}</span>
                     </div>
-                    <span class="mini-status approved">${cPct}%</span>
+                    <span class="mini-status approved">${cPct != null ? cPct + "%" : "Not measured"}</span>
                 </div>
                 <div class="mini-title" title="${cand.policy_title}">${cand.policy_title}</div>
                 ${phrases}
                 <div class="mini-footer">
                     <span class="mini-crit-count">${cand.supported_criteria_count ?? cand.met_criteria}/${cand.total_criteria_count ?? cand.total_criteria} Supported (${cov}%)</span>
-                    <span class="mini-select-btn">${isCandActive ? "Selected" : "Select Directive &uarr;"}</span>
+                    <span class="mini-select-btn">${isCandActive ? "Selected" : "Select policy &uarr;"}</span>
                 </div>
             `;
             gridElem.appendChild(card);
@@ -3223,7 +3268,7 @@ function selectPolicyFromShortlist(policyId) {
         featuredSlot.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
-    showToast(`Active policy switched to ${policyId}. Directive brought to top.`);
+    showToast(`Active policy switched to ${officialPolicyId(policyId)}. Policy brought to top.`);
 }
 
 function selectPolicyFromScan(policyId, triggerToast = true) {
@@ -3241,7 +3286,7 @@ function renderMultiPolicyScanResults(data) {
             policy_id: m.policy_id,
             policy_title: m.policy_title,
             category: m.category,
-            unified_score: m.calibrated_confidence || m.sufficiency_score || 0.5,
+            unified_score: m.calibrated_confidence ?? m.sufficiency_score ?? null,
             met_criteria: m.met_criteria || 0,
             total_criteria: m.total_criteria || 0,
             coverage_ratio: m.total_criteria ? (m.met_criteria / m.total_criteria) : 0,
@@ -3249,7 +3294,11 @@ function renderMultiPolicyScanResults(data) {
         })),
         preselected_policy_id: data.best_match_policy_id || (data.all_matches && data.all_matches[0] ? data.all_matches[0].policy_id : null),
         status: (data.best_match_policy_id ? "PRESELECTED" : "SELECTION_REQUIRED"),
-        score_margin: 0.10,
+        // Computed from the candidate scores; null (Not measured) when the
+        // scan payload does not carry two scored candidates.
+        score_margin: computeScoreMargin((data.all_matches || []).map(m => ({
+            unified_score: m.calibrated_confidence ?? m.sufficiency_score ?? null
+        }))),
         runner_up_policy_id: null
     };
     renderPolicyShortlistResults(adapted);
@@ -3258,7 +3307,7 @@ function renderMultiPolicyScanResults(data) {
 function updatePolicyStep2Preview() {
     const policySelect = document.getElementById("policy-select");
     const policyId = (policySelect && policySelect.value) ? policySelect.value : "";
-    const patientId = document.getElementById("patient-id-input").value || (currentNoteMode === "actual" ? "PT-ACTUAL-CLINICAL" : "PT-CARD-8821");
+    const patientId = document.getElementById("patient-id-input")?.value || "Not on file";
 
     const badgeIcon = document.getElementById("policy-badge-icon");
     const titleElem = document.getElementById("step2-policy-title");
@@ -3266,13 +3315,12 @@ function updatePolicyStep2Preview() {
     const patElem = document.getElementById("step2-patient-id");
     const listElem = document.getElementById("step2-requirements-list");
 
-    if (idElem) idElem.textContent = policyId || "NONE";
+    const policy = (cachedPoliciesList || []).find(p => p.policy_id === policyId);
+    if (idElem) idElem.textContent = policyId ? officialPolicyId(policyId, policy && policy.official_cms_id) : "NONE";
     if (patElem) {
-        if (currentNoteMode === "actual") {
-            patElem.textContent = `Patient Identifier: ${patientId} (Actual Clinical Consultation Note)`;
-        } else {
-            patElem.textContent = `Sample Case: Synthetic Test Record (${patientId})`;
-        }
+        patElem.textContent = (currentNoteMode === "actual")
+            ? `Patient Identifier: ${patientId} (Actual Clinical Consultation Note)`
+            : `Sample Case: Synthetic Test Record (${patientId})`;
     }
 
     if (!policyId) {
@@ -3282,38 +3330,14 @@ function updatePolicyStep2Preview() {
         return;
     }
 
-    if (policyId === "NCD-20.4") {
-        if (badgeIcon) badgeIcon.innerHTML = `<span class="med-icon icon-lg icon-blue"><svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"></path><path d="M3.5 12h3l2-4 3 8 2-5 2 2h4"></path></svg></span>`;
-        if (titleElem) titleElem.textContent = "Implantable Automatic Defibrillators";
-        if (listElem) listElem.innerHTML = `
-            <span class="rule-chip">LVEF &le; 35%</span>
-            <span class="rule-chip">NYHA Class II or III</span>
-            <span class="rule-chip">GDMT &ge; 90 days</span>
-            <span class="rule-chip">No MI within 40 days</span>
-        `;
-    } else if (policyId === "LCD-L33829") {
-        if (badgeIcon) badgeIcon.innerHTML = `<span class="med-icon icon-lg icon-cyan"><svg viewBox="0 0 24 24"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path></svg></span>`;
-        if (titleElem) titleElem.textContent = "PAP Devices for Sleep Apnea";
-        if (listElem) listElem.innerHTML = `
-            <span class="rule-chip">Diagnostic Polysomnogram</span>
-            <span class="rule-chip">AHI &ge; 15/hr (or &ge; 5 with symptoms)</span>
-            <span class="rule-chip">Face-to-face evaluation</span>
-        `;
-    } else if (policyId === "NCD-20.29") {
-        if (badgeIcon) badgeIcon.innerHTML = `<span class="med-icon icon-lg icon-amber"><svg viewBox="0 0 24 24"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg></span>`;
-        if (titleElem) titleElem.textContent = "Hyperbaric Oxygen for Diabetic Wounds";
-        if (listElem) listElem.innerHTML = `
-            <span class="rule-chip">Diabetic lower extremity wound</span>
-            <span class="rule-chip">Wagner Grade III or higher</span>
-            <span class="rule-chip">Failed 30-day conventional care</span>
-        `;
-    } else {
-        if (badgeIcon) badgeIcon.innerHTML = `<span class="med-icon icon-lg icon-blue"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg></span>`;
-        if (titleElem) titleElem.textContent = "Medicare Coverage Determination";
-        if (listElem) listElem.innerHTML = `
-            <span class="rule-chip">Documented clinical necessity</span>
-            <span class="rule-chip">Prior conservative therapy</span>
-        `;
+    if (!policy) ensurePoliciesCached();
+    if (badgeIcon) badgeIcon.innerHTML = `<span class="med-icon icon-lg icon-blue"><svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line><line x1="16" y1="17" x2="8" y2="17"></line><polyline points="10 9 9 9 8 9"></polyline></svg></span>`;
+    if (titleElem) titleElem.textContent = (policy && policy.title) || "Title unavailable";
+    if (listElem) {
+        const criteria = (policy && Array.isArray(policy.criteria)) ? policy.criteria : [];
+        listElem.innerHTML = criteria.length
+            ? criteria.slice(0, 4).map(c => `<span class="rule-chip">${escapeHtml(c.name || c.criterion_code || "Unavailable")}</span>`).join("")
+            : `<span class="rule-chip">Criteria unavailable</span>`;
     }
 }
 
@@ -3432,6 +3456,7 @@ function resetAdjudicationDisplay() {
     // Clear active adjudication & packet state
     lastAdjudicationResult = null;
     currentCoveragePacket = null;
+    renderPacketUnavailable();
     maxUnlockedStep = 1;
 
     // Reset Workflow Ribbon to Step 1
@@ -3768,7 +3793,7 @@ function renderAdjudicationResults(data, options = {}) {
             const meta = data.policy_choice_metadata;
             const isAuto = (meta.chooser === "auto");
             const chooserLabel = isAuto ? "Automated Pre-Selection" : "Clinician Selection";
-            const marginStr = (meta.score_margin != null) ? meta.score_margin.toFixed(3) : "N/A";
+            const marginStr = (meta.score_margin != null) ? meta.score_margin.toFixed(3) : "Not measured";
             const runnerUpStr = meta.runner_up_policy_id ? officialPolicyId(meta.runner_up_policy_id) : "None";
             provContainer.style.display = "block";
             provContainer.innerHTML = `
@@ -3945,11 +3970,16 @@ async function loadAndShowCoveragePacket(caseId) {
             if (banner) {
                 banner.classList.remove("hidden");
                 const title = document.getElementById("packet-banner-title");
-                if (title) title.textContent = `CMS Coverage Document Auto-Filled [${officialPolicyId(currentCoveragePacket.policy_id)}]`;
+                if (title) title.textContent = `CMS Coverage Document Auto-Filled [${officialPolicyId(currentCoveragePacket.policy_id, currentCoveragePacket.official_cms_id)}]`;
             }
+        } else {
+            currentCoveragePacket = null;
+            renderPacketUnavailable(`Packet could not be loaded (server returned ${res.status}). Print, export, and submit stay disabled. Use Retry to try again.`);
         }
     } catch (e) {
         console.warn("Could not load coverage packet:", e);
+        currentCoveragePacket = null;
+        renderPacketUnavailable("Packet could not be loaded. Print, export, and submit stay disabled. Use Retry to try again.");
     }
 }
 
@@ -4267,7 +4297,8 @@ function renderCriteriaCards(data) {
             passageHtml = `
                 <div class="evidence-quote-box" style="margin-top: 8px; font-size: 0.78rem;">
                     <div class="quote-text"><strong>Note Passage:</strong> &ldquo;${escapeHtml(firstSpan.source_text)}&rdquo;</div>
-                    <div class="quote-meta">${evidenceProvenanceHtml(firstSpan)} &bull; Section: <strong>${escapeHtml(firstSpan.clinical_section || "Clinical Note")}</strong> (Characters ${firstSpan.start_char}&ndash;${firstSpan.end_char})</div>
+                    <div class="quote-meta">${evidenceProvenanceHtml(firstSpan)} &bull; Section: <strong>${escapeHtml(firstSpan.clinical_section || "Clinical Note")}</strong> (Characters ${firstSpan.start_char}&ndash;${firstSpan.end_char})
+                    <button type="button" class="btn-subtle-doc" onclick="highlightQuoteInEHR(${Number(firstSpan.start_char) || 0}, ${Number(firstSpan.end_char) || 0}, '${String(crit.criterion_code || "").replace(/[^A-Za-z0-9._-]/g, "")}')">View in note</button></div>
                 </div>
             `;
         } else {
@@ -4641,15 +4672,54 @@ async function loadAuditLogs() {
     }
 }
 
+window._auditPage = 1;
+const AUDIT_PAGE_SIZE = 10;
+function resetAuditPageAndFilter() {
+    window._auditPage = 1;
+    filterAuditLogs();
+}
+function changeAuditPage(delta) {
+    window._auditPage = Math.max(1, (window._auditPage || 1) + delta);
+    filterAuditLogs();
+}
+function renderAuditPagination(filteredCount) {
+    const info = document.getElementById("audit-page-info");
+    const prev = document.getElementById("btn-audit-prev-page");
+    const next = document.getElementById("btn-audit-next-page");
+    const totalPages = Math.max(1, Math.ceil(filteredCount / AUDIT_PAGE_SIZE));
+    if ((window._auditPage || 1) > totalPages) window._auditPage = totalPages;
+    const page = window._auditPage || 1;
+    if (info) info.textContent = filteredCount === 0
+        ? "Page 0 of 0" : `Page ${page} of ${totalPages}`;
+    if (prev) prev.disabled = page <= 1 || filteredCount === 0;
+    if (next) next.disabled = page >= totalPages || filteredCount === 0;
+    return page;
+}
+
 function filterAuditLogs(query) {
     const input = document.getElementById("audit-search-input");
     const clearBtn = document.getElementById("btn-clear-audit-search");
     const decisionSelect = document.getElementById("audit-filter-decision");
+    const policySelect = document.getElementById("audit-filter-policy");
+    const abstainedSelect = document.getElementById("audit-filter-abstained");
     const counter = document.getElementById("audit-search-counter");
     const tbody = document.getElementById("audit-table-body");
 
+    if (query !== undefined) window._auditPage = 1;
     const q = (query !== undefined ? query : (input ? input.value : "")).trim().toLowerCase();
     const decisionFilter = decisionSelect ? decisionSelect.value : "ALL";
+    const abstainedFilter = abstainedSelect ? abstainedSelect.value : "ALL";
+
+    // Policy filter options come from the loaded case history itself.
+    const allLogsForOptions = window._cachedAuditLogs || [];
+    if (policySelect) {
+        const currentPolicy = policySelect.value || "ALL";
+        const policyIds = [...new Set(allLogsForOptions.map(l => l.policy_id).filter(Boolean))].sort();
+        policySelect.innerHTML = `<option value="ALL">All policies</option>`
+            + policyIds.map(id => `<option value="${escapeHtml(id)}">${escapeHtml(officialPolicyId(id))}</option>`).join("");
+        policySelect.value = policyIds.includes(currentPolicy) ? currentPolicy : "ALL";
+    }
+    const policyFilter = policySelect ? policySelect.value : "ALL";
 
     if (clearBtn) {
         clearBtn.style.display = q ? "block" : "none";
@@ -4657,6 +4727,9 @@ function filterAuditLogs(query) {
 
     const allLogs = window._cachedAuditLogs || [];
     const filtered = allLogs.filter(log => {
+        if (policyFilter !== "ALL" && log.policy_id !== policyFilter) return false;
+        if (abstainedFilter === "YES" && !log.abstention_status) return false;
+        if (abstainedFilter === "NO" && log.abstention_status) return false;
         // Decision filter
         if (decisionFilter !== "ALL") {
             const dec = (log.decision || "").toUpperCase();
@@ -4678,18 +4751,24 @@ function filterAuditLogs(query) {
         return caseId.includes(q) ||
                patientId.includes(q) ||
                policyId.includes(q) ||
+               officialPolicyId(log.policy_id).toLowerCase().includes(q) ||
                decision.includes(q) ||
+               decisionLabel(log.decision).toLowerCase().includes(q) ||
                hash.includes(q) ||
                ts.includes(q);
     });
 
+    const page = renderAuditPagination(filtered.length);
+    const pageStart = (page - 1) * AUDIT_PAGE_SIZE;
+    const pageLogs = filtered.slice(pageStart, pageStart + AUDIT_PAGE_SIZE);
     if (counter) {
-        if (q || decisionFilter !== "ALL") {
-            counter.innerHTML = `Showing <strong style="color: #38bdf8;">${filtered.length}</strong> of ${allLogs.length} cases`;
-        } else {
-            counter.textContent = `Showing ${allLogs.length} cases`; const eb=document.getElementById("btn-export-audit"); if(eb) eb.disabled=allLogs.length===0;
-        }
+        counter.textContent = filtered.length === 0
+            ? `Showing 0 of ${allLogs.length} cases`
+            : `Showing ${pageStart + 1}-${pageStart + pageLogs.length} of ${filtered.length} cases`
+                + (filtered.length !== allLogs.length ? ` (${allLogs.length} total)` : "");
     }
+    const exportBtn = document.getElementById("btn-export-audit");
+    if (exportBtn) exportBtn.disabled = allLogs.length === 0;
 
     if (!tbody) return;
     tbody.innerHTML = "";
@@ -4712,7 +4791,7 @@ function filterAuditLogs(query) {
             <tr>
                 <td colspan="9" style="text-align: center; color: var(--text-muted); padding: 36px 16px;">
                     <div style="font-size: 0.95rem; color: #f8fafc; font-weight: 600; margin-bottom: 6px;">No matching cases found</div>
-                    <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 12px;">No audit records match "${escapeHtml(q || decisionFilter)}"</div>
+                    <div style="font-size: 0.8rem; color: #94a3b8; margin-bottom: 12px;">No audit records match the current search and filters.</div>
                     <button type="button" class="btn-secondary" onclick="clearAuditSearch()" style="padding: 6px 14px; font-size: 0.78rem;">
                         Clear Search &amp; Filters
                     </button>
@@ -4722,14 +4801,14 @@ function filterAuditLogs(query) {
         return;
     }
 
-    filtered.forEach(log => {
+    pageLogs.forEach(log => {
         const tr = document.createElement("tr");
-        const ts = new Date(log.created_at).toLocaleString();
-        const shortHash = log.audit_hash ? (log.audit_hash.slice(0, 16) + "...") : "Awaiting...";
+        const ts = log.created_at ? new Date(log.created_at).toLocaleString() : "Unavailable";
+        const shortHash = log.audit_hash ? (log.audit_hash.slice(0, 16) + "...") : "Unavailable";
 
-        let decisionChip = `<span class="badge-status not-met">${escapeHtml(log.decision || "DENIED")}</span>`;
-        if (log.decision === "APPROVED") decisionChip = `<span class="badge-status met">${escapeHtml(log.decision)}</span>`;
-        else if (log.decision === "DEFERRED_TO_HUMAN") decisionChip = `<span class="badge-status insufficient">${escapeHtml(log.decision)}</span>`;
+        const chipClass = log.decision === "APPROVED" ? "met"
+            : log.decision === "DEFERRED_TO_HUMAN" ? "insufficient" : "not-met";
+        const decisionChip = `<span class="badge-status ${chipClass}">${escapeHtml(decisionLabel(log.decision))}</span>`;
 
         let patientCellContent = escapeHtml(log.patient_id_masked || "--");
         if (currentRole === "Admin") {
@@ -4784,9 +4863,12 @@ function filterAuditLogs(query) {
 
 function clearAuditSearch() {
     const input = document.getElementById("audit-search-input");
-    const decisionSelect = document.getElementById("audit-filter-decision");
     if (input) input.value = "";
-    if (decisionSelect) decisionSelect.value = "ALL";
+    ["audit-filter-decision", "audit-filter-policy", "audit-filter-abstained"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.value = "ALL";
+    });
+    window._auditPage = 1;
     filterAuditLogs("");
 }
 
@@ -5606,42 +5688,112 @@ function closePacketReviewModal() {
     goToWizardScreen(2);
 }
 
-function populatePacketDocument() {
-    if (!currentCoveragePacket && lastAdjudicationResult) {
+// Print / export / submit stay disabled until a real packet has loaded from
+// the backend. There is no fabricated fallback packet: with no packet the
+// document shows "Unavailable" and the actions below refuse to run.
+function setPacketActionState(loaded) {
+    document.querySelectorAll(".packet-requires-loaded").forEach(btn => {
+        btn.disabled = !loaded;
+        btn.title = loaded ? "" : "Unavailable until a coverage packet has loaded.";
+    });
+}
+
+function renderPacketUnavailable(message) {
+    const unavailable = "Unavailable";
+    const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    };
+    setText("doc-packet-id", unavailable);
+    setText("doc-patient-name", unavailable);
+    setText("doc-patient-id", unavailable);
+    setText("doc-dos", unavailable);
+    setText("doc-policy-id", unavailable);
+    setText("doc-jurisdiction", unavailable);
+    setText("doc-validity-period", unavailable);
+    setText("doc-sdm-text", unavailable);
+    setText("doc-signature-date", unavailable);
+    setText("doc-seal-hash", unavailable);
+    setText("pin-modal-patient", unavailable);
+    setText("pin-modal-patient-id", unavailable);
+    const statusChip = document.getElementById("doc-packet-status-chip");
+    if (statusChip) statusChip.textContent = "STATUS: PACKET UNAVAILABLE";
+    ["doc-icd-chips", "doc-cpt-chips"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.innerHTML = `<span class="code-pill">${unavailable}</span>`;
+    });
+    const tbody = document.getElementById("doc-criteria-tbody");
+    if (tbody) {
+        tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px;">Packet unavailable. Run the coverage check to load a real packet.</td></tr>`;
+    }
+    const summary = document.getElementById("doc-clinical-summary");
+    if (summary) summary.value = "";
+    const sigInput = document.getElementById("doc-physician-signature");
+    if (sigInput) { sigInput.value = ""; sigInput.placeholder = unavailable; sigInput.readOnly = true; }
+    const banner = document.getElementById("packet-unavailable-banner");
+    if (banner) {
+        banner.classList.remove("hidden");
+        const text = document.getElementById("packet-unavailable-text");
+        if (text) text.textContent = message
+            || "Packet unavailable. Print, export, and submit are disabled until a real coverage packet has loaded.";
+        const retry = document.getElementById("btn-retry-packet-load");
+        if (retry) retry.disabled = !(lastAdjudicationResult && lastAdjudicationResult.case_id);
+    }
+    setPacketActionState(false);
+}
+
+function retryLoadCoveragePacket() {
+    if (lastAdjudicationResult && lastAdjudicationResult.case_id) {
         loadAndShowCoveragePacket(lastAdjudicationResult.case_id);
+    } else {
+        renderPacketUnavailable();
+    }
+}
+
+function populatePacketDocument() {
+    if (!currentCoveragePacket) {
+        if (lastAdjudicationResult && lastAdjudicationResult.case_id) {
+            loadAndShowCoveragePacket(lastAdjudicationResult.case_id);
+            renderPacketUnavailable("Loading coverage packet. Print, export, and submit are disabled until it has loaded.");
+        } else {
+            renderPacketUnavailable();
+        }
+        return;
     }
 
+    const banner = document.getElementById("packet-unavailable-banner");
+    if (banner) banner.classList.add("hidden");
+    setPacketActionState(true);
+
     const patientIdentity = getActivePatientIdentity();
-    const docPacketId = document.getElementById("doc-packet-id");
-    const docPatientName = document.getElementById("doc-patient-name");
-    const docPatientId = document.getElementById("doc-patient-id");
-    const docDos = document.getElementById("doc-dos");
-    const docPolicyId = document.getElementById("doc-policy-id");
-    const docJurisdiction = document.getElementById("doc-jurisdiction");
+    const p = currentCoveragePacket;
+    const patName = (currentRole === "Auditor")
+        ? "[REDACTED (Auditor Mode)]"
+        : (p.patient_name || patientIdentity.patient_name || "Not on file");
+    const patId = (currentRole === "Auditor")
+        ? (p.patient_id_masked || "Unavailable")
+        : (p.patient_id || patientIdentity.patient_id || "Not on file");
 
-    const p = currentCoveragePacket || {};
-    const patName = (currentRole === "Auditor") ? "[REDACTED (Auditor Mode)]" : (patientIdentity.patient_name || p.patient_name || "Not on file");
-    const patId = (currentRole === "Auditor") ? (p.patient_id_masked || "PT-***8821") : (patientIdentity.patient_id || p.patient_id || "PT-CARD-8821");
-
-    if (docPacketId) docPacketId.textContent = p.packet_id || (lastAdjudicationResult ? `CMS-PAC-${lastAdjudicationResult.case_id}` : "CMS-PAC-2026-8821");
-    if (docPatientName) docPatientName.textContent = patName;
-    if (docPatientId) docPatientId.textContent = patId;
-    if (docDos) docDos.textContent = p.date_of_service || new Date().toISOString().split("T")[0];
-    if (docPolicyId) docPolicyId.textContent = p.policy_id ? `${officialPolicyId(p.policy_id)} - ${p.policy_title || ''}` : "NCD 20.4 - Implantable Cardioverter Defibrillators";
-    if (docJurisdiction) docJurisdiction.textContent = p.jurisdiction || "National (CMS Jurisdiction)";
-
-    const pinPat = document.getElementById("pin-modal-patient");
-    if (pinPat) pinPat.textContent = patName;
-    const pinPatId = document.getElementById("pin-modal-patient-id");
-    if (pinPatId) pinPatId.textContent = patId;
-
-    if (!currentCoveragePacket) return;
+    const setText = (id, value) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = value;
+    };
+    setText("doc-packet-id", p.packet_id || "Unavailable");
+    setText("doc-patient-name", patName);
+    setText("doc-patient-id", patId);
+    setText("doc-dos", p.date_of_service || "Unavailable");
+    setText("doc-policy-id", p.policy_id
+        ? `${officialPolicyId(p.policy_id, p.official_cms_id)} - ${p.policy_title || "Title unavailable"}`
+        : "Unavailable");
+    setText("doc-jurisdiction", p.jurisdiction || "Unavailable");
+    setText("pin-modal-patient", patName);
+    setText("pin-modal-patient-id", patId);
 
     // Status chip
     const statusChip = document.getElementById("doc-packet-status-chip");
     if (statusChip) {
         if (p.submission_status === "RECORDED_NOT_SENT_TO_PAYER") {
-            statusChip.textContent = `STATUS: SUBMITTED (${p.payer_transaction_id || "ACCEPTED"})`;
+            statusChip.textContent = `STATUS: SUBMITTED (${p.payer_transaction_id || "recorded"})`;
             statusChip.style.color = "var(--accent-green)";
         } else if (p.abstention_status) {
             statusChip.textContent = "STATUS: DOCTOR REVIEW REQUIRED (ABSTAINED)";
@@ -5652,32 +5804,37 @@ function populatePacketDocument() {
         }
     }
 
-    // ICD-10 Chips
-    const icdContainer = document.getElementById("doc-icd-chips");
-    if (icdContainer) {
-        icdContainer.innerHTML = p.icd10_codes.map(c => `<span class="code-pill">${c}</span>`).join("");
-    }
-
-    // CPT Chips
-    const cptContainer = document.getElementById("doc-cpt-chips");
-    if (cptContainer) {
-        cptContainer.innerHTML = p.cpt_hcpcs_codes.map(c => `<span class="code-pill">${c}</span>`).join("");
-    }
+    const renderChips = (id, codes) => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const list = Array.isArray(codes) ? codes : [];
+        el.innerHTML = list.length
+            ? list.map(c => `<span class="code-pill">${escapeHtml(c)}</span>`).join("")
+            : `<span class="code-pill">None recorded</span>`;
+    };
+    renderChips("doc-icd-chips", p.icd10_codes);
+    renderChips("doc-cpt-chips", p.cpt_hcpcs_codes);
 
     // Criteria Table - Plain Clean Medical Table
     const tbody = document.getElementById("doc-criteria-tbody");
     if (tbody) {
         tbody.innerHTML = "";
-        p.criteria_sections.forEach((c, cIdx) => {
+        const sections = Array.isArray(p.criteria_sections) ? p.criteria_sections : [];
+        if (sections.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;color:var(--text-muted);padding:24px;">No criteria recorded in this packet.</td></tr>`;
+        }
+        sections.forEach((c, cIdx) => {
             const tr = document.createElement("tr");
-            let statusText = "MET";
-            let statusColor = "#166534";
-            if (c.status === "NOT_MET") {
+            let statusText = c.status || "Unavailable";
+            let statusColor = "#B45309";
+            if (c.status === "MET") {
+                statusText = "MET";
+                statusColor = "#166534";
+            } else if (c.status === "NOT_MET") {
                 statusText = "NOT MET";
                 statusColor = "#991B1B";
             } else if (c.status === "INSUFFICIENT_EVIDENCE") {
                 statusText = "REVIEW";
-                statusColor = "#B45309";
             }
 
             const quoteText = (currentRole === "Auditor")
@@ -5686,63 +5843,46 @@ function populatePacketDocument() {
 
             tr.innerHTML = `
                 <td>
-                    <div class="table-req-title">${escapeHtml(c.name || c.criterion_code)}</div>
-                    <div class="table-req-sub">${escapeHtml(c.criterion_code)}${c.required_temporal_window ? ` &bull; ${escapeHtml(c.required_temporal_window)}` : ''}</div>
+                    <div class="table-req-title">${escapeHtml(c.name || c.criterion_code || "Unavailable")}</div>
+                    <div class="table-req-sub">${escapeHtml(c.criterion_code || "")}${c.required_temporal_window ? ` &bull; ${escapeHtml(c.required_temporal_window)}` : ''}</div>
                 </td>
                 <td style="font-weight: 700; color: ${statusColor}; text-align: center;">
-                    ${statusText}
+                    ${escapeHtml(statusText)}
                 </td>
                 <td>
                     <div class="table-plain-evidence">“${escapeHtml(quoteText)}”</div>
                 </td>
                 <td>
-                    <input type="text" class="document-plain-input" id="doc-attest-${cIdx}" value="${escapeHtml(c.physician_attestation || 'Verified per patient clinical consultation record.')}">
+                    <input type="text" class="document-plain-input" id="doc-attest-${cIdx}" value="${escapeHtml(c.physician_attestation || '')}" placeholder="Not recorded">
                 </td>
             `;
             tbody.appendChild(tr);
         });
     }
 
-    // Clinical Summary (textarea)
     const clinicalSummary = document.getElementById("doc-clinical-summary");
-    if (clinicalSummary) {
-        clinicalSummary.value = p.clinical_summary || "";
-    }
+    if (clinicalSummary) clinicalSummary.value = p.clinical_summary || "";
 
-    // CMS Statutory Mandates & Validity Window
-    const docValidity = document.getElementById("doc-validity-period");
-    if (docValidity) {
-        docValidity.textContent = p.authorization_validity_period || "180 Calendar Days";
-    }
-    const docSdm = document.getElementById("doc-sdm-text");
-    if (docSdm) {
-        docSdm.textContent = p.shared_decision_making_attestation || "Documented clinical consultation conducted pursuant to CMS Medicare Coverage Determination.";
-    }
+    setText("doc-validity-period", p.authorization_validity_period || "Unavailable");
+    setText("doc-sdm-text", p.shared_decision_making_attestation || "Unavailable");
 
-    // Physician Signature Input (Immutable: strictly bound to authenticated practitioner)
     const sigInput = document.getElementById("doc-physician-signature");
     if (sigInput) {
         const prof = getClinicianProfile();
-        sigInput.value = prof.full_name || "Dr. Sarah Jenkins, MD, FACC";
+        sigInput.value = p.signed_by || prof.full_name || "";
+        sigInput.placeholder = "Unavailable";
         sigInput.readOnly = true;
     }
-
-    // Signature Date
-    const sigDate = document.getElementById("doc-signature-date");
-    if (sigDate) {
-        sigDate.textContent = p.date_of_service || new Date().toISOString().split("T")[0];
-    }
-
-    // Cryptographic Seal
-    const docSealHash = document.getElementById("doc-seal-hash");
-    if (docSealHash) docSealHash.textContent = p.audit_hash;
+    setText("doc-signature-date", p.signed_at || p.date_of_service || "Unavailable");
+    setText("doc-seal-hash", p.audit_hash || "Unavailable");
 
     // Denial & Exclusion Safeguard: Block Medicare Submission if Excluded
     const exclusionBanner = document.getElementById("step4-exclusion-warning-banner");
     const submitBtn = document.getElementById("btn-final-submit-insurance");
     const step4Title = document.getElementById("step4-screen-title");
     const step4Sub = document.getElementById("step4-screen-subtext");
-    const isDenied = (lastAdjudicationResult && lastAdjudicationResult.adjudication_decision === "DENIED") || (p.decision === "DENIED");
+    const isDenied = (lastAdjudicationResult && lastAdjudicationResult.adjudication_decision === "DENIED")
+        || (p.adjudication_decision === "DENIED") || (p.decision === "DENIED");
 
     if (isDenied) {
         if (exclusionBanner) exclusionBanner.classList.remove("hidden");
@@ -5753,9 +5893,9 @@ function populatePacketDocument() {
             submitBtn.classList.add("btn-disabled-blocked");
             submitBtn.innerHTML = `
                 <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"></line></svg></span>
-                Submission Blocked &mdash; Excluded by CMS Policy
+                Submission Blocked &mdash; Criteria Unmet
             `;
-            submitBtn.title = "Under Federal False Claims Act rules (31 U.S.C. §§ 3729-3733), an excluded prior authorization claim cannot be transmitted to Medicare.";
+            submitBtn.title = "Excluded prior authorization cannot be transmitted. Simulation only.";
         }
     } else {
         if (exclusionBanner) exclusionBanner.classList.add("hidden");
@@ -5827,10 +5967,10 @@ function openClinicianPinModal() {
     if (patIdEl) patIdEl.textContent = patientIdentity.patient_id;
 
     const caseIdEl = document.getElementById("pin-modal-case-id");
-    if (caseIdEl) caseIdEl.textContent = (currentCoveragePacket && currentCoveragePacket.case_id) || "CASE-CURRENT";
+    if (caseIdEl) caseIdEl.textContent = (currentCoveragePacket && currentCoveragePacket.case_id) || "Unavailable";
 
     const sigInput = document.getElementById("doc-physician-signature");
-    const signerName = (sigInput && sigInput.value.trim()) || "Dr. Sarah Jenkins, MD, FACC";
+    const signerName = (sigInput && sigInput.value.trim()) || "Unavailable";
     const signerEl = document.getElementById("pin-modal-signer");
     if (signerEl) signerEl.textContent = signerName;
 
@@ -5987,7 +6127,11 @@ async function executePacketSubmission() {
     if (!currentCoveragePacket) return;
 
     const prof = getClinicianProfile();
-    const signerBase = prof.full_name || "Dr. Sarah Jenkins, MD, FACC";
+    const signerBase = prof.full_name || document.getElementById("doc-physician-signature")?.value.trim() || "";
+    if (!signerBase) {
+        showToast("Signer unavailable: submit is disabled until the attesting clinician is loaded.", true);
+        return;
+    }
     const signerName = `${signerBase} (PIN-Verified Attestation)`;
     const notesInput = document.getElementById("doc-clinical-summary");
     const clinicianNotes = notesInput ? notesInput.value.trim() : (currentCoveragePacket.clinical_summary || "");
@@ -6049,7 +6193,9 @@ async function executePacketSubmission() {
         showToast(msg, "error");
     } finally {
         if (submitBtn) {
-            submitBtn.disabled = false;
+            const denied = (lastAdjudicationResult && lastAdjudicationResult.adjudication_decision === "DENIED")
+                || (currentCoveragePacket && currentCoveragePacket.adjudication_decision === "DENIED");
+            submitBtn.disabled = !currentCoveragePacket || denied;
             submitBtn.innerHTML = `
                 Record Simulated Submission
                 <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg></span>
@@ -6079,48 +6225,19 @@ function closeReceiptModal() {
 }
 
 function printPacketDocument() {
-    let p = currentCoveragePacket;
-    const patientIdentity = getActivePatientIdentity();
-
+    const p = currentCoveragePacket;
     if (!p) {
-        p = {
-            packet_id: document.getElementById("doc-packet-id")?.textContent || "CMS-PAC-2026-FORM",
-            patient_id: patientIdentity.patient_id || "PT-CARD-8821",
-            patient_name: patientIdentity.patient_name || "Not on file",
-            patient_id_masked: "PT-***8821",
-            date_of_service: document.getElementById("doc-dos")?.textContent || new Date().toISOString().split("T")[0],
-            policy_id: "NCD 20.4",
-            policy_title: "Implantable Cardioverter Defibrillators",
-            jurisdiction: document.getElementById("doc-jurisdiction")?.textContent || "National / Regional MAC",
-            clinical_summary: document.getElementById("doc-clinical-summary")?.value || "",
-            criteria_sections: [],
-            icd10_codes: ["I42.0", "I25.2"],
-            cpt_hcpcs_codes: ["33249"],
-            signed_by: document.getElementById("doc-physician-signature")?.value || "Dr. Sarah Jenkins, MD, FACC",
-            audit_hash: document.getElementById("audit-hash-display")?.textContent || "SECURE-VERIFIED-HASH"
-        };
-        const rows = document.querySelectorAll("#doc-criteria-tbody tr");
-        rows.forEach((r, idx) => {
-            const title = r.querySelector(".table-req-title")?.textContent || `Criterion ${idx+1}`;
-            const sub = r.querySelector(".table-req-sub")?.textContent || "";
-            const status = r.querySelector("td:nth-child(2)")?.textContent.trim() || "MET";
-            const quote = r.querySelector(".table-plain-evidence")?.textContent.replace(/^“|”$/g, '') || "";
-            const attest = document.getElementById(`doc-attest-${idx}`)?.value || "Verified against clinical documentation.";
-            p.criteria_sections.push({
-                name: title,
-                criterion_code: sub,
-                status: status,
-                extracted_evidence_quote: quote,
-                physician_attestation: attest
-            });
-        });
+        renderPacketUnavailable();
+        showToast("Packet unavailable: print is disabled until a real coverage packet has loaded.", true);
+        return;
     }
+    const patientIdentity = getActivePatientIdentity();
     const patientName = patientIdentity.patient_name;
-    const patientId = (currentRole === "Auditor") ? (p.patient_id_masked || "PT-UNKNOWN") : (patientIdentity.patient_id || p.patient_id_masked || "PT-UNKNOWN");
-    const dos = p.date_of_service || new Date().toISOString().split("T")[0];
-    const policy = `${p.policy_id || ''} - ${p.policy_title || ''}`;
-    const jurisdiction = p.jurisdiction || "National / Regional MAC";
-    const packetId = p.packet_id || "CMS-PAC-2026-FORM";
+    const patientId = (currentRole === "Auditor") ? (p.patient_id_masked || "Unavailable") : (p.patient_id || patientIdentity.patient_id || "Not on file");
+    const dos = p.date_of_service || "Unavailable";
+    const policy = p.policy_id ? `${officialPolicyId(p.policy_id, p.official_cms_id)} - ${p.policy_title || "Title unavailable"}` : "Unavailable";
+    const jurisdiction = p.jurisdiction || "Unavailable";
+    const packetId = p.packet_id || "Unavailable";
     const icdCodes = (p.icd10_codes || []).join(", ") || "None specified";
     const cptCodes = (p.cpt_hcpcs_codes || []).join(", ") || "None specified";
 
@@ -6128,17 +6245,21 @@ function printPacketDocument() {
     const summaryElem = document.getElementById("doc-clinical-summary");
     const clinicalSummary = summaryElem ? summaryElem.value.trim() : (p.clinical_summary || "");
     const sigElem = document.getElementById("doc-physician-signature");
-    const signature = sigElem ? sigElem.value.trim() : (p.signed_by || "Attesting Physician, MD");
-    const auditHash = p.audit_hash || "SECURE-VERIFIED-HASH";
+    const signature = (sigElem && sigElem.value.trim()) || p.signed_by || "Unavailable";
+    const auditHash = p.audit_hash || "Unavailable";
 
     // Build criteria rows
     let criteriaRows = "";
     (p.criteria_sections || []).forEach((c, idx) => {
         const attestInput = document.getElementById(`doc-attest-${idx}`);
-        const userAttest = attestInput ? attestInput.value.trim() : (c.physician_attestation || "Verified against clinical documentation.");
+        const userAttest = attestInput ? attestInput.value.trim() : (c.physician_attestation || "Not recorded.");
 
-        let statusText = "MET";
-        let statusColor = "#15803D";
+        let statusText = c.status || "Unavailable";
+        let statusColor = "#B45309";
+        if (c.status === "MET") {
+            statusText = "MET";
+            statusColor = "#15803D";
+        }
         if (c.status === "NOT_MET") {
             statusText = "NOT MET";
             statusColor = "#B91C1C";
@@ -6150,7 +6271,7 @@ function printPacketDocument() {
         criteriaRows += `
             <tr style="border-bottom: 1px solid #D1D5DB;">
                 <td style="padding: 8px 10px; vertical-align: top; width: 28%;">
-                    <div style="font-weight: 700; color: #111827; font-size: 13px;">${escapeHtml(c.name || c.criterion_code)}</div>
+                    <div style="font-weight: 700; color: #111827; font-size: 13px;">${escapeHtml(c.name || c.criterion_code || "Unavailable")}</div>
                     <div style="font-size: 11px; color: #6B7280; font-family: monospace; margin-top: 2px;">${escapeHtml(c.criterion_code)}${c.required_temporal_window ? ` &bull; ${escapeHtml(c.required_temporal_window)}` : ''}</div>
                 </td>
                 <td style="padding: 8px 10px; vertical-align: top; width: 12%; text-align: center; font-weight: 700; color: ${statusColor}; font-size: 12px;">
@@ -6377,7 +6498,7 @@ function printPacketDocument() {
     </table>
 
     <div class="section-header">Section D: Clinical Necessity &amp; Justification Summary</div>
-    <div class="narrative-block">${escapeHtml(clinicalSummary || "Patient meets all specified clinical criteria under governing Medicare guidelines. Clinical chart supports procedure necessity.")}</div>
+    <div class="narrative-block">${escapeHtml(clinicalSummary || "Not recorded in packet.")}</div>
 
     <div class="section-header">Section E: Physician Attestation (simulation)</div>
     <div class="attestation-box">
@@ -6458,8 +6579,9 @@ let currentAppealLetter = null;
 let currentFhirBundle = null;
 
 async function openPeerToPeerAppealModal() {
-    if (!lastAdjudicationResult && !currentCoveragePacket) {
-        showToast("No evaluated case found: please evaluate a patient note on Step 2 before generating an appeal letter.", true);
+    if (!currentCoveragePacket) {
+        renderPacketUnavailable();
+        showToast("Packet unavailable: appeal export is disabled until a real coverage packet has loaded.", true);
         return;
     }
 
@@ -6471,7 +6593,10 @@ async function openPeerToPeerAppealModal() {
     }
 
     const caseId = (currentCoveragePacket && currentCoveragePacket.case_id) || (lastAdjudicationResult && lastAdjudicationResult.case_id);
-    const doctorName = (currentCoveragePacket && currentCoveragePacket.signed_by) || (document.getElementById("doc-physician-signature")?.value) || "Dr. Sarah Jenkins, MD, FACC";
+    const appealProfile = getClinicianProfile();
+    const doctorName = (currentCoveragePacket && currentCoveragePacket.signed_by)
+        || (document.getElementById("doc-physician-signature")?.value.trim())
+        || appealProfile.full_name || "";
 
     showToast("Generating formal Peer-to-Peer Appeal Letter & clinical talking points...", "info");
 
@@ -6485,8 +6610,8 @@ async function openPeerToPeerAppealModal() {
             body: JSON.stringify({
                 case_id: caseId,
                 physician_name: doctorName,
-                physician_npi: "1043256787",
-                physician_specialty: "Cardiology / Internal Medicine"
+                physician_npi: appealProfile.npi || "",
+                physician_specialty: appealProfile.specialty || ""
             })
         });
 
@@ -6587,8 +6712,9 @@ function printAppealLetter() {
 }
 
 async function exportFhirBundle() {
-    if (!lastAdjudicationResult && !currentCoveragePacket) {
-        showToast("No evaluated case found: please evaluate a patient note on Step 2 before exporting FHIR bundle.", true);
+    if (!currentCoveragePacket) {
+        renderPacketUnavailable();
+        showToast("Packet unavailable: export is disabled until a real coverage packet has loaded.", true);
         return;
     }
 
@@ -6776,7 +6902,7 @@ function renderBillingCompliancePanel(data) {
                 </div>
             `).join("");
         } else {
-            cptDisplay.innerHTML = `<span class="text-muted">Standard policy procedure code inferred</span>`;
+            cptDisplay.innerHTML = `<span class="text-muted">No procedure code detected</span>`;
         }
     }
 
@@ -6789,7 +6915,7 @@ function renderBillingCompliancePanel(data) {
                 </div>
             `).join("");
         } else {
-            icdDisplay.innerHTML = `<span class="text-muted">Covered diagnosis inferred from clinical chart</span>`;
+            icdDisplay.innerHTML = `<span class="text-muted">No diagnosis code detected</span>`;
         }
     }
 
@@ -7008,8 +7134,8 @@ async function submitClinicalAddendum() {
             body: JSON.stringify({
                 criterion_code: currentTargetCriterionCode,
                 addendum_text: addendumText,
-                clinician_name: getClinicianProfile().full_name || "Dr. Sarah Jenkins, MD, FACC",
-                clinician_npi: getClinicianProfile().npi || "1043256787"
+                clinician_name: getClinicianProfile().full_name || "",
+                clinician_npi: getClinicianProfile().npi || ""
             })
         });
 
@@ -7024,6 +7150,7 @@ async function submitClinicalAddendum() {
 
         // Update the active adjudication result with the newly returned one!
         currentCoveragePacket = null;
+        renderPacketUnavailable("Loading coverage packet. Print, export, and submit are disabled until it has loaded.");
         lastAdjudicationResult = respData.updated_adjudication;
         window._LAST_ADJUDICATION_DATA = lastAdjudicationResult;
         renderAdjudicationResults(lastAdjudicationResult);
@@ -7043,26 +7170,29 @@ async function submitClinicalAddendum() {
 
 function highlightQuoteInEHR(startChar, endChar, criterionCode) {
     const ehrViewer = document.getElementById("grounded-ehr-section");
-    if (ehrViewer) {
-        ehrViewer.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
+    if (ehrViewer) ehrViewer.classList.remove("hidden");
+    const toggleLabel = document.getElementById("toggle-ehr-label");
+    if (toggleLabel) toggleLabel.textContent = "Hide Chart Evidence Quotes";
 
     const marks = document.querySelectorAll("#ehr-highlight-display mark");
     marks.forEach(m => m.classList.remove("pulse-focus"));
 
+    // Anchor to the highlighted span for this criterion (span-hl-<crit>-<span>
+    // ids are set when the note viewer renders); first match wins.
     let found = null;
     marks.forEach(m => {
-        if (m.getAttribute("data-crit-code") === criterionCode) {
-            found = m;
-        }
+        if (!found && m.getAttribute("data-crit-code") === criterionCode) found = m;
     });
 
     if (found) {
         found.classList.add("pulse-focus");
+        found.setAttribute("tabindex", "-1");
         found.scrollIntoView({ behavior: "smooth", block: "center" });
-        showToast(`Grounding quote for ${criterionCode} focused in chart!`, "info");
+        found.focus({ preventScroll: true });
+        showToast(`Evidence quote for ${criterionCode} shown in the note.`, "info");
     } else {
-        showToast(`Showing verified evidence quote for ${criterionCode}`, "info");
+        if (ehrViewer) ehrViewer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        showToast(`Evidence quote for ${criterionCode} is not anchored in the note viewer.`, "warning");
     }
 }
 
@@ -7356,9 +7486,76 @@ let currentBatchCohortType = 'cardiology';
 let currentBatchFilter = 'ALL';
 
 
+function renderBatchImportPreview(errors, warnings) {
+    const box = document.getElementById("batch-import-preview");
+    if (!box) return;
+    const errs = Array.isArray(errors) ? errors : [];
+    const warns = Array.isArray(warnings) ? warnings : [];
+    if (errs.length === 0 && warns.length === 0) {
+        box.classList.add("hidden");
+        box.innerHTML = "";
+        return;
+    }
+    const list = (items, color) => items.length
+        ? `<ul style="margin:4px 0 0 18px;padding:0;color:${color};">${items.map(i => `<li>${escapeHtml(i)}</li>`).join("")}</ul>` : "";
+    box.innerHTML = `
+        <div style="font-weight:700;color:#F8FAFC;">Import preview</div>
+        ${errs.length ? `<div style="color:#FCA5A5;margin-top:6px;">${errs.length} error(s) — excluded from the roster:${list(errs, "#FCA5A5")}</div>` : ""}
+        ${warns.length ? `<div style="color:#FBBF24;margin-top:6px;">${warns.length} warning(s) — kept in the roster:${list(warns, "#FBBF24")}</div>` : ""}
+    `;
+    box.classList.remove("hidden");
+}
+
+function validateBatchImportItems(items) {
+    const errors = [];
+    const warnings = [];
+    const valid = [];
+    const seenPatientIds = new Set();
+    (Array.isArray(items) ? items : []).forEach((item, idx) => {
+        const row = idx + 1;
+        if (!item || !String(item.clinical_narrative || "").trim()) {
+            errors.push(`Row ${row}: missing clinical narrative.`);
+            return;
+        }
+        if (!item.patient_id) warnings.push(`Row ${row}: missing patient ID.`);
+        else if (seenPatientIds.has(item.patient_id)) {
+            warnings.push(`Row ${row}: duplicate patient ID ${item.patient_id}.`);
+        } else seenPatientIds.add(item.patient_id);
+        if (!item.policy_id || item.policy_id === "AUTO") {
+            warnings.push(`Row ${row}: no policy specified (AUTO); policy will be matched automatically.`);
+        }
+        if (!item.requested_procedure_code) {
+            warnings.push(`Row ${row}: missing procedure code.`);
+        }
+        valid.push(item);
+    });
+    return { valid, errors, warnings };
+}
+
 async function handleBatchRosterFileUpload(event) {
-    const files = event.target.files;
-    if (!files || files.length === 0) return;
+    const allFiles = Array.from(event.target.files || []);
+    if (allFiles.length === 0) return;
+
+    const supportedExt = [".xlsx", ".xls", ".csv", ".json", ".pdf", ".docx", ".txt", ".png", ".jpg", ".jpeg", ".tiff", ".bmp"];
+    const fileErrors = [];
+    const files = allFiles.filter(f => {
+        const name = String(f.name || "").toLowerCase();
+        if (!supportedExt.some(ext => name.endsWith(ext))) {
+            fileErrors.push(`${f.name}: unsupported file type.`);
+            return false;
+        }
+        if (!f.size) {
+            fileErrors.push(`${f.name}: file is empty.`);
+            return false;
+        }
+        return true;
+    });
+    if (files.length === 0) {
+        renderBatchImportPreview(fileErrors, []);
+        showToast("No usable roster files: see import preview errors.", "error");
+        event.target.value = "";
+        return;
+    }
 
     showToast(`Uploading ${files.length} roster file(s) for clinical extraction...`, "info");
     const uploadBtn = document.getElementById("btn-cohort-upload");
@@ -7386,7 +7583,22 @@ async function handleBatchRosterFileUpload(event) {
         }
 
         const data = await res.json();
-        const newItems = data.items || [];
+        const backendErrors = []
+            .concat(data.errors || [], data.validation_errors || [])
+            .map(e => typeof e === "string" ? e : (e && (e.message || e.detail)) || JSON.stringify(e));
+        const backendWarnings = []
+            .concat(data.warnings || [])
+            .map(e => typeof e === "string" ? e : (e && (e.message || e.detail)) || JSON.stringify(e));
+        const checked = validateBatchImportItems(data.items || []);
+        const importErrors = [...fileErrors, ...backendErrors, ...checked.errors];
+        const importWarnings = [...backendWarnings, ...checked.warnings];
+        renderBatchImportPreview(importErrors, importWarnings);
+        const newItems = checked.valid;
+        if (newItems.length === 0) {
+            showToast("No valid patient rows in the uploaded files: see import preview errors.", "error");
+            if (uploadBtn) uploadBtn.innerHTML = origHtml;
+            return;
+        }
 
         // If currently on an uploaded cohort, APPEND newly uploaded patients so users can click one-by-one!
         if (currentBatchCohortType === 'upload' && Array.isArray(currentBatchRoster) && currentBatchRoster.length > 0) {
@@ -7453,6 +7665,7 @@ function updateBatchActionStates() {
     ["btn-run-batch-adjudication","btn-cohort-export"].forEach(id=>{const b=document.getElementById(id); if(b) b.disabled=!has;});
 }
 function renderBatchEmptyState() {
+    renderBatchImportPreview([], []);
     currentBatchRoster = [];
     window._activeBatchLoaded = false;
     updateBatchActionStates();
@@ -7655,6 +7868,7 @@ function loadSampleBatchRoster(rosterType) {
     const cohortSelect = document.getElementById("batch-cohort-select");
     if (cohortSelect) cohortSelect.value = rosterType;
     resetBatchSearchAndFilter();
+    renderBatchImportPreview([], []);
     currentBatchRoster = JSON.parse(JSON.stringify(SAMPLE_BATCH_ROSTERS[rosterType] || []));
     if (currentBatchRoster.length === 0) {
         renderBatchEmptyState();
@@ -7818,7 +8032,7 @@ async function executeBatchAdjudication() {
         document.getElementById("batch-latency-count").textContent = `${data.processing_time_ms} ms`;
 
         renderBatchResults(data.results);
-        showToast(`Batch completed: ${data.approved_count} Approved, ${data.denied_count} Denied, ${data.deferred_count} Deferred.`, "success");
+        showToast(`Batch completed: ${data.approved_count} ${decisionLabel("APPROVED")}, ${data.denied_count} ${decisionLabel("DENIED")}, ${data.deferred_count} ${decisionLabel("DEFERRED_TO_HUMAN")}.`, "success");
 
     } catch (err) {
         console.error("Batch error:", err);
@@ -7861,21 +8075,21 @@ function renderBatchResults(results) {
             decisionBadge = `
                 <span class="decision-pill approved">
                     <span class="decision-dot"></span>
-                    Approved
+                    ${decisionLabel("APPROVED")}
                 </span>
             `;
         } else if (decisionNorm === "DENIED") {
             decisionBadge = `
                 <span class="decision-pill denied">
                     <span class="decision-dot"></span>
-                    Denied
+                    ${decisionLabel("DENIED")}
                 </span>
             `;
         } else {
             decisionBadge = `
                 <span class="decision-pill deferred">
                     <span class="decision-dot"></span>
-                    Deferred to MD
+                    ${decisionLabel("DEFERRED_TO_HUMAN")}
                 </span>
             `;
         }
@@ -7968,9 +8182,10 @@ function viewBatchItemInWizard(idx) {
     const item = window._lastBatchResults[idx];
     lastAdjudicationResult = item.adjudication;
     currentCoveragePacket = null;
+    renderPacketUnavailable("Loading coverage packet. Print, export, and submit are disabled until it has loaded.");
 
     switchMainTab('adjudicate');
-    renderCoverageScreen(item.adjudication);
+    renderAdjudicationResults(item.adjudication);
     goToWizardScreen(3);
 }
 
@@ -8328,13 +8543,15 @@ async function loadLiveTelemetry() {
 // =============================================================================
 
 function downloadPacketPdf(customCaseId) {
-    const caseId = customCaseId ||
-        (currentCoveragePacket && currentCoveragePacket.case_id) ||
-        (lastAdjudicationResult && lastAdjudicationResult.case_id) ||
-        (window._LAST_ADJUDICATION_DATA && window._LAST_ADJUDICATION_DATA.case_id);
+    if (!customCaseId && !currentCoveragePacket) {
+        renderPacketUnavailable();
+        showToast("Packet unavailable: export is disabled until a real coverage packet has loaded.", true);
+        return;
+    }
+    const caseId = customCaseId || (currentCoveragePacket && currentCoveragePacket.case_id);
 
     if (!caseId) {
-        showToast("No evaluated case found: please evaluate a patient note on Step 2 before downloading PDF.", true);
+        showToast("Packet unavailable: no case is loaded for PDF export.", true);
         return;
     }
 
@@ -8393,13 +8610,15 @@ function downloadPacketPdf(customCaseId) {
 }
 
 function downloadAppealLetterPdf(customCaseId) {
-    const caseId = customCaseId ||
-        (currentCoveragePacket && currentCoveragePacket.case_id) ||
-        (lastAdjudicationResult && lastAdjudicationResult.case_id) ||
-        (window._LAST_ADJUDICATION_DATA && window._LAST_ADJUDICATION_DATA.case_id);
+    if (!customCaseId && !currentCoveragePacket) {
+        renderPacketUnavailable();
+        showToast("Packet unavailable: export is disabled until a real coverage packet has loaded.", true);
+        return;
+    }
+    const caseId = customCaseId || (currentCoveragePacket && currentCoveragePacket.case_id);
 
     if (!caseId) {
-        showToast("No evaluated case found: please evaluate a patient note on Step 2 before downloading appeal PDF.", true);
+        showToast("Packet unavailable: no case is loaded for appeal PDF export.", true);
         return;
     }
 
@@ -8488,93 +8707,131 @@ function handleHipaaInactivityTimeout() {
 // ON-DEMAND POLICY SPECIFICATION DOCUMENT & TOGGLES
 // =============================================================================
 
-function openPolicyDocumentModal(policyId) {
+async function openPolicyDocumentModal(policyId) {
     if (!policyId) {
         const policySelect = document.getElementById("policy-select");
-        policyId = (policySelect && policySelect.value) ? policySelect.value : (lastAdjudicationResult ? lastAdjudicationResult.policy_id : "NCD-20.4");
+        policyId = (policySelect && policySelect.value) ? policySelect.value
+            : (lastAdjudicationResult ? lastAdjudicationResult.policy_id : null);
     }
 
     const modal = document.getElementById("policy-document-modal");
     if (!modal) return;
+    const titleElem = document.getElementById("policy-doc-title");
+    const subElem = document.getElementById("policy-doc-subtitle");
+    const bodyElem = document.getElementById("policy-doc-modal-body");
+
+    const showUnavailable = (message, retryId) => {
+        if (titleElem) titleElem.textContent = "Policy document unavailable";
+        if (subElem) subElem.textContent = "Unavailable";
+        if (bodyElem) {
+            const safeRetryId = retryId ? String(retryId).replace(/[^A-Za-z0-9._-]/g, "") : "";
+            bodyElem.innerHTML = `
+                <div class="policy-doc-section">
+                    <p class="policy-doc-text" role="alert">${escapeHtml(message)}</p>
+                    ${safeRetryId ? `<button type="button" class="btn-secondary" onclick="openPolicyDocumentModal('${safeRetryId}')">Retry</button>` : ""}
+                </div>`;
+        }
+        modal.classList.remove("hidden");
+        enableModalFocusTrap("policy-document-modal", "Policy document", closePolicyDocumentModal);
+    };
+
+    if (!policyId) {
+        showUnavailable("No policy is selected, so no policy document can be shown. Select a policy and try again.", null);
+        return;
+    }
 
     let policy = (cachedPoliciesList || []).find(p => p.policy_id === policyId);
     if (!policy && lastMultiPolicyScanResult && lastMultiPolicyScanResult.all_matches) {
         policy = lastMultiPolicyScanResult.all_matches.find(m => m.policy_id === policyId);
     }
+    if (!policy || !Array.isArray(policy.criteria)) {
+        // Consume backend metadata for this policy instead of filling defaults.
+        try {
+            const res = await fetch(`/api/v1/policies/${encodeURIComponent(policyId)}`);
+            if (!res.ok) throw new Error(`server returned ${res.status}`);
+            policy = await res.json();
+            if (policy && policy.policy_id) {
+                const idx = (cachedPoliciesList || []).findIndex(p => p.policy_id === policy.policy_id);
+                if (idx >= 0) cachedPoliciesList[idx] = policy;
+                else cachedPoliciesList = [...(cachedPoliciesList || []), policy];
+            }
+        } catch (e) {
+            if (!policy) {
+                showUnavailable(`Policy document for ${policyId} could not be loaded (${e.message}). It is unavailable; no substitute document is shown.`, policyId);
+                return;
+            }
+            // A cached summary without criteria is shown below with criteria
+            // marked unavailable rather than invented.
+        }
+    }
+    if (!policy) {
+        showUnavailable(`Policy document for ${policyId} is unavailable.`, policyId);
+        return;
+    }
 
-    const titleElem = document.getElementById("policy-doc-title");
-    const subElem = document.getElementById("policy-doc-subtitle");
-    const bodyElem = document.getElementById("policy-doc-modal-body");
+    const pTitle = policy.title || policy.policy_title || "Title unavailable";
+    const pJurisdiction = policy.jurisdiction || "Jurisdiction unavailable";
+    const pCategory = policy.category || "Category unavailable";
+    const pEffDate = policy.effective_date || "Unavailable";
+    const pDesc = policy.description || null;
+    const officialUrl = policyOfficialUrl(policy);
 
-    const pTitle = policy ? (policy.title || policy.policy_title) : "Implantable Automatic Defibrillators";
-    const pJurisdiction = policy ? (policy.jurisdiction || "National Coverage Determination (CMS)") : "National Coverage Determination (CMS)";
-    const pCategory = policy ? policy.category : "Cardiology";
-    const pEffDate = policy ? (policy.effective_date || "2018-02-15") : "2018-02-15";
-    const pDesc = policy ? (policy.description || "CMS National Coverage Determination establishing statutory clinical indications, objective diagnostic thresholds, and disqualifying exclusions.") : "";
-
-    if (titleElem) titleElem.textContent = `${officialPolicyId(policyId)} - ${pTitle}`;
+    if (titleElem) titleElem.textContent = `${officialPolicyId(policyId, policy.official_cms_id)} - ${pTitle}`;
     if (subElem) subElem.textContent = `${pJurisdiction} | Category: ${pCategory} | Effective: ${pEffDate}`;
 
     let criteriaHtml = "";
-    if (policy && policy.criteria && policy.criteria.length > 0) {
+    if (Array.isArray(policy.criteria) && policy.criteria.length > 0) {
         criteriaHtml = `
+            <div class="table-container" style="overflow-x:auto;">
             <table class="policy-doc-crit-table">
                 <thead>
                     <tr>
                         <th style="width: 16%;">Code</th>
                         <th style="width: 26%;">Requirement</th>
-                        <th style="width: 44%;">Statutory Coverage Condition</th>
+                        <th style="width: 44%;">Coverage Condition</th>
                         <th style="width: 14%;">Type</th>
                     </tr>
                 </thead>
                 <tbody>
                     ${policy.criteria.map(c => `
                         <tr>
-                            <td><span class="code-pill">${escapeHtml(c.criterion_code)}</span></td>
-                            <td><strong>${escapeHtml(c.name || c.criterion_code)}</strong></td>
+                            <td><span class="code-pill">${escapeHtml(c.criterion_code || "Unavailable")}</span></td>
+                            <td><strong>${escapeHtml(c.name || c.criterion_code || "Unavailable")}</strong></td>
                             <td>
-                                <div>${escapeHtml(c.description || 'Statutory Medicare criteria condition.')}</div>
+                                <div>${escapeHtml(c.description || 'Description unavailable.')}</div>
                                 ${c.required_temporal_window ? `<div style="font-size: 0.74rem; color: #38BDF8; margin-top: 3px;">Timing Window: ${escapeHtml(c.required_temporal_window)}</div>` : ''}
                             </td>
-                            <td><span class="badge-role-tag">${c.is_exclusion ? 'Exclusion' : 'Mandatory'}</span></td>
+                            <td><span class="badge-role-tag">${c.is_exclusion ? 'Exclusion' : 'Requirement'}</span></td>
                         </tr>
                     `).join("")}
                 </tbody>
             </table>
+            </div>
         `;
     } else {
+        const safeRetryId = String(policyId).replace(/[^A-Za-z0-9._-]/g, "");
         criteriaHtml = `
-            <p style="font-size: 0.82rem; color: var(--text-secondary); line-height: 1.5;">
-                Evaluates mandatory left ventricular ejection fraction threshold (&le; 35%), optimal guideline-directed medical therapy (&ge; 90 days), NYHA functional heart failure classification (Class II/III), acute myocardial infarction waiting periods (&ge; 40 days), and absence of cardiogenic shock.
-            </p>
+            <p class="policy-doc-text" role="alert">Criteria for this policy are unavailable from the server. No substitute criteria are shown.</p>
+            <button type="button" class="btn-secondary" onclick="openPolicyDocumentModal('${safeRetryId}')">Retry</button>
         `;
     }
 
     if (bodyElem) {
         bodyElem.innerHTML = `
             <div class="policy-doc-section">
-                <div class="policy-doc-section-title">
-                    <span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg></span>
-                    Coverage Indications &amp; Statutory Scope
-                </div>
-                <p class="policy-doc-text">${escapeHtml(pDesc || 'CMS policy governing coverage requirements under Title XVIII of the Social Security Act § 1862(a)(1)(A).')}</p>
+                <div class="policy-doc-section-title">Coverage Indications &amp; Scope</div>
+                <p class="policy-doc-text">${escapeHtml(pDesc || 'Description unavailable from the server.')}</p>
+                ${officialUrl ? `<p class="policy-doc-text"><a class="btn-secondary" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;">Official policy</a></p>` : ""}
             </div>
-
             <div class="policy-doc-section">
-                <div class="policy-doc-section-title">
-                    <span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><polyline points="9 11 12 14 22 4"></polyline><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg></span>
-                    Evaluated Statutory Criteria Specifications
-                </div>
+                <div class="policy-doc-section-title">Evaluated Criteria</div>
                 ${criteriaHtml}
             </div>
-
             <div class="policy-doc-section">
-                <div class="policy-doc-section-title">
-                    <span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect><path d="M7 11V7a5 5 0 0 1 10 0v4"></path></svg></span>
-                    Governing Regulatory Authority &amp; Integrity Rules
-                </div>
+                <div class="policy-doc-section-title">Source</div>
                 <p class="policy-doc-text" style="font-size: 0.78rem;">
-                    Pursuant to CMS Program Integrity Manual (PIM Ch. 3) and 42 CFR § 410.38, all objective diagnostic measures must be grounded in contemporaneous patient records signed by the treating clinician.
+                    Shown from policy metadata returned by the server for ${escapeHtml(officialPolicyId(policyId, policy.official_cms_id))}.
+                    ${officialUrl ? "Use the official policy link above for the source document." : "No official policy URL was included in the server metadata, so no link is shown."}
                 </p>
             </div>
         `;

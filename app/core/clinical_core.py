@@ -300,8 +300,31 @@ class ClinicalCoreEvaluator:
         desc = criterion.get("description", "")
         temporal_req = criterion.get("required_temporal_window", "Within past 12 months")
 
-        lvef_match = re.search(r'(?i)\b(lvef|left ventricular ejection fraction)\s*(?:\([a-z0-9\s]+\)\s*)?(?:is|of|:)?\s*([<>]?=?\s*(\d{1,2}))%', ehr_text)
-        if not lvef_match:
+        # Shared numerical extraction: "LVEF >35%" is a lower bound, never
+        # the exact value 35; negation/historical/conflicting handled there.
+        from app.core.numerical_extraction import (
+            combine_mentions,
+            extract_numeric_mentions,
+            usable_mentions,
+        )
+
+        raw_mentions = [
+            m for m in extract_numeric_mentions(
+                ehr_text,
+                ("left ventricular ejection fraction", "ejection fraction", "lvef"),
+            )
+            if m.unit in (None, "%")
+        ]
+        current_mentions = usable_mentions(raw_mentions)
+        if not current_mentions:
+            historical = usable_mentions(raw_mentions, include_historical=True)
+            rationale = (
+                "Only historical LVEF documented ("
+                + ", ".join(m.describe() for m in historical)
+                + "); a current measurement is required."
+                if historical
+                else "No documented left ventricular ejection fraction (LVEF) measurement found in diagnostic reports."
+            )
             return CriterionAssessment(
                 criterion_id=criterion.get("id", code),
                 criterion_code=code,
@@ -311,20 +334,21 @@ class ClinicalCoreEvaluator:
                 required_temporal_window=temporal_req,
                 status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
                 verified_spans=[],
-                clinical_rationale="No documented left ventricular ejection fraction (LVEF) measurement found in diagnostic reports.",
+                clinical_rationale=rationale,
                 raw_confidence=1.0
             )
 
-        val = int(lvef_match.group(3))
-        start_c = lvef_match.start()
-        end_c = lvef_match.end()
-        span = ClinicalEvidenceSpan(
-            source_text=ehr_text[start_c:end_c],
-            start_char=start_c,
-            end_char=end_c,
-            clinical_section=ClinicalSectionDetector.detect_section(ehr_text, start_c),
-            confidence=1.0
-        )
+        combined = combine_mentions(current_mentions)
+        spans = [
+            ClinicalEvidenceSpan(
+                source_text=ehr_text[m.start:m.end],
+                start_char=m.start,
+                end_char=m.end,
+                clinical_section=ClinicalSectionDetector.detect_section(ehr_text, m.start),
+                confidence=1.0
+            )
+            for m in current_mentions
+        ]
 
         mod_match = re.search(r'(?i)\b(tte|transthoracic echocardiogram|echocardiography|echocardiogram|echo|tee|transesophageal echocardiogram|cardiac mri|cmr|radionuclide ventriculography|muga|left ventriculography|ventriculogram)\b', ehr_text)
         if mod_match:
@@ -340,18 +364,28 @@ class ClinicalCoreEvaluator:
         else:
             modality_name = "Diagnostic Imaging"
 
-        if val <= 35:
+        if combined is None:
+            values = ", ".join(m.describe() for m in current_mentions)
+            status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+            rationale = f"Conflicting LVEF values documented ({values}); reconciliation required before determination."
+            conf = 1.0
+        elif combined.satisfies("<=", 35.0) is True:
             status = DeterminationStatus.MET
-            rationale = f"Documented LVEF is {val}% confirmed by {modality_name}, meeting the mandatory primary prevention threshold of ≤35% (HFrEF)."
+            rationale = f"Documented LVEF is {combined.describe()} confirmed by {modality_name}, meeting the mandatory primary prevention threshold of ≤35% (HFrEF)."
             conf = 0.96
-        elif 36 <= val <= 49:
+        elif combined.satisfies("<=", 35.0) is False:
             status = DeterminationStatus.NOT_MET
-            rationale = f"Documented LVEF is {val}% via {modality_name} (Heart Failure with Mildly Reduced Ejection Fraction / HFmrEF). Fails the Medicare NCD 20.4 primary prevention threshold of ≤35%."
+            if combined.is_exact and 36 <= combined.value <= 49:
+                rationale = f"Documented LVEF is {combined.describe()} via {modality_name} (Heart Failure with Mildly Reduced Ejection Fraction / HFmrEF). Fails the Medicare NCD 20.4 primary prevention threshold of ≤35%."
+            elif combined.is_exact:
+                rationale = f"Documented LVEF is {combined.describe()} via {modality_name} (Heart Failure with Preserved Ejection Fraction / HFpEF). CMS NCD 20.4 restricts primary prevention ICD coverage strictly to severe systolic dysfunction (HFrEF with LVEF ≤ 35%). Prophylactic device placement is not indicated for preserved systolic function."
+            else:
+                rationale = f"Documented LVEF is {combined.describe()} via {modality_name}, which does not satisfy the Medicare NCD 20.4 primary prevention threshold of ≤35%."
             conf = 0.94
         else:
-            status = DeterminationStatus.NOT_MET
-            rationale = f"Documented LVEF is {val}% via {modality_name} (Heart Failure with Preserved Ejection Fraction / HFpEF). CMS NCD 20.4 restricts primary prevention ICD coverage strictly to severe systolic dysfunction (HFrEF with LVEF ≤ 35%). Prophylactic device placement is not indicated for preserved systolic function."
-            conf = 0.95
+            status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+            rationale = f"Documented LVEF is {combined.describe()} via {modality_name}, which does not decide the ≤35% threshold; an exact value is required."
+            conf = 1.0
 
         return CriterionAssessment(
             criterion_id=criterion.get("id", code),
@@ -361,7 +395,7 @@ class ClinicalCoreEvaluator:
             is_exclusion=False,
             required_temporal_window=temporal_req,
             status=status,
-            verified_spans=[span],
+            verified_spans=spans,
             clinical_rationale=rationale,
             raw_confidence=conf
         )
@@ -1380,87 +1414,109 @@ class ClinicalCoreEvaluator:
                 raw_confidence=1.0
             )
 
-        # AHI threshold
-        ahi_m = re.search(r'(?i)\b(?:ahi|apnea-hypopnea index|apnea hypopnea index)(?:[_\s]+events?[_\s]+(?:per[_\s]+(?:hour|hr)|/\s*(?:hour|hr)))?["\']?\s*(?:is|of|:|=)?\s*([<>]?=?\s*(\d+(?:\.\d+)?))\b', ehr_text)
-        if ahi_m:
-            val = float(ahi_m.group(2))
-            s_idx = ahi_m.start()
-            e_idx = ahi_m.end()
-            span = ClinicalEvidenceSpan(
-                source_text=ehr_text[s_idx:e_idx],
-                start_char=s_idx,
-                end_char=e_idx,
-                clinical_section=ClinicalSectionDetector.detect_section(ehr_text, s_idx),
-                confidence=1.0
+        # AHI/RDI threshold via the shared numerical extraction component:
+        # "AHI <15" is an upper bound, never the exact value 15; ranges,
+        # negation, historical and conflicting mentions are handled there.
+        from app.core.numerical_extraction import (
+            AHI_TERMS,
+            AhiClassification,
+            classify_ahi_mentions,
+            extract_numeric_mentions,
+        )
+
+        assessment = classify_ahi_mentions(
+            extract_numeric_mentions(ehr_text, AHI_TERMS)
+        )
+        spans = [
+            ClinicalEvidenceSpan(
+                source_text=ehr_text[m.start:m.end],
+                start_char=m.start,
+                end_char=m.end,
+                clinical_section=ClinicalSectionDetector.detect_section(ehr_text, m.start),
+                confidence=1.0,
+            )
+            for m in assessment.mentions
+        ]
+
+        def _result(status, rationale, result_spans=None):
+            return CriterionAssessment(
+                criterion_id=criterion.get("id", code),
+                criterion_code=code,
+                name=name,
+                description=desc,
+                is_exclusion=False,
+                required_temporal_window=temporal_req,
+                status=status,
+                verified_spans=spans if result_spans is None else result_spans,
+                clinical_rationale=rationale,
+                raw_confidence=1.0,
             )
 
-            if val >= 15.0:
-                return CriterionAssessment(
-                    criterion_id=criterion.get("id", code),
-                    criterion_code=code,
-                    name=name,
-                    description=desc,
-                    is_exclusion=False,
-                    required_temporal_window=temporal_req,
-                    status=DeterminationStatus.MET,
-                    verified_spans=[span],
-                    clinical_rationale=f"AHI is {val} events/hr, meeting severe OSA threshold (≥15 events/hr) under LCD L33829.",
-                    raw_confidence=1.0
-                )
-            elif 5.0 <= val < 15.0:
-                # Requires comorbidity
-                comorb_m = re.search(r'(?i)\b(hypertension|htn|stroke|tia|excessive daytime sleepiness|insomnia|coronary artery disease|cad|ischemic heart disease)\b', ehr_text)
-                if comorb_m:
-                    return CriterionAssessment(
-                        criterion_id=criterion.get("id", code),
-                        criterion_code=code,
-                        name=name,
-                        description=desc,
-                        is_exclusion=False,
-                        required_temporal_window=temporal_req,
-                        status=DeterminationStatus.MET,
-                        verified_spans=[span],
-                        clinical_rationale=f"AHI is {val} events/hr (5-14) with qualifying comorbidity ({comorb_m.group(0)}).",
-                        raw_confidence=1.0
+        combined = assessment.combined
+        described = combined.describe() if combined else None
+        if assessment.classification is AhiClassification.SEVERE:
+            return _result(
+                DeterminationStatus.MET,
+                f"AHI/RDI documented as {described}, meeting severe OSA threshold "
+                f"(≥15 events/hr) under LCD L33718 (internal LCD-L33829).",
+            )
+        if assessment.classification in (
+            AhiClassification.BAND,
+            AhiClassification.AT_LEAST_BAND_MINIMUM,
+        ):
+            # 5-14 band (or >=5 undecided between band and severe) qualifies
+            # only with a documented comorbidity.
+            # Qualifying comorbidity must be affirmatively documented, not
+            # negated ("Denies hypertension" does not qualify the band).
+            comorb_m = next(
+                (
+                    m for m in re.finditer(
+                        r'(?i)\b(hypertension|htn|stroke|tia|excessive daytime sleepiness|insomnia|coronary artery disease|cad|ischemic heart disease)\b',
+                        ehr_text,
                     )
-                else:
-                    return CriterionAssessment(
-                        criterion_id=criterion.get("id", code),
-                        criterion_code=code,
-                        name=name,
-                        description=desc,
-                        is_exclusion=False,
-                        required_temporal_window=temporal_req,
-                        status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
-                        verified_spans=[span],
-                        clinical_rationale=f"AHI is {val} events/hr (borderline 5-14), but no qualifying comorbidity documented. Deferral to human review required.",
-                        raw_confidence=1.0
-                    )
-            else:
-                return CriterionAssessment(
-                    criterion_id=criterion.get("id", code),
-                    criterion_code=code,
-                    name=name,
-                    description=desc,
-                    is_exclusion=False,
-                    required_temporal_window=temporal_req,
-                    status=DeterminationStatus.NOT_MET,
-                    verified_spans=[span],
-                    clinical_rationale=f"AHI is {val} events/hr (<5 events/hr threshold).",
-                    raw_confidence=1.0
+                    if not ClinicalScopeAnalyzer.analyze_scope(ehr_text, m.start(), m.end())["is_negated"]
+                ),
+                None,
+            )
+            if comorb_m:
+                return _result(
+                    DeterminationStatus.MET,
+                    f"AHI/RDI documented as {described} with qualifying comorbidity ({comorb_m.group(0)}).",
                 )
-
-        return CriterionAssessment(
-            criterion_id=criterion.get("id", code),
-            criterion_code=code,
-            name=name,
-            description=desc,
-            is_exclusion=False,
-            required_temporal_window=temporal_req,
-            status=DeterminationStatus.INSUFFICIENT_EVIDENCE,
-            verified_spans=[],
-            clinical_rationale="No documented diagnostic polysomnography or AHI measurement found.",
-            raw_confidence=1.0
+            return _result(
+                DeterminationStatus.INSUFFICIENT_EVIDENCE,
+                f"AHI/RDI documented as {described}, but no qualifying comorbidity "
+                f"documented. Deferral to human review required.",
+            )
+        if assessment.classification is AhiClassification.BELOW_MINIMUM:
+            return _result(
+                DeterminationStatus.NOT_MET,
+                f"AHI/RDI documented as {described} (<5 events/hr threshold).",
+            )
+        if assessment.classification is AhiClassification.CONFLICTING:
+            values = ", ".join(m.describe() for m in assessment.mentions)
+            return _result(
+                DeterminationStatus.INSUFFICIENT_EVIDENCE,
+                f"Conflicting AHI/RDI values documented ({values}); "
+                f"reconciliation required before determination.",
+            )
+        if assessment.classification is AhiClassification.HISTORICAL_ONLY:
+            values = ", ".join(m.describe() for m in assessment.mentions)
+            return _result(
+                DeterminationStatus.INSUFFICIENT_EVIDENCE,
+                f"Only historical AHI/RDI documented ({values}); a current "
+                f"diagnostic sleep study result is required.",
+            )
+        if assessment.classification is AhiClassification.INDETERMINATE:
+            return _result(
+                DeterminationStatus.INSUFFICIENT_EVIDENCE,
+                f"AHI/RDI documented as {described}, which does not decide the "
+                f"5/15 events/hr coverage bands; an exact value is required.",
+            )
+        return _result(
+            DeterminationStatus.INSUFFICIENT_EVIDENCE,
+            "No documented diagnostic polysomnography or AHI measurement found.",
+            result_spans=[],
         )
 
     @classmethod

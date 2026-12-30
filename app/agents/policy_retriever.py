@@ -73,11 +73,15 @@ class PolicyRetrievalAgent:
             pid = cand["policy_id"]
             pol_obj = self.retrieve_policy(pid)
             pol_cat = getattr(pol_obj, "category", "") if pol_obj else ""
+            # Centralized metadata; jurisdiction is never guessed from the
+            # internal id prefix (official type can differ, e.g. NCD-CATARACT
+            # is officially an LCD).  Unknown jurisdiction stays None.
+            from app.core.policy_metadata import PolicyMetadataRegistry
+
+            meta = PolicyMetadataRegistry.get(pid)
             jurisdiction = (
-                getattr(pol_obj, "jurisdiction", "National")
-                if pol_obj
-                else ("National" if pid.startswith("NCD") else "Local")
-            )
+                getattr(pol_obj, "jurisdiction", None) if pol_obj else None
+            ) or meta.jurisdiction
 
             # Direct quoted matching phrases from clinical record
             matching_phrases = cand.get("matching_phrases", [])
@@ -86,6 +90,11 @@ class PolicyRetrievalAgent:
 
             scored_policies.append({
                 "policy_id": pid,
+                "internal_id": meta.internal_id,
+                "official_id": meta.official_id,
+                "policy_type": meta.policy_type,
+                "official_title": meta.official_title,
+                "official_source_url": meta.official_source_url,
                 "title": cand.get("policy_title", pid),
                 "jurisdiction": jurisdiction,
                 "category": pol_cat,

@@ -39,8 +39,10 @@ class PolicyShortlistService:
     - MAX_SHORTLIST_SIZE (5): Maximum candidate policies displayed on the shortlist.
     - MIN_SHORTLIST_SIZE (3): Recommended display floor for UI shortlist rendering when
       sufficient candidates clear the relevance floor.
-    - Single-Candidate Rule: When exactly 1 candidate qualifies, margin is set to 1.0
-      (uncontested). Pre-selection requires satisfying MIN_PRESELECT_COVERAGE_RATIO (0.33)
+    - Single-Candidate Rule: When exactly 1 candidate qualifies there is no
+      runner-up, so the score margin is unavailable and reported as None
+      (never a fabricated 1.0); the margin condition itself is treated as
+      satisfied. Pre-selection requires satisfying MIN_PRESELECT_COVERAGE_RATIO (0.33)
       and supported_criteria_count >= 1; otherwise defaults to SELECTION_REQUIRED.
     """
 
@@ -187,10 +189,11 @@ class PolicyShortlistService:
         pre_top2 = unified_candidates[1]["policy_id"] if len(unified_candidates) > 1 else None
         pre_top1_score = unified_candidates[0]["unified_score"] if unified_candidates else None
         pre_top2_score = unified_candidates[1]["unified_score"] if len(unified_candidates) > 1 else None
+        # No runner-up -> margin unavailable -> None, never fabricated.
         pre_margin = (
             round(pre_top1_score - pre_top2_score, 4)
             if (pre_top1_score is not None and pre_top2_score is not None)
-            else (1.0 if pre_top1 is not None else None)
+            else None
         )
 
         # ---------------------------------------------------------------------
@@ -285,7 +288,7 @@ class PolicyShortlistService:
         post_margin = (
             round(post_top1_score - post_top2_score, 4)
             if (post_top1_score is not None and post_top2_score is not None)
-            else (1.0 if post_top1 is not None else None)
+            else None
         )
         rerank_flipped_top1 = bool(pre_top1 and post_top1 and pre_top1 != post_top1)
 
@@ -340,7 +343,10 @@ class PolicyShortlistService:
         margin_satisfied = False
 
         if len(shortlist) == 1:
-            margin = 1.0
+            # No runner-up: margin is unavailable (None), not 1.0.  The
+            # margin condition is satisfied by absence of competition;
+            # coverage still gates pre-selection below.
+            margin = None
             margin_satisfied = True
         else:
             second_cand = shortlist[1]
@@ -356,7 +362,12 @@ class PolicyShortlistService:
             status = "PRESELECTED"
             preselected_policy_id = top_cand["policy_id"]
             preselected_policy_title = top_cand["policy_title"]
-            message = f"Policy {preselected_policy_id} pre-selected with confident margin ({margin:.3f}) and criteria coverage ({top_cand['coverage_display']})."
+            margin_text = (
+                f"confident margin ({margin:.3f})"
+                if margin is not None
+                else "single qualifying candidate (no runner-up; score margin unavailable)"
+            )
+            message = f"Policy {preselected_policy_id} pre-selected with {margin_text} and criteria coverage ({top_cand['coverage_display']})."
         else:
             status = "SELECTION_REQUIRED"
             preselected_policy_id = None

@@ -230,25 +230,38 @@ class CriticAgent:
                         })
 
         # 2. Cross-Section Incoherence & Measurement Contradiction Analysis
-        # Check for divergent hemodynamic / clinical values across separate sections
-        measurement_matches = list(re.finditer(r"\b(?:LVEF|EF|AHI|RDI|stenosis)\b\s*[:=]?\s*(\d{1,3})%?", ehr_text, flags=re.IGNORECASE))
-        if len(measurement_matches) >= 2:
-            values = []
-            for mm in measurement_matches:
-                try:
-                    val = float(mm.group(1))
-                    values.append(val)
-                except ValueError:
-                    pass
-            if values:
-                max_val = max(values)
-                min_val = min(values)
-                # If difference between measurements is substantial (> 15% absolute swing), flag incoherence
-                if max_val - min_val >= 15.0:
-                    objections.append(
-                        f"Critic detected cross-section measurement discordance: conflicting values "
-                        f"observed ({min_val} vs {max_val}) requiring clinical reconciliation."
-                    )
+        # Shared numerical extraction, grouped per entity: values for
+        # different entities (e.g. LVEF 20 vs AHI 40) are not a discordance,
+        # and a bound ("AHI <15") is never treated as its exact bound value.
+        from app.core.numerical_extraction import (
+            extract_numeric_mentions,
+            interval_gap,
+            usable_mentions,
+        )
+
+        _measurement_groups = {
+            "LVEF": ("lvef", "ejection fraction", "ef"),
+            "AHI/RDI": ("apnea-hypopnea index", "ahi", "rdi"),
+            "stenosis": ("stenosis",),
+        }
+        for entity_label, terms in _measurement_groups.items():
+            # Current mentions only: a historical value differing from the
+            # current one is a change over time, not a discordance.
+            mentions = usable_mentions(extract_numeric_mentions(ehr_text, terms))
+            widest_gap = 0.0
+            widest_pair = None
+            for i, first in enumerate(mentions):
+                for second in mentions[i + 1:]:
+                    gap = interval_gap(first, second)
+                    if gap > widest_gap:
+                        widest_gap, widest_pair = gap, (first, second)
+            # Substantial swing between disjoint documented intervals.
+            if widest_pair is not None and widest_gap >= 15.0:
+                objections.append(
+                    f"Critic detected cross-section measurement discordance: conflicting "
+                    f"{entity_label} values observed ({widest_pair[0].describe()} vs "
+                    f"{widest_pair[1].describe()}) requiring clinical reconciliation."
+                )
 
         # 3. Discourse Experiencer & Modality Audit for Proposed MET Criteria
         for ca in criteria_assessments:
@@ -316,51 +329,52 @@ class CriticAgent:
         # Scan authoritative diagnostic sections for clear positive evidence of unmet items
         auth_sections = [s for s in sections if s["section_type"] in ("DIAGNOSTIC_STUDIES", "HPI", "PAST_MEDICAL_HISTORY")]
 
+        from app.core.numerical_extraction import (
+            extract_numeric_mentions,
+            usable_mentions,
+        )
+
         for ca in unmet_inclusions:
             crit_code = ca.criterion_code.upper()
-            patterns_to_check = []
+            # (terms, operator, threshold) decided by interval logic: only a
+            # mention that definitely satisfies the threshold challenges the
+            # denial ("AHI <15" never does; "AHI >=15" does).
+            numeric_check = None
             if "ICD-01" in crit_code or "LVEF" in ca.name.upper():
-                patterns_to_check.append(r"\b(?:lvef|ejection\s+fraction)\s*(?:is|of|measures|measures\s*at|was|shows)?\s*(\d{1,2})%?")
+                numeric_check = (("lvef", "ejection fraction"), "<=", 35.0)
             elif "CPAP-01" in crit_code or "AHI" in ca.name.upper():
-                patterns_to_check.append(r"\b(?:ahi|apnea-hypopnea\s+index|rdi)(?:[_\s]+events?[_\s]+(?:per[_\s]+(?:hour|hr)|/\s*(?:hour|hr)))?[\"']?\s*(?:is|of|measured\s*at|at|:|=)?\s*(\d{1,3}(?:\.\d+)?)")
+                numeric_check = (
+                    ("apnea-hypopnea index", "ahi", "rdi"),
+                    ">=",
+                    15.0,
+                )
+            if numeric_check is None:
+                continue
+            terms, operator, threshold = numeric_check
 
             for sec in auth_sections:
                 clauses = SectionDiscourseParser.split_into_clauses(sec["text"])
                 for cl in clauses:
-                    cl_lower = cl["text"].lower()
-                    # Skip negated clauses
-                    if re.search(r"\b(?:no|denies|negative|without|normal|free of)\b", cl_lower):
-                        continue
-                    for pat in patterns_to_check:
-                        m = re.search(pat, cl_lower)
-                        if m:
-                            try:
-                                val = float(m.group(1))
-                                # Check if numeric value meets standard coverage threshold
-                                is_qualifying = False
-                                if "ICD-01" in crit_code or "LVEF" in ca.name.upper():
-                                    is_qualifying = val <= 35.0
-                                elif "CPAP-01" in crit_code or "AHI" in ca.name.upper():
-                                    is_qualifying = val >= 15.0
-
-                                if is_qualifying:
-                                    abs_start = sec["start"] + cl["start"] + m.start()
-                                    abs_end = sec["start"] + cl["start"] + m.end()
-                                    obj_msg = (
-                                        f"Critic challenged false denial for {ca.criterion_code}: "
-                                        f"Authoritative affirmative evidence '{m.group(0)}' found in section '{sec['section_type']}' "
-                                        f"at character [{abs_start}:{abs_end}]."
-                                    )
-                                    objections.append(obj_msg)
-                                    counter_evidence_spans.append({
-                                        "type": "AFFIRMATIVE_CHALLENGE_SPAN",
-                                        "text": ehr_text[abs_start:abs_end],
-                                        "start": abs_start,
-                                        "end": abs_end,
-                                        "section": sec["section_type"]
-                                    })
-                            except ValueError:
-                                pass
+                    for mention in usable_mentions(
+                        extract_numeric_mentions(cl["text"], terms)
+                    ):
+                        if mention.satisfies(operator, threshold) is not True:
+                            continue
+                        abs_start = sec["start"] + cl["start"] + mention.start
+                        abs_end = sec["start"] + cl["start"] + mention.end
+                        obj_msg = (
+                            f"Critic challenged false denial for {ca.criterion_code}: "
+                            f"Authoritative affirmative evidence '{mention.raw_text}' found in section '{sec['section_type']}' "
+                            f"at character [{abs_start}:{abs_end}]."
+                        )
+                        objections.append(obj_msg)
+                        counter_evidence_spans.append({
+                            "type": "AFFIRMATIVE_CHALLENGE_SPAN",
+                            "text": ehr_text[abs_start:abs_end],
+                            "start": abs_start,
+                            "end": abs_end,
+                            "section": sec["section_type"]
+                        })
 
         if objections:
             return {

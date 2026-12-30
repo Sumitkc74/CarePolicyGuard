@@ -272,7 +272,9 @@ class PolicyShortlistResponse(BaseModel):
     status: str = Field(..., description="'PRESELECTED' | 'SELECTION_REQUIRED' | 'NO_GOVERNING_POLICY'")
     preselected_policy_id: str | None = Field(default=None, description="Policy ID if preselected under margin rule")
     preselected_policy_title: str | None = Field(default=None, description="Policy title if preselected")
-    preselection_margin: float | None = Field(default=None, description="Score difference between candidate #1 and #2")
+    preselection_margin: float | None = Field(default=None, description="Score difference between candidate #1 and #2; null when there is no runner-up")
+    score_margin: float | None = Field(default=None, description="Alias of preselection_margin, serialized for API consumers; null when unavailable (fewer than 2 candidates)")
+    runner_up_policy_id: str | None = Field(default=None, description="Candidate #2 policy id; null when there is no runner-up")
     preselection_coverage_ratio: float | None = Field(default=None, description="Coverage ratio of candidate #1")
     shortlist: list[PolicyShortlistCandidate] = Field(default_factory=list, description="Ranked shortlist of qualifying candidate policies")
     message: str = Field(..., description="Clinical status message or documentation alert")
@@ -284,13 +286,22 @@ class PolicyShortlistResponse(BaseModel):
     def candidates(self) -> list[PolicyShortlistCandidate]:
         return self.shortlist
 
-    @property
-    def score_margin(self) -> float | None:
-        return self.preselection_margin
-
-    @property
-    def runner_up_policy_id(self) -> str | None:
-        return self.shortlist[1].policy_id if len(self.shortlist) > 1 else None
+    @model_validator(mode="after")
+    def _sync_score_margin(self):
+        # A margin needs a runner-up: with fewer than 2 candidates it is
+        # unavailable and must serialize as null, whatever the caller set.
+        if len(self.shortlist) < 2:
+            self.preselection_margin = None
+            self.score_margin = None
+            self.runner_up_policy_id = None
+        else:
+            if self.score_margin is None:
+                self.score_margin = self.preselection_margin
+            if self.preselection_margin is None:
+                self.preselection_margin = self.score_margin
+            if self.runner_up_policy_id is None:
+                self.runner_up_policy_id = self.shortlist[1].policy_id
+        return self
 
 class PolicyMatchSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -575,6 +586,15 @@ class CriterionOut(BaseModel):
         return self
 
 class PolicyOut(BaseModel):
+    """Policy as exposed by GET /policies and GET /policies/{policy_id}.
+
+    Identity/metadata fields come from the centralized registry
+    (app.core.policy_metadata): internal id, official CMS id/type/title,
+    jurisdiction + authority, version/effective date, and the official
+    source URL.  Any field without source data is null, never defaulted
+    or invented (policy_version previously defaulted to "2024.1").
+    """
+
     model_config = ConfigDict(from_attributes=True)
 
     id: int
@@ -584,9 +604,37 @@ class PolicyOut(BaseModel):
     effective_date: str
     description: str
     category: str
-    policy_version: str | None = "2024.1"
+    policy_version: str | None = None
     official_cms_id: str | None = None
+    # Centralized metadata (see PolicyMetadata); null when not on record.
+    internal_id: str | None = None
+    official_id: str | None = None
+    policy_type: str | None = None
+    official_document_number: str | None = None
+    mcd_id: int | None = None
+    mcd_id_kind: str | None = None
+    official_title: str | None = None
+    jurisdiction_authority: str | None = None
+    version: str | None = None
+    official_source_url: str | None = None
+    source_url_basis: str | None = None
+    provenance_status: str | None = None
+    provenance_checked_date: str | None = None
     criteria: list[CriterionOut]
+
+    @model_validator(mode="after")
+    def _sync_identity_aliases(self):
+        if self.internal_id is None:
+            self.internal_id = self.policy_id
+        if self.official_id is None:
+            self.official_id = self.official_cms_id
+        if self.official_cms_id is None:
+            self.official_cms_id = self.official_id
+        if self.version is None:
+            self.version = self.policy_version
+        if self.policy_version is None:
+            self.policy_version = self.version
+        return self
 
 class AuditLogOut(BaseModel):
     model_config = ConfigDict(from_attributes=True)

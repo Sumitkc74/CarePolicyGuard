@@ -8057,3 +8057,11 @@ body {
 .batch-header-bar{flex-wrap:wrap}
 .batch-header-actions{flex-wrap:wrap;flex-shrink:1;max-width:100%}
 .batch-page-container{max-width:100%;overflow-x:hidden}
+
+/* Wide tables scroll inside their container instead of widening the page */
+.table-container { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.batch-card, .audit-ledger-card { min-width: 0; max-width: 100%; }
+.batch-table { min-width: 980px; }
+.audit-table { min-width: 900px; }
+.policy-doc-crit-table { min-width: 560px; }
+.packet-requires-loaded:disabled { opacity: 0.55; cursor: not-allowed; }

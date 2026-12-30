@@ -487,20 +487,37 @@ class MultiAgentVerificationPipeline:
             fallback_reason = None
             provisional_equivalences: list[dict[str, Any]] = []
 
-            # Task 1 & 2: Agent 1 posts POLICY_SELECTED with score and margin to runner-up
-            top_score = 1.0
-            margin_to_runner_up = 1.0
+            # Task 1 & 2: Agent 1 posts POLICY_SELECTED with score and margin
+            # to runner-up.  Score/margin are None when unavailable (no
+            # candidates, no runner-up, or no recorded score) -- never a
+            # fabricated 1.0.
+            def _candidate_score(cand):
+                for key in ("reranked_score", "unified_score", "score"):
+                    if cand.get(key) is not None:
+                        return cand[key]
+                return None
+
+            top_score = None
+            margin_to_runner_up = None
             if retrieval_insights and retrieval_insights.get("candidates"):
                 cands = retrieval_insights["candidates"]
-                top_score = cands[0].get("score", 1.0)
-                if len(cands) > 1:
-                    margin_to_runner_up = round(top_score - cands[1].get("score", 0.0), 3)
+                top_score = _candidate_score(cands[0])
+                if len(cands) > 1 and top_score is not None:
+                    runner_up_score = _candidate_score(cands[1])
+                    if runner_up_score is not None:
+                        margin_to_runner_up = round(top_score - runner_up_score, 3)
 
-            p_selected_content = (
-                f"Selected policy {policy_id} ('{policy_title}') with retrieval score {top_score:.3f} "
-                f"(margin to runner-up: {margin_to_runner_up:.3f})."
+            score_text = f"{top_score:.3f}" if top_score is not None else "unavailable"
+            margin_text = (
+                f"{margin_to_runner_up:.3f}"
+                if margin_to_runner_up is not None
+                else "unavailable (no runner-up)"
             )
-            if margin_to_runner_up < 0.10:
+            p_selected_content = (
+                f"Selected policy {policy_id} ('{policy_title}') with retrieval score {score_text} "
+                f"(margin to runner-up: {margin_text})."
+            )
+            if margin_to_runner_up is not None and margin_to_runner_up < 0.10:
                 p_selected_content += f" WARNING: Margin to runner-up ({margin_to_runner_up:.3f}) < 0.10; policy retrieval uncertainty noted."
 
             board.post(
@@ -511,7 +528,7 @@ class MultiAgentVerificationPipeline:
                     "policy_id": policy_id,
                     "retrieval_score": top_score,
                     "margin_to_runner_up": margin_to_runner_up,
-                    "uncertainty_flag": (margin_to_runner_up < 0.10)
+                    "uncertainty_flag": (margin_to_runner_up is not None and margin_to_runner_up < 0.10)
                 }
             )
 

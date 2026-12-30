@@ -125,23 +125,73 @@ class SemanticSupportChecker:
                     elif "m/s" in source_text.lower():
                         found_qualifying = any(float(nm.group(1)) >= 4.0 for nm in num_matches)
                     elif "ahi" in source_text.lower() or "apnea" in source_text.lower():
-                        # CMS CPAP Coverage: AHI >= 15 OR (5 <= AHI < 15 with documented qualifying comorbidity)
-                        for nm in num_matches:
-                            val = float(nm.group(1))
-                            if val >= 15.0:
+                        # CMS CPAP Coverage: AHI >= 15 OR (5 <= AHI < 15 with
+                        # documented qualifying comorbidity), decided by the
+                        # shared numerical extraction component so a bound
+                        # ("AHI <15") never counts as the exact value 15.
+                        from app.core.numerical_extraction import (
+                            AHI_TERMS,
+                            AhiClassification,
+                            classify_ahi_mentions,
+                            extract_numeric_mentions,
+                        )
+
+                        mentions = extract_numeric_mentions(source_text, AHI_TERMS)
+                        if not mentions:
+                            mentions = extract_numeric_mentions(surrounding_clause, AHI_TERMS)
+                        if mentions:
+                            ahi = classify_ahi_mentions(mentions)
+                            if ahi.classification is AhiClassification.SEVERE:
                                 found_qualifying = True
-                                break
-                            elif 5.0 <= val < 15.0:
-                                has_comorb = bool(re.search(r'(?i)\b(?:hypertension|htn|stroke|excessive daytime sleepiness|eds|somnolence|insomnia)\b', surrounding_clause + " " + ehr_text))
-                                if has_comorb:
+                            elif ahi.classification in (
+                                AhiClassification.BAND,
+                                AhiClassification.AT_LEAST_BAND_MINIMUM,
+                            ):
+                                found_qualifying = bool(re.search(
+                                    r'(?i)\b(?:hypertension|htn|stroke|excessive daytime sleepiness|eds|somnolence|insomnia)\b',
+                                    surrounding_clause + " " + ehr_text,
+                                ))
+                        else:
+                            for nm in num_matches:
+                                val = float(nm.group(1))
+                                if val >= 15.0:
                                     found_qualifying = True
                                     break
+                                elif 5.0 <= val < 15.0:
+                                    has_comorb = bool(re.search(r'(?i)\b(?:hypertension|htn|stroke|excessive daytime sleepiness|eds|somnolence|insomnia)\b', surrounding_clause + " " + ehr_text))
+                                    if has_comorb:
+                                        found_qualifying = True
+                                        break
                     else:
-                        for nm in num_matches:
-                            val = float(nm.group(1))
-                            if ClinicalNumericParser.evaluate_cutoff(val, operator, float(threshold)):
-                                found_qualifying = True
-                                break
+                        # Interval-aware check first when the span states an
+                        # operator/range for a known entity ("LVEF >35%"
+                        # does not satisfy <=35); bare numbers keep the
+                        # legacy exact-value comparison.
+                        from app.core.numerical_extraction import (
+                            extract_numeric_mentions,
+                            usable_mentions,
+                        )
+
+                        entity_terms = [
+                            str(t) for t in (criterion_def.get("entity_names") or [])
+                            if str(t).strip()
+                        ] or ([str(criterion_def["name"])] if criterion_def.get("name") else [])
+                        mentions = (
+                            usable_mentions(extract_numeric_mentions(source_text, entity_terms))
+                            if entity_terms else []
+                        )
+                        bounded = [m for m in mentions if not m.is_exact]
+                        if bounded:
+                            found_qualifying = any(
+                                m.satisfies(operator, float(threshold)) is True
+                                for m in bounded
+                            )
+                        else:
+                            for nm in num_matches:
+                                val = float(nm.group(1))
+                                if ClinicalNumericParser.evaluate_cutoff(val, operator, float(threshold)):
+                                    found_qualifying = True
+                                    break
 
                     # If unit is different and this is an auxiliary supporting span, don't disqualify if within clinical rationale
                     if not found_qualifying:

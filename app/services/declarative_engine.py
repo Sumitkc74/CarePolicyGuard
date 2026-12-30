@@ -266,7 +266,129 @@ class DeclarativePolicyEngine:
                     metric_candidates.append(m_cand)
                     break
 
-            if metric_candidates:
+            # Shared numerical extraction takes precedence when it finds a
+            # mention for a core metric term: operators/ranges are interval
+            # statements ("AHI <15" is not 15, "LVEF >35%" does not satisfy
+            # <=35), and negated/historical/conflicting mentions never
+            # silently count as a current exact value.  The regex candidate
+            # strategies below remain the fallback for phrasings the shared
+            # extractor does not cover (e.g. prefix-number forms).
+            handled_numeric = False
+            from app.core.numerical_extraction import (
+                AhiClassification,
+                classify_ahi_mentions,
+                combine_mentions,
+                extract_numeric_mentions,
+                usable_mentions,
+            )
+
+            mention_terms = core_metrics or search_terms
+            raw_mentions = (
+                extract_numeric_mentions(ehr_text, mention_terms)
+                if mention_terms
+                else []
+            )
+            if target_unit:
+                normalized_target = target_unit.strip().lower().replace(" ", "")
+                raw_mentions = [
+                    mention
+                    for mention in raw_mentions
+                    if mention.unit is None
+                    or mention.unit.replace(" ", "") == normalized_target
+                    or (normalized_target == "events/hr" and mention.unit == "/hr")
+                ]
+            if raw_mentions:
+                handled_numeric = True
+                op = criterion.operator or "<="
+                thresh = criterion.threshold if criterion.threshold is not None else 35.0
+                current_mentions = usable_mentions(raw_mentions)
+                if not current_mentions:
+                    historical = usable_mentions(raw_mentions, include_historical=True)
+                    if historical:
+                        values = ", ".join(m.describe() for m in historical)
+                        rationale = (
+                            f"Only historical metric documented ({values}); "
+                            f"a current measurement is required."
+                        )
+                    else:
+                        rationale = "Documented metric is negated, hypothetical, or family-history only."
+                else:
+                    for mention in current_mentions:
+                        ClinicalGroundingVerifier.verify_exact_slice(
+                            ehr_text, ehr_text[mention.start:mention.end],
+                            mention.start, mention.end,
+                        )
+                        spans.append(ClinicalEvidenceSpan(
+                            source_text=ehr_text[mention.start:mention.end],
+                            start_char=mention.start,
+                            end_char=mention.end,
+                            clinical_section=ClinicalSectionDetector.detect_section(ehr_text, mention.start),
+                            confidence=1.0
+                        ))
+                    combined = combine_mentions(current_mentions)
+                    if combined is None:
+                        values = ", ".join(m.describe() for m in current_mentions)
+                        status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+                        rationale = (
+                            f"Conflicting metric values documented ({values}); "
+                            f"reconciliation required before determination."
+                        )
+                    elif "ahi" in [t.lower() for t in search_terms] or "rdi" in [t.lower() for t in search_terms]:
+                        ahi = classify_ahi_mentions(current_mentions)
+                        described = combined.describe()
+                        if ahi.classification is AhiClassification.SEVERE:
+                            status = DeterminationStatus.MET
+                            rationale = f"Statutory metric verified: AHI/RDI documented as {described} satisfies >= 15 threshold."
+                        elif ahi.classification in (
+                            AhiClassification.BAND,
+                            AhiClassification.AT_LEAST_BAND_MINIMUM,
+                        ):
+                            symp_pattern = r'(?i)\b(excessive daytime sleepiness|eds|hypertension|htn|insomnia|ischemic heart disease|stroke)\b'
+                            qualifying_symp = None
+                            for m_s in re.finditer(symp_pattern, ehr_text):
+                                sc = ClinicalScopeAnalyzer.analyze_scope(ehr_text, m_s.start(), m_s.end())
+                                if not sc["is_negated"]:
+                                    qualifying_symp = m_s.group(0)
+                                    spans.append(ClinicalEvidenceSpan(
+                                        source_text=ehr_text[m_s.start():m_s.end()],
+                                        start_char=m_s.start(),
+                                        end_char=m_s.end(),
+                                        clinical_section=ClinicalSectionDetector.detect_section(ehr_text, m_s.start()),
+                                        confidence=1.0
+                                    ))
+                                    break
+                            if qualifying_symp:
+                                status = DeterminationStatus.MET
+                                rationale = f"Statutory metric verified: AHI/RDI documented as {described} (5-14 band) qualifies with documented comorbidity: '{qualifying_symp}'."
+                            elif ahi.classification is AhiClassification.BAND:
+                                status = DeterminationStatus.NOT_MET
+                                rationale = f"AHI/RDI documented as {described} falls in 5-14 band, but required comorbidities (hypertension, stroke, excessive daytime sleepiness) are explicitly absent or not documented."
+                            else:
+                                status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+                                rationale = f"AHI/RDI documented as {described} requires comorbid condition documentation which is missing."
+                        elif ahi.classification is AhiClassification.BELOW_MINIMUM:
+                            status = DeterminationStatus.NOT_MET
+                            rationale = f"AHI/RDI documented as {described} fails the minimum diagnostic threshold (<5 events/hr)."
+                        else:
+                            status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+                            rationale = f"AHI/RDI documented as {described}, which does not decide the 5/15 events/hr coverage bands; an exact value is required."
+                    else:
+                        outcome = combined.satisfies(op, thresh)
+                        if outcome is True:
+                            status = DeterminationStatus.MET
+                            rationale = f"Statutory metric verified: {combined.describe()} satisfies {op} {thresh} threshold."
+                        elif outcome is False:
+                            status = DeterminationStatus.NOT_MET
+                            rationale = f"Metric fails statutory threshold: {combined.describe()} does not satisfy {op} {thresh}."
+                        else:
+                            status = DeterminationStatus.INSUFFICIENT_EVIDENCE
+                            rationale = (
+                                f"Metric documented as {combined.describe()}, which does not "
+                                f"decide the {op} {thresh} threshold; an exact value is required."
+                            )
+                    raw_confidence = 1.0
+
+            if not handled_numeric and metric_candidates:
                 m = metric_candidates[0]
                 raw_num_str = m.group(2)
                 try:
