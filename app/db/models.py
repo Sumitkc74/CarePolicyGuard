@@ -276,7 +276,8 @@ class EvaluationRun(Base):
     case_id = Column(String(100), index=True, nullable=False)
     run_number = Column(Integer, default=1, nullable=False)
     policy_id = Column(String(50), index=True, nullable=False)
-    policy_version = Column(String(50), nullable=True, default="2024.1")
+    # No default: null when no version was recorded on the policy definition.
+    policy_version = Column(String(50), nullable=True)
     engine_version = Column(String(100), nullable=False, default="qwen2.5:3b (carepolicyguard-multiagent-v80)")
     note_version = Column(String(64), nullable=False)  # SHA-256 hash of sanitized EHR note text
     decision = Column(String(50), index=True, nullable=False)

@@ -3396,11 +3396,7 @@ function animateStep(stepName, statusText, className) {
     }
 }
 
-function isDeterminationReleased(data) {
-    return data?.determination_stage === "FINAL" &&
-        data.is_releasable === true &&
-        ["SIGNED_OFF", "OVERRIDDEN_FINAL"].includes(data.human_sign_off_status);
-}
+function isDeterminationReleased(data) { return window.CarePolicyGuardDetermination.isDeterminationReleased(data); }
 
 window.handleClinicalSignOff = async function(checkboxEl) {
     if (!checkboxEl?.checked) return;
@@ -3424,14 +3420,13 @@ window.handleClinicalSignOff = async function(checkboxEl) {
         if (res.ok) {
             const data = await res.json();
             if (window._LAST_ADJUDICATION_DATA) {
-                window._LAST_ADJUDICATION_DATA.determination_stage = "FINAL";
-                window._LAST_ADJUDICATION_DATA.human_sign_off_status = "SIGNED_OFF";
-                window._LAST_ADJUDICATION_DATA.is_releasable = true;
-                window._LAST_ADJUDICATION_DATA.signed_off_by = data.signed_off_by;
-                window._LAST_ADJUDICATION_DATA.signed_off_at = data.signed_off_at;
+                // Lifecycle comes from the server: simulated demo sign-off
+                // stays PROVISIONAL/not releasable; only verified sign-off
+                // returns FINAL/SIGNED_OFF/true.
+                window.CarePolicyGuardDetermination.applySignOffResponse(window._LAST_ADJUDICATION_DATA, data);
                 renderAdjudicationResults(window._LAST_ADJUDICATION_DATA);
             }
-            showToast("Clinician sign-off recorded (simulated). This is not a Medicare decision.", "success");
+            showToast(data.message || "Sign-off recorded. This is not a Medicare decision.", "success");
         } else {
             if (checkboxEl) checkboxEl.checked = false;
             const err = await res.json().catch(() => ({}));

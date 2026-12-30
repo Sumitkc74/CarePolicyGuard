@@ -3,9 +3,22 @@
 routes.py re-imports these names, so existing imports from app.api.routes
 (e.g. batch_routes importing validate_and_sanitize_upload) keep working.
 """
+from __future__ import annotations
+
+import io
+import logging
 from datetime import datetime
+from typing import TYPE_CHECKING
 
 from fastapi import HTTPException, Request, status
+
+from app.core.security import UserRole
+from app.schemas.contracts import AuditLogOut
+
+if TYPE_CHECKING:
+    from app.db.models import AdjudicationLog, User
+
+logger = logging.getLogger(__name__)
 
 MAX_FILE_SIZE = 15 * 1024 * 1024  # 15 MB maximum upload limit
 ALLOWED_EXTENSIONS = {".pdf", ".docx", ".txt", ".md", ".png", ".jpg", ".jpeg", ".tiff", ".bmp", ".webp", ".csv", ".xlsx", ".xls", ".json"}
@@ -71,3 +84,145 @@ def _unmask_preset_ehr(ehr: str, patient_name: str, patient_id: str) -> str:
     if not res.startswith("[SYNTHETIC TEST DATA"):
         res = header + res
     return res
+
+
+def _recorded_policy_version(policy_id: str | None) -> str | None:
+    """Policy version recorded on the policy definition, or None.
+
+    Read the raw registry metadata and never substitute a fabricated
+    fallback when no version was recorded.
+    """
+    if not policy_id:
+        return None
+    from app.core.policy_metadata import PolicyMetadataRegistry
+    return PolicyMetadataRegistry.get(policy_id).version
+
+
+def sanitize_audit_log_for_user(log: AdjudicationLog, current_user: User | None) -> AuditLogOut:
+    """
+    Enforces HIPAA Safe Harbor & Role-Based Access Control (RBAC) Minimum Necessary (45 CFR § 164.502(b)):
+    1. Auditor: Authorized for regulatory inspection. Receives full character-grounded quotes,
+       offsets, calibrated confidence, and SHA-256 seals. Direct patient PHI is masked (PT-***).
+    2. Clinician: Authorized for patient care delivery. Receives full clinical adjudication.
+    3. Admin / Unauthenticated: IT System role. Strictly restricted to operational metadata
+       (Case ID, Policy ID, Decision, Confidence score, SHA-256 seal, Execution latency).
+       All patient clinical narrative text, diagnostic quotes, and medical rationales are redacted.
+    """
+    import json
+    log_dict = {
+        "id": log.id,
+        "case_id": log.case_id,
+        "patient_id_masked": log.patient_id_masked,
+        "policy_id": log.policy_id,
+        "decision": log.decision,
+        "abstention_status": log.abstention_status,
+        "abstention_reason": log.abstention_reason,
+        "calibrated_confidence": log.calibrated_confidence,
+        "sufficiency_score": getattr(log, "sufficiency_score", None),
+        "raw_confidence": log.raw_confidence,
+        "criterion_evaluations_json": log.criterion_evaluations_json,
+        "evidence_spans_json": log.evidence_spans_json,
+        "adversarial_audits_json": log.adversarial_audits_json,
+        "required_clinician_action_notes": log.required_clinician_action_notes,
+        "audit_hash": log.audit_hash,
+        "sanitized_ehr_preview": log.sanitized_ehr_preview,
+        "execution_time_ms": log.execution_time_ms,
+        "submission_status": log.submission_status,
+        "signed_by": log.signed_by,
+        "signed_at": log.signed_at,
+        "payer_transaction_id": log.payer_transaction_id,
+        "created_at": log.created_at,
+    }
+
+    user_role = current_user.role if current_user else None
+
+    # Restrict clinical narrative & diagnostic quotes for Admin or unauthenticated requests
+    if user_role == UserRole.ADMIN.value or user_role is None:
+        log_dict["sanitized_ehr_preview"] = (
+            "[REDACTED - HIPAA MINIMUM NECESSARY: Clinical narrative is restricted to "
+            "licensed Clinicians and certified CMS Auditors. IT Administrators only have access to operational metadata.]"
+        )
+        log_dict["evidence_spans_json"] = "[]"
+        log_dict["required_clinician_action_notes"] = "[REDACTED - CLINICAL ACTION NOTES HIDDEN FROM IT ADMIN]"
+
+        try:
+            crits = json.loads(log.criterion_evaluations_json) if log.criterion_evaluations_json else []
+            for c in crits:
+                c["clinical_rationale"] = "[REDACTED - CLINICAL TEXT MASKED FOR IT ADMIN (HIPAA MINIMUM NECESSARY)]"
+                c["verified_spans"] = []
+            log_dict["criterion_evaluations_json"] = json.dumps(crits)
+        except Exception:
+            log_dict["criterion_evaluations_json"] = "[]"
+
+        try:
+            audits = json.loads(log.adversarial_audits_json) if log.adversarial_audits_json else []
+            for a in audits:
+                a["audit_notes"] = "[REDACTED - CLINICAL AUDIT NOTES HIDDEN]"
+            log_dict["adversarial_audits_json"] = json.dumps(audits)
+        except Exception:
+            log_dict["adversarial_audits_json"] = "[]"
+
+    return AuditLogOut(**log_dict)
+
+
+def extract_text_from_upload(filename: str, content: bytes) -> str:
+    """Extracts raw clinical text from uploaded .txt, .pdf, .docx, or image files (.png, .jpg, .jpeg, .tiff, .bmp, .webp), with multi-page and OCR support for scanned documents."""
+    fn = filename.lower()
+    if fn.endswith(".pdf"):
+        import pypdf
+        reader = pypdf.PdfReader(io.BytesIO(content))
+        pages_text = []
+        for i, page in enumerate(reader.pages):
+            page_str = (page.extract_text() or "").strip()
+            # If page text is missing or minimal (scanned image in PDF), run RapidOCR on page images
+            if len(page_str) < 20 and getattr(page, "images", None):
+                ocr_lines = []
+                try:
+                    from rapidocr_onnxruntime import RapidOCR
+                    ocr_engine = RapidOCR()
+                    for img in page.images:
+                        res, _ = ocr_engine(img.data)
+                        if res:
+                            ocr_lines.extend([item[1] for item in res if item and len(item) > 1])
+                except Exception as ocr_e:
+                    logger.warning(f"RapidOCR failed for scanned PDF page {i+1}: {ocr_e}")
+                if ocr_lines:
+                    page_str = "\n".join(ocr_lines).strip()
+
+            if page_str:
+                pages_text.append(f"--- [Page {i + 1}] ---\n{page_str}" if len(reader.pages) > 1 else page_str)
+        return "\n\n".join(pages_text).strip()
+    elif fn.endswith(".docx"):
+        import docx
+        doc = docx.Document(io.BytesIO(content))
+        paragraphs = [p.text for p in doc.paragraphs if p.text]
+        return "\n".join(paragraphs).strip()
+    elif any(fn.endswith(ext) for ext in [".png", ".jpg", ".jpeg", ".tiff", ".bmp", ".webp"]):
+        # Perform Optical Character Recognition (OCR) on clinical image
+        try:
+            from rapidocr_onnxruntime import RapidOCR
+            ocr_engine = RapidOCR()
+            result, _ = ocr_engine(content)
+            if result:
+                lines = [line_item[1] for line_item in result if line_item and len(line_item) > 1]
+                extracted_text = "\n".join(lines).strip()
+                if extracted_text:
+                    return extracted_text
+        except Exception as ocr_err:
+            logger.warning(f"RapidOCR extraction failed for {filename}: {ocr_err}")
+
+        # Fallback to pytesseract if installed and available
+        try:
+            import pytesseract
+            from PIL import Image
+            image = Image.open(io.BytesIO(content))
+            return pytesseract.image_to_string(image).strip()
+        except Exception as tesseract_err:
+            logger.warning(f"Pytesseract fallback failed for {filename}: {tesseract_err}")
+            raise HTTPException(status_code=400, detail="Could not extract readable clinical text from the provided image. Please ensure the image is clear and contains text.")
+    else:
+        # Default text/markdown decoding with fallback
+        try:
+            return content.decode("utf-8").strip()
+        except UnicodeDecodeError:
+            return content.decode("latin-1", errors="replace").strip()

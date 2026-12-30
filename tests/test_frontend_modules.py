@@ -12,7 +12,8 @@ ROOT = Path(__file__).resolve().parent.parent
 JS_DIR = ROOT / "app" / "static" / "js"
 INDEX = ROOT / "app" / "static" / "index.html"
 MODULES = ["policy-ids.js", "text-utils.js", "validation-utils.js", "evidence-utils.js",
-           "note-utils.js", "benchmark-utils.js", "sample-rosters.js", "packet-utils.js"]
+           "note-utils.js", "benchmark-utils.js", "sample-rosters.js", "packet-utils.js",
+           "determination-utils.js"]
 
 
 def test_all_frontend_js_parses():
@@ -86,6 +87,47 @@ console.log("ok");
          str(JS_DIR / "packet-utils.js")],
         capture_output=True, text=True)
     assert res.returncode == 0, res.stderr
+
+
+def test_determination_utils_simulated_signoff_stays_provisional():
+    node = shutil.which("node")
+    if not node:
+        pytest.fail("Node.js runtime not found on PATH.")
+    script = """
+const det = require(process.argv[1]);
+const assert = require("assert");
+// Simulated demo sign-off must never read as released.
+const sim = { determination_stage: "PROVISIONAL", is_releasable: false,
+              human_sign_off_status: "SIMULATED_DEMO_SIGN_OFF" };
+assert.strictEqual(det.isDeterminationReleased(sim), false);
+const local = { determination_stage: "PROVISIONAL", is_releasable: false,
+                human_sign_off_status: "PENDING_CLINICAL_SIGN_OFF" };
+det.applySignOffResponse(local, { ...sim, signed_off_by: "Simulated demo clinician (demo.clinician)",
+                                  signed_off_at: "2026-12-30T00:00:00Z" });
+assert.strictEqual(local.determination_stage, "PROVISIONAL");
+assert.strictEqual(local.is_releasable, false);
+assert.strictEqual(det.isDeterminationReleased(local), false);
+// Verified sign-off is the only released shape.
+const verified = { determination_stage: "FINAL", is_releasable: true,
+                   human_sign_off_status: "SIGNED_OFF" };
+assert.strictEqual(det.isDeterminationReleased(verified), true);
+det.applySignOffResponse(local, { ...verified, signed_off_by: "Dr Real", signed_off_at: "t" });
+assert.strictEqual(det.isDeterminationReleased(local), true);
+// Missing lifecycle fields never upgrade local state.
+const before = { determination_stage: "PROVISIONAL", is_releasable: false,
+                 human_sign_off_status: "PENDING_CLINICAL_SIGN_OFF" };
+det.applySignOffResponse(before, { signed_off_by: "x", signed_off_at: "t" });
+assert.strictEqual(before.determination_stage, "PROVISIONAL");
+assert.strictEqual(before.is_releasable, false);
+assert.strictEqual(det.isDeterminationReleased(null), false);
+console.log("ok");
+"""
+    res = subprocess.run([node, "-e", script, str(JS_DIR / "determination-utils.js")],
+                         capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
+    app = (JS_DIR / "app.js").read_text(encoding="utf-8")
+    assert "applySignOffResponse(window._LAST_ADJUDICATION_DATA, data)" in app
+    assert '_LAST_ADJUDICATION_DATA.determination_stage = "FINAL"' not in app
 
 
 def test_demo_pin_packet_and_completeness_labels():

@@ -74,7 +74,7 @@ class DeclarativePolicy(BaseModel):
     effective_date: str = Field(default="2024-01-01", description="Statutory effective date")
     category: str = Field(default="General Medicine", description="Clinical domain")
     description: str = Field(..., description="Summary of policy coverage")
-    policy_version: str = Field(default="2024.1", description="Policy schema version")
+    policy_version: str | None = Field(default=None, description="Policy version recorded on the policy definition; null when not recorded (never invented)")
     change_log: list[dict[str, Any]] = Field(default_factory=list, description="Policy change history and CMS revisions")
     criteria: list[DeclarativeCriterion] = Field(default_factory=list, description="Declarative criteria set")
     statutory_waiting_periods: list[dict[str, Any]] = Field(default_factory=list, description="Longitudinal timeline rules")
