@@ -13,7 +13,8 @@ from typing import TYPE_CHECKING
 from fastapi import HTTPException, Request, status
 
 from app.core.security import UserRole
-from app.schemas.contracts import AuditLogOut, PolicyOut, derive_clause_type
+from app.core.legacy_provenance import effective_date_provenance, policy_version_provenance
+from app.schemas.contracts import AuditLogOut, EvaluationRunOut, PolicyOut, derive_clause_type
 
 if TYPE_CHECKING:
     from app.db.models import AdjudicationLog, MedicarePolicy, User
@@ -260,6 +261,7 @@ def _enrich_policy_out(policy: MedicarePolicy) -> PolicyOut:
         out.title = meta.title
     if meta.jurisdiction:
         out.jurisdiction = meta.jurisdiction
+    out.effective_date_provenance = effective_date_provenance(policy.effective_date, meta.effective_date)
     if meta.effective_date:
         out.effective_date = meta.effective_date
     if meta.category:
@@ -287,3 +289,25 @@ def _enrich_policy_out(policy: MedicarePolicy) -> PolicyOut:
                     criterion_type=getattr(getattr(dc, "criterion_type", None), "value", getattr(dc, "criterion_type", None)),
                 )
     return out
+
+
+def build_evaluation_run_out(run, human_assessments) -> EvaluationRunOut:
+    """EvaluationRunOut with legacy-default provenance label (no rewrite)."""
+    return EvaluationRunOut(
+        run_id=run.run_id,
+        case_id=run.case_id,
+        run_number=run.run_number,
+        policy_id=run.policy_id,
+        policy_version=run.policy_version,
+        policy_version_provenance=policy_version_provenance(
+            run.policy_version, _recorded_policy_version(run.policy_id)
+        ),
+        engine_version=run.engine_version,
+        note_version=run.note_version,
+        decision=run.decision,
+        determination_stage=run.determination_stage,
+        is_releasable=run.is_releasable,
+        audit_hash=run.audit_hash,
+        created_at=run.created_at.isoformat() if hasattr(run.created_at, "isoformat") else str(run.created_at),
+        human_assessments=human_assessments,
+    )

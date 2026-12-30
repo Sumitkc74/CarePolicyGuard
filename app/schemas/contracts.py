@@ -620,6 +620,11 @@ class PolicyOut(BaseModel):
     source_url_basis: str | None = None
     provenance_status: str | None = None
     provenance_checked_date: str | None = None
+    # Stored DB effective_date vs catalog: legacy_default_suspect /
+    # indistinguishable_legacy_or_recorded / recorded_matches_catalog /
+    # stored_differs_from_catalog / stored_unverified_no_catalog / not_recorded.
+    # Label only; stored rows are never rewritten.
+    effective_date_provenance: str | None = None
     criteria: list[CriterionOut]
 
     @model_validator(mode="after")
@@ -824,6 +829,7 @@ class EvaluationRunOut(BaseModel):
     run_number: int
     policy_id: str
     policy_version: str | None = None
+    policy_version_provenance: str | None = None
     engine_version: str
     note_version: str
     decision: str

@@ -13,6 +13,7 @@ from app.api.session_routes import register_session_management_routes
 from app.api.smart_fhir_routes import register_smart_fhir_routes
 from app.api.pdf_routes import register_pdf_routes
 from app.api.batch_routes import register_batch_route
+from app.core.legacy_provenance import policy_version_provenance
 from app.api.route_helpers import (  # noqa: F401  (re-exported; used below / by batch_routes)
     ALLOWED_EXTENSIONS,
     MAX_FILE_SIZE,
@@ -21,6 +22,7 @@ from app.api.route_helpers import (  # noqa: F401  (re-exported; used below / by
     _login_throttle_key,
     _recorded_policy_version,
     _unmask_preset_ehr,
+    build_evaluation_run_out,
     extract_text_from_upload,
     sanitize_audit_log_for_user,
     validate_and_sanitize_upload,
@@ -2666,21 +2668,7 @@ def list_case_evaluation_runs(
                 clinical_rationale=a.clinical_rationale,
                 created_at=a.created_at.isoformat() if hasattr(a.created_at, "isoformat") else str(a.created_at)
             ))
-        result_runs.append(EvaluationRunOut(
-            run_id=r.run_id,
-            case_id=r.case_id,
-            run_number=r.run_number,
-            policy_id=r.policy_id,
-            policy_version=r.policy_version,
-            engine_version=r.engine_version,
-            note_version=r.note_version,
-            decision=r.decision,
-            determination_stage=r.determination_stage,
-            is_releasable=r.is_releasable,
-            audit_hash=r.audit_hash,
-            created_at=r.created_at.isoformat() if hasattr(r.created_at, "isoformat") else str(r.created_at),
-            human_assessments=ha_outs
-        ))
+        result_runs.append(build_evaluation_run_out(r, ha_outs))
     return result_runs
 
 
@@ -2721,6 +2709,7 @@ def get_case_evaluation_run(
         "run_number": run_rec.run_number,
         "policy_id": run_rec.policy_id,
         "policy_version": run_rec.policy_version,
+        "policy_version_provenance": policy_version_provenance(run_rec.policy_version, _recorded_policy_version(run_rec.policy_id)),
         "engine_version": run_rec.engine_version,
         "note_version": run_rec.note_version,
         "decision": run_rec.decision,

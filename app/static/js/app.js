@@ -233,9 +233,7 @@ const HASH_TAB_ROUTES = ["adjudicate", "batch", "audit", "policies", "benchmark"
 let _hashRouteApplying = false;
 let _settingsPlaceholders = [];
 
-function currentHashRoute() {
-    return (window.location.hash || "").replace(/^#\/?/, "").split(/[/?]/)[0].toLowerCase();
-}
+function currentHashRoute() { return window.CarePolicyGuardWorkflow.parseHashRoute(window.location.hash); }
 
 function isAuthenticatedSession() {
     return !!(currentToken || sessionStorage.getItem("carepolicyguard_token"));
@@ -2335,41 +2333,17 @@ function toggleStepperDetails() {
 let maxUnlockedStep = 1;
 let currentActiveStep = 1;
 
-function isStepCompleted(stepNumber) {
-    if (stepNumber === 1) {
-        const ehr = document.getElementById("ehr-input");
-        const pasted = document.getElementById("actual-paste-textarea");
-        const val = (ehr && ehr.value.trim()) || (pasted && pasted.value.trim()) || "";
-        return val.length >= 20;
-    }
-    if (stepNumber === 2) {
-        return lastAdjudicationResult !== null;
-    }
-    if (stepNumber === 3) {
-        return lastAdjudicationResult !== null && lastAdjudicationResult.adjudication_decision !== "DENIED";
-    }
-    if (stepNumber === 4) {
-        return currentCoveragePacket !== null && currentCoveragePacket.submission_status === "RECORDED_NOT_SENT_TO_PAYER";
-    }
-    return false;
+function _workflowState() {
+    const ehr = document.getElementById("ehr-input");
+    const pasted = document.getElementById("actual-paste-textarea");
+    const val = (ehr && ehr.value.trim()) || (pasted && pasted.value.trim()) || "";
+    return { noteLength: val.length, hasResult: lastAdjudicationResult !== null,
+        decision: lastAdjudicationResult && lastAdjudicationResult.adjudication_decision,
+        packetStatus: currentCoveragePacket && currentCoveragePacket.submission_status };
 }
-
+function isStepCompleted(stepNumber) { return window.CarePolicyGuardWorkflow.isStepCompletedFromState(stepNumber, _workflowState()); }
 function calculateMaxUnlockedStep() {
-    let unlocked = 1;
-    if (isStepCompleted(1)) {
-        unlocked = 2;
-        if (isStepCompleted(2)) {
-            // Once policy check is evaluated, Step 3 is completed and Step 4 (Review & Sign) is unlocked
-            unlocked = 4;
-            if (isStepCompleted(4)) {
-                // Once signed & submitted, Step 5 is unlocked
-                unlocked = 5;
-            }
-        }
-    }
-    if (unlocked > maxUnlockedStep) {
-        maxUnlockedStep = unlocked;
-    }
+    maxUnlockedStep = window.CarePolicyGuardWorkflow.maxUnlockedStepFromState(_workflowState(), maxUnlockedStep);
     return maxUnlockedStep;
 }
 
