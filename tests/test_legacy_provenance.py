@@ -91,3 +91,44 @@ def test_run_and_assessment_builders():
     assert detail["adjudication"] is None and detail["packet"] == {"x": 1}
     assert detail["policy_version_provenance"] in (
         "legacy_default_suspect", "indistinguishable_legacy_or_recorded")
+
+
+def test_clinician_scoped_audit_query():
+    from types import SimpleNamespace
+    from app.api import route_helpers, routes
+    assert routes.clinician_scoped_audit_query is route_helpers.clinician_scoped_audit_query
+
+    class FakeQuery:
+        def __init__(self):
+            self.filters = []
+        def filter(self, clause):
+            self.filters.append(clause)
+            return self
+
+    class FakeDB:
+        def __init__(self):
+            self.query_obj = FakeQuery()
+            self.queried = None
+        def query(self, model):
+            self.queried = model
+            return self.query_obj
+
+    # Clinician: scoped with a filter clause.
+    db = FakeDB()
+    clinician = SimpleNamespace(role="Clinician", id=3,
+                                username="demo.clinician", email="demo@example.com")
+    out = route_helpers.clinician_scoped_audit_query(db, clinician)
+    assert out is db.query_obj and len(db.query_obj.filters) == 1
+    from app.db.models import AdjudicationLog
+    assert db.queried is AdjudicationLog
+    # Clinician without username/email still scoped by user id alone.
+    db = FakeDB()
+    route_helpers.clinician_scoped_audit_query(
+        db, SimpleNamespace(role="Clinician", id=3, username=None, email=None))
+    assert len(db.query_obj.filters) == 1
+    # Auditor/Admin: unscoped (endpoint role checks govern).
+    for role in ("Auditor", "Admin"):
+        db = FakeDB()
+        route_helpers.clinician_scoped_audit_query(
+            db, SimpleNamespace(role=role, id=1, username="a", email="a@example.com"))
+        assert db.query_obj.filters == []

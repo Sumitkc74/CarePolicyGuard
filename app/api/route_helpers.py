@@ -671,3 +671,25 @@ def build_audit_trail_csv(logs):
         output.write(f'"AUD-EVT-{l.id:05d}","{ts}","{action_type}","{l.case_id}","{l.patient_id_masked}","{actor}","{role}","{details_escaped}","{l.audit_hash}"\n')
 
     return output.getvalue()
+
+def clinician_scoped_audit_query(db, current_user):
+    """AdjudicationLog query scoped to the clinician's own cases.
+
+    Extracted verbatim from the three audit-trail endpoints in routes.py
+    (trail, FHIR bundle, CSV export): clinicians see cases they personally
+    handled (created, or signed by username/email); other roles are
+    unscoped here and rely on their endpoint role checks.
+    """
+    from sqlalchemy import or_
+
+    from app.db.models import AdjudicationLog
+
+    query = db.query(AdjudicationLog)
+    if current_user.role == UserRole.CLINICIAN.value:
+        clinician_filters = [AdjudicationLog.user_id == current_user.id]
+        if current_user.username:
+            clinician_filters.append(AdjudicationLog.signed_by.ilike(f"%{current_user.username}%"))
+        if current_user.email:
+            clinician_filters.append(AdjudicationLog.signed_by.ilike(f"%{current_user.email}%"))
+        query = query.filter(or_(*clinician_filters))
+    return query

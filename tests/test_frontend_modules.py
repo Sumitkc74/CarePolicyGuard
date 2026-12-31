@@ -14,7 +14,8 @@ INDEX = ROOT / "app" / "static" / "index.html"
 MODULES = ["policy-ids.js", "text-utils.js", "validation-utils.js", "evidence-utils.js",
            "note-utils.js", "benchmark-utils.js", "sample-rosters.js", "packet-utils.js",
            "determination-utils.js", "trace-utils.js", "workflow-utils.js",
-           "provenance-utils.js", "policy-library-utils.js", "audit-utils.js"]
+           "provenance-utils.js", "policy-library-utils.js", "audit-utils.js",
+           "panels-utils.js"]
 
 
 def test_all_frontend_js_parses():
@@ -339,3 +340,63 @@ console.log("ok");
     app = (JS_DIR / "app.js").read_text(encoding="utf-8")
     assert "buildBenchmarkReportSections(report" in app
     assert "filterBenchmarkCases(" in app
+
+
+def test_panels_utils_builders():
+    node = shutil.which("node")
+    if not node:
+        pytest.fail("Node.js runtime not found on PATH.")
+    script = """
+const panels = require(process.argv[1]);
+const assert = require("assert");
+const esc = s => String(s).replace(/</g, "&lt;");
+assert.strictEqual(panels.buildBillingPanelSections({}, esc), null);
+assert.strictEqual(panels.buildTimelinePanelSections({}, esc), null);
+assert.strictEqual(panels.buildTimelinePanelSections(
+    { timeline_analysis: { milestones: [] } }, esc), null);
+const b = panels.buildBillingPanelSections({
+  billing_validation: {
+    is_billing_compliant: false,
+    detected_cpt_codes: [{ code: "E0601", description: "CPAP <device>", status: "COVERED" }],
+    detected_icd10_codes: [],
+    billing_advisory: "Check codes.",
+    carc_codes: [{ code: "CARC 0", description: "ok" }],
+    rarc_codes: [{ code: "N386", description: "warn" }]
+  }
+}, esc);
+assert.strictEqual(b.badgeClass, "billing-status-badge badge-red");
+assert.strictEqual(b.badgeText, "Billing Code Warning");
+assert.ok(b.cptHtml.includes("code-covered") && b.cptHtml.includes("CPAP &lt;device>"));
+assert.ok(b.icdHtml.includes("No diagnosis code detected"));
+assert.strictEqual(b.advisory, "Check codes.");
+assert.ok(b.carcHtml.includes("carc-ok") && b.carcHtml.includes("carc-warn"));
+const ok = panels.buildBillingPanelSections(
+    { billing_validation: { is_billing_compliant: true } }, esc);
+assert.strictEqual(ok.badgeText, "Codes Compliant (ANSI X12 PAS)");
+assert.ok(ok.cptHtml.includes("No procedure code detected"));
+assert.strictEqual(ok.carcHtml, "");
+const t = panels.buildTimelinePanelSections({
+  timeline_analysis: {
+    all_waiting_periods_satisfied: false,
+    milestones: [
+      { status: "SATISFIED", event_label: "Exam", elapsed_days: 40, required_days: 30,
+        deficit_days: 0, event_date: "2026-01-01", evaluation_date: "2026-02-10",
+        advisory: "Done.", citation: "LCD" },
+      { status: "UNMET", event_label: "Trial", elapsed_days: 10, required_days: 30,
+        deficit_days: 20, event_date: "2026-01-01", evaluation_date: "2026-01-11",
+        advisory: "Wait.", citation: "NCD" }
+    ]
+  }
+}, esc);
+assert.strictEqual(t.badgeClass, "timeline-status-badge badge-red");
+assert.strictEqual(t.badgeText, "Statutory Waiting Period Deficit");
+assert.ok(t.milestonesHtml.includes("milestone-ok") && t.milestonesHtml.includes("Satisfied (40d"));
+assert.ok(t.milestonesHtml.includes("milestone-unmet") && t.milestonesHtml.includes("Deficit: 20 days remaining"));
+console.log("ok");
+"""
+    res = subprocess.run([node, "-e", script, str(JS_DIR / "panels-utils.js")],
+                         capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
+    app = (JS_DIR / "app.js").read_text(encoding="utf-8")
+    assert "buildBillingPanelSections(data, escapeHtml)" in app
+    assert "buildTimelinePanelSections(data, escapeHtml)" in app

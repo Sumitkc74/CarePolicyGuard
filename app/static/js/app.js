@@ -6385,122 +6385,43 @@ async function pushToHospitalEhr(isManualRetry = false) {
 function renderBillingCompliancePanel(data) {
     const panel = document.getElementById("billing-compliance-panel");
     if (!panel) return;
-
-    const billing = data.billing_validation;
-    if (!billing) {
+    const sections = window.CarePolicyGuardPanels.buildBillingPanelSections(data, escapeHtml);
+    if (!sections) {
         panel.classList.add("hidden");
         return;
     }
-
     panel.classList.remove("hidden");
     const badge = document.getElementById("billing-status-badge");
     const cptDisplay = document.getElementById("billing-cpt-display");
     const icdDisplay = document.getElementById("billing-icd-display");
     const advisoryElem = document.getElementById("billing-advisory-text");
     const carcContainer = document.getElementById("billing-carc-pills");
-
     if (badge) {
-        if (billing.is_billing_compliant) {
-            badge.className = "billing-status-badge badge-green";
-            badge.textContent = "Codes Compliant (ANSI X12 PAS)";
-        } else {
-            badge.className = "billing-status-badge badge-red";
-            badge.textContent = "Billing Code Warning";
-        }
+        badge.className = sections.badgeClass;
+        badge.textContent = sections.badgeText;
     }
-
-    if (cptDisplay) {
-        if (billing.detected_cpt_codes && billing.detected_cpt_codes.length > 0) {
-            cptDisplay.innerHTML = billing.detected_cpt_codes.map(c => `
-                <div class="code-entry ${c.status === 'COVERED' ? 'code-covered' : 'code-uncovered'}">
-                    <strong>${escapeHtml(c.code)}</strong> &ndash; ${escapeHtml(c.description)}
-                    <span class="code-status-tag ${c.status === 'COVERED' ? 'tag-covered' : 'tag-uncovered'}">${c.status}</span>
-                </div>
-            `).join("");
-        } else {
-            cptDisplay.innerHTML = `<span class="text-muted">No procedure code detected</span>`;
-        }
-    }
-
-    if (icdDisplay) {
-        if (billing.detected_icd10_codes && billing.detected_icd10_codes.length > 0) {
-            icdDisplay.innerHTML = billing.detected_icd10_codes.map(i => `
-                <div class="code-entry ${i.status === 'COVERED' ? 'code-covered' : 'code-uncovered'}">
-                    <strong>${escapeHtml(i.code)}</strong> &ndash; ${escapeHtml(i.description)}
-                    <span class="code-status-tag ${i.status === 'COVERED' ? 'tag-covered' : 'tag-uncovered'}">${i.status}</span>
-                </div>
-            `).join("");
-        } else {
-            icdDisplay.innerHTML = `<span class="text-muted">No diagnosis code detected</span>`;
-        }
-    }
-
-    if (advisoryElem) {
-        advisoryElem.textContent = billing.billing_advisory || "";
-    }
-
-    if (carcContainer) {
-        let carcHtml = "";
-        const allCodes = [...(data.carc_codes || billing.carc_codes || []), ...(data.rarc_codes || billing.rarc_codes || [])];
-        if (allCodes.length > 0) {
-            carcHtml = allCodes.map(c => `
-                <span class="carc-badge ${c.code.includes('CARC 0') || c.code.includes('MA01') ? 'carc-ok' : 'carc-warn'}" title="${escapeHtml(c.description)}">
-                    ${escapeHtml(c.code)}
-                </span>
-            `).join("");
-        }
-        carcContainer.innerHTML = carcHtml;
-    }
+    if (cptDisplay) cptDisplay.innerHTML = sections.cptHtml;
+    if (icdDisplay) icdDisplay.innerHTML = sections.icdHtml;
+    if (advisoryElem) advisoryElem.textContent = sections.advisory;
+    if (carcContainer) carcContainer.innerHTML = sections.carcHtml;
 }
 
 function renderTimelineAnalysisPanel(data) {
     const panel = document.getElementById("timeline-analysis-panel");
     if (!panel) return;
-
-    const timeline = data.timeline_analysis;
-    if (!timeline || !timeline.milestones || timeline.milestones.length === 0) {
+    const sections = window.CarePolicyGuardPanels.buildTimelinePanelSections(data, escapeHtml);
+    if (!sections) {
         panel.classList.add("hidden");
         return;
     }
-
     panel.classList.remove("hidden");
     const badge = document.getElementById("timeline-status-badge");
     const container = document.getElementById("timeline-milestones-container");
-
     if (badge) {
-        if (timeline.all_waiting_periods_satisfied) {
-            badge.className = "timeline-status-badge badge-green";
-            badge.textContent = "All Waiting Periods Satisfied";
-        } else {
-            badge.className = "timeline-status-badge badge-red";
-            badge.textContent = "Statutory Waiting Period Deficit";
-        }
+        badge.className = sections.badgeClass;
+        badge.textContent = sections.badgeText;
     }
-
-    if (container) {
-        container.innerHTML = timeline.milestones.map(m => {
-            const isOk = m.status === "SATISFIED";
-            return `
-                <div class="timeline-milestone-card ${isOk ? 'milestone-ok' : 'milestone-unmet'}">
-                    <div class="milestone-top-row">
-                        <span class="milestone-label">${escapeHtml(m.event_label)}</span>
-                        <span class="milestone-badge ${isOk ? 'badge-met' : 'badge-unmet'}">
-                            ${isOk ? 'Satisfied (' + m.elapsed_days + 'd &ge; ' + m.required_days + 'd)' : 'Deficit: ' + m.deficit_days + ' days remaining'}
-                        </span>
-                    </div>
-                    <div class="milestone-calc-row">
-                        <span>Event Date: <strong>${escapeHtml(m.event_date)}</strong></span>
-                        <span class="meta-sep">&bull;</span>
-                        <span>Evaluation Date: <strong>${escapeHtml(m.evaluation_date)}</strong></span>
-                        <span class="meta-sep">&bull;</span>
-                        <span>Elapsed: <strong>${m.elapsed_days} days</strong> (Medicare Mandate: &ge; ${m.required_days} days)</span>
-                    </div>
-                    <div class="milestone-advisory">${escapeHtml(m.advisory)}</div>
-                    <div class="milestone-citation">${escapeHtml(m.citation)}</div>
-                </div>
-            `;
-        }).join("");
-    }
+    if (container) container.innerHTML = sections.milestonesHtml;
 }
 
 let currentTargetCriterionCode = null;

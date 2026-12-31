@@ -30,6 +30,7 @@ from app.api.route_helpers import (  # noqa: F401  (re-exported; used below / by
     build_human_assessment_out,
     build_legacy_evaluation_run_out,
     build_fhir_audit_bundle,
+    clinician_scoped_audit_query,
     extract_text_from_upload,
     sanitize_audit_log_for_user,
     validate_and_sanitize_upload,
@@ -2195,14 +2196,7 @@ def get_audit_trail(
     automated pipeline adjudications, submissions, and addendums.
     Scoped by role: Clinicians see cases they personally handled; Auditors and Admins inspect cross-system records.
     """
-    query = db.query(AdjudicationLog)
-    if current_user.role == UserRole.CLINICIAN.value:
-        clinician_filters = [AdjudicationLog.user_id == current_user.id]
-        if current_user.username:
-            clinician_filters.append(AdjudicationLog.signed_by.ilike(f"%{current_user.username}%"))
-        if current_user.email:
-            clinician_filters.append(AdjudicationLog.signed_by.ilike(f"%{current_user.email}%"))
-        query = query.filter(or_(*clinician_filters))
+    query = clinician_scoped_audit_query(db, current_user)
 
     logs = query.order_by(AdjudicationLog.created_at.desc()).limit(100).all()
     return build_audit_trail_response(logs)
@@ -2218,14 +2212,7 @@ def export_audit_trail_fhir_bundle(
     for automated ingestion into enterprise SIEMs (Splunk, Datadog, AWS CloudWatch, Epic).
     Scoped by role: Clinicians see cases they personally handled; Auditors and Admins inspect cross-system records.
     """
-    query = db.query(AdjudicationLog)
-    if current_user.role == UserRole.CLINICIAN.value:
-        clinician_filters = [AdjudicationLog.user_id == current_user.id]
-        if current_user.username:
-            clinician_filters.append(AdjudicationLog.signed_by.ilike(f"%{current_user.username}%"))
-        if current_user.email:
-            clinician_filters.append(AdjudicationLog.signed_by.ilike(f"%{current_user.email}%"))
-        query = query.filter(or_(*clinician_filters))
+    query = clinician_scoped_audit_query(db, current_user)
 
     logs = query.order_by(AdjudicationLog.created_at.desc()).limit(100).all()
     return build_fhir_audit_bundle(logs, f"{settings.PROJECT_NAME} v{settings.VERSION}")
@@ -2239,14 +2226,7 @@ def export_audit_trail_csv(
     Generates an official RFC 4180 CSV export of the tamper-evident audit ledger for CMS RAC/MAC auditors.
     Scoped by role: Clinicians see cases they personally handled; Auditors and Admins inspect cross-system records.
     """
-    query = db.query(AdjudicationLog)
-    if current_user.role == UserRole.CLINICIAN.value:
-        clinician_filters = [AdjudicationLog.user_id == current_user.id]
-        if current_user.username:
-            clinician_filters.append(AdjudicationLog.signed_by.ilike(f"%{current_user.username}%"))
-        if current_user.email:
-            clinician_filters.append(AdjudicationLog.signed_by.ilike(f"%{current_user.email}%"))
-        query = query.filter(or_(*clinician_filters))
+    query = clinician_scoped_audit_query(db, current_user)
 
     logs = query.order_by(AdjudicationLog.created_at.desc()).all()
     return Response(
