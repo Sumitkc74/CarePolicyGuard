@@ -273,3 +273,69 @@ console.log("ok");
     html = INDEX.read_text(encoding="utf-8")
     assert 'id="res-policy-ver">2024.1' not in html
     assert 'id="res-engine-ver">v80.0.0' not in html
+
+
+def test_benchmark_report_sections_and_case_filter():
+    node = shutil.which("node")
+    if not node:
+        pytest.fail("Node.js runtime not found on PATH.")
+    script = """
+const bench = require(process.argv[1]);
+const assert = require("assert");
+const text = v => String(v ?? "Unavailable");
+const arm = (key, concordance_pct, extra) => Object.assign({
+  key, concordance_pct, concordant_decisions: concordance_pct, total_cases: 100,
+  false_approvals: 0, false_denials: 1, deferrals: 10, mean_case_wall_time_seconds: 2,
+  cases_over_60s: 0, elapsed_seconds: 200, judge_calls: 3,
+  mean_judge_latency_ms: null, budget_halts: 0, concept_map: "map"
+}, extra || {});
+const report = {
+  arms: [arm("deterministic", 40), arm("agentic", 70, { deferrals: 25 })],
+  cases: [
+    { vignette_id: "V1", policy_id: "NCD-20.4", expected_decision: "APPROVED",
+      deterministic_decision: "APPROVED", agentic_decision: "APPROVED" },
+    { vignette_id: "V2", policy_id: "LCD-L33829", expected_decision: "DENIED",
+      deterministic_decision: "DENIED", agentic_decision: "DEFERRED_TO_HUMAN" }
+  ],
+  execution_timestamp: "2026-12-30T00:00:00Z", measured_git_head: "abc1234",
+  measured_git_head_full: "abc1234full", model: "qwen2.5:3b",
+  dataset_label: "dev", catalog_size: 60, budget: "8/60s", baselines_reused: false,
+  artifact_filename: "run.json", umls_version: "2025", umls_api_calls: 0,
+  umls_confirmed_by_cui: 0, umls_resolved_by_judge: 0,
+  retrieval_total_cases: 2, retrieval_top1_count: 1, retrieval_top3_count: 2,
+  comparative_analysis: "Agentic higher."
+};
+const benchmarkArms = { deterministic: "Deterministic", agentic: "Agentic" };
+const decisions = item => Object.keys(benchmarkArms).map(k => item[k + "_decision"]);
+const discordant = item => decisions(item).some(d => d !== item.expected_decision);
+const helpers = {
+  benchmarkArms, benchmarkText: text,
+  benchmarkStats: items => bench.benchmarkStats(items, text),
+  benchmarkFields: items => bench.benchmarkFields(items, text),
+  benchmarkDiscordant: discordant
+};
+const s = bench.buildBenchmarkReportSections(report, helpers);
+assert.strictEqual(s.subtitle, "2026-12-30 | abc1234 | qwen2.5:3b");
+assert.ok(s.cards.includes("70.00%") && s.cards.includes("bench-chart-grid"));
+assert.ok(s.analysis.includes("Agentic had the highest"));
+assert.ok(s.matrix.includes("bench-scatter") && s.matrix.includes("Configuration details"));
+assert.ok(s.provenance.includes("run.json") && s.provenance.includes("Agentic higher."));
+assert.ok(s.caseSummary.includes("Any discordant arm"));
+assert.deepStrictEqual(s.policies, ["LCD-L33829", "NCD-20.4"]);
+assert.deepStrictEqual(s.outcomeCounts[1], ["discordant", "Discordant", 1]);
+const fh = { benchmarkDecisions: decisions, benchmarkDiscordant: discordant };
+assert.strictEqual(bench.filterBenchmarkCases(report.cases, {}, fh).length, 2);
+assert.strictEqual(bench.filterBenchmarkCases(report.cases, { outcome: "discordant" }, fh)[0].vignette_id, "V2");
+assert.strictEqual(bench.filterBenchmarkCases(report.cases, { outcome: "concordant" }, fh)[0].vignette_id, "V1");
+assert.strictEqual(bench.filterBenchmarkCases(report.cases, { outcome: "agentic-deferred" }, fh).length, 1);
+assert.strictEqual(bench.filterBenchmarkCases(report.cases, { policy: "NCD-20.4" }, fh).length, 1);
+assert.strictEqual(bench.filterBenchmarkCases(report.cases, { query: "v2" }, fh).length, 1);
+assert.strictEqual(bench.filterBenchmarkCases(report.cases, { outcome: "false-denial" }, fh).length, 0);
+console.log("ok");
+"""
+    res = subprocess.run([node, "-e", script, str(JS_DIR / "benchmark-utils.js")],
+                         capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
+    app = (JS_DIR / "app.js").read_text(encoding="utf-8")
+    assert "buildBenchmarkReportSections(report" in app
+    assert "filterBenchmarkCases(" in app

@@ -25,7 +25,10 @@ from app.api.route_helpers import (  # noqa: F401  (re-exported; used below / by
     build_audit_trail_csv,
     build_audit_trail_response,
     build_clinical_presets,
+    build_evaluation_run_detail,
     build_evaluation_run_out,
+    build_human_assessment_out,
+    build_legacy_evaluation_run_out,
     build_fhir_audit_bundle,
     extract_text_from_upload,
     sanitize_audit_log_for_user,
@@ -2392,45 +2395,11 @@ def list_case_evaluation_runs(
     runs = db.query(EvaluationRun).filter(EvaluationRun.case_id == case_id).order_by(EvaluationRun.run_number.asc()).all()
     if not runs and log and log.submission_status != "ERASED_TOMBSTONE":
         # Fallback synthesized run for legacy records
-        import hashlib
-
-        policy_version = _recorded_policy_version(log.policy_id)
-        n_hash = hashlib.sha256((log.full_ehr_text or log.sanitized_ehr_preview or "").encode("utf-8")).hexdigest()
-        return [EvaluationRunOut(
-            run_id=f"RUN-{case_id[:8]}-01",
-            case_id=case_id,
-            run_number=1,
-            policy_id=log.policy_id,
-            policy_version=policy_version,
-            engine_version="qwen2.5:3b (carepolicyguard-multiagent-v80)",
-            note_version=n_hash,
-            decision=log.decision,
-            determination_stage=log.determination_stage or "PROVISIONAL",
-            is_releasable=bool(log.is_releasable),
-            audit_hash=log.audit_hash or "",
-            created_at=log.created_at.isoformat() if hasattr(log.created_at, "isoformat") else str(log.created_at),
-            human_assessments=[]
-        )]
+        return [build_legacy_evaluation_run_out(log, case_id)]
     result_runs = []
     for r in runs:
         has = db.query(HumanAssessmentRecord).filter(HumanAssessmentRecord.case_id == case_id, HumanAssessmentRecord.run_id == r.run_id).all()
-        ha_outs = []
-        for a in has:
-            cp = json.loads(a.criterion_assessments_json or "{}")
-            if isinstance(cp, list):
-                cp = {c.get("criterion_code", f"CRIT-{i}"): c for i, c in enumerate(cp)}
-            ha_outs.append(HumanAssessmentOut(
-                assessment_id=a.assessment_id,
-                case_id=a.case_id,
-                run_id=a.run_id,
-                reviewer_username=a.reviewer_username,
-                reviewer_name=a.reviewer_name,
-                reviewer_role=a.reviewer_role,
-                overall_agreement=a.overall_agreement,
-                criterion_assessments=cp,
-                clinical_rationale=a.clinical_rationale,
-                created_at=a.created_at.isoformat() if hasattr(a.created_at, "isoformat") else str(a.created_at)
-            ))
+        ha_outs = [build_human_assessment_out(a) for a in has]
         result_runs.append(build_evaluation_run_out(r, ha_outs))
     return result_runs
 
@@ -2452,39 +2421,7 @@ def get_case_evaluation_run(
     if not run_rec:
         raise HTTPException(status_code=404, detail=f"Evaluation run '{run_id}' not found for case '{case_id}'.")
 
-    packet_obj = None
-    if run_rec.full_packet_json:
-        try:
-            packet_obj = json.loads(run_rec.full_packet_json)
-        except (ValueError, KeyError, TypeError, json.JSONDecodeError):
-            pass
-
-    adj_obj = None
-    if run_rec.full_adjudication_json:
-        try:
-            adj_obj = json.loads(run_rec.full_adjudication_json)
-        except (ValueError, KeyError, TypeError, json.JSONDecodeError):
-            pass
-
-    return {
-        "run_id": run_rec.run_id,
-        "case_id": run_rec.case_id,
-        "run_number": run_rec.run_number,
-        "policy_id": run_rec.policy_id,
-        "policy_version": run_rec.policy_version,
-        "policy_version_provenance": policy_version_provenance(run_rec.policy_version, _recorded_policy_version(run_rec.policy_id)),
-        "engine_version": run_rec.engine_version,
-        "note_version": run_rec.note_version,
-        "decision": run_rec.decision,
-        "determination_stage": run_rec.determination_stage,
-        "is_releasable": run_rec.is_releasable,
-        "human_sign_off_status": run_rec.human_sign_off_status,
-        "audit_hash": run_rec.audit_hash,
-        "sanitized_ehr_preview": run_rec.sanitized_ehr_preview,
-        "adjudication": adj_obj,
-        "packet": packet_obj,
-        "created_at": run_rec.created_at.isoformat() if run_rec.created_at else None
-    }
+    return build_evaluation_run_detail(run_rec)
 
 
 @api_router.post("/adjudication/{case_id}/runs/{run_id}/assessment", response_model=HumanAssessmentOut, summary="Record Clinician Human Assessment on Run")
@@ -2574,22 +2511,7 @@ def create_human_assessment(
     except (ValueError, KeyError, TypeError, json.JSONDecodeError):
         pass
 
-    crit_parsed = json.loads(assessment.criterion_assessments_json or "{}")
-    if isinstance(crit_parsed, list):
-        crit_parsed = {c.get("criterion_code", f"CRIT-{i}"): c for i, c in enumerate(crit_parsed)}
-
-    return HumanAssessmentOut(
-        assessment_id=assessment.assessment_id,
-        case_id=assessment.case_id,
-        run_id=assessment.run_id,
-        reviewer_username=assessment.reviewer_username,
-        reviewer_name=assessment.reviewer_name,
-        reviewer_role=assessment.reviewer_role,
-        overall_agreement=assessment.overall_agreement,
-        criterion_assessments=crit_parsed,
-        clinical_rationale=assessment.clinical_rationale,
-        created_at=assessment.created_at.isoformat() if hasattr(assessment.created_at, "isoformat") else str(assessment.created_at)
-    )
+    return build_human_assessment_out(assessment)
 
 
 @api_router.get("/adjudication/{case_id}/runs/{run_id}/assessment", response_model=HumanAssessmentOut | None, summary="Retrieve Human Assessment on Run")
@@ -2613,34 +2535,4 @@ def get_human_assessment(
     if not assessment:
         return None
 
-    crit_parsed = json.loads(assessment.criterion_assessments_json or "{}")
-    if isinstance(crit_parsed, list):
-        crit_parsed = {c.get("criterion_code", f"CRIT-{i}"): c for i, c in enumerate(crit_parsed)}
-
-    return HumanAssessmentOut(
-        assessment_id=assessment.assessment_id,
-        case_id=assessment.case_id,
-        run_id=assessment.run_id,
-        reviewer_username=assessment.reviewer_username,
-        reviewer_name=assessment.reviewer_name,
-        reviewer_role=assessment.reviewer_role,
-        overall_agreement=assessment.overall_agreement,
-        criterion_assessments=crit_parsed,
-        clinical_rationale=assessment.clinical_rationale,
-        created_at=assessment.created_at.isoformat() if hasattr(assessment.created_at, "isoformat") else str(assessment.created_at)
-    )
-    if isinstance(crit_parsed, list):
-        crit_parsed = {c.get("criterion_code", f"CRIT-{i}"): c for i, c in enumerate(crit_parsed)}
-
-    return HumanAssessmentOut(
-        assessment_id=assessment.assessment_id,
-        case_id=assessment.case_id,
-        run_id=assessment.run_id,
-        reviewer_username=assessment.reviewer_username,
-        reviewer_name=assessment.reviewer_name,
-        reviewer_role=assessment.reviewer_role,
-        overall_agreement=assessment.overall_agreement,
-        criterion_assessments=crit_parsed,
-        clinical_rationale=assessment.clinical_rationale,
-        created_at=assessment.created_at.isoformat() if hasattr(assessment.created_at, "isoformat") else str(assessment.created_at)
-    )
+    return build_human_assessment_out(assessment)

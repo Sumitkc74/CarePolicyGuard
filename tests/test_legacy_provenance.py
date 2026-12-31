@@ -51,3 +51,43 @@ def test_policy_out_and_audit_builders():
     assert "policy_version_provenance" in PolicyOut.model_fields
     from app.schemas.contracts import FinalAdjudication
     assert "policy_version_provenance" in FinalAdjudication.model_fields
+
+
+def test_run_and_assessment_builders():
+    from datetime import UTC, datetime
+    from types import SimpleNamespace
+    from app.api import route_helpers, routes
+    assert routes.build_human_assessment_out is route_helpers.build_human_assessment_out
+    assert routes.build_legacy_evaluation_run_out is route_helpers.build_legacy_evaluation_run_out
+    assert routes.build_evaluation_run_detail is route_helpers.build_evaluation_run_detail
+    now = datetime(2026, 12, 30, tzinfo=UTC)
+    # List-shaped stored assessments key by criterion code; dict shape kept.
+    a = SimpleNamespace(
+        assessment_id="HA-1", case_id="C1", run_id="R1", reviewer_username="demo",
+        reviewer_name="Demo", reviewer_role="", overall_agreement="AGREE",
+        criterion_assessments_json='[{"criterion_code": "CRIT-1", "verdict": "MET"}]',
+        clinical_rationale="ok", created_at=now)
+    out = route_helpers.build_human_assessment_out(a)
+    assert out.criterion_assessments == {"CRIT-1": {"criterion_code": "CRIT-1", "verdict": "MET"}}
+    a.criterion_assessments_json = '{"CRIT-2": {"verdict": "UNMET"}}'
+    assert route_helpers.build_human_assessment_out(a).criterion_assessments["CRIT-2"]["verdict"] == "UNMET"
+    # Legacy synthesized run: catalog-recorded version labelled as such.
+    log = SimpleNamespace(policy_id="LCD-L33829", full_ehr_text="note",
+                          sanitized_ehr_preview=None, decision="APPROVED",
+                          determination_stage=None, is_releasable=0,
+                          audit_hash=None, created_at=now)
+    legacy = route_helpers.build_legacy_evaluation_run_out(log, "CASE123456")
+    assert legacy.run_id == "RUN-CASE1234-01"
+    assert legacy.policy_version_provenance in ("recorded_matches_catalog", "not_recorded")
+    assert legacy.determination_stage == "PROVISIONAL" and legacy.is_releasable is False
+    # Run detail: unreadable stored JSON reads as None, provenance labelled.
+    run = SimpleNamespace(
+        run_id="R1", case_id="C1", run_number=1, policy_id="LCD-L33829",
+        policy_version="2024.1", engine_version="eng", note_version="n",
+        decision="APPROVED", determination_stage="PROVISIONAL", is_releasable=False,
+        human_sign_off_status="PENDING", audit_hash="h", sanitized_ehr_preview="p",
+        full_adjudication_json="{bad", full_packet_json='{"x": 1}', created_at=now)
+    detail = route_helpers.build_evaluation_run_detail(run)
+    assert detail["adjudication"] is None and detail["packet"] == {"x": 1}
+    assert detail["policy_version_provenance"] in (
+        "legacy_default_suspect", "indistinguishable_legacy_or_recorded")

@@ -5,7 +5,9 @@ routes.py re-imports these names, so existing imports from app.api.routes
 """
 from __future__ import annotations
 
+import hashlib
 import io
+import json
 import logging
 import uuid
 from datetime import UTC, datetime
@@ -20,6 +22,7 @@ from app.schemas.contracts import (
     AuditTrailEvent,
     AuditTrailResponse,
     EvaluationRunOut,
+    HumanAssessmentOut,
     PolicyOut,
     derive_clause_type,
 )
@@ -321,6 +324,90 @@ def build_evaluation_run_out(run, human_assessments) -> EvaluationRunOut:
         human_assessments=human_assessments,
     )
 
+
+
+def _parse_criterion_assessments(raw) -> dict:
+    """Stored criterion assessments as a code-keyed dict (list or dict JSON)."""
+    parsed = json.loads(raw or "{}")
+    if isinstance(parsed, list):
+        parsed = {c.get("criterion_code", f"CRIT-{i}"): c for i, c in enumerate(parsed)}
+    return parsed
+
+
+def build_human_assessment_out(assessment) -> HumanAssessmentOut:
+    """HumanAssessmentOut from a stored assessment record (no rewrite)."""
+    return HumanAssessmentOut(
+        assessment_id=assessment.assessment_id,
+        case_id=assessment.case_id,
+        run_id=assessment.run_id,
+        reviewer_username=assessment.reviewer_username,
+        reviewer_name=assessment.reviewer_name,
+        reviewer_role=assessment.reviewer_role,
+        overall_agreement=assessment.overall_agreement,
+        criterion_assessments=_parse_criterion_assessments(
+            assessment.criterion_assessments_json
+        ),
+        clinical_rationale=assessment.clinical_rationale,
+        created_at=assessment.created_at.isoformat() if hasattr(assessment.created_at, "isoformat") else str(assessment.created_at),
+    )
+
+
+def build_legacy_evaluation_run_out(log, case_id: str) -> EvaluationRunOut:
+    """Synthesized run for legacy records with no stored EvaluationRun."""
+    policy_version = _recorded_policy_version(log.policy_id)
+    n_hash = hashlib.sha256(
+        (log.full_ehr_text or log.sanitized_ehr_preview or "").encode("utf-8")
+    ).hexdigest()
+    return EvaluationRunOut(
+        run_id=f"RUN-{case_id[:8]}-01",
+        case_id=case_id,
+        run_number=1,
+        policy_id=log.policy_id,
+        policy_version=policy_version,
+        # Version read from the catalog just now, not a stored legacy value.
+        policy_version_provenance="recorded_matches_catalog" if policy_version else "not_recorded",
+        engine_version="qwen2.5:3b (carepolicyguard-multiagent-v80)",
+        note_version=n_hash,
+        decision=log.decision,
+        determination_stage=log.determination_stage or "PROVISIONAL",
+        is_releasable=bool(log.is_releasable),
+        audit_hash=log.audit_hash or "",
+        created_at=log.created_at.isoformat() if hasattr(log.created_at, "isoformat") else str(log.created_at),
+        human_assessments=[],
+    )
+
+
+def build_evaluation_run_detail(run_rec) -> dict:
+    """Single-run detail dict; unreadable stored JSON reads as None."""
+    def _loads(raw):
+        if not raw:
+            return None
+        try:
+            return json.loads(raw)
+        except (ValueError, KeyError, TypeError, json.JSONDecodeError):
+            return None
+
+    return {
+        "run_id": run_rec.run_id,
+        "case_id": run_rec.case_id,
+        "run_number": run_rec.run_number,
+        "policy_id": run_rec.policy_id,
+        "policy_version": run_rec.policy_version,
+        "policy_version_provenance": policy_version_provenance(
+            run_rec.policy_version, _recorded_policy_version(run_rec.policy_id)
+        ),
+        "engine_version": run_rec.engine_version,
+        "note_version": run_rec.note_version,
+        "decision": run_rec.decision,
+        "determination_stage": run_rec.determination_stage,
+        "is_releasable": run_rec.is_releasable,
+        "human_sign_off_status": run_rec.human_sign_off_status,
+        "audit_hash": run_rec.audit_hash,
+        "sanitized_ehr_preview": run_rec.sanitized_ehr_preview,
+        "adjudication": _loads(run_rec.full_adjudication_json),
+        "packet": _loads(run_rec.full_packet_json),
+        "created_at": run_rec.created_at.isoformat() if run_rec.created_at else None,
+    }
 
 def build_clinical_presets(vignettes):
     """
