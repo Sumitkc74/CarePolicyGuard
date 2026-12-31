@@ -31,7 +31,18 @@ def _load_run_packet(db: Session, case_id: str, run_id: str, current_user: User)
             detail=f"Evaluation run '{run_id}' not found for case '{case_id}' or has no stored packet.",
         )
     try:
-        return CMSCoveragePacket.model_validate_json(run_rec.full_packet_json)
+        packet = CMSCoveragePacket.model_validate_json(run_rec.full_packet_json)
+        # Historical packets get the same identity binding/masking as the
+        # normal packet path: log masked id is authoritative, mismatch
+        # drops identity, auditors never see name/raw id.
+        if log is not None and packet.patient_id_masked != log.patient_id_masked:
+            packet.patient_id_masked = log.patient_id_masked
+            packet.patient_id = log.patient_id_masked
+            packet.patient_name = "Not on file"
+        if getattr(current_user, "role", None) == "Auditor":
+            packet.patient_name = "[REDACTED (Auditor Mode)]"
+            packet.patient_id = packet.patient_id_masked
+        return packet
     except (ValueError, KeyError, TypeError) as err:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,

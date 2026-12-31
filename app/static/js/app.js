@@ -1091,7 +1091,7 @@ function renderClinicianProfile() {
     // Sync Step 4 physician signature input with IMMUTABLE LEGAL name
     const docSigInput = document.getElementById("doc-physician-signature");
     if (docSigInput) {
-        docSigInput.value = currentCoveragePacket ? profile.full_name : "";
+        docSigInput.value = (currentCoveragePacket && currentCoveragePacket.signed_by) || ""; if (!docSigInput.value) docSigInput.placeholder = "Unsigned - sign-off records your name";
         if (!currentCoveragePacket) docSigInput.placeholder = "Unavailable";
     }
 
@@ -3726,7 +3726,7 @@ function renderAdjudicationResults(data, options = {}) {
     const polVerElem = document.getElementById("res-policy-ver");
     if (polVerElem) polVerElem.innerHTML = escapeHtml(data.policy_version || "Not recorded") + provenanceBadgeHtml(data.policy_version_provenance, "Version");
     const engVerElem = document.getElementById("res-engine-ver");
-    if (engVerElem) engVerElem.textContent = window._hostedModel ? `Hosted model: ${window._hostedModel}` : (data.engine_version || "Model not measured");
+    if (engVerElem) engVerElem.textContent = data.engine_version ? `Model at evaluation: ${data.engine_version}` : "Model at evaluation: not recorded";
     const runIdElem = document.getElementById("res-run-id");
     if (runIdElem) runIdElem.textContent = data.run_id || "Not recorded";
 
@@ -5368,11 +5368,11 @@ function populatePacketDocument() {
     const sigInput = document.getElementById("doc-physician-signature");
     if (sigInput) {
         const prof = getClinicianProfile();
-        sigInput.value = p.signed_by || prof.full_name || "";
+        sigInput.value = p.signed_by || ""; sigInput.placeholder = "Unsigned - no signature recorded";
         sigInput.placeholder = "Unavailable";
         sigInput.readOnly = true;
     }
-    setText("doc-signature-date", p.signed_at || p.date_of_service || "Unavailable");
+    setText("doc-signature-date", p.signed_at || "Unsigned");
     setText("doc-seal-hash", packetHashLabel(p.audit_hash));
 
     // Criteria-unmet safeguard: block the simulated submission if excluded
@@ -8321,7 +8321,7 @@ async function loadCaseEvaluationRuns(caseId) {
             const runs = await res.json();
             listElem.innerHTML = runs.map(r => `
                 <button type="button" class="btn-sm ${r.run_id === (lastAdjudicationResult?.run_id || runs[runs.length - 1]?.run_id) ? 'btn-primary' : 'btn-secondary'}" style="padding: 2px 8px; font-size: 0.72rem;" onclick="switchEvaluationRun('${caseId}', '${r.run_id}')">
-                    Run #${r.run_number} (${r.decision})${provenanceBadgeHtml(r.policy_version_provenance, "Version")}
+                    ${r.is_reconstructed ? 'Legacy record (reconstructed, run not recorded)' : 'Run #' + r.run_number} (${r.decision})${provenanceBadgeHtml(r.policy_version_provenance, "Version")}
                 </button>
             `).join("");
         }

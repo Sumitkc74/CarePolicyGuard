@@ -195,6 +195,21 @@ class AdjudicationLog(Base):
 
 
 
+class AuditEvent(Base):
+    """Append-only audit event ledger. Rows are only inserted, never updated."""
+    __tablename__ = "audit_events"
+    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
+    event_id = Column(String(64), unique=True, index=True, nullable=False)
+    case_id = Column(String(100), index=True, nullable=True)
+    patient_id_masked = Column(String(100), nullable=True)
+    event_type = Column(String(64), index=True, nullable=False)
+    actor_user_id = Column(Integer, nullable=True, index=True)  # immutable actor identity
+    actor_role = Column(String(50), nullable=True)
+    details = Column(Text, nullable=True)
+    audit_hash = Column(String(64), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow, index=True, nullable=False)
+
+
 class UserSession(Base):
     __tablename__ = "user_sessions"
 
@@ -279,7 +294,8 @@ class EvaluationRun(Base):
     policy_id = Column(String(50), index=True, nullable=False)
     # No default: null when no version was recorded on the policy definition.
     policy_version = Column(String(50), nullable=True)
-    engine_version = Column(String(100), nullable=False, default="qwen2.5:3b (carepolicyguard-multiagent-v80)")
+    engine_version = Column(String(100), nullable=True)  # null = not recorded at evaluation time
+    policy_snapshot_json = Column(Text, nullable=True)  # catalog metadata as recorded at evaluation
     note_version = Column(String(64), nullable=False)  # SHA-256 hash of sanitized EHR note text
     decision = Column(String(50), index=True, nullable=False)
     determination_stage = Column(String(50), default="PROVISIONAL", nullable=False)

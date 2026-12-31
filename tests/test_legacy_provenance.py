@@ -77,8 +77,9 @@ def test_run_and_assessment_builders():
                           determination_stage=None, is_releasable=0,
                           audit_hash=None, created_at=now)
     legacy = route_helpers.build_legacy_evaluation_run_out(log, "CASE123456")
-    assert legacy.run_id == "RUN-CASE1234-01"
-    assert legacy.policy_version_provenance in ("recorded_matches_catalog", "not_recorded")
+    assert legacy.run_id.startswith("LEGACY-RECONSTRUCTED-") and legacy.is_reconstructed
+    assert legacy.policy_version is None and legacy.engine_version is None
+    assert legacy.policy_version_provenance == "not_recorded"
     assert legacy.determination_stage == "PROVISIONAL" and legacy.is_releasable is False
     # Run detail: unreadable stored JSON reads as None, provenance labelled.
     run = SimpleNamespace(

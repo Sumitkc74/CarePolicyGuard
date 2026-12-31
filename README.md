@@ -565,7 +565,7 @@ curl -X POST http://localhost:8000/api/v1/adjudicate \
 
 ### 6. Database Migrations, Backup & Restore
 ```bash
-# Apply Alembic migrations (current head: c8d1e3f52b19)
+# Apply Alembic migrations (current head: d9e2f4a61c37)
 alembic upgrade head
 
 # SQLite backup / restore (stop server first for consistent snapshot)

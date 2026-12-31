@@ -40,7 +40,8 @@
         if (!info) return "";
         var esc = typeof escapeHtml === "function" ? escapeHtml : function (v) { return String(v); };
         var prefix = kind ? esc(kind) + ": " : "";
-        return ' <span class="' + info.className + '" style="font-size: 0.72rem; padding: 2px 6px;" title="' +
+        return ' <span class="' + info.className + '" style="font-size: 0.72rem; padding: 2px 6px;" tabindex="0" role="note" aria-label="' +
+            esc(prefix + info.text + ". " + info.title) + '" title="' +
             esc(info.title) + '">' + prefix + esc(info.text) + "</span>";
     }
     var api = { provenanceBadgeInfo: provenanceBadgeInfo, provenanceBadgeHtml: provenanceBadgeHtml };

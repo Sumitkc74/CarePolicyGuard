@@ -185,7 +185,7 @@ class CoveragePacketGenerator:
             engine_version=(
                 getattr(adjudication, "engine_version", None)
                 if getattr(adjudication, "engine_version", None) and "v80.0.0" not in getattr(adjudication, "engine_version", "")
-                else "qwen2.5:3b (carepolicyguard-multiagent-v80)"
+                else None
             ),
             note_version=getattr(adjudication, "note_version", None),
             run_id=getattr(adjudication, "run_id", None),

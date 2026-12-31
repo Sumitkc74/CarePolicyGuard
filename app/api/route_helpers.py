@@ -353,20 +353,25 @@ def build_human_assessment_out(assessment) -> HumanAssessmentOut:
 
 
 def build_legacy_evaluation_run_out(log, case_id: str) -> EvaluationRunOut:
-    """Synthesized run for legacy records with no stored EvaluationRun."""
-    policy_version = _recorded_policy_version(log.policy_id)
+    """Reconstructed view of a legacy record with no stored EvaluationRun.
+
+    Clearly labelled reconstructed; unverifiable historical metadata
+    (policy version, engine/model) is left unavailable, never filled
+    from the current catalog or a hardcoded model.
+    """
     n_hash = hashlib.sha256(
         (log.full_ehr_text or log.sanitized_ehr_preview or "").encode("utf-8")
     ).hexdigest()
     return EvaluationRunOut(
-        run_id=f"RUN-{case_id[:8]}-01",
+        run_id=f"LEGACY-RECONSTRUCTED-{case_id[:8]}",
         case_id=case_id,
-        run_number=1,
+        run_number=0,
         policy_id=log.policy_id,
-        policy_version=policy_version,
-        # Version read from the catalog just now, not a stored legacy value.
-        policy_version_provenance="recorded_matches_catalog" if policy_version else "not_recorded",
-        engine_version="qwen2.5:3b (carepolicyguard-multiagent-v80)",
+        policy_version=None,
+        policy_version_provenance="not_recorded",
+        engine_version=None,
+        is_reconstructed=True,
+        record_source="reconstructed_from_legacy_record",
         note_version=n_hash,
         decision=log.decision,
         determination_stage=log.determination_stage or "PROVISIONAL",
@@ -406,6 +411,7 @@ def build_evaluation_run_detail(run_rec) -> dict:
         "sanitized_ehr_preview": run_rec.sanitized_ehr_preview,
         "adjudication": _loads(run_rec.full_adjudication_json),
         "packet": _loads(run_rec.full_packet_json),
+        "policy_snapshot": _loads(getattr(run_rec, "policy_snapshot_json", None)),
         "created_at": run_rec.created_at.isoformat() if run_rec.created_at else None,
     }
 
@@ -522,8 +528,8 @@ def build_audit_trail_response(logs):
 
     for l in logs:
         action_type = "SUBMISSION_RECORDED_NOT_SENT" if l.submission_status in ("RECORDED_NOT_SENT_TO_PAYER", "SUBMITTED_TO_PAYER") else "ADJUDICATION_DECISION"
-        actor = l.signed_by or "CarePolicyGuard Multi-Agent System"
-        role = "Clinician" if l.signed_by else "Autonomous Verification Engine"
+        actor = "CarePolicyGuard evaluation engine (record created)"
+        role = "Autonomous Verification Engine"
         events.append(AuditTrailEvent(
             event_id=f"AUD-EVT-{l.id:05d}",
             timestamp=l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat(),
@@ -534,14 +540,17 @@ def build_audit_trail_response(logs):
             actor_role=role,
             action_details=(
                 f"Policy: {l.policy_id} | Outcome: {l.decision} | "
-                f"Confidence: {f'{l.calibrated_confidence:.1%}' if l.calibrated_confidence is not None else 'Uncalibrated'} | Status: {l.submission_status}"
+                f"Confidence: {f'{l.calibrated_confidence:.1%}' if l.calibrated_confidence is not None else 'Uncalibrated'} | "
+                f"Current status: {l.submission_status} | "
+                f"Signer (later event, if any): {l.signed_by or 'none recorded'}"
+                + (f" at {l.signed_at.isoformat()}" if getattr(l, "signed_at", None) else "")
             ),
             audit_hash=l.audit_hash
         ))
 
     return AuditTrailResponse(
         total_events=len(events),
-        system_mode="ZERO_RETENTION_HIPAA_COMPLIANT",
+        system_mode="DERIVED_FROM_CURRENT_RECORDS_PLUS_APPEND_ONLY_LEDGER",
         events=events
     )
 
@@ -672,24 +681,38 @@ def build_audit_trail_csv(logs):
 
     return output.getvalue()
 
-def clinician_scoped_audit_query(db, current_user):
-    """AdjudicationLog query scoped to the clinician's own cases.
+AUDIT_ALLOWED_ROLES = {UserRole.ADMIN.value, UserRole.AUDITOR.value, UserRole.CLINICIAN.value}
 
-    Extracted verbatim from the three audit-trail endpoints in routes.py
-    (trail, FHIR bundle, CSV export): clinicians see cases they personally
-    handled (created, or signed by username/email); other roles are
-    unscoped here and rely on their endpoint role checks.
+
+def clinician_scoped_audit_query(db, current_user):
+    """Audit query with explicit role allowlist and immutable identity scoping.
+
+    Clinicians see only records they own (user_id) or signed
+    (signer_user_id) -- never partial username/email text matches.
+    Credentialing and unknown roles are denied. Admin/Auditor unscoped.
     """
     from sqlalchemy import or_
 
     from app.db.models import AdjudicationLog
 
+    if current_user.role not in AUDIT_ALLOWED_ROLES:
+        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
+                            detail="Audit trail access is not available for this role.")
     query = db.query(AdjudicationLog)
     if current_user.role == UserRole.CLINICIAN.value:
-        clinician_filters = [AdjudicationLog.user_id == current_user.id]
-        if current_user.username:
-            clinician_filters.append(AdjudicationLog.signed_by.ilike(f"%{current_user.username}%"))
-        if current_user.email:
-            clinician_filters.append(AdjudicationLog.signed_by.ilike(f"%{current_user.email}%"))
-        query = query.filter(or_(*clinician_filters))
+        query = query.filter(or_(
+            AdjudicationLog.user_id == current_user.id,
+            AdjudicationLog.signer_user_id == current_user.id,
+        ))
     return query
+
+
+def policy_snapshot_json(policy_id):
+    """Catalog metadata snapshot recorded at evaluation time (JSON or None)."""
+    try:
+        from dataclasses import asdict
+        from app.core.policy_metadata import PolicyMetadataRegistry
+        meta = asdict(PolicyMetadataRegistry.get(policy_id))
+    except Exception:
+        meta = None
+    return json.dumps(meta, sort_keys=True, default=str) if meta else None

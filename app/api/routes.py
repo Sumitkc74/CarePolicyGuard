@@ -31,6 +31,7 @@ from app.api.route_helpers import (  # noqa: F401  (re-exported; used below / by
     build_legacy_evaluation_run_out,
     build_fhir_audit_bundle,
     clinician_scoped_audit_query,
+    policy_snapshot_json,
     extract_text_from_upload,
     sanitize_audit_log_for_user,
     validate_and_sanitize_upload,
@@ -765,7 +766,7 @@ async def adjudicate_record(
 
             result.run_id = run_id
             result.policy_version = policy_version
-            result.engine_version = "qwen2.5:3b (carepolicyguard-multiagent-v80)"
+            result.engine_version = getattr(settings, "LOCAL_LLM_MODEL", None) or None
             result.note_version = note_hash
             result.evaluation_label = "Coverage Criteria Evaluation"
 
@@ -781,6 +782,7 @@ async def adjudicate_record(
                 run_number=run_number,
                 policy_id=result.policy_id,
                 policy_version=result.policy_version,
+                policy_snapshot_json=policy_snapshot_json(result.policy_id),
                 engine_version=result.engine_version,
                 note_version=note_hash,
                 decision=result.adjudication_decision.value,
@@ -1440,6 +1442,14 @@ def sign_off_clinical_determination(
         db.add(log)
         db.commit()
 
+    try:
+        from app.core.audit_ledger import record_audit_event
+        record_audit_event(db, "SIMULATED_SIGN_OFF" if result_status == "SIMULATED_DEMO_SIGN_OFF" else "CLINICIAN_SIGN_OFF",
+                           case_id=case_id, patient_id_masked=getattr(log, "patient_id_masked", None),
+                           actor=current_user, details=f"stage={result_stage} status={result_status}",
+                           audit_hash=getattr(log, "audit_hash", None))
+    except Exception:
+        db.rollback()
     if not adj and case_id not in _EPHEMERAL_PACKETS and not log:
         raise HTTPException(status_code=404, detail=f"Case adjudication record '{case_id}' not found.")
 
@@ -1786,6 +1796,14 @@ def submit_coverage_to_insurance(
                 log.required_clinician_action_notes = ((log.required_clinician_action_notes or "") + f"\n[Clinician Attestation Note]: {request.clinician_notes}").strip()
             db.commit()
             audit_hash = log.audit_hash or audit_hash
+            try:
+                from app.core.audit_ledger import record_audit_event
+                record_audit_event(db, "SUBMISSION_RECORDED_NOT_SENT", case_id=request.case_id,
+                                   patient_id_masked=log.patient_id_masked, actor=current_user,
+                                   details="Simulated submission recorded locally; not sent to payer.",
+                                   audit_hash=audit_hash)
+            except Exception:
+                db.rollback()
 
         if packet:
             packet.submission_status = "RECORDED_NOT_SENT_TO_PAYER"
@@ -2010,7 +2028,7 @@ async def append_clinical_addendum(
 
             updated_adj.run_id = run_id
             updated_adj.policy_version = policy_version
-            updated_adj.engine_version = "qwen2.5:3b (carepolicyguard-multiagent-v80)"
+            updated_adj.engine_version = getattr(settings, "LOCAL_LLM_MODEL", None) or None
             updated_adj.note_version = note_hash
             updated_adj.evaluation_label = "Coverage Criteria Evaluation"
 
@@ -2027,6 +2045,7 @@ async def append_clinical_addendum(
                 run_number=run_number,
                 policy_id=updated_adj.policy_id,
                 policy_version=updated_adj.policy_version,
+                policy_snapshot_json=policy_snapshot_json(updated_adj.policy_id),
                 engine_version=updated_adj.engine_version,
                 note_version=note_hash,
                 decision=updated_adj.adjudication_decision.value,
@@ -2199,7 +2218,29 @@ def get_audit_trail(
     query = clinician_scoped_audit_query(db, current_user)
 
     logs = query.order_by(AdjudicationLog.created_at.desc()).limit(100).all()
-    return build_audit_trail_response(logs)
+    response = build_audit_trail_response(logs)
+    try:
+        from app.db.models import AuditEvent
+        from app.schemas.contracts import AuditTrailEvent as _ATE
+        eq = db.query(AuditEvent)
+        if current_user.role == UserRole.CLINICIAN.value:
+            case_ids = [l.case_id for l in logs]
+            from sqlalchemy import or_ as _or
+            eq = eq.filter(_or(AuditEvent.actor_user_id == current_user.id,
+                               AuditEvent.case_id.in_(case_ids or ["__none__"])))
+        for ev in eq.order_by(AuditEvent.created_at.desc()).limit(100).all():
+            response.events.append(_ATE(
+                event_id=ev.event_id, timestamp=ev.created_at.isoformat() if ev.created_at else "",
+                event_type=ev.event_type, case_id=ev.case_id or "",
+                patient_id_masked=ev.patient_id_masked or "", actor=f"user:{ev.actor_user_id}" if ev.actor_user_id else "system",
+                actor_role=ev.actor_role or "", action_details=ev.details or "",
+                audit_hash=ev.audit_hash or ""))
+        response.events.sort(key=lambda e: e.timestamp, reverse=True)
+        response.total_events = len(response.events)
+        response.system_mode = "APPEND_ONLY_LEDGER_PLUS_DERIVED_RECORDS"
+    except Exception:
+        db.rollback()
+    return response
 
 @api_router.get("/audit/trail/fhir-audit-event", summary="Export HIPAA Audit Trail as FHIR R4 AuditEvent Bundle")
 def export_audit_trail_fhir_bundle(

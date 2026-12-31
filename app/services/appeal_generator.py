@@ -68,15 +68,16 @@ class PeerToPeerAppealService:
         if unmet_criteria:
             for c in unmet_criteria:
                 denial_reasons.append(f"{c.criterion_code} ({c.name}): {c.clinical_rationale}")
-                talking_points.append(f"Emphasize documentation for {c.name}: note states '{c.extracted_evidence_quote}'. Clarify that clinical presentation and safety prerequisites satisfy the intent of {c.criterion_code}.")
+                talking_points.append(f"Unresolved deficiency - {c.name} ({c.criterion_code}): status {c.status}. Evidence on file: '{c.extracted_evidence_quote or 'none recorded'}'. Additional documentation is needed before medical necessity can be supported for this criterion.")
                 rebuttal_paragraphs.append(
-                    f"Regarding {c.name} ({c.criterion_code}): The adverse determination cited lack of qualifying evidence. "
-                    f"However, comprehensive review of the clinical record confirms: '{c.extracted_evidence_quote}'. "
-                    f"Under applicable CMS transmittal guidance, the patient's objective findings substantiate clear clinical necessity."
+                    f"Regarding {c.name} ({c.criterion_code}): this criterion is NOT met on the current record "
+                    f"(status {c.status}). Evidence on file: '{c.extracted_evidence_quote or 'none recorded'}'. "
+                    f"This draft does not claim medical necessity for this criterion; the deficiency above must be "
+                    f"resolved with additional documentation and clinician review."
                 )
         else:
             denial_reasons.append("Autonomous verification deferred or initial documentation marked non-qualifying.")
-            talking_points.append(f"Patient meets all primary clinical indications for {packet.policy_id}. Request immediate peer-to-peer reversal based on documented chart metrics.")
+            talking_points.append(f"Evaluation record shows all listed criteria MET for {packet.policy_id}; clinician to confirm before requesting peer-to-peer reconsideration.")
             rebuttal_paragraphs.append(
                 f"The clinical documentation demonstrates full compliance with all primary provisions of {packet.policy_title} ({packet.policy_id})."
             )
@@ -127,7 +128,7 @@ Dear Medical Director,
 
 I am writing to formally appeal the adverse coverage determination / prior authorization deferral regarding the above-referenced patient for {packet.policy_title} under Medicare Policy {packet.policy_id}. 
 
-As the treating physician with primary clinical responsibility for this patient, I have personally reviewed the patient's medical records, diagnostic imaging, and longitudinal clinical history. The requested medical service is not only clinically appropriate but medically indispensable to mitigate irreversible mortality and morbidity risks.
+DRAFT - requires treating clinician review and signature before use. This draft summarizes the evaluation record below, including any unresolved deficiencies; it does not by itself establish medical necessity.
 
 1. CLINICAL SUMMARY & PATIENT PRESENTATION:
 {packet.clinical_summary}
@@ -145,7 +146,7 @@ This appeal is supported by established evidence-based clinical consensus standa
 5. PHYSICIAN PEER-TO-PEER TELECONFERENCE REQUEST:
 Pursuant to CMS Medicare Advantage and Part B prior authorization standards, I request a direct Peer-to-Peer teleconference with an insurance Medical Director specializing in the relevant clinical discipline. Please contact my clinical office coordinator at your earliest availability.
 
-I certify under penalty of perjury under the laws of the United States that the foregoing clinical representations are true, accurate, and substantiated in the patient's medical record.
+Unsigned draft: no certification is made until a verified treating clinician reviews, corrects, and signs this letter.
 
 Sincerely,
 

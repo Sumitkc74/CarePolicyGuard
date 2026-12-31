@@ -13,9 +13,9 @@
         const codeListHtml = (codes, emptyText) => {
             if (codes && codes.length > 0) {
                 return codes.map(c => `
-                <div class="code-entry ${c.status === 'COVERED' ? 'code-covered' : 'code-uncovered'}">
+                <div class="code-entry ${c.status === 'COVERED' ? 'code-covered' : (c.status ? 'code-uncovered' : '')}">
                     <strong>${escapeHtml(c.code)}</strong> &ndash; ${escapeHtml(c.description)}
-                    <span class="code-status-tag ${c.status === 'COVERED' ? 'tag-covered' : 'tag-uncovered'}">${c.status}</span>
+                    <span class="code-status-tag ${c.status === 'COVERED' ? 'tag-covered' : 'tag-uncovered'}">${escapeHtml(c.status || 'Unknown')}</span>
                 </div>
             `).join("");
             }
@@ -33,12 +33,12 @@
         }
 
         return {
-            badgeClass: billing.is_billing_compliant
+            badgeClass: billing.is_billing_compliant === true
                 ? "billing-status-badge badge-green"
-                : "billing-status-badge badge-red",
-            badgeText: billing.is_billing_compliant
+                : (billing.is_billing_compliant === false ? "billing-status-badge badge-red" : "billing-status-badge"),
+            badgeText: billing.is_billing_compliant === true
                 ? "Codes Compliant (ANSI X12 PAS)"
-                : "Billing Code Warning",
+                : (billing.is_billing_compliant === false ? "Billing Code Warning" : "Billing status unknown - not checked"),
             cptHtml: codeListHtml(billing.detected_cpt_codes, "No procedure code detected"),
             icdHtml: codeListHtml(billing.detected_icd10_codes, "No diagnosis code detected"),
             advisory: billing.billing_advisory || "",
@@ -54,12 +54,13 @@
 
         const milestonesHtml = timeline.milestones.map(m => {
             const isOk = m.status === "SATISFIED";
+            const isUnknown = !m.status || m.status === "UNKNOWN";
             return `
-                <div class="timeline-milestone-card ${isOk ? 'milestone-ok' : 'milestone-unmet'}">
+                <div class="timeline-milestone-card ${isOk ? 'milestone-ok' : (isUnknown ? '' : 'milestone-unmet')}">
                     <div class="milestone-top-row">
                         <span class="milestone-label">${escapeHtml(m.event_label)}</span>
                         <span class="milestone-badge ${isOk ? 'badge-met' : 'badge-unmet'}">
-                            ${isOk ? 'Satisfied (' + m.elapsed_days + 'd &ge; ' + m.required_days + 'd)' : 'Deficit: ' + m.deficit_days + ' days remaining'}
+                            ${isOk ? 'Satisfied (' + m.elapsed_days + 'd &ge; ' + m.required_days + 'd)' : (isUnknown ? 'Unknown - date not recorded' : 'Deficit: ' + m.deficit_days + ' days remaining')}
                         </span>
                     </div>
                     <div class="milestone-calc-row">
@@ -79,9 +80,9 @@
             badgeClass: timeline.all_waiting_periods_satisfied
                 ? "timeline-status-badge badge-green"
                 : "timeline-status-badge badge-red",
-            badgeText: timeline.all_waiting_periods_satisfied
+            badgeText: timeline.all_waiting_periods_satisfied === true
                 ? "All Waiting Periods Satisfied"
-                : "Statutory Waiting Period Deficit",
+                : (timeline.all_waiting_periods_satisfied === false ? "Statutory Waiting Period Deficit" : "Waiting periods unknown - not checked"),
             milestonesHtml: milestonesHtml
         };
     }
