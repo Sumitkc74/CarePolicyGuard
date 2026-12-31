@@ -63,7 +63,7 @@ def test_backup_restore_sqlite_with_alembic_head(tmp_path):
         assert insp.has_table("login_throttle_records")
         with engine.connect() as conn:
             ver = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-            assert ver == "a1b2c3d4e5f6"
+            assert ver == "c8d1e3f52b19"
     finally:
         engine.dispose()
 
@@ -75,6 +75,6 @@ def test_readme_links_powershell_syntax_and_synthetic_disclaimers():
     assert not missing, f"Missing README local links: {missing}"
     assert "$env:SECRET_KEY = $(python -c" in readme
     assert "alembic upgrade head" in readme
-    assert "a1b2c3d4e5f6" in readme
+    assert "c8d1e3f52b19" in readme
     lower = readme.lower()
     assert "synthetic/author-labelled" in lower and "not held-out" in lower

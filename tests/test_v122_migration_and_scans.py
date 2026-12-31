@@ -115,7 +115,7 @@ def test_alembic_fresh_upgrade_head(tmp_path):
 
     _run_alembic(db_url, "upgrade", "head")
     current = _run_alembic(db_url, "current")
-    assert "a1b2c3d4e5f6" in current.stdout
+    assert "c8d1e3f52b19" in current.stdout
 
     engine = create_engine(db_url, connect_args={"check_same_thread": False})
     try:

@@ -22,7 +22,14 @@ from app.db.session import SessionLocal
 from main import app
 
 client = TestClient(app)
-APP_JS_PATH = Path(__file__).resolve().parent.parent / "app" / "static" / "js" / "app.js"
+JS_DIR = Path(__file__).resolve().parent.parent / "app" / "static" / "js"
+APP_JS_PATH = JS_DIR / "app.js"
+
+
+def _all_js() -> str:
+    # Trace rendering lives in trace-utils.js since the JS module split;
+    # canonical field names may be read in any frontend module.
+    return "\n".join(p.read_text(encoding="utf-8") for p in sorted(JS_DIR.glob("*.js")))
 
 CCTA_APP_NOTE = (
     "[SYNTHETIC TEST DATA - NOT A REAL PATIENT RECORD]\n"
@@ -109,7 +116,7 @@ def test_trace_contract_field_names() -> None:
 
 
 def test_accordion_reads_contract_names() -> None:
-    js = APP_JS_PATH.read_text(encoding="utf-8")
+    js = _all_js()
     for required in [
         "proposed_evidence_quote",
         "span_coordinates",
@@ -203,7 +210,7 @@ def test_evidence_chain_complete_for_met_criterion() -> None:
     tech = [c for c in d["criterion_assessments"] if c["criterion_code"] == "CRIT-CCTA-01-TECH"]
     assert len(tech) == 1
     assert tech[0].get("criterion_role") == "technical"
-    js = APP_JS_PATH.read_text(encoding="utf-8")
+    js = _all_js()
     assert "Non-Blocking" in js and "source_text_excerpt" in js and "clinical_rationale" in js
 
 
@@ -234,7 +241,7 @@ def test_insufficient_criterion_states_what_was_searched() -> None:
         assert c.get("description")
         assert c.get("clinical_rationale")
 
-    js = APP_JS_PATH.read_text(encoding="utf-8")
+    js = _all_js()
     assert "Searched for" in js and "What would satisfy" in js, (
         "Criterion card must display 'Searched for' and 'What would satisfy' for INSUFFICIENT_EVIDENCE"
     )
@@ -274,6 +281,6 @@ def test_run_switch_reloads_evidence_chain() -> None:
     assert tr1.json()["run_id"] != tr2.json()["run_id"]
     assert tr1.json()["traces"] != tr2.json()["traces"]
 
-    js = APP_JS_PATH.read_text(encoding="utf-8")
+    js = _all_js()
     assert "trace?run_id=" in js
     assert "/api/v1/policies/" in js and "policy_version" in js
