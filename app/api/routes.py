@@ -49,7 +49,6 @@ from typing import List, Optional, Dict, Any
 from datetime import datetime, timezone, timedelta, UTC
 from fastapi import APIRouter, Depends, HTTPException, status, Query, UploadFile, File, Form, Response, Request
 from fastapi.security import OAuth2PasswordRequestForm
-from sqlalchemy import or_
 from sqlalchemy.orm import Session
 
 from app.core.config import settings
@@ -67,6 +66,15 @@ from app.db.models import User, MedicarePolicy, AdjudicationLog, EvaluationRun, 
 from app.services.latest_benchmark_report import LatestBenchmarkReportError, load_latest_benchmark_report
 from app.services.legacy_benchmark_store import load_latest_legacy_run, save_legacy_run
 from app.services.trace_service import build_criterion_agent_trace
+from app.services.determination_service import (
+    build_extract_text_response,
+    build_fallback_determination,
+    build_trace_response,
+    clinician_case_scope_filter,
+    clinician_handled_case,
+    filter_deferral_items_for_clinician,
+    reconstitute_adjudication_from_log,
+)
 from app.schemas.contracts import HumanAssessmentCreate, HumanAssessmentOut, EvaluationRunOut
 from app.schemas.contracts import (
     LoginRequest,
@@ -849,16 +857,10 @@ def get_audit_logs(
     if decision:
         query = query.filter(AdjudicationLog.decision == decision)
 
-    # HIPAA Minimum Necessary: Clinicians only see cases they personally handled/signed
+    # HIPAA Minimum Necessary: clinicians only see cases they own or signed,
+    # authorized by immutable user IDs (never partial username/email text).
     if current_user.role == UserRole.CLINICIAN.value:
-        clinician_filters = [AdjudicationLog.user_id == current_user.id]
-        if current_user.username:
-            clinician_filters.append(AdjudicationLog.signed_by == current_user.username)
-            clinician_filters.append(AdjudicationLog.signed_by.ilike(f"%{current_user.username}%"))
-        if current_user.email:
-            clinician_filters.append(AdjudicationLog.signed_by == current_user.email)
-            clinician_filters.append(AdjudicationLog.signed_by.ilike(f"%{current_user.email}%"))
-        query = query.filter(or_(*clinician_filters))
+        query = query.filter(clinician_case_scope_filter(current_user))
 
     logs = query.order_by(AdjudicationLog.created_at.desc()).limit(limit).all()
     return [sanitize_audit_log_for_user(l, current_user) for l in logs]
@@ -883,11 +885,7 @@ def get_audit_log_by_case(
 
     # HIPAA Minimum Necessary: Clinicians cannot inspect other clinicians' cases
     if current_user.role == UserRole.CLINICIAN.value:
-        handled_by_user = (
-            log.user_id == current_user.id or
-            (log.signed_by and current_user.username in log.signed_by) or
-            (log.signed_by and current_user.email in log.signed_by)
-        )
+        handled_by_user = clinician_handled_case(log, current_user)
         if not handled_by_user and log.user_id is not None:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
@@ -1060,29 +1058,9 @@ async def extract_clinical_text(
     # Suggest matching policy using unified Policy Shortlist Service
     from app.services.policy_shortlist_service import PolicyShortlistService
     shortlist_res = PolicyShortlistService.compute_shortlist(extracted_text, db=db, top_k=3)
-    status = shortlist_res.get("status", "NO_GOVERNING_POLICY")
-    suggested_policy = None
-    policy_title = None
-
-    if status == "PRESELECTED":
-        suggested_policy = shortlist_res.get("preselected_policy_id")
-        policy_title = shortlist_res.get("preselected_policy_title")
-
-    # On SELECTION_REQUIRED or NO_GOVERNING_POLICY, suggested_policy and policy_title remain None.
-    # Provide ranked candidates so clinician sees candidate choices on SELECTION_REQUIRED.
-    candidates = shortlist_res.get("shortlist", [])
-
-    return {
-        "filename": primary_filename,
-        "files_count": len(upload_list),
-        "character_count": len(extracted_text),
-        "extracted_text": extracted_text,
-        "suggested_policy_id": suggested_policy,
-        "suggested_policy_title": policy_title,
-        "suggestion_status": status,
-        "candidates": candidates,
-        "authenticity": auth_check
-    }
+    return build_extract_text_response(
+        primary_filename, len(upload_list), extracted_text, shortlist_res, auth_check
+    )
 
 @api_router.post("/verify-clinical-note", summary="Verify Clinical Note Authenticity (Doctor Name & Signature Check)")
 def verify_clinical_note(payload: Dict[str, str]):
@@ -1685,56 +1663,14 @@ def get_determination_record(
     if adj:
         return adj
 
-    if log and log.full_adjudication_json:
-        try:
-            reconstituted_adj = FinalAdjudication.model_validate_json(log.full_adjudication_json)
-            reconstituted_adj.determination_stage = log.determination_stage or reconstituted_adj.determination_stage
-            reconstituted_adj.is_releasable = log.is_releasable if log.is_releasable is not None else False
-            reconstituted_adj.human_sign_off_status = log.human_sign_off_status or reconstituted_adj.human_sign_off_status
-            reconstituted_adj.signed_off_by = log.signed_by or reconstituted_adj.signed_off_by
-            reconstituted_adj.signed_off_at = log.signed_at.isoformat() if log.signed_at else reconstituted_adj.signed_off_at
-            _EPHEMERAL_ADJUDICATIONS[case_id] = reconstituted_adj
-            return reconstituted_adj
-        except Exception:
-            pass
+    reconstituted_adj = reconstitute_adjudication_from_log(log)
+    if reconstituted_adj is not None:
+        _EPHEMERAL_ADJUDICATIONS[case_id] = reconstituted_adj
+        return reconstituted_adj
 
     dummy_packet = get_coverage_packet(case_id, current_user=current_user, db=db)
-    simulated_signoff = bool(log) and (
-        log.human_sign_off_status == SIMULATED_DEMO_SIGN_OFF_STATUS
-        or "simulated demo" in (log.signed_by or "").lower()
-    )
-    if simulated_signoff:
-        # Never infer FINAL/releasable from a simulated demo signer.
-        stage, releasable, signoff_status = (
-            "PROVISIONAL", False, SIMULATED_DEMO_SIGN_OFF_STATUS,
-        )
-    else:
-        stage = log.determination_stage if log and log.determination_stage else (
-            "FINAL" if (log and log.signed_by) or (dummy_packet and dummy_packet.determination_stage == "FINAL") else "PROVISIONAL"
-        )
-        releasable = log.is_releasable if log and log.is_releasable is not None else (stage == "FINAL")
-        signoff_status = log.human_sign_off_status if log and log.human_sign_off_status else ("SIGNED_OFF" if releasable else "PENDING_CLINICAL_SIGN_OFF")
-
-    return FinalAdjudication(
-        case_id=case_id,
-        patient_id_masked=dummy_packet.patient_id_masked,
-        policy_id=dummy_packet.policy_id,
-        policy_title=dummy_packet.policy_title,
-        adjudication_decision=dummy_packet.adjudication_decision,
-        abstention_status=dummy_packet.abstention_status,
-        raw_aggregate_confidence=dummy_packet.sufficiency_score,
-        calibrated_aggregate_confidence=dummy_packet.calibrated_confidence,
-        score_type=dummy_packet.score_type,
-        sufficiency_score=dummy_packet.sufficiency_score,
-        sufficiency_formula=dummy_packet.sufficiency_formula,
-        determination_stage=stage,
-        is_releasable=releasable,
-        human_sign_off_status=signoff_status,
-        signed_off_by=log.signed_by if log and log.signed_by else dummy_packet.signed_by,
-        signed_off_at=log.signed_at.isoformat() if log and log.signed_at else dummy_packet.signed_at,
-        audit_hash=dummy_packet.audit_hash,
-        sanitized_ehr_text="",
-        timestamp=datetime.now(UTC)
+    return build_fallback_determination(
+        case_id, log, dummy_packet, SIMULATED_DEMO_SIGN_OFF_STATUS
     )
 
 @api_router.get("/determination/{case_id}/final", response_model=FinalAdjudication, summary="Retrieve Final Released Determination")
@@ -2151,17 +2087,10 @@ def get_deferral_queue(
 
     user_case_ids = {
         l.case_id for l in db.query(AdjudicationLog.case_id).filter(
-            or_(
-                AdjudicationLog.user_id == current_user.id,
-                AdjudicationLog.signed_by.ilike(f"%{current_user.username}%") if current_user.username else False,
-                AdjudicationLog.signed_by.ilike(f"%{current_user.email}%") if current_user.email else False
-            )
+            clinician_case_scope_filter(current_user)
         ).all()
     }
-    return [
-        item for item in items
-        if item.case_id in user_case_ids or getattr(item, "assigned_to_user_id", None) == current_user.id
-    ]
+    return filter_deferral_items_for_clinician(items, user_case_ids, current_user.id)
 
 @api_router.get("/deferral/queue/{case_id}", response_model=DeferralQueueItem, summary="Get Single Deferral Work Queue Item")
 def get_deferral_queue_item(
@@ -2421,11 +2350,7 @@ def get_case_agent_trace(
         raise HTTPException(status_code=404, detail=f"Adjudication details not found for case '{case_id}'.")
 
     traces = build_criterion_agent_trace(adj_dict, ehr_text)
-    return {
-        "case_id": case_id,
-        "run_id": run_id or adj_dict.get("run_id") or "RUN-LATEST",
-        "traces": [t if isinstance(t, dict) else t.model_dump() for t in traces]
-    }
+    return build_trace_response(case_id, run_id, adj_dict, traces)
 
 
 @api_router.get("/adjudication/{case_id}/runs", response_model=list[EvaluationRunOut], summary="List All Evaluation Runs For Case")

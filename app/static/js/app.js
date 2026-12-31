@@ -6967,41 +6967,8 @@ function exportBatchRosterCSV() {
         return;
     }
 
-    const headers = ["Index", "Patient ID", "Patient Name", "Demographics", "Policy ID", "CPT/HCPCS", "Procedure Description", "Coverage Evaluation Outcome", "Evidence Sufficiency", "Safety Gate", "Clinical Summary"];
-
-    const rows = currentBatchRoster.map((item, idx) => {
-        let decision = "PENDING";
-        let conf = "--";
-        let gate = "--";
-
-        if (window._lastBatchResults && window._lastBatchResults[idx]) {
-            const res = window._lastBatchResults[idx];
-            decision = (res.decision || "PENDING").toUpperCase();
-            conf = `${Math.round((res.sufficiency_score ?? res.raw_confidence ?? 0) * 100)}%`;
-            gate = res.abstention_status ? "Triggered (tau < 0.85)" : "Passed (tau >= 0.85)";
-        }
-
-        const cleanSummary = (item.clinical_narrative || "").replace(/\s+/g, " ").replace(/"/g, '""');
-        const pName = (item.patient_name || "").replace(/"/g, '""');
-        const demo = (item.demographics || "").replace(/"/g, '""');
-        const procName = (item.procedure_name || getProcedureDescription(item.requested_procedure_code)).replace(/"/g, '""');
-
-        return [
-            idx + 1,
-            `"${item.patient_id}"`,
-            `"${pName}"`,
-            `"${demo}"`,
-            `"${officialPolicyId(item.policy_id)}"`,
-            `"${item.requested_procedure_code || ''}"`,
-            `"${procName}"`,
-            `"${decision}"`,
-            `"${conf}"`,
-            `"${gate}"`,
-            `"${cleanSummary}"`
-        ].join(",");
-    });
-
-    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows].join("\n");
+    const csvContent = window.CarePolicyGuardBatch.buildBatchRosterCsv(
+        currentBatchRoster, window._lastBatchResults, { officialPolicyId, getProcedureDescription });
     const encodedUri = encodeURI(csvContent);
     const link = document.createElement("a");
     link.setAttribute("href", encodedUri);
@@ -7094,55 +7061,12 @@ function renderBatchTablePending() {
     const defEl = document.getElementById("filter-count-deferred");
     if (defEl) defEl.textContent = "0";
 
-    currentBatchRoster.forEach((item, idx) => {
+    window.CarePolicyGuardBatch.buildBatchPendingRows(
+        currentBatchRoster, { escapeHtml, officialPolicyId, getPolicySpecialty, getProcedureDescription }
+    ).forEach(row => {
         const tr = document.createElement("tr");
-        tr.setAttribute("data-decision", "PENDING");
-
-        const snippet = item.clinical_narrative.length > 95
-            ? item.clinical_narrative.substring(0, 95) + "..."
-            : item.clinical_narrative;
-        const specialty = getPolicySpecialty(item.policy_id);
-        const procName = item.procedure_name || getProcedureDescription(item.requested_procedure_code);
-
-        tr.innerHTML = `
-            <td><strong style="color:var(--text-muted);">#${idx + 1}</strong></td>
-            <td>
-                <div class="patient-chip" style="gap:10px;">
-                    <span class="patient-avatar-mini">PT</span>
-                    <div style="display:flex; flex-direction:column; line-height:1.2;">
-                        <span style="font-weight:600; color:var(--text-primary); font-size:0.85rem;">${escapeHtml(item.patient_id)}</span>
-                        ${item.patient_name ? `<span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(item.patient_name)}${item.demographics ? ` &bull; ${escapeHtml(item.demographics)}` : ''}</span>` : ''}
-                    </div>
-                </div>
-            </td>
-            <td>
-                <div class="policy-tag-badge">
-                    <span class="policy-code-pill">${escapeHtml(officialPolicyId(item.policy_id))}</span>
-                    <span class="policy-specialty-sub">${escapeHtml(specialty)}</span>
-                </div>
-            </td>
-            <td>
-                <div style="display:flex; flex-direction:column; line-height:1.2; gap:3px;">
-                    <span class="procedure-cpt-pill">${escapeHtml(item.requested_procedure_code || 'N/A')}</span>
-                    <span style="font-size:0.72rem; color:var(--text-muted); max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(procName)}</span>
-                </div>
-            </td>
-            <td><div class="clinical-snippet-box">${escapeHtml(snippet)}</div></td>
-            <td>
-                <span class="decision-pill pending">
-                    <span class="decision-dot"></span>
-                    Pending Run
-                </span>
-            </td>
-            <td><span style="color:var(--text-muted);font-size:0.75rem;">--</span></td>
-            <td><span style="color:var(--text-muted);font-size:0.75rem;">--</span></td>
-            <td class="batch-action-col" style="text-align: right;">
-                <button type="button" class="btn-batch-action" onclick="inspectBatchItemNote(${idx})">
-                    <span>Inspect Note</span>
-                    <span style="font-size:0.8rem;">&rarr;</span>
-                </button>
-            </td>
-        `;
+        tr.setAttribute("data-decision", row.decision);
+        tr.innerHTML = row.html;
         tbody.appendChild(tr);
     });
     applyBatchFilters();
@@ -7204,121 +7128,18 @@ function renderBatchResults(results) {
     if (!tbody) return;
     tbody.innerHTML = "";
 
-    let approvedCount = 0;
-    let deniedCount = 0;
-    let deferredCount = 0;
-
-    results.forEach((item) => {
+    const built = window.CarePolicyGuardBatch.buildBatchResultRows(
+        results, currentBatchRoster,
+        { escapeHtml, officialPolicyId, getPolicySpecialty, getProcedureDescription, decisionLabel });
+    built.rows.forEach(row => {
         const tr = document.createElement("tr");
-        const decisionNorm = (item.decision || "PENDING").toUpperCase();
-        tr.setAttribute("data-decision", decisionNorm);
-
-        if (decisionNorm === "APPROVED") approvedCount++;
-        else if (decisionNorm === "DENIED") deniedCount++;
-        else deferredCount++;
-
-        const snippet = item.adjudication.sanitized_ehr_text.length > 95
-            ? item.adjudication.sanitized_ehr_text.substring(0, 95) + "..."
-            : item.adjudication.sanitized_ehr_text;
-
-        const specialty = getPolicySpecialty(item.policy_id);
-        const cptCode = item.adjudication.cpt_codes && item.adjudication.cpt_codes.length > 0
-            ? item.adjudication.cpt_codes[0]
-            : (item.requested_procedure_code || 'N/A');
-
-        let decisionBadge = "";
-        if (decisionNorm === "APPROVED") {
-            decisionBadge = `
-                <span class="decision-pill approved">
-                    <span class="decision-dot"></span>
-                    ${decisionLabel("APPROVED")}
-                </span>
-            `;
-        } else if (decisionNorm === "DENIED") {
-            decisionBadge = `
-                <span class="decision-pill denied">
-                    <span class="decision-dot"></span>
-                    ${decisionLabel("DENIED")}
-                </span>
-            `;
-        } else {
-            decisionBadge = `
-                <span class="decision-pill deferred">
-                    <span class="decision-dot"></span>
-                    ${decisionLabel("DEFERRED_TO_HUMAN")}
-                </span>
-            `;
-        }
-
-        let gateBadge = "";
-        if (item.abstention_status) {
-            gateBadge = `
-                <span class="safety-gate-pill gate-triggered">
-                    <span class="decision-dot"></span>
-                    Triggered (&tau; &lt; 0.85)
-                </span>
-            `;
-        } else {
-            gateBadge = `
-                <span class="safety-gate-pill gate-pass">
-                    <span class="decision-dot"></span>
-                    Passed (&ge; 0.85)
-                </span>
-            `;
-        }
-
-        const confPct = Math.round((item.sufficiency_score ?? item.raw_confidence ?? 0) * 100);
-        const confClass = confPct >= 85 ? "high" : (confPct >= 65 ? "medium" : "low");
-        const patientName = (currentBatchRoster[item.index - 1] && currentBatchRoster[item.index - 1].patient_name) || "";
-        const demographics = (currentBatchRoster[item.index - 1] && currentBatchRoster[item.index - 1].demographics) || "";
-        const procName = (currentBatchRoster[item.index - 1] && currentBatchRoster[item.index - 1].procedure_name) || getProcedureDescription(cptCode);
-
-        tr.innerHTML = `
-            <td><strong style="color:var(--text-muted);">#${item.index}</strong></td>
-            <td>
-                <div class="patient-chip" style="gap:10px;">
-                    <span class="patient-avatar-mini">PT</span>
-                    <div style="display:flex; flex-direction:column; line-height:1.2;">
-                        <span style="font-weight:600; color:var(--text-primary); font-size:0.85rem;">${escapeHtml(item.patient_id_masked)}</span>
-                        ${patientName ? `<span style="font-size:0.75rem; color:var(--text-muted);">${escapeHtml(patientName)}${demographics ? ` &bull; ${escapeHtml(demographics)}` : ''}</span>` : ''}
-                    </div>
-                </div>
-            </td>
-            <td>
-                <div class="policy-tag-badge">
-                    <span class="policy-code-pill">${escapeHtml(officialPolicyId(item.policy_id))}</span>
-                    <span class="policy-specialty-sub">${escapeHtml(specialty)}</span>
-                </div>
-            </td>
-            <td>
-                <div style="display:flex; flex-direction:column; line-height:1.2; gap:3px;">
-                    <span class="procedure-cpt-pill">${escapeHtml(cptCode)}</span>
-                    <span style="font-size:0.72rem; color:var(--text-muted); max-width:160px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${escapeHtml(procName)}</span>
-                </div>
-            </td>
-            <td><div class="clinical-snippet-box">${escapeHtml(snippet)}</div></td>
-            <td>${decisionBadge}</td>
-            <td>
-                <div class="conf-meter-wrapper">
-                    <div class="conf-meter-label">
-                        <span>Confidence</span>
-                        <span>${confPct}%</span>
-                    </div>
-                    <div class="conf-bar-bg">
-                        <div class="conf-bar-fill ${confClass}" style="width: ${confPct}%;"></div>
-                    </div>
-                </div>
-            </td>
-            <td>${gateBadge}</td>
-            <td class="batch-action-col" style="text-align: right;">
-                <button type="button" class="btn-batch-action" onclick="viewBatchItemInWizard(${item.index - 1})">
-                    <span>Open Case</span>
-                    <span style="font-size:0.8rem;">&rarr;</span>
-                </button>
-            </td>
-        `;
+        tr.setAttribute("data-decision", row.decision);
+        tr.innerHTML = row.html;
         tbody.appendChild(tr);
     });
+    const approvedCount = built.counts.approved;
+    const deniedCount = built.counts.denied;
+    const deferredCount = built.counts.deferred;
 
     const totalEl = document.getElementById("filter-count-all");
     if (totalEl) totalEl.textContent = results.length;

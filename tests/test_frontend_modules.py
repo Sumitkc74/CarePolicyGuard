@@ -15,7 +15,7 @@ MODULES = ["policy-ids.js", "text-utils.js", "validation-utils.js", "evidence-ut
            "note-utils.js", "benchmark-utils.js", "sample-rosters.js", "packet-utils.js",
            "determination-utils.js", "trace-utils.js", "workflow-utils.js",
            "provenance-utils.js", "policy-library-utils.js", "audit-utils.js",
-           "panels-utils.js"]
+           "panels-utils.js", "batch-utils.js"]
 
 
 def test_all_frontend_js_parses():
@@ -400,3 +400,52 @@ console.log("ok");
     app = (JS_DIR / "app.js").read_text(encoding="utf-8")
     assert "buildBillingPanelSections(data, escapeHtml)" in app
     assert "buildTimelinePanelSections(data, escapeHtml)" in app
+
+
+def test_batch_utils_builders():
+    node = shutil.which("node")
+    if not node:
+        pytest.fail("Node.js runtime not found on PATH.")
+    script = """
+const batch = require(process.argv[1]);
+const assert = require("assert");
+const helpers = {
+  escapeHtml: v => String(v).replace(/</g, "&lt;"),
+  officialPolicyId: id => id === "LCD-L33829" ? "LCD L33718" : id,
+  getPolicySpecialty: () => "Pulmonology",
+  getProcedureDescription: () => "CPAP",
+  decisionLabel: d => ({APPROVED: "Criteria satisfied", DENIED: "Criteria unmet",
+                        DEFERRED_TO_HUMAN: "Deferred to human review"})[d] || d,
+};
+const roster = [{patient_id: "PT-1", patient_name: 'A "B"', demographics: "65M",
+  policy_id: "LCD-L33829", requested_procedure_code: "E0601",
+  clinical_narrative: "AHI 22 signed"}];
+const csv = batch.buildBatchRosterCsv(roster,
+  [{decision: "approved", sufficiency_score: 0.9, abstention_status: false}], helpers);
+assert.ok(csv.startsWith("data:text/csv;charset=utf-8,Index,Patient ID"));
+assert.ok(csv.includes('"LCD L33718"') && csv.includes('"APPROVED"') && csv.includes('"90%"'));
+assert.ok(csv.includes('""B""'), "CSV quotes doubled");
+const pending = batch.buildBatchPendingRows(roster, helpers);
+assert.strictEqual(pending.length, 1);
+assert.strictEqual(pending[0].decision, "PENDING");
+assert.ok(pending[0].html.includes("Pending Run") && pending[0].html.includes("LCD L33718"));
+const results = [
+  {index: 1, decision: "APPROVED", policy_id: "LCD-L33829", patient_id_masked: "PT-***1",
+   requested_procedure_code: "E0601", sufficiency_score: 0.9, abstention_status: false,
+   adjudication: {sanitized_ehr_text: "note", cpt_codes: ["E0601"]}},
+  {index: 1, decision: "DEFERRED_TO_HUMAN", policy_id: "NCD-20.4", patient_id_masked: "PT-***2",
+   sufficiency_score: 0.5, abstention_status: true,
+   adjudication: {sanitized_ehr_text: "note2", cpt_codes: []}},
+];
+const built = batch.buildBatchResultRows(results, roster, helpers);
+assert.deepStrictEqual(built.counts, {approved: 1, denied: 0, deferred: 1});
+assert.strictEqual(built.rows[0].decision, "APPROVED");
+assert.ok(built.rows[0].html.includes("Criteria satisfied"));
+assert.ok(built.rows[1].html.includes("Deferred to human review"));
+assert.ok(built.rows[1].html.includes("gate-triggered"));
+console.log("batch-utils ok");
+"""
+    res = subprocess.run([node, "-e", script, str(JS_DIR / "batch-utils.js")],
+                         capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
+    assert "batch-utils ok" in res.stdout

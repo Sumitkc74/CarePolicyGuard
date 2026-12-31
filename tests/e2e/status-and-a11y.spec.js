@@ -6,6 +6,20 @@
 const { test, expect } = require("@playwright/test");
 
 test("login shell, status legend, keyboard reachability", async ({ page }) => {
+  // The demo-account box only appears when /health reports hosted-demo
+  // mode; mock that one response so the spec also passes against a
+  // plain static server. All other requests hit the real app.
+  await page.route("**/health", (route) =>
+    route.fulfill({
+      contentType: "application/json",
+      body: JSON.stringify({
+        status: "healthy",
+        hosted_demo: true,
+        hosted_model: "test-model",
+        demo_clinician_username: "demo.clinician",
+      }),
+    })
+  );
   await page.goto(process.env.CPG_BASE_URL || "http://127.0.0.1:8000/");
   await expect(page.getByText(/demo account/i).first()).toBeVisible();
   await expect(page.locator("#status-legend")).toContainText("Needs clinician review");
