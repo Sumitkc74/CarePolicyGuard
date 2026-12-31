@@ -22,8 +22,11 @@ from app.api.route_helpers import (  # noqa: F401  (re-exported; used below / by
     _login_throttle_key,
     _recorded_policy_version,
     _unmask_preset_ehr,
+    build_audit_trail_csv,
+    build_audit_trail_response,
     build_clinical_presets,
     build_evaluation_run_out,
+    build_fhir_audit_bundle,
     extract_text_from_upload,
     sanitize_audit_log_for_user,
     validate_and_sanitize_upload,
@@ -601,6 +604,7 @@ async def scan_all_policies(
     # Ephemeral caching for approved policies (PHI minimized: sanitized clinical text only)
     for match in result.all_matches:
         match.adjudication.policy_version = _recorded_policy_version(match.adjudication.policy_id)
+        match.adjudication.policy_version_provenance = policy_version_provenance(match.adjudication.policy_version, match.adjudication.policy_version)
         _EPHEMERAL_EHR_TEXTS[match.adjudication.case_id] = match.adjudication.sanitized_ehr_text
         _EPHEMERAL_ADJUDICATIONS[match.adjudication.case_id] = match.adjudication
         if match.decision.value == "APPROVED":
@@ -732,6 +736,7 @@ async def adjudicate_record(
         )
 
     result.policy_version = _recorded_policy_version(result.policy_id)
+    result.policy_version_provenance = policy_version_provenance(result.policy_version, result.policy_version)
     # In-memory ephemeral packet caching (ensures instant availability without disk footprint; PHI sanitized)
     packet = CoveragePacketGenerator.generate_packet(result)
     packet.patient_id = request.patient_id or result.patient_id_masked
@@ -1117,6 +1122,7 @@ async def upload_clinical_note(
     )
 
     adjudication.policy_version = _recorded_policy_version(adjudication.policy_id)
+    adjudication.policy_version_provenance = policy_version_provenance(adjudication.policy_version, adjudication.policy_version)
     # Generate Filled Prior Authorization Document Packet for Review (PHI minimized: stores sanitized text)
     packet = CoveragePacketGenerator.generate_packet(adjudication)
     packet.policy_version = adjudication.policy_version
@@ -1963,6 +1969,7 @@ async def append_clinical_addendum(
     updated_adj.is_releasable = False
     updated_adj.human_sign_off_status = "PENDING_CLINICAL_SIGN_OFF"
     updated_adj.policy_version = _recorded_policy_version(updated_adj.policy_id)
+    updated_adj.policy_version_provenance = policy_version_provenance(updated_adj.policy_version, updated_adj.policy_version)
 
     # 4. Update Ephemeral Stores under the original case_id (PHI minimized: sanitized text only)
     _EPHEMERAL_EHR_TEXTS[case_id] = updated_adj.sanitized_ehr_text
@@ -2195,32 +2202,7 @@ def get_audit_trail(
         query = query.filter(or_(*clinician_filters))
 
     logs = query.order_by(AdjudicationLog.created_at.desc()).limit(100).all()
-    events: List[AuditTrailEvent] = []
-
-    for l in logs:
-        action_type = "SUBMISSION_RECORDED_NOT_SENT" if l.submission_status in ("RECORDED_NOT_SENT_TO_PAYER", "SUBMITTED_TO_PAYER") else "ADJUDICATION_DECISION"
-        actor = l.signed_by or "CarePolicyGuard Multi-Agent System"
-        role = "Clinician" if l.signed_by else "Autonomous Verification Engine"
-        events.append(AuditTrailEvent(
-            event_id=f"AUD-EVT-{l.id:05d}",
-            timestamp=l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat(),
-            event_type=action_type,
-            case_id=l.case_id,
-            patient_id_masked=l.patient_id_masked,
-            actor=actor,
-            actor_role=role,
-            action_details=(
-                f"Policy: {l.policy_id} | Outcome: {l.decision} | "
-                f"Confidence: {f'{l.calibrated_confidence:.1%}' if l.calibrated_confidence is not None else 'Uncalibrated'} | Status: {l.submission_status}"
-            ),
-            audit_hash=l.audit_hash
-        ))
-
-    return AuditTrailResponse(
-        total_events=len(events),
-        system_mode="ZERO_RETENTION_HIPAA_COMPLIANT",
-        events=events
-    )
+    return build_audit_trail_response(logs)
 
 @api_router.get("/audit/trail/fhir-audit-event", summary="Export HIPAA Audit Trail as FHIR R4 AuditEvent Bundle")
 def export_audit_trail_fhir_bundle(
@@ -2243,111 +2225,7 @@ def export_audit_trail_fhir_bundle(
         query = query.filter(or_(*clinician_filters))
 
     logs = query.order_by(AdjudicationLog.created_at.desc()).limit(100).all()
-    entries = []
-    for l in logs:
-        audit_event = {
-            "resourceType": "AuditEvent",
-            "id": f"audit-evt-{l.case_id.lower()}",
-            "type": {
-                "system": "http://dicom.nema.org/resources/ontology/DCM",
-                "code": "110112",
-                "display": "Query"
-            },
-            "subtype": [
-                {
-                    "system": "http://hl7.org/fhir/restful-interaction",
-                    "code": "adjudicate",
-                    "display": "Prior Authorization Coverage Adjudication"
-                }
-            ],
-            "action": "E",
-            "recorded": l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat(),
-            "outcome": "0" if l.decision == "APPROVED" else "4",
-            "outcomeDesc": f"Adjudication Decision: {l.decision} (Confidence: {f'{l.calibrated_confidence:.1%}' if l.calibrated_confidence is not None else 'Uncalibrated'})",
-            "agent": [
-                {
-                    "type": {
-                        "coding": [
-                            {
-                                "system": "http://terminology.hl7.org/CodeSystem/extra-security-role-type",
-                                "code": "authservice",
-                                "display": "Authorization Service"
-                            }
-                        ]
-                    },
-                    "who": {
-                        "identifier": {
-                            "value": l.signed_by or "CarePolicyGuard Multi-Agent System"
-                        }
-                    },
-                    "requestor": True
-                }
-            ],
-            "source": {
-                "observer": {
-                    "display": f"{settings.PROJECT_NAME} v{settings.VERSION}"
-                },
-                "type": [
-                    {
-                        "system": "http://terminology.hl7.org/CodeSystem/security-source-type",
-                        "code": "4",
-                        "display": "Application Server"
-                    }
-                ]
-            },
-            "entity": [
-                {
-                    "what": {
-                        "reference": f"Patient/{l.patient_id_masked}"
-                    },
-                    "type": {
-                        "system": "http://terminology.hl7.org/CodeSystem/audit-entity-type",
-                        "code": "1",
-                        "display": "Person"
-                    }
-                },
-                {
-                    "what": {
-                        "identifier": {
-                            "system": "https://www.cms.gov/medicare-coverage-database",
-                            "value": l.policy_id
-                        }
-                    },
-                    "type": {
-                        "system": "http://terminology.hl7.org/CodeSystem/audit-entity-type",
-                        "code": "2",
-                        "display": "System Object"
-                    }
-                },
-                {
-                    "type": {
-                        "system": "http://terminology.hl7.org/CodeSystem/audit-entity-type",
-                        "code": "4",
-                        "display": "Other"
-                    },
-                    "description": "Deterministic SHA-256 Chain-of-Custody Cryptographic Seal",
-                    "detail": [
-                        {
-                            "type": "sha256",
-                            "valueString": l.audit_hash
-                        }
-                    ]
-                }
-            ]
-        }
-        entries.append({
-            "fullUrl": f"urn:uuid:{uuid.uuid4()}",
-            "resource": audit_event
-        })
-
-    return {
-        "resourceType": "Bundle",
-        "id": f"bundle-audit-{uuid.uuid4().hex[:8]}",
-        "type": "collection",
-        "timestamp": datetime.now(UTC).isoformat(),
-        "total": len(entries),
-        "entry": entries
-    }
+    return build_fhir_audit_bundle(logs, f"{settings.PROJECT_NAME} v{settings.VERSION}")
 
 @api_router.get("/audit/trail/export", summary="Export Compliance Audit Trail (CSV)")
 def export_audit_trail_csv(
@@ -2368,22 +2246,8 @@ def export_audit_trail_csv(
         query = query.filter(or_(*clinician_filters))
 
     logs = query.order_by(AdjudicationLog.created_at.desc()).all()
-    output = io.StringIO()
-    output.write("Event ID,Timestamp (UTC),Event Type,Case ID,Patient Masked,Actor,Actor Role,Action Details,Audit Hash (SHA-256)\n")
-
-    for l in logs:
-        action_type = "SUBMISSION_RECORDED_NOT_SENT" if l.submission_status in ("RECORDED_NOT_SENT_TO_PAYER", "SUBMITTED_TO_PAYER") else "ADJUDICATION_DECISION"
-        actor = l.signed_by or "CarePolicyGuard Multi-Agent Engine"
-        role = "Clinician" if l.signed_by else "Autonomous Engine"
-        ts = l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat()
-        conf_label = f"{l.calibrated_confidence:.1%}" if l.calibrated_confidence is not None else "Uncalibrated"
-        details = f"Policy {l.policy_id} - Outcome {l.decision} (Confidence {conf_label}) - Status {l.submission_status}"
-        details_escaped = details.replace('"', '""')
-        output.write(f'"AUD-EVT-{l.id:05d}","{ts}","{action_type}","{l.case_id}","{l.patient_id_masked}","{actor}","{role}","{details_escaped}","{l.audit_hash}"\n')
-
-    csv_data = output.getvalue()
     return Response(
-        content=csv_data,
+        content=build_audit_trail_csv(logs),
         media_type="text/csv",
         headers={
             "Content-Disposition": 'attachment; filename="carepolicyguard_audit_trail.csv"'

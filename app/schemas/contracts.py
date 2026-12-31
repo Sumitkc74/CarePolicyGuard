@@ -233,6 +233,7 @@ class FinalAdjudication(BaseModel):
     policy_choice_metadata: dict[str, Any] | None = Field(default=None, description="Task 5: Persistence of who chose the policy (clinician vs auto), margin, coverage, and timestamp")
     explainability: dict[str, Any] | None = Field(default=None, description="Task 1: Measurable explainability fields (deferral_reason, criteria_counts, unproven_mandatory, calibrated_confidence, why, missing_items)")
     policy_version: str | None = Field(default=None, description="Governing Medicare policy version; null when not recorded on the policy definition")
+    policy_version_provenance: str | None = Field(default=None, description="Legacy-default provenance label for policy_version (see app.core.legacy_provenance); label only, stored rows never rewritten")
     engine_version: str | None = Field(default="qwen2.5:3b (carepolicyguard-multiagent-v80)", description="Adjudication model and pipeline version")
     note_version: str | None = Field(default=None, description="SHA-256 integrity hash of sanitized EHR note text")
     run_id: str | None = Field(default=None, description="Unique execution run identifier")
@@ -625,6 +626,9 @@ class PolicyOut(BaseModel):
     # stored_differs_from_catalog / stored_unverified_no_catalog / not_recorded.
     # Label only; stored rows are never rewritten.
     effective_date_provenance: str | None = None
+    # Catalog version provenance: recorded_matches_catalog when the registry
+    # carries a recorded version, not_recorded otherwise (no DB column).
+    policy_version_provenance: str | None = None
     criteria: list[CriterionOut]
 
     @model_validator(mode="after")

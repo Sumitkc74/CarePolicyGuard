@@ -7,14 +7,22 @@ from __future__ import annotations
 
 import io
 import logging
-from datetime import datetime
+import uuid
+from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 from fastapi import HTTPException, Request, status
 
 from app.core.security import UserRole
 from app.core.legacy_provenance import effective_date_provenance, policy_version_provenance
-from app.schemas.contracts import AuditLogOut, EvaluationRunOut, PolicyOut, derive_clause_type
+from app.schemas.contracts import (
+    AuditLogOut,
+    AuditTrailEvent,
+    AuditTrailResponse,
+    EvaluationRunOut,
+    PolicyOut,
+    derive_clause_type,
+)
 
 if TYPE_CHECKING:
     from app.db.models import AdjudicationLog, MedicarePolicy, User
@@ -266,6 +274,7 @@ def _enrich_policy_out(policy: MedicarePolicy) -> PolicyOut:
         out.effective_date = meta.effective_date
     if meta.category:
         out.category = meta.category
+    out.policy_version_provenance = policy_version_provenance(meta.version, meta.version)
     out.version = meta.version
     out.policy_version = meta.version
     decl = DeclarativePolicyEngine.load_policy(policy.policy_id)
@@ -418,3 +427,160 @@ Electronically signed by Dr. Elena Rostova, MD on 02/15/2026."""
     }
 
 
+
+
+def build_audit_trail_response(logs):
+    """AuditTrailResponse from scoped logs (extracted verbatim from routes)."""
+    events: List[AuditTrailEvent] = []
+
+    for l in logs:
+        action_type = "SUBMISSION_RECORDED_NOT_SENT" if l.submission_status in ("RECORDED_NOT_SENT_TO_PAYER", "SUBMITTED_TO_PAYER") else "ADJUDICATION_DECISION"
+        actor = l.signed_by or "CarePolicyGuard Multi-Agent System"
+        role = "Clinician" if l.signed_by else "Autonomous Verification Engine"
+        events.append(AuditTrailEvent(
+            event_id=f"AUD-EVT-{l.id:05d}",
+            timestamp=l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat(),
+            event_type=action_type,
+            case_id=l.case_id,
+            patient_id_masked=l.patient_id_masked,
+            actor=actor,
+            actor_role=role,
+            action_details=(
+                f"Policy: {l.policy_id} | Outcome: {l.decision} | "
+                f"Confidence: {f'{l.calibrated_confidence:.1%}' if l.calibrated_confidence is not None else 'Uncalibrated'} | Status: {l.submission_status}"
+            ),
+            audit_hash=l.audit_hash
+        ))
+
+    return AuditTrailResponse(
+        total_events=len(events),
+        system_mode="ZERO_RETENTION_HIPAA_COMPLIANT",
+        events=events
+    )
+
+
+def build_fhir_audit_bundle(logs, observer_display):
+    """FHIR R4 AuditEvent Bundle from scoped logs (extracted verbatim from routes)."""
+    entries = []
+    for l in logs:
+        audit_event = {
+            "resourceType": "AuditEvent",
+            "id": f"audit-evt-{l.case_id.lower()}",
+            "type": {
+                "system": "http://dicom.nema.org/resources/ontology/DCM",
+                "code": "110112",
+                "display": "Query"
+            },
+            "subtype": [
+                {
+                    "system": "http://hl7.org/fhir/restful-interaction",
+                    "code": "adjudicate",
+                    "display": "Prior Authorization Coverage Adjudication"
+                }
+            ],
+            "action": "E",
+            "recorded": l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat(),
+            "outcome": "0" if l.decision == "APPROVED" else "4",
+            "outcomeDesc": f"Adjudication Decision: {l.decision} (Confidence: {f'{l.calibrated_confidence:.1%}' if l.calibrated_confidence is not None else 'Uncalibrated'})",
+            "agent": [
+                {
+                    "type": {
+                        "coding": [
+                            {
+                                "system": "http://terminology.hl7.org/CodeSystem/extra-security-role-type",
+                                "code": "authservice",
+                                "display": "Authorization Service"
+                            }
+                        ]
+                    },
+                    "who": {
+                        "identifier": {
+                            "value": l.signed_by or "CarePolicyGuard Multi-Agent System"
+                        }
+                    },
+                    "requestor": True
+                }
+            ],
+            "source": {
+                "observer": {
+                    "display": observer_display
+                },
+                "type": [
+                    {
+                        "system": "http://terminology.hl7.org/CodeSystem/security-source-type",
+                        "code": "4",
+                        "display": "Application Server"
+                    }
+                ]
+            },
+            "entity": [
+                {
+                    "what": {
+                        "reference": f"Patient/{l.patient_id_masked}"
+                    },
+                    "type": {
+                        "system": "http://terminology.hl7.org/CodeSystem/audit-entity-type",
+                        "code": "1",
+                        "display": "Person"
+                    }
+                },
+                {
+                    "what": {
+                        "identifier": {
+                            "system": "https://www.cms.gov/medicare-coverage-database",
+                            "value": l.policy_id
+                        }
+                    },
+                    "type": {
+                        "system": "http://terminology.hl7.org/CodeSystem/audit-entity-type",
+                        "code": "2",
+                        "display": "System Object"
+                    }
+                },
+                {
+                    "type": {
+                        "system": "http://terminology.hl7.org/CodeSystem/audit-entity-type",
+                        "code": "4",
+                        "display": "Other"
+                    },
+                    "description": "Deterministic SHA-256 Chain-of-Custody Cryptographic Seal",
+                    "detail": [
+                        {
+                            "type": "sha256",
+                            "valueString": l.audit_hash
+                        }
+                    ]
+                }
+            ]
+        }
+        entries.append({
+            "fullUrl": f"urn:uuid:{uuid.uuid4()}",
+            "resource": audit_event
+        })
+
+    return {
+        "resourceType": "Bundle",
+        "id": f"bundle-audit-{uuid.uuid4().hex[:8]}",
+        "type": "collection",
+        "timestamp": datetime.now(UTC).isoformat(),
+        "total": len(entries),
+        "entry": entries
+    }
+
+
+def build_audit_trail_csv(logs):
+    """RFC 4180 audit-trail CSV text from scoped logs (extracted verbatim from routes)."""
+    output = io.StringIO()
+    output.write("Event ID,Timestamp (UTC),Event Type,Case ID,Patient Masked,Actor,Actor Role,Action Details,Audit Hash (SHA-256)\n")
+
+    for l in logs:
+        action_type = "SUBMISSION_RECORDED_NOT_SENT" if l.submission_status in ("RECORDED_NOT_SENT_TO_PAYER", "SUBMITTED_TO_PAYER") else "ADJUDICATION_DECISION"
+        actor = l.signed_by or "CarePolicyGuard Multi-Agent Engine"
+        role = "Clinician" if l.signed_by else "Autonomous Engine"
+        ts = l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat()
+        conf_label = f"{l.calibrated_confidence:.1%}" if l.calibrated_confidence is not None else "Uncalibrated"
+        details = f"Policy {l.policy_id} - Outcome {l.decision} (Confidence {conf_label}) - Status {l.submission_status}"
+        details_escaped = details.replace('"', '""')
+        output.write(f'"AUD-EVT-{l.id:05d}","{ts}","{action_type}","{l.case_id}","{l.patient_id_masked}","{actor}","{role}","{details_escaped}","{l.audit_hash}"\n')
+
+    return output.getvalue()

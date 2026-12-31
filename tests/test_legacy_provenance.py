@@ -26,3 +26,28 @@ def test_workflow_utils():
     script='const w=require(process.argv[1]);const a=require("assert");a.strictEqual(w.parseHashRoute("#/Batch?x=1"),"batch");a.strictEqual(w.isStepCompletedFromState(1,{noteLength:20}),true);a.strictEqual(w.maxUnlockedStepFromState({noteLength:30,hasResult:true},1),4);a.strictEqual(w.maxUnlockedStepFromState({},5),5);'
     r=subprocess.run([node,"-e",script,str(pathlib.Path("app/static/js/workflow-utils.js").resolve())],capture_output=True,text=True)
     assert r.returncode==0, r.stderr
+
+
+def test_policy_out_and_audit_builders():
+    from types import SimpleNamespace
+    from app.api import route_helpers, routes
+    # Re-export identity after routes split.
+    assert routes.build_audit_trail_response is route_helpers.build_audit_trail_response
+    assert routes.build_fhir_audit_bundle is route_helpers.build_fhir_audit_bundle
+    assert routes.build_audit_trail_csv is route_helpers.build_audit_trail_csv
+    log = SimpleNamespace(id=7, case_id="CASE-7", policy_id="NCD-20.4", decision="APPROVED",
+                          submission_status="RECORDED_NOT_SENT_TO_PAYER", signed_by=None,
+                          patient_id_masked="PT-***", calibrated_confidence=None,
+                          audit_hash="hash7", created_at=None)
+    resp = route_helpers.build_audit_trail_response([log])
+    assert resp.total_events == 1 and resp.events[0].event_id == "AUD-EVT-00007"
+    bundle = route_helpers.build_fhir_audit_bundle([log], "CarePolicyGuard vtest")
+    assert bundle["total"] == 1
+    assert bundle["entry"][0]["resource"]["source"]["observer"]["display"] == "CarePolicyGuard vtest"
+    csv_text = route_helpers.build_audit_trail_csv([log])
+    assert csv_text.startswith("Event ID,") and "AUD-EVT-00007" in csv_text
+    # PolicyOut carries version provenance (catalog-recorded or not recorded).
+    from app.schemas.contracts import PolicyOut
+    assert "policy_version_provenance" in PolicyOut.model_fields
+    from app.schemas.contracts import FinalAdjudication
+    assert "policy_version_provenance" in FinalAdjudication.model_fields

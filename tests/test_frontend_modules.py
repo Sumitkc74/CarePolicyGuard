@@ -14,7 +14,7 @@ INDEX = ROOT / "app" / "static" / "index.html"
 MODULES = ["policy-ids.js", "text-utils.js", "validation-utils.js", "evidence-utils.js",
            "note-utils.js", "benchmark-utils.js", "sample-rosters.js", "packet-utils.js",
            "determination-utils.js", "trace-utils.js", "workflow-utils.js",
-           "provenance-utils.js", "policy-library-utils.js"]
+           "provenance-utils.js", "policy-library-utils.js", "audit-utils.js"]
 
 
 def test_all_frontend_js_parses():
@@ -231,3 +231,45 @@ console.log("ok");
     # No invented version/run fallbacks remain in the frontend.
     for banned in ('|| "2024.1"', '|| "RUN-01"', '|| "v80.0.0"'):
         assert banned not in app, banned
+
+
+def test_version_badge_and_audit_utils():
+    node = shutil.which("node")
+    if not node:
+        pytest.fail("Node.js runtime not found on PATH.")
+    script = """
+const prov = require(process.argv[1]);
+const audit = require(process.argv[2]);
+const assert = require("assert");
+const esc = s => String(s);
+assert.ok(prov.provenanceBadgeHtml("legacy_default_suspect", "Version", esc)
+    .includes("Version: Legacy default?"));
+assert.strictEqual(prov.provenanceBadgeHtml("recorded_matches_catalog", "Version", esc), "");
+const logs = [
+  {case_id: "C1", policy_id: "NCD-20.4", decision: "APPROVED", abstention_status: false,
+   patient_id_masked: "PT-1", audit_hash: "abc"},
+  {case_id: "C2", policy_id: "LCD-L33829", decision: "DEFERRED_TO_HUMAN", abstention_status: true,
+   patient_id_masked: "PT-2", audit_hash: "def"},
+];
+const helpers = {officialPolicyId: id => id, decisionLabel: d => d};
+assert.strictEqual(audit.filterAuditLogsList(logs, {}, helpers).length, 2);
+assert.strictEqual(audit.filterAuditLogsList(logs, {decision: "APPROVED"}, helpers)[0].case_id, "C1");
+assert.strictEqual(audit.filterAuditLogsList(logs, {abstained: "YES"}, helpers)[0].case_id, "C2");
+assert.strictEqual(audit.filterAuditLogsList(logs, {policy: "NCD-20.4"}, helpers).length, 1);
+assert.strictEqual(audit.filterAuditLogsList(logs, {query: "def"}, helpers)[0].case_id, "C2");
+assert.strictEqual(audit.filterAuditLogsList(logs, {decision: "DENIED"}, helpers).length, 0);
+console.log("ok");
+"""
+    res = subprocess.run([node, "-e", script, str(JS_DIR / "provenance-utils.js"),
+                          str(JS_DIR / "audit-utils.js")], capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
+    app = (JS_DIR / "app.js").read_text(encoding="utf-8")
+    # Version badge wired: library, modal, history, result strip, runs list.
+    assert "p.policy_version_provenance" in app
+    assert "policy.policy_version_provenance" in app
+    assert "data.policy_version_provenance" in app
+    assert "r.policy_version_provenance" in app
+    assert "runData.policy_version_provenance" in app
+    html = INDEX.read_text(encoding="utf-8")
+    assert 'id="res-policy-ver">2024.1' not in html
+    assert 'id="res-engine-ver">v80.0.0' not in html
