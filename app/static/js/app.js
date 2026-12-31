@@ -3421,11 +3421,18 @@ function renderAdjudicationResults(data, options = {}) {
 
     // Task 1: Update Scope & Clinical Sign-off Gate UI Elements
     const isFinal = isDeterminationReleased(data);
+    const statusInfo = window.CarePolicyGuardDetermination.caseStatus(data);
     const stageBadge = document.getElementById("determination-stage-badge");
     if (stageBadge) {
-        stageBadge.textContent = isFinal ? "SIGNED OFF (SIMULATED - NOT A MEDICARE DECISION)" : "PROVISIONAL (ADVISORY - NOT SIGNED OFF)";
-        stageBadge.style.color = isFinal ? "#10b981" : "#f59e0b";
+        stageBadge.textContent = statusInfo.label;
+        stageBadge.style.color = statusInfo.key === "final" ? "#10b981"
+            : statusInfo.key === "deferred" ? "#f43f5e" : "#f59e0b";
     }
+    const statusDetail = document.getElementById("case-status-detail");
+    if (statusDetail) statusDetail.textContent = statusInfo.detail;
+    const histLine = document.getElementById("historical-policy-line");
+    if (histLine) histLine.textContent =
+        window.CarePolicyGuardDetermination.historicalMetadataLine(data);
     const signoffChk = document.getElementById("chk-clinical-signoff");
     if (signoffChk) {
         signoffChk.checked = isFinal;
@@ -3433,9 +3440,10 @@ function renderAdjudicationResults(data, options = {}) {
     }
     const signoffBadge = document.getElementById("human-signoff-badge");
     if (signoffBadge) {
-        signoffBadge.textContent = data.human_sign_off_status === "SIGNED_OFF" ? "CLINICIAN SIGN-OFF RECORDED (SIMULATED)"
-            : data.human_sign_off_status === "OVERRIDDEN_FINAL" ? "CLINICIAN OVERRIDE RECORDED (SIMULATED)"
-            : "PENDING CLINICAL SIGN-OFF";
+        signoffBadge.textContent = data.human_sign_off_status === "SIGNED_OFF" ? "Verified clinician sign-off recorded"
+            : data.human_sign_off_status === "OVERRIDDEN_FINAL" ? "Verified clinician override recorded"
+            : data.human_sign_off_status === "SIMULATED_DEMO_SIGN_OFF" ? "Simulated demo sign-off (not final)"
+            : "Waiting for clinician sign-off";
         signoffBadge.style.color = isFinal ? "#10b981" : "#38bdf8";
     }
     const explPanel = document.getElementById("decision-explanation-panel");

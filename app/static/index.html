@@ -317,28 +317,28 @@
         <section id="adjudicate-view" class="view-panel active">
             <!-- 4-STEP CLINICAL WORKFLOW RIBBON -->
             <div class="guided-workflow-ribbon">
-                <div class="wf-step active" id="wf-step-1" onclick="goToWizardScreen(1)">
+                <div class="wf-step active" id="wf-step-1" role="button" tabindex="0" aria-label="Step 1: Note" onclick="goToWizardScreen(1)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToWizardScreen(1);}">
                     <span class="wf-step-badge">1</span>
                     <strong class="wf-step-label">Note</strong>
                 </div>
                 <div class="wf-arrow">
                     <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
                 </div>
-                <div class="wf-step" id="wf-step-2" onclick="goToWizardScreen(2)">
+                <div class="wf-step" id="wf-step-2" role="button" tabindex="0" aria-label="Step 2: Policy" onclick="goToWizardScreen(2)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToWizardScreen(2);}">
                     <span class="wf-step-badge">2</span>
                     <strong class="wf-step-label">Policy</strong>
                 </div>
                 <div class="wf-arrow">
                     <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
                 </div>
-                <div class="wf-step" id="wf-step-3" onclick="goToWizardScreen(3)">
+                <div class="wf-step" id="wf-step-3" role="button" tabindex="0" aria-label="Step 3: Coverage" onclick="goToWizardScreen(3)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToWizardScreen(3);}">
                     <span class="wf-step-badge">3</span>
                     <strong class="wf-step-label">Coverage</strong>
                 </div>
                 <div class="wf-arrow">
                     <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><polyline points="9 18 15 12 9 6"></polyline></svg></span>
                 </div>
-                <div class="wf-step" id="wf-step-4" onclick="goToWizardScreen(4)">
+                <div class="wf-step" id="wf-step-4" role="button" tabindex="0" aria-label="Step 4: Sign and Review" onclick="goToWizardScreen(4)" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();goToWizardScreen(4);}">
                     <span class="wf-step-badge">4</span>
                     <strong class="wf-step-label">Sign &amp; Review</strong>
                 </div>
@@ -382,8 +382,8 @@
                     <!-- CLEAN DIRECT UPLOAD & PASTE CARD -->
                     <div class="clinical-note-input-container">
                         <!-- UPLOAD DROPZONE -->
-                        <div class="actual-upload-card" onclick="document.getElementById('actual-file-input').click()">
-                            <input type="file" id="actual-file-input" style="display: none;" multiple accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.tiff,.bmp,.webp" onchange="handleActualFileUpload(event)">
+                        <div class="actual-upload-card" role="button" tabindex="0" aria-label="Upload a clinical note file" onclick="document.getElementById('actual-file-input').click()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('actual-file-input').click();}">
+                            <input type="file" id="actual-file-input" style="display: none;" multiple accept=".pdf,.docx,.txt,.md,.png,.jpg,.jpeg,.tiff,.bmp,.webp" onchange="handleActualFileUpload(event)" aria-label="Upload a clinical note file">
                             <span class="med-icon icon-lg icon-cyan">
                                 <svg viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
                             </span>
@@ -525,9 +525,12 @@
                     <div class="determination-scope-banner" id="determination-scope-banner" style="margin: 12px 0 16px 0; padding: 12px 16px; background: rgba(30, 41, 59, 0.7); border: 1px solid rgba(56, 189, 248, 0.3); border-radius: 8px;">
                         <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px;">
                             <div style="font-size: 0.85rem; color: #f8fafc; font-weight: 600;">
-                                <span>Lifecycle: <span id="determination-stage-badge" style="color: #f59e0b; font-weight: 700;">PROVISIONAL (ADVISORY - NOT SIGNED OFF)</span></span> &bull; <span id="human-signoff-badge" style="color: #38bdf8;">PENDING CLINICAL SIGN-OFF</span> &bull; <span id="research-prototype-badge" style="color: #f43f5e; font-weight: 700;">RESEARCH PROTOTYPE &mdash; NOT FOR REAL PATIENT USE</span>
+                                <span>Status: <span id="determination-stage-badge" role="status" style="color: #f59e0b; font-weight: 700;">Draft &mdash; waiting for sign-off</span></span> &bull; <span id="human-signoff-badge" style="color: #38bdf8;">Waiting for clinician sign-off</span> &bull; <span id="research-prototype-badge" style="color: #f43f5e; font-weight: 700;">RESEARCH PROTOTYPE &mdash; NOT FOR REAL PATIENT USE</span>
                             </div>
                         </div>
+                        <p id="case-status-detail" role="status" style="font-size: 0.82rem; color: #e2e8f0; margin: 0 0 4px 0; line-height: 1.4;"></p>
+                        <p id="status-legend" style="font-size: 0.78rem; color: #94a3b8; margin: 0 0 4px 0; line-height: 1.4;">Statuses: <strong>Needs clinician review</strong> (system could not decide) &middot; <strong>Draft</strong> (waiting for sign-off) &middot; <strong>Reviewed (simulated demo)</strong> (not final) &middot; <strong>Final</strong> (verified clinician signed off).</p>
+                        <p id="historical-policy-line" style="font-size: 0.78rem; color: #94a3b8; margin: 0 0 4px 0; line-height: 1.4;"></p>
                         <p style="font-size: 0.78rem; color: #94a3b8; margin: 0; line-height: 1.4;" id="plain-language-disclaimer-text">
                             <strong>What was checked:</strong> Curated statutory CMS criteria. <strong>What was not checked:</strong> Plan-specific rules, member eligibility, network authorization.
                             <strong>Requirement:</strong> This coverage evaluation is provisional and simulated; a licensed clinical professional must review it before any real-world use.
@@ -1029,7 +1032,7 @@
                 <div class="audit-search-toolbar" style="margin: 0 24px 16px 24px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;">
                     <div style="display: flex; align-items: center; gap: 10px; flex: 1; min-width: 260px; max-width: 480px;">
                         <div style="position: relative; flex: 1;">
-                            <input type="text" id="audit-search-input" placeholder="Search Case ID, Patient ID, Policy ID, or Seal..." oninput="filterAuditLogs(this.value)" style="width: 100%; padding: 8px 32px 8px 34px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; font-size: 0.82rem; color: #F8FAFC; box-sizing: border-box; transition: all 0.2s;" onfocus="this.style.borderColor='#38bdf8';this.style.boxShadow='0 0 0 2px rgba(56, 189, 248, 0.2)'" onblur="this.style.borderColor='rgba(255, 255, 255, 0.14)';this.style.boxShadow='none'" />
+                            <input type="text" id="audit-search-input" placeholder="Search Case ID, Patient ID, Policy ID, or Seal..." oninput="filterAuditLogs(this.value)" style="width: 100%; padding: 8px 32px 8px 34px; background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(255, 255, 255, 0.14); border-radius: 8px; font-size: 0.82rem; color: #F8FAFC; box-sizing: border-box; transition: all 0.2s;" onfocus="this.style.borderColor='#38bdf8';this.style.boxShadow='0 0 0 2px rgba(56, 189, 248, 0.2)'" onblur="this.style.borderColor='rgba(255, 255, 255, 0.14)';this.style.boxShadow='none'"  aria-label="Search audit logs"/>
                             <span style="position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; display: flex; align-items: center;">
                                 <svg viewBox="0 0 24 24" style="width: 14px; height: 14px; stroke: currentColor; fill: none; stroke-width: 2;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                             </span>
@@ -1504,7 +1507,7 @@
                                 <span class="med-icon icon-xs"><svg viewBox="0 0 24 24"><polyline points="3 6 5 6 21 6"></polyline><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"></path></svg></span>
                                 <span>Clear</span>
                             </button>
-                            <input type="file" id="batch-upload-file-input" style="display:none;" multiple accept=".xlsx,.xls,.csv,.json,.pdf,.docx,.txt,.png,.jpg,.jpeg,.tiff,.bmp" onchange="handleBatchRosterFileUpload(event)" />
+                            <input type="file" id="batch-upload-file-input" style="display:none;" multiple accept=".xlsx,.xls,.csv,.json,.pdf,.docx,.txt,.png,.jpg,.jpeg,.tiff,.bmp" onchange="handleBatchRosterFileUpload(event)"  aria-label="Upload batch roster file"/>
                         </div>
                         <button class="btn-batch-run" id="btn-run-batch-adjudication" disabled onclick="executeBatchAdjudication()">
                             <span class="med-icon icon-sm"><svg viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg></span>
@@ -1597,7 +1600,7 @@
                         <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap;">
                             <!-- LIVE SEARCH BOX -->
                             <div style="position: relative; min-width: 220px;">
-                                <input type="text" id="batch-search-input" placeholder="Search patients, CPT, policy..." oninput="searchBatchTable(this.value)" style="width: 100%; padding: 6px 12px 6px 30px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; font-size: 0.78rem; color: #F8FAFC;" />
+                                <input type="text" id="batch-search-input" placeholder="Search patients, CPT, policy..." oninput="searchBatchTable(this.value)" style="width: 100%; padding: 6px 12px 6px 30px; background: rgba(15, 23, 42, 0.7); border: 1px solid rgba(255, 255, 255, 0.12); border-radius: 8px; font-size: 0.78rem; color: #F8FAFC;"  aria-label="Search batch cases"/>
                                 <span style="position: absolute; left: 9px; top: 50%; transform: translateY(-50%); color: var(--text-muted); pointer-events: none; display: flex; align-items: center;">
                                     <svg viewBox="0 0 24 24" style="width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 2;"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
                                 </span>
@@ -2281,7 +2284,7 @@
                             </div>
                             <div style="font-size: 11px; color: #94a3b8; margin-bottom: 6px;">Manual Key: <code id="totp-manual-secret" style="background: #1e293b; padding: 2px 6px; border-radius: 4px; color: #f8fafc; font-weight: 700;"></code></div>
                             <div style="display: flex; gap: 8px; margin-top: 10px;">
-                                <input type="text" id="totp-verify-code-input" class="login-input" maxlength="6" placeholder="6-digit code" style="font-size: 14px; text-align: center; letter-spacing: 3px; max-width: 130px;">
+                                <input type="text" id="totp-verify-code-input" class="login-input" maxlength="6" placeholder="6-digit code" style="font-size: 14px; text-align: center; letter-spacing: 3px; max-width: 130px;" aria-label="Authenticator 6-digit code">
                                 <button type="button" class="btn-primary" style="padding: 6px 14px; font-size: 12px;" onclick="confirmTotpActivation()">Verify &amp; Activate App</button>
                                 <button type="button" class="btn-side-tutorial" style="padding: 6px 10px; font-size: 11px;" onclick="document.getElementById('totp-setup-box').classList.add('hidden')">Cancel</button>
                             </div>
@@ -2292,7 +2295,7 @@
                             <div style="font-size: 12px; font-weight: 600; color: #38bdf8; margin-bottom: 6px;">Email Verification Code Sent:</div>
                             <p id="email-otp-target-hint" style="font-size: 11px; color: #cbd5e1; margin-bottom: 10px;">Check your email inbox for the 6-digit one-time passcode.</p>
                             <div style="display: flex; gap: 8px;">
-                                <input type="text" id="email-verify-code-input" class="login-input" maxlength="6" placeholder="6-digit code" style="font-size: 14px; text-align: center; letter-spacing: 3px; max-width: 130px;">
+                                <input type="text" id="email-verify-code-input" class="login-input" maxlength="6" placeholder="6-digit code" style="font-size: 14px; text-align: center; letter-spacing: 3px; max-width: 130px;" aria-label="Email 6-digit code">
                                 <button type="button" class="btn-primary" id="btn-confirm-email-mfa" style="padding: 6px 14px; font-size: 12px;" onclick="confirmEmailMfaActivation()">Verify &amp; Update Email MFA</button>
                                 <button type="button" class="btn-side-tutorial" style="padding: 6px 10px; font-size: 11px;" onclick="document.getElementById('email-setup-box').classList.add('hidden')">Cancel</button>
                             </div>
@@ -2303,11 +2306,11 @@
                             <div style="font-size: 12px; font-weight: 600; color: #38bdf8; margin-bottom: 6px;">SMS Mobile Verification:</div>
                             <p id="sms-otp-target-hint" style="font-size: 11px; color: #cbd5e1; margin-bottom: 10px;">Enter your mobile number to receive a verification code.</p>
                             <div style="display: flex; gap: 8px; margin-bottom: 8px;">
-                                <input type="tel" id="sms-phone-input" class="login-input" placeholder="+1-555-0199" style="font-size: 13px; max-width: 170px;">
+                                <input type="tel" id="sms-phone-input" class="login-input" placeholder="+1-555-0199" style="font-size: 13px; max-width: 170px;" aria-label="Phone number for SMS code">
                                 <button type="button" class="btn-side-tutorial" style="padding: 6px 12px; font-size: 11px;" onclick="requestSmsOtpCode()">Send SMS Code</button>
                             </div>
                             <div style="display: flex; gap: 8px;">
-                                <input type="text" id="sms-verify-code-input" class="login-input" maxlength="6" placeholder="6-digit code" style="font-size: 14px; text-align: center; letter-spacing: 3px; max-width: 130px;">
+                                <input type="text" id="sms-verify-code-input" class="login-input" maxlength="6" placeholder="6-digit code" style="font-size: 14px; text-align: center; letter-spacing: 3px; max-width: 130px;" aria-label="SMS 6-digit code">
                                 <button type="button" class="btn-primary" style="padding: 6px 14px; font-size: 12px;" onclick="confirmSmsMfaActivation()">Verify &amp; Activate SMS MFA</button>
                                 <button type="button" class="btn-side-tutorial" style="padding: 6px 10px; font-size: 11px;" onclick="document.getElementById('sms-setup-box').classList.add('hidden')">Cancel</button>
                             </div>
@@ -2735,14 +2738,14 @@
                             <label class="form-label">Signing Physician Name</label>
                             <span style="font-size:0.65rem;background:rgba(16,185,129,0.15);color:#10B981;border:1px solid rgba(16,185,129,0.3);padding:1px 6px;border-radius:4px;font-weight:600;">Immutable</span>
                         </div>
-                        <input type="text" id="addendum-physician-name" class="form-input" value="" placeholder="Not recorded" readonly style="background:rgba(15,23,42,0.6);color:#F8FAFC;cursor:not-allowed;" title="Bound to authenticated practitioner identity." />
+                        <input type="text" id="addendum-physician-name" class="form-input" value="" placeholder="Not recorded" readonly style="background:rgba(15,23,42,0.6);color:#F8FAFC;cursor:not-allowed;" title="Bound to authenticated practitioner identity."  aria-label="Addendum author name"/>
                     </div>
                     <div class="form-group half-width">
                         <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
                             <label class="form-label">10-Digit CMS NPI</label>
                             <span style="font-size:0.65rem;background:rgba(16,185,129,0.15);color:#10B981;border:1px solid rgba(16,185,129,0.3);padding:1px 6px;border-radius:4px;font-weight:600;">NPPES Verified</span>
                         </div>
-                        <input type="text" id="addendum-physician-npi" class="form-input" value="" placeholder="Not recorded" readonly style="background:rgba(15,23,42,0.6);color:#F8FAFC;cursor:not-allowed;" title="Immutable CMS NPI bound to provider." />
+                        <input type="text" id="addendum-physician-npi" class="form-input" value="" placeholder="Not recorded" readonly style="background:rgba(15,23,42,0.6);color:#F8FAFC;cursor:not-allowed;" title="Immutable CMS NPI bound to provider."  aria-label="Addendum author NPI"/>
                     </div>
                 </div>
                 <div class="addendum-compliance-note">
@@ -2964,10 +2967,10 @@
                 <div class="pin-input-wrapper">
                     <span style="font-size:0.8rem;color:#CBD5E1;font-weight:500;">Enter Demo PIN (browser only, not server-verified):</span>
                     <div class="pin-digits-row">
-                        <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="pin-digit-box" id="pin-d1" autocomplete="off" />
-                        <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="pin-digit-box" id="pin-d2" autocomplete="off" />
-                        <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="pin-digit-box" id="pin-d3" autocomplete="off" />
-                        <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="pin-digit-box" id="pin-d4" autocomplete="off" />
+                        <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="pin-digit-box" id="pin-d1" autocomplete="off"  aria-label="Demo PIN digit 1"/>
+                        <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="pin-digit-box" id="pin-d2" autocomplete="off"  aria-label="Demo PIN digit 2"/>
+                        <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="pin-digit-box" id="pin-d3" autocomplete="off"  aria-label="Demo PIN digit 3"/>
+                        <input type="password" maxlength="1" inputmode="numeric" pattern="[0-9]*" class="pin-digit-box" id="pin-d4" autocomplete="off"  aria-label="Demo PIN digit 4"/>
                     </div>
                     <div class="pin-feedback-msg" id="pin-feedback-msg"></div>
 
@@ -3076,7 +3079,7 @@
                     <span style="position: relative; background: #0f172a; padding: 0 10px; font-size: 0.72rem; color: #94A3B8; text-transform: uppercase; letter-spacing: 0.05em;">Or enter any Google Workspace email</span>
                 </div>
                 <form onsubmit="handleCustomGoogleSubmit(event)" style="display: flex; gap: 8px;">
-                    <input type="email" id="google-custom-email-input" placeholder="e.g. yourname@hospital.org" required style="flex: 1; padding: 8px 12px; background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: #F8FAFC; font-size: 0.82rem;" />
+                    <input type="email" id="google-custom-email-input" placeholder="e.g. yourname@hospital.org" required style="flex: 1; padding: 8px 12px; background: rgba(15,23,42,0.8); border: 1px solid rgba(255,255,255,0.15); border-radius: 8px; color: #F8FAFC; font-size: 0.82rem;"  aria-label="Google account email"/>
                     <button type="submit" style="padding: 8px 16px; background: #38BDF8; color: #0F172A; font-weight: 600; font-size: 0.82rem; border: none; border-radius: 8px; cursor: pointer;">Continue</button>
                 </form>
             </div>
@@ -3093,11 +3096,11 @@
             <form onsubmit="handleInviteClinicianSubmit(event)">
                 <div style="margin-bottom: 12px;">
                     <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">Institutional Email *</label>
-                    <input type="email" id="invite-clinician-email" required class="login-input" style="width: 100%;" placeholder="doctor@hospital.org">
+                    <input type="email" id="invite-clinician-email" required class="login-input" style="width: 100%;" placeholder="doctor@hospital.org" aria-label="Clinician email to invite">
                 </div>
                 <div style="margin-bottom: 12px;">
                     <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">Temporary Password (Optional - auto-generated if blank)</label>
-                    <input type="password" id="invite-clinician-password" class="login-input" style="width: 100%;" placeholder="Leave blank to auto-generate">
+                    <input type="password" id="invite-clinician-password" class="login-input" style="width: 100%;" placeholder="Leave blank to auto-generate" aria-label="Clinician password">
                 </div>
                 <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px;">
                     <button type="button" class="btn-secondary" onclick="closeInviteClinicianModal()">Cancel</button>
@@ -3117,11 +3120,11 @@
             <form onsubmit="handleCreateAdminSubmit(event)">
                 <div style="margin-bottom: 12px;">
                     <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">Admin Email *</label>
-                    <input type="email" id="create-admin-email" required class="login-input" style="width: 100%;" placeholder="admin2@carepolicyguard.med">
+                    <input type="email" id="create-admin-email" required class="login-input" style="width: 100%;" placeholder="admin2@carepolicyguard.med" aria-label="New admin email">
                 </div>
                 <div style="margin-bottom: 12px;">
                     <label style="display: block; font-size: 12px; color: #94a3b8; margin-bottom: 4px;">Initial Password * (min 8 chars)</label>
-                    <input type="password" id="create-admin-password" required minlength="8" class="login-input" style="width: 100%;" placeholder="AdminSecure!2026">
+                    <input type="password" id="create-admin-password" required minlength="8" class="login-input" style="width: 100%;" placeholder="AdminSecure!2026" aria-label="New admin password">
                 </div>
                 <div style="display: flex; gap: 8px; justify-content: flex-end; margin-top: 20px;">
                     <button type="button" class="btn-secondary" onclick="closeCreateAdminModal()">Cancel</button>

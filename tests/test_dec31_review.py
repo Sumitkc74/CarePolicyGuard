@@ -119,3 +119,120 @@ def test_ui_honesty_strings():
     assert 'tabindex="0"' in prov and "aria-label" in prov
     panels = (root / "app/static/js/panels-utils.js").read_text()
     assert "unknown - not checked" in panels and "Unknown - date not recorded" in panels
+
+
+def test_ledger_events_in_all_audit_exports():
+    from app.api.route_helpers import (build_audit_trail_csv,
+                                       build_audit_trail_response,
+                                       build_fhir_audit_bundle,
+                                       scoped_ledger_events)
+    from app.core.audit_ledger import record_audit_event, record_audit_event_safe
+    db = _db()
+    log = _log(db, "C1", user_id=3, signer_user_id=3, signed_by="Dr Later")
+    actor = SimpleNamespace(id=3, role="Clinician")
+    record_audit_event(db, "EVALUATION_CREATED", case_id="C1", actor=actor,
+                       details="created", audit_hash="h" * 64)
+    record_audit_event(db, "CLINICAL_ADDENDUM_APPLIED", case_id="C1", actor=actor,
+                       details="addendum")
+    record_audit_event(db, "PACKET_PDF_EXPORTED", case_id="C1", actor=actor,
+                       details="pdf")
+    events = scoped_ledger_events(db, actor, [log])
+    assert {e.event_type for e in events} == {
+        "EVALUATION_CREATED", "CLINICAL_ADDENDUM_APPLIED", "PACKET_PDF_EXPORTED"}
+    # Another clinician sees none of these (immutable actor/case scoping).
+    other = SimpleNamespace(id=9, role="Clinician")
+    assert scoped_ledger_events(db, other, []) == []
+
+    trail = build_audit_trail_response([log], events=events)
+    types = {e.event_type for e in trail.events}
+    assert {"EVALUATION_CREATED", "CLINICAL_ADDENDUM_APPLIED",
+            "PACKET_PDF_EXPORTED"} <= types
+    assert trail.total_events == len(trail.events)
+
+    bundle = build_fhir_audit_bundle([log], "CarePolicyGuard", events=events)
+    codes = {e["resource"]["subtype"][0]["code"] for e in bundle["entry"]}
+    assert "EVALUATION_CREATED" in codes and bundle["total"] == len(bundle["entry"])
+    derived = bundle["entry"][0]["resource"]
+    assert "Dr Later" not in derived["agent"][0]["who"]["identifier"]["value"]
+    assert "Signer (later event" in derived["outcomeDesc"]
+
+    csv_text = build_audit_trail_csv([log], events=events)
+    for event_type in ("EVALUATION_CREATED", "CLINICAL_ADDENDUM_APPLIED",
+                       "PACKET_PDF_EXPORTED"):
+        assert event_type in csv_text
+    assert "Signer (later event, if any): Dr Later" in csv_text
+
+    # Safe recorder never raises, even on a broken session.
+    class Broken:
+        def add(self, _): raise RuntimeError("boom")
+        def rollback(self): pass
+    assert record_audit_event_safe(Broken(), "X") is None
+    assert record_audit_event_safe(None, "X") is None
+
+
+def test_ledger_wiring_sites_present():
+    import pathlib
+    root = pathlib.Path(__file__).resolve().parents[1]
+    routes = (root / "app/api/routes.py").read_text()
+    for event_type in ("EVALUATION_CREATED", "CLINICAL_ADDENDUM_APPLIED",
+                       "CLINICIAN_OVERRIDE", "HUMAN_ASSESSMENT_RECORDED",
+                       "APPEAL_DRAFT_GENERATED", "FHIR_BUNDLE_EXPORTED",
+                       "EHR_PUSH_SIMULATED_NOT_SENT", "RECORD_DELETED",
+                       "RECORD_ERASED_TOMBSTONE", "AUDIT_LOGS_PURGED",
+                       "AUDIT_TRAIL_EXPORTED_FHIR", "AUDIT_TRAIL_EXPORTED_CSV"):
+        assert event_type in routes, event_type
+    pdf = (root / "app/api/pdf_routes.py").read_text()
+    assert "PACKET_PDF_EXPORTED" in pdf and "APPEAL_PDF_EXPORTED" in pdf
+    batch = (root / "app/api/batch_routes.py").read_text()
+    assert "EVALUATION_CREATED" in batch
+
+
+def test_domain_services_reexport_identity():
+    from app.api import route_helpers
+    from app.services import audit_trail_service, evaluation_run_service
+    assert route_helpers.build_audit_trail_csv is audit_trail_service.build_audit_trail_csv
+    assert route_helpers.clinician_scoped_audit_query is audit_trail_service.clinician_scoped_audit_query
+    assert route_helpers.scoped_ledger_events is audit_trail_service.scoped_ledger_events
+    assert route_helpers.build_legacy_evaluation_run_out is evaluation_run_service.build_legacy_evaluation_run_out
+    assert route_helpers.policy_snapshot_json is evaluation_run_service.policy_snapshot_json
+
+
+def test_case_status_plain_english():
+    import json
+    import shutil
+    import subprocess
+    from pathlib import Path
+    node = shutil.which("node")
+    assert node
+    root = Path(__file__).resolve().parents[1]
+    script = """
+const d = require(process.argv[1]);
+const cases = [
+  {adjudication_decision: "DEFERRED_TO_HUMAN"},
+  {adjudication_decision: "APPROVED", determination_stage: "PROVISIONAL",
+   human_sign_off_status: "PENDING_CLINICAL_SIGN_OFF", is_releasable: false},
+  {determination_stage: "PROVISIONAL", is_releasable: false,
+   human_sign_off_status: "SIMULATED_DEMO_SIGN_OFF"},
+  {determination_stage: "FINAL", is_releasable: true,
+   human_sign_off_status: "SIGNED_OFF"},
+  {determination_stage: "FINAL", is_releasable: true,
+   human_sign_off_status: "OVERRIDDEN_FINAL"},
+  // FINAL stage alone must never read as final without verified sign-off.
+  {determination_stage: "FINAL", is_releasable: false,
+   human_sign_off_status: "SIMULATED_DEMO_SIGN_OFF"},
+];
+console.log(JSON.stringify(cases.map(c => d.caseStatus(c).key)));
+console.log(d.historicalMetadataLine({policy_version: "2024.1", engine_version: "m1"}));
+console.log(d.historicalMetadataLine({}));
+"""
+    res = subprocess.run([node, "-e", script,
+                          str(root / "app/static/js/determination-utils.js")],
+                         capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
+    keys = json.loads(res.stdout.splitlines()[0])
+    assert keys == ["deferred", "draft", "reviewed", "final", "final", "reviewed"]
+    assert "policy version 2024.1, model m1" in res.stdout
+    assert "policy version not recorded, model not recorded" in res.stdout
+    html = (root / "app/static/index.html").read_text()
+    assert 'id="status-legend"' in html and 'id="case-status-detail"' in html
+    assert 'id="historical-policy-line"' in html

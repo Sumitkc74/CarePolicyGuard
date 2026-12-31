@@ -31,6 +31,7 @@ from app.api.route_helpers import (  # noqa: F401  (re-exported; used below / by
     build_legacy_evaluation_run_out,
     build_fhir_audit_bundle,
     clinician_scoped_audit_query,
+    scoped_ledger_events,
     policy_snapshot_json,
     extract_text_from_upload,
     sanitize_audit_log_for_user,
@@ -41,6 +42,7 @@ import io
 import re
 
 logger = logging.getLogger(__name__)
+from app.core.audit_ledger import record_audit_event_safe as _ledger
 import uuid
 import json
 from typing import List, Optional, Dict, Any
@@ -808,6 +810,10 @@ async def adjudicate_record(
                 if not log_item.full_ehr_text or log_item.full_ehr_text != result.sanitized_ehr_text:
                     log_item.full_ehr_text = result.sanitized_ehr_text
             db.commit()
+            _ledger(db, "EVALUATION_CREATED", case_id=result.case_id,
+                    patient_id_masked=result.patient_id_masked, actor=current_user,
+                    details=f"Policy {result.policy_id} outcome {result.adjudication_decision.value} run {run_id}",
+                    audit_hash=result.audit_hash or None)
         except Exception:
             db.rollback()
 
@@ -907,6 +913,8 @@ def purge_all_audit_logs(
         )
     count = db.query(AdjudicationLog).delete()
     db.commit()
+    _ledger(db, "AUDIT_LOGS_PURGED", actor=current_user,
+            details=f"{count} unsubmitted records purged by administrator")
     _EPHEMERAL_PACKETS.clear()
     _EPHEMERAL_EHR_TEXTS.clear()
     _EPHEMERAL_ADJUDICATIONS.clear()
@@ -946,9 +954,12 @@ def delete_single_audit_log(
     _EPHEMERAL_ADJUDICATIONS.pop(case_id, None)
     db.query(HumanAssessmentRecord).filter(HumanAssessmentRecord.case_id == case_id).delete(synchronize_session=False)
     db.query(EvaluationRun).filter(EvaluationRun.case_id == case_id).delete(synchronize_session=False)
+    masked = log.patient_id_masked if log else None
     if log:
         db.delete(log)
     db.commit()
+    _ledger(db, "RECORD_DELETED", case_id=case_id, patient_id_masked=masked,
+            actor=current_user, details="Clinical record permanently deleted (right to erasure)")
     return {
         "status": "success",
         "case_id": case_id,
@@ -1601,6 +1612,11 @@ def override_clinical_determination(
         except Exception:
             pass
 
+    _ledger(db, "CLINICIAN_OVERRIDE", case_id=case_id,
+            patient_id_masked=getattr(log, "patient_id_masked", None) or adj.patient_id_masked,
+            actor=current_user,
+            details=f"Override to {dec_upper}: {request.override_reason[:200]}",
+            audit_hash=overridden_adj.audit_hash)
     return OverrideResponse(
         case_id=case_id,
         original_decision=adj.adjudication_decision.value,
@@ -1861,7 +1877,12 @@ def generate_appeal_letter(
     packet = get_coverage_packet(case_id, current_user=current_user, db=db)
     if require_final:
         require_releasable_determination(packet)
-    return PeerToPeerAppealService.generate_appeal(packet, request)
+    appeal = PeerToPeerAppealService.generate_appeal(packet, request)
+    _ledger(db, "APPEAL_DRAFT_GENERATED", case_id=case_id,
+            patient_id_masked=packet.patient_id_masked, actor=current_user,
+            details="Evidence-grounded appeal draft generated (unsigned unless verified sign-off recorded)",
+            audit_hash=packet.audit_hash or None)
+    return appeal
 
 @api_router.get("/packet/{case_id}/fhir", summary="Export Standard HL7 FHIR R4 Da Vinci PAS Bundle")
 def export_fhir_bundle(
@@ -1878,7 +1899,11 @@ def export_fhir_bundle(
     packet = get_coverage_packet(case_id, current_user=current_user, db=db)
     if require_final:
         require_releasable_determination(packet)
-    return FHIRExportService.generate_fhir_bundle(packet)
+    bundle = FHIRExportService.generate_fhir_bundle(packet)
+    _ledger(db, "FHIR_BUNDLE_EXPORTED", case_id=case_id,
+            patient_id_masked=packet.patient_id_masked, actor=current_user,
+            details="FHIR PAS bundle exported", audit_hash=packet.audit_hash or None)
+    return bundle
 
 @api_router.post("/packet/{case_id}/ehr-push", response_model=EHRPushReceipt, summary="Simulated EHR Push (nothing sent)")
 def push_packet_to_ehr(
@@ -1895,7 +1920,12 @@ def push_packet_to_ehr(
     """
     packet = get_coverage_packet(case_id, current_user=current_user, db=db)
     require_releasable_determination(packet)
-    return FHIRExportService.push_to_ehr(packet, request)
+    receipt = FHIRExportService.push_to_ehr(packet, request)
+    _ledger(db, "EHR_PUSH_SIMULATED_NOT_SENT", case_id=case_id,
+            patient_id_masked=packet.patient_id_masked, actor=current_user,
+            details="Simulated EHR push; nothing sent to any EHR",
+            audit_hash=packet.audit_hash or None)
+    return receipt
 
 @api_router.post("/packet/{case_id}/addendum", response_model=ClinicalAddendumResponse, summary="Append Signed Clinical Addendum & Re-Adjudicate")
 async def append_clinical_addendum(
@@ -2084,6 +2114,10 @@ async def append_clinical_addendum(
         )
         db.commit()
 
+    _ledger(db, "CLINICAL_ADDENDUM_APPLIED", case_id=case_id,
+            patient_id_masked=patient_id, actor=current_user,
+            details=f"Addendum {addendum_id} applied; re-evaluated {prior_decision} -> {updated_adj.adjudication_decision.value}",
+            audit_hash=updated_adj.audit_hash or None)
     return ClinicalAddendumResponse(
         case_id=case_id,
         status="ADDENDUM_APPLIED",
@@ -2197,6 +2231,9 @@ def delete_determination_record(
         log.full_packet_json = None
         log.submission_status = "ERASED_TOMBSTONE"
     db.commit()
+    _ledger(db, "RECORD_ERASED_TOMBSTONE", case_id=case_id,
+            patient_id_masked=getattr(log, "patient_id_masked", None),
+            actor=current_user, details="Clinical narrative erased; tombstone retained")
 
     return {
         "status": "success",
@@ -2218,29 +2255,12 @@ def get_audit_trail(
     query = clinician_scoped_audit_query(db, current_user)
 
     logs = query.order_by(AdjudicationLog.created_at.desc()).limit(100).all()
-    response = build_audit_trail_response(logs)
     try:
-        from app.db.models import AuditEvent
-        from app.schemas.contracts import AuditTrailEvent as _ATE
-        eq = db.query(AuditEvent)
-        if current_user.role == UserRole.CLINICIAN.value:
-            case_ids = [l.case_id for l in logs]
-            from sqlalchemy import or_ as _or
-            eq = eq.filter(_or(AuditEvent.actor_user_id == current_user.id,
-                               AuditEvent.case_id.in_(case_ids or ["__none__"])))
-        for ev in eq.order_by(AuditEvent.created_at.desc()).limit(100).all():
-            response.events.append(_ATE(
-                event_id=ev.event_id, timestamp=ev.created_at.isoformat() if ev.created_at else "",
-                event_type=ev.event_type, case_id=ev.case_id or "",
-                patient_id_masked=ev.patient_id_masked or "", actor=f"user:{ev.actor_user_id}" if ev.actor_user_id else "system",
-                actor_role=ev.actor_role or "", action_details=ev.details or "",
-                audit_hash=ev.audit_hash or ""))
-        response.events.sort(key=lambda e: e.timestamp, reverse=True)
-        response.total_events = len(response.events)
-        response.system_mode = "APPEND_ONLY_LEDGER_PLUS_DERIVED_RECORDS"
+        ledger_events = scoped_ledger_events(db, current_user, logs)
     except Exception:
         db.rollback()
-    return response
+        ledger_events = []
+    return build_audit_trail_response(logs, events=ledger_events)
 
 @api_router.get("/audit/trail/fhir-audit-event", summary="Export HIPAA Audit Trail as FHIR R4 AuditEvent Bundle")
 def export_audit_trail_fhir_bundle(
@@ -2256,7 +2276,11 @@ def export_audit_trail_fhir_bundle(
     query = clinician_scoped_audit_query(db, current_user)
 
     logs = query.order_by(AdjudicationLog.created_at.desc()).limit(100).all()
-    return build_fhir_audit_bundle(logs, f"{settings.PROJECT_NAME} v{settings.VERSION}")
+    bundle = build_fhir_audit_bundle(logs, f"{settings.PROJECT_NAME} v{settings.VERSION}",
+                                     events=scoped_ledger_events(db, current_user, logs))
+    _ledger(db, "AUDIT_TRAIL_EXPORTED_FHIR", actor=current_user,
+            details=f"FHIR audit trail exported ({bundle.get('total', 0)} events)")
+    return bundle
 
 @api_router.get("/audit/trail/export", summary="Export Compliance Audit Trail (CSV)")
 def export_audit_trail_csv(
@@ -2270,8 +2294,11 @@ def export_audit_trail_csv(
     query = clinician_scoped_audit_query(db, current_user)
 
     logs = query.order_by(AdjudicationLog.created_at.desc()).all()
+    csv_text = build_audit_trail_csv(logs, events=scoped_ledger_events(db, current_user, logs, limit=1000))
+    _ledger(db, "AUDIT_TRAIL_EXPORTED_CSV", actor=current_user,
+            details=f"CSV audit trail exported ({len(logs)} records)")
     return Response(
-        content=build_audit_trail_csv(logs),
+        content=csv_text,
         media_type="text/csv",
         headers={
             "Content-Disposition": 'attachment; filename="carepolicyguard_audit_trail.csv"'
@@ -2532,6 +2559,10 @@ def create_human_assessment(
     except (ValueError, KeyError, TypeError, json.JSONDecodeError):
         pass
 
+    _ledger(db, "HUMAN_ASSESSMENT_RECORDED", case_id=case_id,
+            patient_id_masked=getattr(log, "patient_id_masked", None),
+            actor=current_user,
+            details=f"Human assessment on run {run_id}: agreement {request.overall_agreement}")
     return build_human_assessment_out(assessment)
 
 

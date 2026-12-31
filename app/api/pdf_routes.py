@@ -50,6 +50,9 @@ def _load_run_packet(db: Session, case_id: str, run_id: str, current_user: User)
         ) from err
 
 
+from app.core.audit_ledger import record_audit_event_safe as _ledger
+
+
 def register_pdf_routes(api_router, get_coverage_packet_fn):
     @api_router.get("/packet/{case_id}/pdf", response_class=Response, summary="Download Signed CMS Coverage Packet as PDF")
     def download_coverage_packet_pdf(
@@ -89,6 +92,10 @@ def register_pdf_routes(api_router, get_coverage_packet_fn):
             if require_final:
                 require_releasable_determination(packet)
             pdf_bytes = PDFPacketGeneratorService.generate_coverage_packet_pdf(packet)
+            _ledger(db, "PACKET_PDF_EXPORTED", case_id=case_id,
+                    patient_id_masked=packet.patient_id_masked, actor=current_user,
+                    details=f"Coverage packet PDF exported{(' run ' + run_id) if run_id else ''}",
+                    audit_hash=packet.audit_hash or None)
 
             filename = f"CMS_Coverage_Packet_{case_id}_{run_id}.pdf" if run_id else f"CMS_Coverage_Packet_{case_id}.pdf"
             headers = {
@@ -125,6 +132,10 @@ def register_pdf_routes(api_router, get_coverage_packet_fn):
                 require_releasable_determination(packet)
             appeal = PeerToPeerAppealService.generate_appeal(packet)
             pdf_bytes = PDFPacketGeneratorService.generate_appeal_letter_pdf(appeal)
+            _ledger(db, "APPEAL_PDF_EXPORTED", case_id=case_id,
+                    patient_id_masked=packet.patient_id_masked, actor=current_user,
+                    details="Appeal letter PDF exported",
+                    audit_hash=packet.audit_hash or None)
 
             filename = f"Appeal_Letter_{case_id}_{run_id}.pdf" if run_id else f"Appeal_Letter_{case_id}.pdf"
             headers = {

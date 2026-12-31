@@ -21,6 +21,9 @@ from app.schemas.contracts import (
     BatchAdjudicationItemResult
 )
 
+from app.core.audit_ledger import record_audit_event_safe as _ledger
+
+
 def register_batch_route(api_router: APIRouter, ephemeral_packets, ephemeral_texts, ephemeral_adjudications):
     @api_router.post("/adjudicate/batch", response_model=BatchAdjudicationResponse, summary="Batch Adjudicate Multi-Patient Roster")
     async def adjudicate_batch(
@@ -74,6 +77,10 @@ def register_batch_route(api_router: APIRouter, ephemeral_packets, ephemeral_tex
             else:
                 deferred += 1
 
+            _ledger(db, "EVALUATION_CREATED", case_id=adj.case_id,
+                    patient_id_masked=adj.patient_id_masked, actor=current_user,
+                    details=f"Batch evaluation policy {adj.policy_id} outcome {dec_val}",
+                    audit_hash=getattr(adj, "audit_hash", None) or None)
             results.append(BatchAdjudicationItemResult(
                 index=idx + 1,
                 patient_id_masked=adj.patient_id_masked,

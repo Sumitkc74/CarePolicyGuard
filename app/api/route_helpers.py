@@ -17,15 +17,7 @@ from fastapi import HTTPException, Request, status
 
 from app.core.security import UserRole
 from app.core.legacy_provenance import effective_date_provenance, policy_version_provenance
-from app.schemas.contracts import (
-    AuditLogOut,
-    AuditTrailEvent,
-    AuditTrailResponse,
-    EvaluationRunOut,
-    HumanAssessmentOut,
-    PolicyOut,
-    derive_clause_type,
-)
+from app.schemas.contracts import AuditLogOut, PolicyOut, derive_clause_type
 
 if TYPE_CHECKING:
     from app.db.models import AdjudicationLog, MedicarePolicy, User
@@ -96,18 +88,6 @@ def _unmask_preset_ehr(ehr: str, patient_name: str, patient_id: str) -> str:
     if not res.startswith("[SYNTHETIC TEST DATA"):
         res = header + res
     return res
-
-
-def _recorded_policy_version(policy_id: str | None) -> str | None:
-    """Policy version recorded on the policy definition, or None.
-
-    Read the raw registry metadata and never substitute a fabricated
-    fallback when no version was recorded.
-    """
-    if not policy_id:
-        return None
-    from app.core.policy_metadata import PolicyMetadataRegistry
-    return PolicyMetadataRegistry.get(policy_id).version
 
 
 def sanitize_audit_log_for_user(log: AdjudicationLog, current_user: User | None) -> AuditLogOut:
@@ -303,118 +283,6 @@ def _enrich_policy_out(policy: MedicarePolicy) -> PolicyOut:
     return out
 
 
-def build_evaluation_run_out(run, human_assessments) -> EvaluationRunOut:
-    """EvaluationRunOut with legacy-default provenance label (no rewrite)."""
-    return EvaluationRunOut(
-        run_id=run.run_id,
-        case_id=run.case_id,
-        run_number=run.run_number,
-        policy_id=run.policy_id,
-        policy_version=run.policy_version,
-        policy_version_provenance=policy_version_provenance(
-            run.policy_version, _recorded_policy_version(run.policy_id)
-        ),
-        engine_version=run.engine_version,
-        note_version=run.note_version,
-        decision=run.decision,
-        determination_stage=run.determination_stage,
-        is_releasable=run.is_releasable,
-        audit_hash=run.audit_hash,
-        created_at=run.created_at.isoformat() if hasattr(run.created_at, "isoformat") else str(run.created_at),
-        human_assessments=human_assessments,
-    )
-
-
-
-def _parse_criterion_assessments(raw) -> dict:
-    """Stored criterion assessments as a code-keyed dict (list or dict JSON)."""
-    parsed = json.loads(raw or "{}")
-    if isinstance(parsed, list):
-        parsed = {c.get("criterion_code", f"CRIT-{i}"): c for i, c in enumerate(parsed)}
-    return parsed
-
-
-def build_human_assessment_out(assessment) -> HumanAssessmentOut:
-    """HumanAssessmentOut from a stored assessment record (no rewrite)."""
-    return HumanAssessmentOut(
-        assessment_id=assessment.assessment_id,
-        case_id=assessment.case_id,
-        run_id=assessment.run_id,
-        reviewer_username=assessment.reviewer_username,
-        reviewer_name=assessment.reviewer_name,
-        reviewer_role=assessment.reviewer_role,
-        overall_agreement=assessment.overall_agreement,
-        criterion_assessments=_parse_criterion_assessments(
-            assessment.criterion_assessments_json
-        ),
-        clinical_rationale=assessment.clinical_rationale,
-        created_at=assessment.created_at.isoformat() if hasattr(assessment.created_at, "isoformat") else str(assessment.created_at),
-    )
-
-
-def build_legacy_evaluation_run_out(log, case_id: str) -> EvaluationRunOut:
-    """Reconstructed view of a legacy record with no stored EvaluationRun.
-
-    Clearly labelled reconstructed; unverifiable historical metadata
-    (policy version, engine/model) is left unavailable, never filled
-    from the current catalog or a hardcoded model.
-    """
-    n_hash = hashlib.sha256(
-        (log.full_ehr_text or log.sanitized_ehr_preview or "").encode("utf-8")
-    ).hexdigest()
-    return EvaluationRunOut(
-        run_id=f"LEGACY-RECONSTRUCTED-{case_id[:8]}",
-        case_id=case_id,
-        run_number=0,
-        policy_id=log.policy_id,
-        policy_version=None,
-        policy_version_provenance="not_recorded",
-        engine_version=None,
-        is_reconstructed=True,
-        record_source="reconstructed_from_legacy_record",
-        note_version=n_hash,
-        decision=log.decision,
-        determination_stage=log.determination_stage or "PROVISIONAL",
-        is_releasable=bool(log.is_releasable),
-        audit_hash=log.audit_hash or "",
-        created_at=log.created_at.isoformat() if hasattr(log.created_at, "isoformat") else str(log.created_at),
-        human_assessments=[],
-    )
-
-
-def build_evaluation_run_detail(run_rec) -> dict:
-    """Single-run detail dict; unreadable stored JSON reads as None."""
-    def _loads(raw):
-        if not raw:
-            return None
-        try:
-            return json.loads(raw)
-        except (ValueError, KeyError, TypeError, json.JSONDecodeError):
-            return None
-
-    return {
-        "run_id": run_rec.run_id,
-        "case_id": run_rec.case_id,
-        "run_number": run_rec.run_number,
-        "policy_id": run_rec.policy_id,
-        "policy_version": run_rec.policy_version,
-        "policy_version_provenance": policy_version_provenance(
-            run_rec.policy_version, _recorded_policy_version(run_rec.policy_id)
-        ),
-        "engine_version": run_rec.engine_version,
-        "note_version": run_rec.note_version,
-        "decision": run_rec.decision,
-        "determination_stage": run_rec.determination_stage,
-        "is_releasable": run_rec.is_releasable,
-        "human_sign_off_status": run_rec.human_sign_off_status,
-        "audit_hash": run_rec.audit_hash,
-        "sanitized_ehr_preview": run_rec.sanitized_ehr_preview,
-        "adjudication": _loads(run_rec.full_adjudication_json),
-        "packet": _loads(run_rec.full_packet_json),
-        "policy_snapshot": _loads(getattr(run_rec, "policy_snapshot_json", None)),
-        "created_at": run_rec.created_at.isoformat() if run_rec.created_at else None,
-    }
-
 def build_clinical_presets(vignettes):
     """
     Returns pre-configured clinical test scenarios representing Qualifying,
@@ -522,197 +390,22 @@ Electronically signed by Dr. Elena Rostova, MD on 02/15/2026."""
 
 
 
-def build_audit_trail_response(logs):
-    """AuditTrailResponse from scoped logs (extracted verbatim from routes)."""
-    events: List[AuditTrailEvent] = []
-
-    for l in logs:
-        action_type = "SUBMISSION_RECORDED_NOT_SENT" if l.submission_status in ("RECORDED_NOT_SENT_TO_PAYER", "SUBMITTED_TO_PAYER") else "ADJUDICATION_DECISION"
-        actor = "CarePolicyGuard evaluation engine (record created)"
-        role = "Autonomous Verification Engine"
-        events.append(AuditTrailEvent(
-            event_id=f"AUD-EVT-{l.id:05d}",
-            timestamp=l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat(),
-            event_type=action_type,
-            case_id=l.case_id,
-            patient_id_masked=l.patient_id_masked,
-            actor=actor,
-            actor_role=role,
-            action_details=(
-                f"Policy: {l.policy_id} | Outcome: {l.decision} | "
-                f"Confidence: {f'{l.calibrated_confidence:.1%}' if l.calibrated_confidence is not None else 'Uncalibrated'} | "
-                f"Current status: {l.submission_status} | "
-                f"Signer (later event, if any): {l.signed_by or 'none recorded'}"
-                + (f" at {l.signed_at.isoformat()}" if getattr(l, "signed_at", None) else "")
-            ),
-            audit_hash=l.audit_hash
-        ))
-
-    return AuditTrailResponse(
-        total_events=len(events),
-        system_mode="DERIVED_FROM_CURRENT_RECORDS_PLUS_APPEND_ONLY_LEDGER",
-        events=events
-    )
-
-
-def build_fhir_audit_bundle(logs, observer_display):
-    """FHIR R4 AuditEvent Bundle from scoped logs (extracted verbatim from routes)."""
-    entries = []
-    for l in logs:
-        audit_event = {
-            "resourceType": "AuditEvent",
-            "id": f"audit-evt-{l.case_id.lower()}",
-            "type": {
-                "system": "http://dicom.nema.org/resources/ontology/DCM",
-                "code": "110112",
-                "display": "Query"
-            },
-            "subtype": [
-                {
-                    "system": "http://hl7.org/fhir/restful-interaction",
-                    "code": "adjudicate",
-                    "display": "Prior Authorization Coverage Adjudication"
-                }
-            ],
-            "action": "E",
-            "recorded": l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat(),
-            "outcome": "0" if l.decision == "APPROVED" else "4",
-            "outcomeDesc": f"Adjudication Decision: {l.decision} (Confidence: {f'{l.calibrated_confidence:.1%}' if l.calibrated_confidence is not None else 'Uncalibrated'})",
-            "agent": [
-                {
-                    "type": {
-                        "coding": [
-                            {
-                                "system": "http://terminology.hl7.org/CodeSystem/extra-security-role-type",
-                                "code": "authservice",
-                                "display": "Authorization Service"
-                            }
-                        ]
-                    },
-                    "who": {
-                        "identifier": {
-                            "value": l.signed_by or "CarePolicyGuard Multi-Agent System"
-                        }
-                    },
-                    "requestor": True
-                }
-            ],
-            "source": {
-                "observer": {
-                    "display": observer_display
-                },
-                "type": [
-                    {
-                        "system": "http://terminology.hl7.org/CodeSystem/security-source-type",
-                        "code": "4",
-                        "display": "Application Server"
-                    }
-                ]
-            },
-            "entity": [
-                {
-                    "what": {
-                        "reference": f"Patient/{l.patient_id_masked}"
-                    },
-                    "type": {
-                        "system": "http://terminology.hl7.org/CodeSystem/audit-entity-type",
-                        "code": "1",
-                        "display": "Person"
-                    }
-                },
-                {
-                    "what": {
-                        "identifier": {
-                            "system": "https://www.cms.gov/medicare-coverage-database",
-                            "value": l.policy_id
-                        }
-                    },
-                    "type": {
-                        "system": "http://terminology.hl7.org/CodeSystem/audit-entity-type",
-                        "code": "2",
-                        "display": "System Object"
-                    }
-                },
-                {
-                    "type": {
-                        "system": "http://terminology.hl7.org/CodeSystem/audit-entity-type",
-                        "code": "4",
-                        "display": "Other"
-                    },
-                    "description": "Deterministic SHA-256 Chain-of-Custody Cryptographic Seal",
-                    "detail": [
-                        {
-                            "type": "sha256",
-                            "valueString": l.audit_hash
-                        }
-                    ]
-                }
-            ]
-        }
-        entries.append({
-            "fullUrl": f"urn:uuid:{uuid.uuid4()}",
-            "resource": audit_event
-        })
-
-    return {
-        "resourceType": "Bundle",
-        "id": f"bundle-audit-{uuid.uuid4().hex[:8]}",
-        "type": "collection",
-        "timestamp": datetime.now(UTC).isoformat(),
-        "total": len(entries),
-        "entry": entries
-    }
-
-
-def build_audit_trail_csv(logs):
-    """RFC 4180 audit-trail CSV text from scoped logs (extracted verbatim from routes)."""
-    output = io.StringIO()
-    output.write("Event ID,Timestamp (UTC),Event Type,Case ID,Patient Masked,Actor,Actor Role,Action Details,Audit Hash (SHA-256)\n")
-
-    for l in logs:
-        action_type = "SUBMISSION_RECORDED_NOT_SENT" if l.submission_status in ("RECORDED_NOT_SENT_TO_PAYER", "SUBMITTED_TO_PAYER") else "ADJUDICATION_DECISION"
-        actor = l.signed_by or "CarePolicyGuard Multi-Agent Engine"
-        role = "Clinician" if l.signed_by else "Autonomous Engine"
-        ts = l.created_at.isoformat() if l.created_at else datetime.now(UTC).isoformat()
-        conf_label = f"{l.calibrated_confidence:.1%}" if l.calibrated_confidence is not None else "Uncalibrated"
-        details = f"Policy {l.policy_id} - Outcome {l.decision} (Confidence {conf_label}) - Status {l.submission_status}"
-        details_escaped = details.replace('"', '""')
-        output.write(f'"AUD-EVT-{l.id:05d}","{ts}","{action_type}","{l.case_id}","{l.patient_id_masked}","{actor}","{role}","{details_escaped}","{l.audit_hash}"\n')
-
-    return output.getvalue()
-
-AUDIT_ALLOWED_ROLES = {UserRole.ADMIN.value, UserRole.AUDITOR.value, UserRole.CLINICIAN.value}
-
-
-def clinician_scoped_audit_query(db, current_user):
-    """Audit query with explicit role allowlist and immutable identity scoping.
-
-    Clinicians see only records they own (user_id) or signed
-    (signer_user_id) -- never partial username/email text matches.
-    Credentialing and unknown roles are denied. Admin/Auditor unscoped.
-    """
-    from sqlalchemy import or_
-
-    from app.db.models import AdjudicationLog
-
-    if current_user.role not in AUDIT_ALLOWED_ROLES:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN,
-                            detail="Audit trail access is not available for this role.")
-    query = db.query(AdjudicationLog)
-    if current_user.role == UserRole.CLINICIAN.value:
-        query = query.filter(or_(
-            AdjudicationLog.user_id == current_user.id,
-            AdjudicationLog.signer_user_id == current_user.id,
-        ))
-    return query
-
-
-def policy_snapshot_json(policy_id):
-    """Catalog metadata snapshot recorded at evaluation time (JSON or None)."""
-    try:
-        from dataclasses import asdict
-        from app.core.policy_metadata import PolicyMetadataRegistry
-        meta = asdict(PolicyMetadataRegistry.get(policy_id))
-    except Exception:
-        meta = None
-    return json.dumps(meta, sort_keys=True, default=str) if meta else None
+# Domain services (Dec 31 modularization): audit trail + evaluation runs
+# live in their own modules; re-exported here for existing imports.
+from app.services.audit_trail_service import (  # noqa: E402,F401
+    AUDIT_ALLOWED_ROLES,
+    build_audit_trail_csv,
+    build_audit_trail_response,
+    build_fhir_audit_bundle,
+    clinician_scoped_audit_query,
+    scoped_ledger_events,
+)
+from app.services.evaluation_run_service import (  # noqa: E402,F401
+    _parse_criterion_assessments,
+    _recorded_policy_version,
+    build_evaluation_run_detail,
+    build_evaluation_run_out,
+    build_human_assessment_out,
+    build_legacy_evaluation_run_out,
+    policy_snapshot_json,
+)
