@@ -81,7 +81,7 @@ def test_v80_packet_records_version_pins():
     # Verify FinalAdjudication fields
     assert "run_id" in data and data["run_id"].startswith("RUN-")
     assert data["policy_version"] == "2024.1"
-    assert "v80" in data["engine_version"]
+    assert data["engine_version"] == "qwen2.5:3b"  # recorded configured model, not fabricated tag
     expected_hash = hashlib.sha256(data["sanitized_ehr_text"].encode("utf-8")).hexdigest()
     assert data["note_version"] == expected_hash
 
@@ -90,7 +90,7 @@ def test_v80_packet_records_version_pins():
     assert pkt_res.status_code == 200
     pkt = pkt_res.json()
     assert pkt["policy_version"] == "2024.1"
-    assert "v80" in pkt["engine_version"]
+    assert pkt["engine_version"] == "qwen2.5:3b"
     assert pkt["note_version"] == expected_hash
     assert pkt["run_id"] == data["run_id"]
     assert pkt["evaluation_label"] == "Coverage Criteria Evaluation"
@@ -257,7 +257,7 @@ def test_v80_export_reads_from_persisted_run_with_label_and_assessment():
     assert "MEDICARE COVERAGE CRITERIA EVALUATION" in pdf_content
     assert "Coverage Criteria Evaluation" in pdf_content
     assert "Policy Version:        2024.1" in pdf_content
-    assert "v80" in pdf_content
+    assert "qwen2.5:3b" in pdf_content
     assert "CLINICIAN HUMAN ASSESSMENT" in pdf_content
 
 

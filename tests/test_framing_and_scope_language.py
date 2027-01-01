@@ -72,7 +72,8 @@ def test_scope_and_signoff_in_docs_and_ui():
         index_html = f.read()
 
     assert "determination-scope-banner" in index_html
-    assert "PENDING CLINICAL SIGN-OFF" in index_html
+    assert "Draft" in index_html and "waiting for sign-off" in index_html
+    assert "Final" in index_html and "verified clinician signed off" in index_html
     assert "Tamper-evident seals that help detect later changes" in index_html
     assert "does not guarantee immutability" in index_html
 

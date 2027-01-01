@@ -15,7 +15,7 @@ MODULES = ["policy-ids.js", "text-utils.js", "validation-utils.js", "evidence-ut
            "note-utils.js", "benchmark-utils.js", "sample-rosters.js", "packet-utils.js",
            "determination-utils.js", "trace-utils.js", "workflow-utils.js",
            "provenance-utils.js", "policy-library-utils.js", "audit-utils.js",
-           "panels-utils.js", "batch-utils.js"]
+           "panels-utils.js", "batch-utils.js", "shortlist-utils.js"]
 
 
 def test_all_frontend_js_parses():
@@ -449,3 +449,37 @@ console.log("batch-utils ok");
                          capture_output=True, text=True)
     assert res.returncode == 0, res.stderr
     assert "batch-utils ok" in res.stdout
+
+
+def test_shortlist_utils_builders():
+    node = shutil.which("node")
+    if not node:
+        pytest.fail("Node.js runtime not found on PATH.")
+    script = """
+const assert = require("assert");
+const m = require(process.argv[1]);
+const helpers = { escapeHtml: s => String(s).replace(/</g, "&lt;"),
+                  officialPolicyId: id => id === "LCD-L33829" ? "LCD L33718" : id };
+assert(m.buildNoGoverningPolicyHtml({message: "<x>"}, helpers.escapeHtml).includes("&lt;x>"));
+const cand = {policy_id: "LCD-L33829", rank: 1, policy_title: "PAP", category: "DME",
+  unified_score: 0.98, coverage_ratio: 0.5, supported_criteria_count: 1,
+  total_criteria_count: 2, matching_phrases: ["AHI 22"]};
+const featured = m.buildFeaturedPolicyCardHtml(
+  {featuredCand: cand, activeId: "LCD-L33829", preselectedPolicyId: "LCD-L33829",
+   status: "PRESELECTED", userSelectedPolicyId: null, margin: 0.12}, helpers);
+assert(featured.includes("LCD L33718") && featured.includes("PRE-SELECTED (MARGIN 0.12"));
+assert(featured.includes("Score: 98%") && featured.includes("1/2 Criteria Supported (50%)"));
+assert(featured.includes("ACTIVE POLICY"));
+const unmeasured = m.buildFeaturedPolicyCardHtml(
+  {featuredCand: {...cand, unified_score: null}, activeId: null,
+   preselectedPolicyId: null, status: "SELECTION_REQUIRED",
+   userSelectedPolicyId: null, margin: null}, helpers);
+assert(unmeasured.includes("SELECTION REQUIRED") && unmeasured.includes("Score: Not measured"));
+const mini = m.buildMiniPolicyCardHtml(cand, true, helpers);
+assert(mini.includes("LCD L33718") && mini.includes("Selected") && mini.includes("98%"));
+console.log("shortlist-utils ok");
+"""
+    res = subprocess.run([node, "-e", script, str(JS_DIR / "shortlist-utils.js")],
+                         capture_output=True, text=True)
+    assert res.returncode == 0, res.stderr
+    assert "shortlist-utils ok" in res.stdout

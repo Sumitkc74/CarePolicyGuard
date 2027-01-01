@@ -66,6 +66,7 @@ from app.db.models import User, MedicarePolicy, AdjudicationLog, EvaluationRun, 
 from app.services.latest_benchmark_report import LatestBenchmarkReportError, load_latest_benchmark_report
 from app.services.legacy_benchmark_store import load_latest_legacy_run, save_legacy_run
 from app.services.trace_service import build_criterion_agent_trace
+from app.services.notification_service import list_user_notifications, mark_notification_read as _mark_notification_read
 from app.services.determination_service import (
     build_extract_text_response,
     build_fallback_determination,
@@ -1617,9 +1618,7 @@ def get_user_notifications(
     """
     Task 4c: Retrieves real-time in-app notifications for the originating clinician.
     """
-    from app.db.models import InAppNotification
-    notifs = db.query(InAppNotification).filter(InAppNotification.user_id == current_user.id).order_by(InAppNotification.created_at.desc()).limit(50).all()
-    return notifs
+    return list_user_notifications(db, current_user.id)
 
 
 @api_router.patch("/notifications/{notif_id}/read", summary="Mark In-App Notification as Read")
@@ -1629,12 +1628,8 @@ def mark_notification_read(
     db: Session = Depends(get_db)
 ):
     """Marks an in-app notification as read."""
-    from app.db.models import InAppNotification
-    notif = db.query(InAppNotification).filter(InAppNotification.id == notif_id, InAppNotification.user_id == current_user.id).first()
-    if not notif:
+    if _mark_notification_read(db, current_user.id, notif_id) is None:
         raise HTTPException(status_code=404, detail="Notification not found.")
-    notif.is_read = True
-    db.commit()
     return {"status": "success", "id": notif_id, "is_read": True}
 
 

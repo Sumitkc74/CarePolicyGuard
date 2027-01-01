@@ -110,8 +110,8 @@ def test_v81_dynamic_policy_version_lookup():
 
 
 def test_v81_engine_version_contains_model_tag():
-    """Pin (iii): engine_version contains 'qwen2.5:3b' across packets, runs, and generators."""
-    expected_tag = "qwen2.5:3b (carepolicyguard-multiagent-v80)"
+    """Pin (iii): engine_version is the model recorded at evaluation, never fabricated."""
+    expected_tag = "qwen2.5:3b"
     now = datetime.now(timezone.utc)
 
     # 1. Packet generator
@@ -129,6 +129,7 @@ def test_v81_engine_version_contains_model_tag():
         timestamp=now,
         criterion_assessments=[],
         verification_audits=[],
+        engine_version=expected_tag,
     )
     packet = CoveragePacketGenerator.generate_packet(mock_adj)
     assert "qwen2.5:3b" in packet.engine_version
