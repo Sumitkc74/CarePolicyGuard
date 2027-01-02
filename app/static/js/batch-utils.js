@@ -17,7 +17,7 @@
             const res = results[idx];
             decision = (res.decision || "PENDING").toUpperCase();
             conf = `${Math.round((res.sufficiency_score ?? res.raw_confidence ?? 0) * 100)}%`;
-            gate = res.abstention_status ? "Triggered (tau < 0.85)" : "Passed (tau >= 0.85)";
+            gate = res.abstention_status ? "Triggered (tau < 0.858)" : "Passed (tau >= 0.858)";
         }
 
         const cleanSummary = (item.clinical_narrative || "").replace(/\s+/g, " ").replace(/"/g, '""');
@@ -148,14 +148,14 @@
             gateBadge = `
                 <span class="safety-gate-pill gate-triggered">
                     <span class="decision-dot"></span>
-                    Triggered (&tau; &lt; 0.85)
+                    Triggered (&tau; &lt; 0.858)
                 </span>
             `;
         } else {
             gateBadge = `
                 <span class="safety-gate-pill gate-pass">
                     <span class="decision-dot"></span>
-                    Passed (&ge; 0.85)
+                    Passed (&ge; 0.858)
                 </span>
             `;
         }

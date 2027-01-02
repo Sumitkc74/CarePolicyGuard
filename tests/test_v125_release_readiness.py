@@ -63,7 +63,7 @@ def test_backup_restore_sqlite_with_alembic_head(tmp_path):
         assert insp.has_table("login_throttle_records")
         with engine.connect() as conn:
             ver = conn.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
-            assert ver == "d9e2f4a61c37"
+            assert ver == "e5f7a9b31c04"
     finally:
         engine.dispose()
 
@@ -73,8 +73,11 @@ def test_readme_links_powershell_syntax_and_synthetic_disclaimers():
     links = re.findall(r"\[[^\]]+\]\(([^)#]+)(?:#[^)]*)?\)", readme)
     missing = [l for l in links if not l.startswith(("http://", "https://")) and not (ROOT / l).exists()]
     assert not missing, f"Missing README local links: {missing}"
-    assert "$env:SECRET_KEY = $(python -c" in readme
-    assert "alembic upgrade head" in readme
-    assert "d9e2f4a61c37" in readme
+    # Full quickstart detail moved to docs/DEPLOYMENT.md; the PowerShell /
+    # migration pins follow it there, unchanged.
+    deployment = (ROOT / "docs" / "DEPLOYMENT.md").read_text(encoding="utf-8")
+    assert "$env:SECRET_KEY = $(python -c" in deployment
+    assert "alembic upgrade head" in deployment
+    assert "e5f7a9b31c04" in deployment
     lower = readme.lower()
     assert "synthetic/author-labelled" in lower and "not held-out" in lower

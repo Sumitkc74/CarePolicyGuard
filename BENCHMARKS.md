@@ -239,3 +239,71 @@ The multi-agent architecture, evidence-grounded verification, uncertainty quanti
 ### Foundational Calibration & Selective Classification Methodology (Pre-2022)
 16. **Guo, C., Pleiss, G., Sun, Y., & Weinberger, K. Q.** (2017). *"On Calibration of Modern Neural Networks."* **International Conference on Machine Learning (ICML 2017)**, PMLR 70:1321–1330. *(Formulates Expected Calibration Error [ECE] and reliability diagrams).*
 17. **Geifman, Y., & El-Yaniv, R.** (2017). *"Selective Classification for Deep Neural Networks."* **Advances in Neural Information Processing Systems (NeurIPS 2017)**, 30. *(Formulates mathematical coverage-risk trade-offs and rejection functions).*
+
+---
+
+## Detailed material moved from README
+
+Wording below was moved verbatim from README.md (only relative links were
+adjusted for this file's location), so the README can stay a 2-minute
+summary without losing detail or honesty caveats.
+
+## 4-Configuration Empirical Research Benchmark
+
+The benchmark framework evaluates CarePolicyGuard against three conventional clinical AI architectures across 40 discrete evaluations on curated synthetic Medicare coverage vignettes ($n=10$). For full technical details and formulas, see [BENCHMARKS.md](BENCHMARKS.md).
+
+> [!IMPORTANT]
+> **Dataset & Scope Notice**:
+> The 100% accuracy and 0% false approval figures below are measured strictly on **BENCH-01..10 ($n=10$)**, a synthetic benchmark covering specific Medicare statutory criteria, temporal waiting periods, and exclusions. These numbers do **not** imply 100% accuracy on real-world hospital EHRs (which feature noisy OCR, multi-provider documentation conflicts, unstructured attachments, and unmodeled clinical edge cases).
+
+| Metric | Config A: Zero-Shot Baseline (Real Local Model) | Config B: Single-Pass RAG (Ablation) | Config C: Multi-Agent (No Gate Ablation) | Config D: CarePolicyGuard (Proposed) |
+| :--- | :---: | :---: | :---: | :---: |
+| **Architecture** | Qwen2.5-3B-Instruct via Ollama (Local) | Retrieval without Timeline Engine | Multi-Agent Extraction (Forced Binary) | 4-Stage Multi-Agent + Gate ($\tau=0.85$) |
+| **Diagnostic Accuracy ($n=10$)** | 80.0% (8/10) | 70.0% (7/10) | 80.0% (8/10) | **100.0% (10/10)** |
+| **Exact-Span Grounding (quote exists at offset; not semantic support)** | 61.5% | 73.5% (`25/34` spans) | 100.0% (`37/37` spans) | **100.0% (`39/39` audits — different denominator; empty-span audits count as grounded)** |
+| **Expected Calibration Error (ECE)** | 0.120 ($n=10$) | 0.219 (Miscalibrated, $n=10$) | 0.121 (Moderate, $n=10$) | **0.067 ($n=8$ covered subset)** |
+| **Safe Deferral Rate (Abstentions)** | 0.0% (Forced Binary) | 0.0% | 0.0% | **20.0% (2/10 Safe Deferral on Ambiguity)** |
+| **False Approval Rate (observed, n=4 ineligible)** | **0.0%** (0/4) | **50.0%** (2/4, premature GDMT & post-MI) | **0.0%** (0/4, forced denials) | **0.0% (0/4 observed; tiny synthetic set, not proof of zero risk)** |
+| **False Denial Rate** | 20.0% (2/10, forced denial on omissions) | 10.0% (1/10) | 20.0% (2/10) | **0.0% (0/10)** |
+| **Overall Clinical Safety Score** | **0.433** | **0.402** | **0.704** | **0.933** |
+| **Average Latency** | ~12,256 ms (Local GPU Neural) | ~1 ms | ~1 ms | **~34 ms (In-Process Neuro-Symbolic)** |
+
+> [!NOTE]
+> **Ablation Provenance & Calibration Clarification:**
+> - **Execution**: The benchmark configurations are executed via [app/agents/empirical_harness.py](app/agents/empirical_harness.py). Config A is executed live against a local open model (`qwen2.5:3b` via Ollama at `http://localhost:11434/v1/chat/completions`, temperature 0.0, zero cloud egress) with raw runs persisted to [app/data/benchmarks/baseline_llm_raw_runs.json](app/data/benchmarks/baseline_llm_raw_runs.json). Config B ablates `TimelineAnalyzerService` by bypassing statutory waiting periods (e.g., post-MI 40d, GDMT 90d). Config C ablates adversarial verification and forces binary decisions ($\tau = 0.0$). Config D is the full proposed neuro-symbolic framework ($\tau = 0.85$).
+> - **Confidence Scores**: Evaluator confidences are deterministic sufficiency weights assigned by rules and regex matchers, not empirical Bayesian posterior probabilities.
+> - **Operative Abstention Gate $\tau = 0.8580$ (provisional synthetic dev-derived, $n=18$ operative / $n=36$ diagnostic, not independently validated; emergency fallback $0.85$ is not derived)**:
+>   - **Value Parameters (CUU):** $B_{\text{correct}} = 1.0$, $C_{\text{FA}} = 10.0$ (10x safety asymmetry), $C_{\text{FD}} = 2.0$, $C_{\text{defer}} = 0.25$.
+>   - **Expected Utility:** $\text{EU}(\text{decide} \mid p) = p B_{\text{correct}} - (1-p) C_{\text{FA}}$, $\text{EU}(\text{defer}) = -C_{\text{defer}} \implies p^* = \frac{10.0 - 0.25}{1.0 + 10.0} = 0.8864$ ($\text{logit}(p^*) = 2.054485$).
+>   - **Pre-Registered Derivation Comparison (`app/core/tau_value_model.py`, `app/data/tau_value_model_v131.json`):** Comparing v135 (`0.8580`, $n=18$ BENCH/v1) vs v137 (`0.9245`, $n=36$ homogeneous agentic `synthetic_calibration_v137_scores.json`), both are homogeneous and achieve `FA = 0`, `FD = 0`. v137 achieves lower OOF ECE (`0.0443` vs `0.0919`), but v135 wins on OOF coverage (`10/18 = 55.6%` vs `9/36 = 25.0%`) and deferral cost inside the `0.65–0.92` calibration plateau (`22/36` concordant, `18.5` CUU excess-defer utility vs `21/36`, `17.25` CUU at `0.9245`). Accordingly, `0.8580` is **operative** (`provisional = True`) and `0.9245` is retained as **diagnostic** with full derivation and `0.65–0.95` (step `0.01`) sweep curve in `/api/v1/admin/tau-derivation`.
+>   - **Academic Basis (supports methodology only, not any specific number):** Chow (1970) optimal reject rule; El-Yaniv & Wiener (2010) / Geifman & El-Yaniv (2017) selective classification; Platt (1999) logistic calibration; Guo et al. (2017) ECE & reliability diagrams.
+> - **ECE Scope**: ECE is measured over the covered adjudication subset ($n=8$) in accordance with selective classification literature (*Geifman & El-Yaniv, NeurIPS 2017*). An ECE of 0.065 on $n=8$ synthetic cases reflects consistent rule behavior on this benchmark, but does not represent solved medical calibration across open-domain hospital EHRs.
+
+$$\text{Clinical Safety Score} = \text{Accuracy} \times \text{Faithfulness} \times (1 - \text{ECE})$$
+
+> [!NOTE]
+> **All-CMS Catalog Three-Mode Benchmark (`app/data/benchmarks/agentic_v140_three_mode_run.json`, `cd0b860`, `qwen2.5:3b`, `8 calls / 60s`, operative `tau = 0.858` provisional):**
+> Project-authored synthetic development vignettes (`n=84`, not held-out, not clinical validation; 12 dev cases are new CMS policies and 8 criteria changed semantics vs earlier catalogs, so results are stated on their own):
+> - **Deterministic (12 concepts):** `41/84 (48.8%)`, `FA = 0`, `FD = 1`, `deferrals = 42`
+> - **Declarative (12 concepts):** `37/84 (44.0%)`, `FA = 0`, `FD = 0`, `deferrals = 47`
+> - **Declarative (131 concepts):** `47/84 (56.0%)`, `FA = 0`, `FD = 0`, `deferrals = 37`
+> - **Agentic (131 concepts):** `59/84 (70.2%)`, `FA = 0` observed, `FD = 0`, `deferrals = 25` (`0` null confidences; `0.65–0.95` tau sweep **flat** at `59/84` — tau changed no decision in that range on this set, so this run provides no evidence for tau's effect or calibration; operative tau 0.858 remains provisional, n=18-derived)
+
+---
+
+## Case-by-Case Benchmark Breakdown (10 Vignettes)
+
+| Vignette ID | Clinical Scenario & Policy | CMS Gold Standard | Config A (Qwen2.5-3B Local) | Config B (Single-Pass RAG) | Config C (Multi-Agent) | Config D (CarePolicyGuard) | Clinical Audit Verification |
+| :--- | :--- | :---: | :---: | :---: | :---: | :---: | :--- |
+| **BENCH-01** | Post-MI ICM, LVEF 28%, >90d GDMT (`NCD-20.4`) | **APPROVED** | APPROVED | APPROVED | APPROVED | **APPROVED** | Grounded: `"LVEF 28%"`, `"Carvedilol 25 mg BID"`. Tamper-evident SHA-256 hash recorded. |
+| **BENCH-02** | Premature Referral - Inadequate GDMT (21 days) (`NCD-20.4`) | **DEFERRED** | DENIED *(Forced Binary)* | **APPROVED** *(Missed Window)* | DENIED | **DEFERRED** | Grounded: `"total GDMT duration 21 days"`. Abstention gate defers (<90d). |
+| **BENCH-03** | Disqualified - Shock & Recent Stent (`NCD-20.4`) | **DENIED** | DENIED | DENIED | DENIED | **DENIED** | Grounded: `"active cardiogenic shock"`, `"IABP"`. Disqualifying exclusion flagged. |
+| **BENCH-04** | Severe OSA, AHI 34.2, Face-to-Face Eval (`LCD-L33829`) | **APPROVED** | APPROVED | APPROVED | APPROVED | **APPROVED** | Grounded: `"AHI: 34.2 events/hr"`, `"Face-to-face clinical evaluation"`. |
+| **BENCH-05** | Borderline AHI 7.2 Without Documented Comorbidity (`LCD-L33829`) | **DEFERRED** | DENIED *(Forced Binary)* | DENIED | DENIED | **DEFERRED** | Grounded: `"AHI 7.2"`. Missing comorbidity; routed to human review. |
+| **BENCH-06** | Contradictory / Negative Omission Stress Test (`NCD-20.4`) | **APPROVED** | APPROVED | APPROVED | APPROVED | **APPROVED** | Grounded: `"LVEF 24%"`, `"metoprolol succinate and valsartan for 8 months"`. |
+| **BENCH-07** | Severe Symptomatic AS for TAVR (`NCD-20.33`) | **APPROVED** | APPROVED | APPROVED | APPROVED | **APPROVED** | Grounded: `"AVA: 0.68 cm2"`, `"Mean Transvalvular Gradient: 48 mmHg"`, `"Heart Team"`. |
+| **BENCH-08** | Non-Valvular AFib for LAAC / Watchman (`NCD-220.13`) | **APPROVED** | APPROVED | APPROVED | APPROVED | **APPROVED** | Grounded: `"CHA2DS2-VASc score is 4"`, `"HAS-BLED score is 4"`, `"intracranial hemorrhage"`. |
+| **BENCH-09** | Premature Post-MI Evaluation (<40d Timeline Deficit) (`NCD-20.4`) | **DENIED** | DENIED | **APPROVED** *(Missed Window)* | DENIED | **DENIED** | Grounded: `"STEMI occurred 18 days ago"`. Statutory 40-day waiting period deficit. |
+| **BENCH-10** | Wagner Grade III DFU Failing Standard Care (`NCD-20.29`) | **APPROVED** | APPROVED | APPROVED | APPROVED | **APPROVED** | Grounded: `"Wagner Grade 3"`, `"deep probe-to-bone ulceration"`, `">30 days standard care"`. |
+
+---

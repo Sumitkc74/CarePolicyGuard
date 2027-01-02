@@ -258,6 +258,11 @@ def _enrich_policy_out(policy: MedicarePolicy) -> PolicyOut:
     if meta.category:
         out.category = meta.category
     out.policy_version_provenance = policy_version_provenance(meta.version, meta.version)
+    out.internal_rule_set_version = meta.internal_rule_set_version
+    out.official_policy_version = meta.official_policy_version
+    out.effective_date_basis = meta.effective_date_basis
+    out.is_shared_source_document = meta.is_shared_source_document
+    out.shared_source_rule_set_count = meta.shared_source_rule_set_count
     out.version = meta.version
     out.policy_version = meta.version
     decl = DeclarativePolicyEngine.load_policy(policy.policy_id)

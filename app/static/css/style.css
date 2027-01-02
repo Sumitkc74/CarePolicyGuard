@@ -8082,3 +8082,96 @@ body {
     padding: 8px 12px; margin: 0 0 14px; text-transform: uppercase;
     letter-spacing: 0.04em; background: rgba(185, 28, 28, 0.06);
 }
+
+/* Step 1 compactness: keep the primary action reachable without scrolling
+   past a tall upload area. Same colors/classes as the existing card. */
+#screen-step-1 .wizard-card-centered { padding: 24px 36px; }
+#screen-step-1 .wizard-card-header { margin-bottom: 16px; }
+#screen-step-1 .clinical-note-input-container { gap: 12px; }
+#screen-step-1 .actual-upload-card { padding: 16px 20px; gap: 6px; }
+#screen-step-1 .actual-upload-card .med-icon.icon-lg svg { width: 24px; height: 24px; }
+#screen-step-1 .note-direct-paste-box { padding: 12px 16px; }
+#screen-step-1 .note-direct-paste-box textarea { height: 84px; }
+#screen-step-1 .wizard-action-footer {
+    position: sticky;
+    bottom: 12px;
+    z-index: 5;
+    margin-top: 16px;
+    padding: 8px;
+    background: var(--bg-card);
+    border-radius: var(--radius-md);
+}
+
+/* Policy library filters: one aligned grid row on desktop (labels above
+   their controls, so wrapping never orphans a label), stacking on small
+   screens. Colors/sizes copied from the previous inline styles. */
+.policy-library-filters {
+    display: grid;
+    grid-template-columns: minmax(220px, 1.6fr) repeat(4, minmax(128px, 1fr)) auto;
+    align-items: end;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+.policy-library-field { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.policy-library-field label { font-size: 0.82rem; color: #94A3B8; }
+.policy-library-field input,
+.policy-library-field select {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 12px;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 8px;
+    font-size: 0.82rem;
+    color: #F8FAFC;
+    box-sizing: border-box;
+}
+.policy-library-filter-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+.policy-library-count { font-size: 0.78rem; color: #94A3B8; }
+#policy-library-list { display: flex; flex-direction: column; gap: 8px; }
+
+/* Policy library cards: title on its own line, metadata in fixed columns
+   (category / jurisdiction / effective / version) so values line up across
+   cards even when a field is not recorded. */
+.policy-library-row { display: flex; gap: 8px; align-items: stretch; }
+.policy-library-card {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+.policy-library-card-meta {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 4px 12px;
+    color: #94A3B8;
+    font-size: 0.82rem;
+    font-weight: 400;
+}
+.policy-library-meta-item { min-width: 0; overflow-wrap: anywhere; }
+.policy-library-official-link { display: inline-flex; align-items: center; }
+
+@media (max-width: 900px) {
+    .policy-library-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .policy-library-field-search { grid-column: span 2; }
+    .policy-library-card-meta { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    #screen-step-1 .wizard-card-centered { padding: 20px 16px; }
+    #screen-step-1 .actual-upload-card { padding: 14px 12px; }
+    #screen-step-1 .wizard-action-footer { bottom: 8px; }
+    #screen-step-1 .wizard-action-footer .btn-primary { width: 100%; justify-content: center; }
+    .policy-library-filters { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+    .policy-library-field-search { grid-column: auto; }
+    .policy-library-filter-actions .btn-secondary { width: 100%; }
+    .policy-library-row { flex-direction: column; }
+    .policy-library-official-link { justify-content: center; }
+    .policy-library-card-meta { grid-template-columns: minmax(0, 1fr); }
+}

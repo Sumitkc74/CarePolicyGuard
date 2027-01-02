@@ -629,6 +629,11 @@ class PolicyOut(BaseModel):
     # Catalog version provenance: recorded_matches_catalog when the registry
     # carries a recorded version, not_recorded otherwise (no DB column).
     policy_version_provenance: str | None = None
+    internal_rule_set_version: str | None = None
+    official_policy_version: str | None = None
+    effective_date_basis: str | None = None
+    is_shared_source_document: bool = False
+    shared_source_rule_set_count: int = 1
     criteria: list[CriterionOut]
 
     @model_validator(mode="after")

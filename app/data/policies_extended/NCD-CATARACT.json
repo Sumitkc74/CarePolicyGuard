@@ -1,8 +1,8 @@
 {
   "policy_id": "NCD-CATARACT",
   "title": "Cataract Extraction with Intraocular Lens (IOL) Implantation",
-  "jurisdiction": "National Coverage Determination (CMS)",
-  "effective_date": "2020-01-01",
+  "jurisdiction": "Local Coverage Determination (LCD) - WPS Insurance Corporation",
+  "effective_date": "2024-10-13",
   "category": "Ophthalmology",
   "description": "CMS National Coverage Determination for cataract extraction (NCD 10.1). Requires best corrected Snellen visual acuity <= 20/50, or debilitating disabling glare/contrast sensitivity loss, significantly impairing activities of daily living (driving, reading, medication management), and reasonable expectation of visual improvement.",
   "policy_version": "2024.1",
@@ -130,7 +130,13 @@
     "authority": "WPS Insurance Corporation",
     "document_title": "Cataract Surgery",
     "citation": "CMS LCD L39905, WPS Insurance Corporation / NCD 80.10",
-    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=39905"
+    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=39905",
+    "effective_date": "2024-10-13",
+    "original_effective_date": "2024-10-13",
+    "revision_effective_date": "2026-07-30",
+    "effective_date_source_url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?LCDId=39905",
+    "effective_date_basis": "source_verified_cms_official_page",
+    "effective_date_checked_date": "2027-01-01"
   },
   "status": "ACTIVE"
 }

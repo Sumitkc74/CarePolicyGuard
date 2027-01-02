@@ -17,6 +17,16 @@ verified against every stored URL in the catalog
 ``policy_type`` is the *official* document type (LCD/NCD), which can differ
 from the internal id prefix (e.g. internal ``NCD-CATARACT`` is officially
 ``LCD L39905``; internal ``LCD-LUMBAR-DECOMP`` is officially ``NCD 150.13``).
+
+Date semantics: ``cms_reference.effective_date`` is the official document's
+*original* effective date, recorded only when read on an official cms.gov
+page (``effective_date_basis="source_verified_cms_official_page"`` plus
+``effective_date_source_url``/``effective_date_checked_date``).  The current
+revision/version effective date is kept separately as
+``revision_effective_date``; it is not the original date.  Policies without
+that record keep ``effective_date_basis=
+"catalog_value_not_source_verified"`` -- their catalog date is not presented
+as verified.
 """
 
 from __future__ import annotations
@@ -61,6 +71,21 @@ class PolicyMetadata:
     source_url_basis: str | None = None
     provenance_status: str | None = None
     provenance_checked_date: str | None = None
+    # Internal rule-set version is NOT the official CMS document version.
+    internal_rule_set_version: str | None = None
+    official_policy_version: str | None = None
+    # e.g. "Rev. 192" (transmittal revision), distinct from MCD version.
+    official_revision: str | None = None
+    # "source_verified_cms_official_page" only where cms_reference carries
+    # the date + source URL + checked date; otherwise catalog flag below.
+    effective_date_basis: str | None = None
+    effective_date_source_url: str | None = None
+    effective_date_checked_date: str | None = None
+    official_original_effective_date: str | None = None
+    official_revision_effective_date: str | None = None
+    official_implementation_date: str | None = None
+    is_shared_source_document: bool = False
+    shared_source_rule_set_count: int = 1
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -141,11 +166,28 @@ def build_policy_metadata(
         jurisdiction_authority=cms_ref.get("authority") or None,
         category=doc.get("category") or None,
         version=doc.get("policy_version") or None,
-        effective_date=doc.get("effective_date") or None,
+        # Source-verified cms_reference date wins over the catalog copy;
+        # validation flags any catalog/cms_reference mismatch.
+        effective_date=cms_ref.get("effective_date") or doc.get("effective_date") or None,
         official_source_url=source_url,
         source_url_basis=source_url_basis,
         provenance_status=cms_ref.get("provenance_status") or None,
         provenance_checked_date=cms_ref.get("checked_date") or None,
+        internal_rule_set_version=doc.get("policy_version") or None,
+        official_policy_version=cms_ref.get("official_version") or None,
+        official_revision=cms_ref.get("official_revision") or None,
+        effective_date_basis=(
+            cms_ref.get("effective_date_basis")
+            if cms_ref.get("effective_date") and cms_ref.get("effective_date_basis")
+            else "cms_reference.effective_date" if cms_ref.get("effective_date")
+            else "catalog_value_not_source_verified"
+            if doc.get("effective_date") else None
+        ),
+        effective_date_source_url=cms_ref.get("effective_date_source_url") or None,
+        effective_date_checked_date=cms_ref.get("effective_date_checked_date") or None,
+        official_original_effective_date=cms_ref.get("original_effective_date") or None,
+        official_revision_effective_date=cms_ref.get("revision_effective_date") or None,
+        official_implementation_date=cms_ref.get("implementation_date") or None,
     )
 
 
@@ -209,11 +251,16 @@ class PolicyMetadataRegistry:
             except (OSError, ValueError):
                 policy_doc = None
 
+        official_ids = cls._load_official_ids()
         metadata = build_policy_metadata(
             clean_id,
-            official_id=cls._load_official_ids().get(clean_id),
+            official_id=official_ids.get(clean_id),
             policy_doc=policy_doc,
         )
+        if metadata.official_id:
+            count = sum(1 for v in official_ids.values() if v == metadata.official_id)
+            object.__setattr__(metadata, "shared_source_rule_set_count", count)
+            object.__setattr__(metadata, "is_shared_source_document", count > 1)
         cls._cache[clean_id] = metadata
         cls._cache_mtimes[clean_id] = mtimes
         return metadata

@@ -1,7 +1,7 @@
 {
   "policy_id": "NCD-CCTA",
   "title": "Coronary Computed Tomography Angiography (CCTA)",
-  "jurisdiction": "National Coverage Determination (CMS)",
+  "jurisdiction": "Local Coverage Determination (LCD) - CGS Administrators, LLC",
   "effective_date": "2020-01-01",
   "category": "Cardiovascular Radiology",
   "description": "Coronary CT angiography per LCD L33947: intermediate pre-test probability of CAD with inconclusive prior stress testing; technical acquisition by credentialed radiology technologist with cardiac gating (rewritten Dec 15, 2026; pending human review).",

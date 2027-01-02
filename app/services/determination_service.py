@@ -17,18 +17,26 @@ from app.schemas.contracts import FinalAdjudication
 
 def clinician_case_scope_filter(current_user):
     """SQL filter: cases this clinician owns or signed, by immutable ID."""
-    return or_(
+    base = or_(
         AdjudicationLog.user_id == current_user.id,
         AdjudicationLog.signer_user_id == current_user.id,
     )
+    if getattr(current_user, "is_demo_user", False):
+        from sqlalchemy import and_
+        return and_(base, AdjudicationLog.workspace_id == getattr(current_user, "_session_id", None))
+    return base
 
 
 def clinician_handled_case(log, current_user) -> bool:
     """True only when the clinician owns or signed the case (immutable IDs)."""
-    return bool(log) and (
-        log.user_id == current_user.id
-        or getattr(log, "signer_user_id", None) == current_user.id
-    )
+    if not log:
+        return False
+    if getattr(current_user, "is_demo_user", False):
+        ws = getattr(log, "workspace_id", None)
+        if ws and ws != getattr(current_user, "_session_id", None):
+            return False
+    return (log.user_id == current_user.id
+        or getattr(log, "signer_user_id", None) == current_user.id)
 
 
 def filter_deferral_items_for_clinician(items: Iterable, user_case_ids, user_id):

@@ -104,7 +104,30 @@ def build_legacy_evaluation_run_out(log, case_id: str) -> EvaluationRunOut:
     )
 
 
-def build_evaluation_run_detail(run_rec) -> dict:
+_REDACT_KEYS = {"sanitized_ehr_text","full_ehr_text","clinical_summary",
+ "extracted_evidence_quote","clinical_rationale","evidence_quote","quote",
+ "patient_name","patient_id","required_clinician_action_notes","clinician_action_notes"}
+
+def redact_historical(obj, role):
+    """Admin/unauthenticated: no clinical narrative. Auditor: no direct
+    patient identifiers/full note. Clinician owner: unchanged."""
+    if role == "Clinician":
+        return obj
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if role in ("Admin", None) and k in _REDACT_KEYS:
+                out[k] = "[REDACTED - minimum necessary]" if isinstance(v, str) else None
+            elif role == "Auditor" and k in ("patient_name","patient_id","full_ehr_text","sanitized_ehr_text"):
+                out[k] = "[REDACTED - minimum necessary]" if isinstance(v, str) else None
+            else:
+                out[k] = redact_historical(v, role)
+        return out
+    if isinstance(obj, list):
+        return [redact_historical(v, role) for v in obj]
+    return obj
+
+def build_evaluation_run_detail(run_rec, current_user=None) -> dict:
     """Single-run detail dict; unreadable stored JSON reads as None."""
     def _loads(raw):
         if not raw:
@@ -130,9 +153,9 @@ def build_evaluation_run_detail(run_rec) -> dict:
         "is_releasable": run_rec.is_releasable,
         "human_sign_off_status": run_rec.human_sign_off_status,
         "audit_hash": run_rec.audit_hash,
-        "sanitized_ehr_preview": run_rec.sanitized_ehr_preview,
-        "adjudication": _loads(run_rec.full_adjudication_json),
-        "packet": _loads(run_rec.full_packet_json),
+        "sanitized_ehr_preview": run_rec.sanitized_ehr_preview if getattr(current_user,"role",None) in ("Clinician","Auditor") else "[REDACTED - minimum necessary]",
+        "adjudication": redact_historical(_loads(run_rec.full_adjudication_json), getattr(current_user,"role",None)),
+        "packet": redact_historical(_loads(run_rec.full_packet_json), getattr(current_user,"role",None)),
         "policy_snapshot": _loads(getattr(run_rec, "policy_snapshot_json", None)),
         "created_at": run_rec.created_at.isoformat() if run_rec.created_at else None,
     }

@@ -2,7 +2,7 @@
   "policy_id": "NCD-20.33",
   "title": "Transcatheter Aortic Valve Replacement (TAVR)",
   "jurisdiction": "National Coverage Determination (NCD)",
-  "effective_date": "2019-06-21",
+  "effective_date": "2012-05-01",
   "category": "Cardiology / Interventional Cardiology",
   "policy_version": "2024.1",
   "change_log": [
@@ -131,7 +131,15 @@
     "authority": "CMS National Coverage Determination",
     "document_title": "Transcatheter Aortic Valve Replacement (TAVR)",
     "citation": "CMS NCD 20.32, Publication 100-03, Medicare National Coverage Determinations Manual",
-    "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=355"
+    "url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=355",
+    "effective_date": "2012-05-01",
+    "original_effective_date": "2012-05-01",
+    "revision_effective_date": "2026-09-10",
+    "implementation_date": "2027-04-05",
+    "official_version": "3",
+    "effective_date_source_url": "https://www.cms.gov/medicare-coverage-database/view/ncd.aspx?ncdid=355&ncdver=3",
+    "effective_date_basis": "source_verified_cms_official_page",
+    "effective_date_checked_date": "2027-01-01"
   },
   "status": "ACTIVE"
 }

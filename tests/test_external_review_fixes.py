@@ -105,11 +105,17 @@ def test_pas_simulated_no_auth_reference():
 
 
 def test_readme_no_overclaims():
+    # README is now a concise summary; the detailed benchmark tables (with
+    # the tau-sweep and exact-span caveats) moved to BENCHMARKS.md. The
+    # no-overclaim assertions stay on the README and the caveat pins follow
+    # the moved text — neither is weakened.
     text = (ROOT / "README.md").read_text()
     assert "eliminates dangerous false approvals" not in text
     assert "100% Evidence Faithfulness" not in text
     assert "Zero Clawback Risk" not in text
-    assert "tau sweep **flat**" in text
+    benchmarks = (ROOT / "BENCHMARKS.md").read_text()
+    assert "tau sweep **flat**" in benchmarks
+    assert "exact-span" in benchmarks.lower()
     assert "exact-span" in text.lower()
 
 

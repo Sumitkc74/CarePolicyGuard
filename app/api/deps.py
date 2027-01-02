@@ -48,6 +48,8 @@ def get_current_user(
 
     user = db.query(User).filter((User.username == username) | (User.email == username)).first()
 
+    if user is not None:
+        user._session_id = session_id  # transient, for demo workspace isolation
     if user is None:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
@@ -102,6 +104,12 @@ def get_optional_current_user(
             if sess and sess.is_revoked:
                 return None
         user = db.query(User).filter((User.username == username) | (User.email == username)).first()
+        if user is not None:
+            # Mirror get_current_user: demo workspace isolation stamps
+            # new cases with this session id (adjudicate uses optional
+            # auth, so without it demo cases got workspace_id=NULL and
+            # vanished from the owner's own case history).
+            user._session_id = session_id
         return user
     except Exception:
         return None
@@ -217,6 +225,11 @@ def verify_case_record_access(
     # so this bypass cannot be used to addendum/sign-off/override as Admin.)
     if current_user.role in (UserRole.AUDITOR.value, UserRole.ADMIN.value, "Auditor", "Admin"):
         return log
+    # Shared demo account: each login session is an isolated workspace.
+    if getattr(current_user, "is_demo_user", False):
+        ws = getattr(log, "workspace_id", None)
+        if ws and ws != getattr(current_user, "_session_id", None):
+            raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail=not_found_detail)
 
     # Case owner check (the user who submitted or created the case)
     if getattr(log, "user_id", None) is not None and log.user_id == current_user.id:

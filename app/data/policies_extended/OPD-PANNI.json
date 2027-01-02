@@ -1,8 +1,8 @@
 {
   "policy_id": "OPD-PANNI",
   "title": "Panniculectomy and Abdominoplasty",
-  "jurisdiction": "CMS Hospital Outpatient Prior Authorization (42 CFR \u00a7 419.80)",
-  "effective_date": "2020-07-01",
+  "jurisdiction": "CMS Hospital Outpatient Prior Authorization (42 CFR § 419.80)",
+  "effective_date": "2021-07-11",
   "category": "Plastic Surgery / General Surgery",
   "description": "CMS prior authorization for panniculectomy. Mandates pannus hanging below the level of the pubis symphysis, documented chronic intertrigo, cellulitis, or ulceration unresponsive to at least 3 months of medical therapy, and stable weight for >= 6 months if post-bariatric surgery.",
   "policy_version": "2024.1",
@@ -132,7 +132,13 @@
     "authority": "Palmetto GBA",
     "document_title": "Cosmetic and Reconstructive Surgery",
     "citation": "LCD L38914 (MCD lcdid=38914) Cosmetic and Reconstructive Surgery",
-    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=38914"
+    "url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdid=38914",
+    "effective_date": "2021-07-11",
+    "original_effective_date": "2021-07-11",
+    "revision_effective_date": "2021-07-11",
+    "effective_date_source_url": "https://www.cms.gov/medicare-coverage-database/view/lcd.aspx?lcdId=38914",
+    "effective_date_basis": "source_verified_cms_official_page",
+    "effective_date_checked_date": "2027-01-01"
   },
   "status": "ACTIVE"
 }

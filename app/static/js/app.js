@@ -2168,12 +2168,17 @@ function renderPolicyLibrary(query) {
     list.innerHTML = rows.map(p => {
         const officialUrl = policyOfficialUrl(p);
         return `
-        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:stretch;">
-        <button type="button" class="btn-secondary" style="text-align:left;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;flex:1;min-width:240px;" onclick="openPolicyDocumentModal('${String(p.policy_id).replace(/[^A-Za-z0-9._-]/g,'')}')">
+        <div class="policy-library-row">
+        <button type="button" class="btn-secondary policy-library-card" onclick="openPolicyDocumentModal('${String(p.policy_id).replace(/[^A-Za-z0-9._-]/g,'')}')">
             <span><strong>${escapeHtml(officialPolicyId(p.policy_id, p.official_cms_id))}</strong> &mdash; ${escapeHtml(p.title || "Title unavailable")}</span>
-            <span style="color:#94A3B8;">${escapeHtml(p.category || "Category unavailable")}${p.jurisdiction ? " &bull; " + escapeHtml(p.jurisdiction) : ""}${p.effective_date ? " &bull; Effective " + escapeHtml(p.effective_date) : ""}${provenanceBadgeHtml(p.effective_date_provenance, "Effective date")}${p.policy_version ? " &bull; Version " + escapeHtml(p.policy_version) : ""}${provenanceBadgeHtml(p.policy_version_provenance, "Version")}</span>
+            <span class="policy-library-card-meta">
+                <span class="policy-library-meta-item">${escapeHtml(p.category || "Category unavailable")}</span>
+                <span class="policy-library-meta-item">${escapeHtml(p.jurisdiction || "Jurisdiction not recorded")}</span>
+                <span class="policy-library-meta-item">${p.effective_date ? "Effective " + escapeHtml(p.effective_date) : "Effective date not recorded"}${provenanceBadgeHtml(p.effective_date_provenance, "Effective date")}</span>
+                <span class="policy-library-meta-item">${p.policy_version ? "Version " + escapeHtml(p.policy_version) : "Version not recorded"}${provenanceBadgeHtml(p.policy_version_provenance, "Version")}</span>
+            </span>
         </button>
-        ${officialUrl ? `<a class="btn-secondary" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer" style="display:inline-flex;align-items:center;">Official policy</a>` : ""}
+        ${officialUrl ? `<a class="btn-secondary policy-library-official-link" href="${escapeHtml(officialUrl)}" target="_blank" rel="noopener noreferrer">Official policy</a>` : ""}
         </div>`;
     }).join("");
 }
@@ -3206,7 +3211,7 @@ async function executeAdjudication() {
     const policyId = document.getElementById("policy-select").value;
     const patientId = document.getElementById("patient-id-input").value.trim() || "PT-1000";
     const ehrText = document.getElementById("ehr-input").value.trim();
-    const tau = parseFloat(document.getElementById("tau-input").value) || 0.85;
+    const tau = parseFloat(document.getElementById("tau-input").value) || 0.858;
 
     if (!ehrText) {
         showToast("Please upload or paste a patient note first.", true);
@@ -4285,7 +4290,7 @@ function renderAuditPagination(filteredCount) {
     if ((window._auditPage || 1) > totalPages) window._auditPage = totalPages;
     const page = window._auditPage || 1;
     if (info) info.textContent = filteredCount === 0
-        ? "Page 0 of 0" : `Page ${page} of ${totalPages}`;
+        ? "No cases yet" : `Page ${page} of ${totalPages}`;
     if (prev) prev.disabled = page <= 1 || filteredCount === 0;
     if (next) next.disabled = page >= totalPages || filteredCount === 0;
     return page;
@@ -5046,7 +5051,7 @@ async function uploadFileAndAdjudicate(file) {
     formData.append("file", file);
     formData.append("patient_id", document.getElementById("patient-id-input").value.trim() || "PT-DOC-UPLOAD");
     formData.append("policy_id", "auto");
-    const tau = parseFloat(document.getElementById("tau-input").value) || 0.85;
+    const tau = parseFloat(document.getElementById("tau-input").value) || 0.858;
     formData.append("tau", tau);
 
     // Update UI if elements exist

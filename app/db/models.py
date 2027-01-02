@@ -178,6 +178,7 @@ class AdjudicationLog(Base):
     signed_at = Column(DateTime(timezone=True), nullable=True)
     payer_transaction_id = Column(String(100), nullable=True)
     user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    workspace_id = Column(String(64), nullable=True, index=True)  # demo session isolation
     determination_stage = Column(String(50), default="PROVISIONAL", nullable=False)
     is_releasable = Column(Boolean, default=False, nullable=False)
     human_sign_off_status = Column(String(50), default="PENDING_CLINICAL_SIGN_OFF", nullable=False)

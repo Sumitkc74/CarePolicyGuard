@@ -1,7 +1,7 @@
 {
   "policy_id": "LCD-LUMBAR-DECOMP",
   "title": "Lumbar Laminectomy and Decompression for Spinal Stenosis",
-  "jurisdiction": "Medicare Administrative Contractor (MAC) LCD",
+  "jurisdiction": "National Coverage Determination (NCD)",
   "effective_date": "2023-01-01",
   "category": "Spine Surgery",
   "description": "Medicare coverage guidelines for lumbar laminectomy/decompression without fusion. Requires neurogenic claudication or radicular pain matching moderate to severe central or lateral recess stenosis on MRI/CT, and failure of at least 6 weeks of conservative therapy.",

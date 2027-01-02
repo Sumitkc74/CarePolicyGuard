@@ -353,7 +353,7 @@
                         <div class="header-with-side-action">
                             <div>
                                 <span class="wizard-step-pill">STEP 1</span>
-                                <h2>Patient Consultation Note</h2>
+                                <h2 title="Patient consultation note">Patient note</h2>
                             </div>
                             <!-- SMALL SIDE BUTTON FOR TUTORIAL SAMPLES -->
                             <button class="btn-side-tutorial" id="btn-open-tutorial-samples" onclick="openSampleTutorialModal()">
@@ -435,7 +435,7 @@
                     <input type="hidden" id="patient-id-input" value="">
                     <input type="hidden" id="patient-name-input" value="Not on file">
                     <input type="hidden" id="policy-select" value="">
-                    <input type="hidden" id="tau-input" value="0.85">
+                    <input type="hidden" id="tau-input" value="0.858">
 
                     <!-- CASE SUBMISSION CONSENT -->
                     <div class="attestation-checkbox-group case-consent">
@@ -464,8 +464,8 @@
                         <div class="header-left-group">
                             <span class="wizard-step-pill">STEP 2</span>
                             <div>
-                                <h2>Select Medicare Policy Directive</h2>
-                                <p class="step2-subtitle" id="step2-subtitle-text">Candidate policies evaluated against clinical documentation. Best match is featured below.</p>
+                                <h2 title="Select Medicare policy directive">Choose a Medicare policy</h2>
+                                <p class="step2-subtitle" id="step2-subtitle-text">Policies that may apply to this note (candidate policy directives). The best match is shown first.</p>
                             </div>
                         </div>
                     </div>
@@ -483,7 +483,7 @@
                                 <span class="count-pill" id="candidates-count-pill" style="font-size: 0.7rem; font-weight: 700; background: rgba(56, 189, 248, 0.12); color: #38bdf8; border: 1px solid rgba(56, 189, 248, 0.25); border-radius: 999px; padding: 2px 8px;">0</span>
                             </div>
                             <div style="display: flex; align-items: center; gap: 10px;">
-                                <span class="other-candidates-hint">Click any card to select as active directive</span>
+                                <span class="other-candidates-hint">Select a card to use that policy</span>
                             </div>
                         </div>
                         <div class="other-policy-grid" id="policy-match-grid">
@@ -509,7 +509,7 @@
                 <div class="wizard-card-centered wide">
                     <div class="wizard-card-header">
                         <span class="wizard-step-pill">STEP 3</span>
-                        <h2>Coverage Evaluation</h2>
+                        <h2 title="Coverage evaluation">Coverage check result</h2>
                     </div>
 
                     <!-- PLAIN-LANGUAGE SCOPE & SIGN-OFF GATE BANNER (Task 1) -->
@@ -555,7 +555,7 @@
 
                     <!-- CLEAN 1-ROW META SUMMARY -->
                     <div class="results-compact-strip">
-                        <span class="meta-item">Evaluated Policy: <strong id="res-policy-code">NCD 20.4 &ndash; Implantable Defibrillators</strong></span>
+                        <span class="meta-item">Policy checked: <strong id="res-policy-code">NCD 20.4 &ndash; Implantable Defibrillators</strong></span>
                         <span class="meta-sep">&bull;</span>
                         <span class="meta-item">Policy Ver: <strong id="res-policy-ver">Not recorded</strong></span>
                         <span class="meta-sep">&bull;</span>
@@ -570,7 +570,7 @@
 
                     <!-- RUN SWITCHER STRIP (Task 3) -->
                     <div id="evaluation-runs-strip" style="display: flex; align-items: center; gap: 8px; margin: 8px 0; padding: 6px 12px; background: rgba(15, 23, 42, 0.6); border: 1px solid rgba(56, 189, 248, 0.2); border-radius: 6px; font-size: 0.78rem;">
-                        <span style="color: #94a3b8; font-weight: 600;">Evaluation Runs:</span>
+                        <span style="color: #94a3b8; font-weight: 600;">Checks run:</span>
                         <div id="evaluation-runs-list" style="display: flex; gap: 6px; flex-wrap: wrap;">
                             <!-- Runs populated dynamically -->
                         </div>
@@ -601,8 +601,8 @@
                     <div class="criteria-audit-section">
                         <div class="criteria-audit-header">
                             <div class="checklist-header-titles">
-                                <span class="section-label">Policy Criteria Checklist</span>
-                                <span class="section-sublabel">Clinical requirements evaluated against patient record</span>
+                                <span class="section-label" title="Policy criteria checklist">What the policy requires</span>
+                                <span class="section-sublabel">Each requirement checked against the patient note (policy criteria)</span>
                             </div>
                             <span class="checklist-legend-chips">
                                 <span class="legend-chip met"><span class="chip-dot"></span> Met</span>
@@ -1088,7 +1088,7 @@
                 </div>
                 <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:12px;">
                     <button type="button" class="btn-secondary" id="btn-audit-prev-page" disabled onclick="changeAuditPage(-1)">Previous</button>
-                    <span id="audit-page-info" role="status" style="font-size:0.78rem;color:#94a3b8;">Page 0 of 0</span>
+                    <span id="audit-page-info" role="status" style="font-size:0.78rem;color:#94a3b8;">No cases yet</span>
                     <button type="button" class="btn-secondary" id="btn-audit-next-page" disabled onclick="changeAuditPage(1)">Next</button>
                 </div>
             </div>
@@ -1102,21 +1102,33 @@
                         <p class="card-subtitle">Browse the CMS Medicare policies used for coverage evaluation. Select a policy to read its criteria.</p>
                     </div>
                 </div>
-                <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px;">
-                    <label for="policy-library-search" style="font-size:0.82rem;color:#94A3B8;">Search policies</label>
-                    <input type="search" id="policy-library-search" placeholder="Search by ID, title, or category..." oninput="renderPolicyLibrary()" style="flex:1;min-width:240px;padding:8px 12px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.14);border-radius:8px;font-size:0.82rem;color:#F8FAFC;box-sizing:border-box;">
-                    <label for="policy-library-type" style="font-size:0.82rem;color:#94A3B8;">Type</label>
-                    <select id="policy-library-type" onchange="renderPolicyLibrary()" style="padding:8px 12px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.14);border-radius:8px;font-size:0.82rem;color:#F8FAFC;box-sizing:border-box;"><option value="">All types</option><option value="NCD">NCD (national)</option><option value="LCD">LCD (local)</option></select>
-                    <label for="policy-library-category" style="font-size:0.82rem;color:#94A3B8;">Category</label>
-                    <select id="policy-library-category" onchange="renderPolicyLibrary()" style="padding:8px 12px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.14);border-radius:8px;font-size:0.82rem;color:#F8FAFC;box-sizing:border-box;"><option value="">All categories</option></select>
-                    <label for="policy-library-jurisdiction" style="font-size:0.82rem;color:#94A3B8;">Jurisdiction</label>
-                    <select id="policy-library-jurisdiction" onchange="renderPolicyLibrary()" style="padding:8px 12px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.14);border-radius:8px;font-size:0.82rem;color:#F8FAFC;box-sizing:border-box;"><option value="">All jurisdictions</option></select>
-                    <label for="policy-library-sort" style="font-size:0.82rem;color:#94A3B8;">Sort</label>
-                    <select id="policy-library-sort" onchange="renderPolicyLibrary()" style="padding:8px 12px;background:rgba(15,23,42,0.8);border:1px solid rgba(255,255,255,0.14);border-radius:8px;font-size:0.82rem;color:#F8FAFC;box-sizing:border-box;"><option value="title">Title A-Z</option><option value="official">Official ID</option><option value="effective">Newest effective</option></select>
-                    <button type="button" class="btn-secondary" onclick="clearPolicyLibraryFilters()">Clear Filters</button>
-                    <span id="policy-library-count" role="status" style="font-size:0.78rem;color:#94A3B8;"></span>
+                <div class="policy-library-filters">
+                    <div class="policy-library-field policy-library-field-search">
+                        <label for="policy-library-search">Search policies</label>
+                        <input type="search" id="policy-library-search" placeholder="Search by ID, title, or category..." oninput="renderPolicyLibrary()">
+                    </div>
+                    <div class="policy-library-field">
+                        <label for="policy-library-type">Type</label>
+                        <select id="policy-library-type" onchange="renderPolicyLibrary()"><option value="">All types</option><option value="NCD">NCD (national)</option><option value="LCD">LCD (local)</option></select>
+                    </div>
+                    <div class="policy-library-field">
+                        <label for="policy-library-category">Category</label>
+                        <select id="policy-library-category" onchange="renderPolicyLibrary()"><option value="">All categories</option></select>
+                    </div>
+                    <div class="policy-library-field">
+                        <label for="policy-library-jurisdiction">Jurisdiction</label>
+                        <select id="policy-library-jurisdiction" onchange="renderPolicyLibrary()"><option value="">All jurisdictions</option></select>
+                    </div>
+                    <div class="policy-library-field">
+                        <label for="policy-library-sort">Sort</label>
+                        <select id="policy-library-sort" onchange="renderPolicyLibrary()"><option value="title">Title A-Z</option><option value="official">Official ID</option><option value="effective">Newest effective</option></select>
+                    </div>
+                    <div class="policy-library-filter-actions">
+                        <button type="button" class="btn-secondary" onclick="clearPolicyLibraryFilters()">Clear Filters</button>
+                        <span id="policy-library-count" class="policy-library-count" role="status"></span>
+                    </div>
                 </div>
-                <div id="policy-library-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+                <div id="policy-library-list"></div>
             </div>
         </section>
 
@@ -1337,7 +1349,7 @@
                     <div class="bench-card config-d highlight-card">
                         <div class="bench-card-badge gold-badge">CAREPOLICYGUARD</div>
                         <h3>Config D: CarePolicyGuard</h3>
-                        <p class="bench-card-desc">Full 4-agent pipeline with adversarial character-level verification and calibrated abstention gate (τ=0.85).</p>
+                        <p class="bench-card-desc">Full 4-agent pipeline with adversarial character-level verification and calibrated abstention gate (τ=0.858).</p>
                         <div class="bench-stats">
                             <div class="bench-stat-row">
                                 <span>Accuracy:</span>
@@ -1571,7 +1583,7 @@
                         <div class="kpi-value-row">
                             <span class="kpi-number text-amber" id="batch-deferred-count">--</span>
                         </div>
-                        <span class="kpi-subtext">Safety abstention gate (&tau; &lt; 0.85)</span>
+                        <span class="kpi-subtext">Safety abstention gate (&tau; &lt; 0.858)</span>
                     </div>
 
                     <!-- Card 5: Execution Latency -->

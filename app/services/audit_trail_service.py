@@ -30,8 +30,14 @@ def scoped_ledger_events(db, current_user, logs, limit=100):
     eq = db.query(AuditEvent)
     if current_user.role == UserRole.CLINICIAN.value:
         case_ids = [l.case_id for l in logs]
-        eq = eq.filter(or_(AuditEvent.actor_user_id == current_user.id,
-                           AuditEvent.case_id.in_(case_ids or ["__none__"])))
+        if getattr(current_user, "is_demo_user", False):
+            # Shared demo account: actor id is identical across sessions,
+            # so ledger visibility must follow the workspace-scoped case
+            # list only, never the actor clause.
+            eq = eq.filter(AuditEvent.case_id.in_(case_ids or ["__none__"]))
+        else:
+            eq = eq.filter(or_(AuditEvent.actor_user_id == current_user.id,
+                               AuditEvent.case_id.in_(case_ids or ["__none__"])))
     return eq.order_by(AuditEvent.created_at.desc()).limit(limit).all()
 
 
@@ -247,6 +253,8 @@ def clinician_scoped_audit_query(db, current_user):
     Clinicians see only records they own (user_id) or signed
     (signer_user_id) -- never partial username/email text matches.
     Credentialing and unknown roles are denied. Admin/Auditor unscoped.
+    The shared demo account is additionally scoped to its login
+    session's workspace, matching clinician_case_scope_filter.
     """
     from sqlalchemy import or_
 
@@ -261,6 +269,10 @@ def clinician_scoped_audit_query(db, current_user):
             AdjudicationLog.user_id == current_user.id,
             AdjudicationLog.signer_user_id == current_user.id,
         ))
+        if getattr(current_user, "is_demo_user", False):
+            query = query.filter(
+                AdjudicationLog.workspace_id
+                == getattr(current_user, "_session_id", None))
     return query
 
 

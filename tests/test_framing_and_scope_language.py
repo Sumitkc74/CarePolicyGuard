@@ -68,6 +68,15 @@ def test_scope_and_signoff_in_docs_and_ui():
     assert "not altered after creation" in readme or "tamper-evident" in readme
     assert "Sufficiency Scores vs Probability" in readme
 
+    # The full scope notice / framing detail moved to docs/; pin it there too.
+    with open("docs/RESEARCH_METHODOLOGY.md", "r", encoding="utf-8") as f:
+        research = f.read()
+    assert "Operational Scope & Human Sign-Off Gate Notice" in research
+    assert "Sufficiency Scores vs Probability Calibration" in research
+    with open("docs/SECURITY_PRIVACY.md", "r", encoding="utf-8") as f:
+        security = f.read()
+    assert "tamper-evident" in security.lower()
+
     with open("app/static/index.html", "r", encoding="utf-8") as f:
         index_html = f.read()
 

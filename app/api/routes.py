@@ -16,6 +16,7 @@ from app.api.batch_routes import register_batch_route
 from app.core.legacy_provenance import policy_version_provenance
 from app.api.route_helpers import (  # noqa: F401  (re-exported; used below / by batch_routes)
     ALLOWED_EXTENSIONS,
+    AUDIT_ALLOWED_ROLES,
     MAX_FILE_SIZE,
     _enrich_policy_out,
     _ensure_aware_utc,
@@ -42,7 +43,10 @@ import io
 import re
 
 logger = logging.getLogger(__name__)
-from app.core.audit_ledger import record_audit_event_safe as _ledger
+from app.core.audit_ledger import (
+    record_audit_event_safe as _ledger,
+    record_audit_event_transactional as _ledger_txn,
+)
 import uuid
 import json
 from typing import List, Optional, Dict, Any
@@ -146,6 +150,47 @@ api_router = APIRouter()
 _EPHEMERAL_PACKETS: Dict[str, CMSCoveragePacket] = {}
 _EPHEMERAL_EHR_TEXTS: Dict[str, str] = {}
 _EPHEMERAL_ADJUDICATIONS: Dict[str, FinalAdjudication] = {}
+
+
+def _commit_with_ledger(db, event_type, *, failure_detail, **kwargs):
+    """Commit the caller's staged state change and its critical audit
+    event in ONE transaction.
+
+    The event is added to the same session/transaction as the state
+    change and a single commit persists both; if the ledger insert or
+    the commit fails, everything is rolled back and a 500 is raised, so
+    a critical action never succeeds without its audit event (and no
+    audit event survives a rolled-back state change). Callers that also
+    mutated the in-memory ephemeral stores must snapshot them first and
+    restore on the raised HTTPException.
+    """
+    try:
+        _ledger_txn(db, event_type, **kwargs)
+        db.commit()
+    except Exception as exc:
+        db.rollback()
+        raise HTTPException(status_code=500, detail=failure_detail) from exc
+
+
+def _snapshot_ephemeral(case_id):
+    """Deep-copy this case's ephemeral entries (or absence) for restore
+    if the accompanying DB transaction rolls back."""
+    snapshot = {}
+    for store in (_EPHEMERAL_PACKETS, _EPHEMERAL_EHR_TEXTS, _EPHEMERAL_ADJUDICATIONS):
+        if case_id in store:
+            value = store[case_id]
+            snapshot[id(store)] = (
+                value.model_copy(deep=True) if hasattr(value, "model_copy") else value
+            )
+    return snapshot
+
+
+def _restore_ephemeral(case_id, snapshot):
+    for store in (_EPHEMERAL_PACKETS, _EPHEMERAL_EHR_TEXTS, _EPHEMERAL_ADJUDICATIONS):
+        if id(store) in snapshot:
+            store[case_id] = snapshot[id(store)]
+        else:
+            store.pop(case_id, None)
 
 
 # =============================================================================
@@ -813,6 +858,8 @@ async def adjudicate_record(
             if log_item:
                 if current_user and not log_item.user_id:
                     log_item.user_id = current_user.id
+                if current_user and getattr(current_user, "is_demo_user", False) and not getattr(log_item, "workspace_id", None):
+                    log_item.workspace_id = getattr(current_user, "_session_id", None)
                 log_item.full_packet_json = packet.model_dump_json()
                 if not log_item.full_adjudication_json:
                     log_item.full_adjudication_json = result.model_dump_json()
@@ -848,7 +895,13 @@ def get_audit_logs(
     - Clinician: Scoped strictly to cases handled by this clinician (HIPAA Minimum Necessary, 45 CFR § 164.502(b)).
     - Auditor: Complete cross-facility audit across all system records for regulatory oversight.
     - Admin: Operational technical metadata across system records (clinical narratives redacted).
+    - Other roles (e.g. Credentialing): denied, same allowlist as /audit/trail.
     """
+    if current_user.role not in AUDIT_ALLOWED_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Audit trail access is not available for this role.",
+        )
     total_system_records = db.query(AdjudicationLog).count()
     http_response.headers["X-Total-System-Records"] = str(total_system_records)
 
@@ -876,7 +929,13 @@ def get_audit_log_by_case(
     Retrieves full details for a specific case adjudication audit record.
     Enforces HIPAA Minimum Necessary scoping: Clinicians can only inspect cases they handled.
     Auditors and Admins retain full cross-system inspection rights.
+    Other roles (e.g. Credentialing) are denied, same allowlist as /audit/trail.
     """
+    if current_user.role not in AUDIT_ALLOWED_ROLES:
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Audit trail access is not available for this role.",
+        )
     log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == case_id).first()
     if not log:
         raise HTTPException(
@@ -911,9 +970,10 @@ def purge_all_audit_logs(
             detail=f"Access denied: Role '{current_user.role}' is not authorized to purge audit records. Only IT Administrators may perform system maintenance."
         )
     count = db.query(AdjudicationLog).delete()
-    db.commit()
-    _ledger(db, "AUDIT_LOGS_PURGED", actor=current_user,
-            details=f"{count} unsubmitted records purged by administrator")
+    _commit_with_ledger(
+        db, "AUDIT_LOGS_PURGED", actor=current_user,
+        details=f"{count} unsubmitted records purged by administrator",
+        failure_detail="Purge audit event could not be recorded; the purge was not confirmed. Please retry.")
     _EPHEMERAL_PACKETS.clear()
     _EPHEMERAL_EHR_TEXTS.clear()
     _EPHEMERAL_ADJUDICATIONS.clear()
@@ -948,17 +1008,18 @@ def delete_single_audit_log(
         db=db,
     )
 
-    _EPHEMERAL_PACKETS.pop(case_id, None)
-    _EPHEMERAL_EHR_TEXTS.pop(case_id, None)
-    _EPHEMERAL_ADJUDICATIONS.pop(case_id, None)
     db.query(HumanAssessmentRecord).filter(HumanAssessmentRecord.case_id == case_id).delete(synchronize_session=False)
     db.query(EvaluationRun).filter(EvaluationRun.case_id == case_id).delete(synchronize_session=False)
     masked = log.patient_id_masked if log else None
     if log:
         db.delete(log)
-    db.commit()
-    _ledger(db, "RECORD_DELETED", case_id=case_id, patient_id_masked=masked,
-            actor=current_user, details="Clinical record permanently deleted (right to erasure)")
+    _commit_with_ledger(
+        db, "RECORD_DELETED", case_id=case_id, patient_id_masked=masked,
+        actor=current_user, details="Clinical record permanently deleted (right to erasure)",
+        failure_detail="Deletion audit event could not be recorded; the record was not deleted. Please retry.")
+    _EPHEMERAL_PACKETS.pop(case_id, None)
+    _EPHEMERAL_EHR_TEXTS.pop(case_id, None)
+    _EPHEMERAL_ADJUDICATIONS.pop(case_id, None)
     return {
         "status": "success",
         "case_id": case_id,
@@ -1297,9 +1358,13 @@ def sign_off_clinical_determination(
             + (f" {request.attestation_notes}" if request.attestation_notes else "")
         )
     else:
-        cred = current_user.credential_title or request.clinician_credentials
-        signed_name = f"{current_user.username}, {cred}" if cred else current_user.username
-        signer_npi = current_user.npi_number or request.clinician_npi
+        # Authoritative identity only: never fall back to request-supplied
+        # credentials/NPI for a real sign-off.
+        if not current_user.npi_number or not current_user.credential_title:
+            raise HTTPException(status_code=403, detail="Verified clinician identity (NPI and credential title) is not recorded on this account; sign-off is blocked until credentialing completes it.")
+        cred = current_user.credential_title
+        signed_name = f"{current_user.username}, {cred}"
+        signer_npi = current_user.npi_number
         signer_credentials = cred
         attestation_notes = request.attestation_notes
 
@@ -1313,6 +1378,9 @@ def sign_off_clinical_determination(
         raise HTTPException(status_code=404, detail=f"Case adjudication record '{case_id}' not found.")
     verify_case_record_access(case_id, log or _EPHEMERAL_PACKETS.get(case_id), current_user, for_modification=True, db=db)
 
+    # State + audit event commit in one transaction below; snapshot the
+    # in-memory stores so a rollback also undoes their sign-off state.
+    ephemeral_snapshot = _snapshot_ephemeral(case_id)
     adj = _EPHEMERAL_ADJUDICATIONS.get(case_id)
     if not adj and log and log.full_adjudication_json:
         try:
@@ -1352,7 +1420,8 @@ def sign_off_clinical_determination(
                 latest_run.full_packet_json = rebuilt_packet.model_dump_json()
                 if adj:
                     latest_run.full_adjudication_json = adj.model_dump_json()
-                db.commit()
+                # Staged only: committed atomically with the sign-off
+                # state and its audit event below.
         except Exception:
             pass
     elif case_id in _EPHEMERAL_PACKETS:
@@ -1374,7 +1443,7 @@ def sign_off_clinical_determination(
                 latest_run.is_releasable = result_releasable
                 latest_run.human_sign_off_status = result_status
                 latest_run.full_packet_json = packet.model_dump_json()
-                db.commit()
+                # Staged only: committed atomically below.
         except Exception:
             pass
     elif log and log.full_packet_json:
@@ -1409,7 +1478,6 @@ def sign_off_clinical_determination(
             log.full_adjudication_json = adj.model_dump_json()
         if case_id in _EPHEMERAL_PACKETS:
             log.full_packet_json = _EPHEMERAL_PACKETS[case_id].model_dump_json()
-        db.commit()
     elif case_id in _EPHEMERAL_PACKETS:
         # Create persistent AdjudicationLog record if missing to ensure DB persistence
         pkt = _EPHEMERAL_PACKETS[case_id]
@@ -1430,16 +1498,20 @@ def sign_off_clinical_determination(
             user_id=current_user.id
         )
         db.add(log)
-        db.commit()
 
+    # One transaction: sign-off state (log + latest run) and its audit
+    # event commit together or roll back together.
     try:
-        from app.core.audit_ledger import record_audit_event
-        record_audit_event(db, "SIMULATED_SIGN_OFF" if result_status == "SIMULATED_DEMO_SIGN_OFF" else "CLINICIAN_SIGN_OFF",
-                           case_id=case_id, patient_id_masked=getattr(log, "patient_id_masked", None),
-                           actor=current_user, details=f"stage={result_stage} status={result_status}",
-                           audit_hash=getattr(log, "audit_hash", None))
-    except Exception:
-        db.rollback()
+        _commit_with_ledger(
+            db,
+            "SIMULATED_SIGN_OFF" if result_status == "SIMULATED_DEMO_SIGN_OFF" else "CLINICIAN_SIGN_OFF",
+            case_id=case_id, patient_id_masked=getattr(log, "patient_id_masked", None),
+            actor=current_user, details=f"stage={result_stage} status={result_status}",
+            audit_hash=getattr(log, "audit_hash", None),
+            failure_detail="Sign-off audit event could not be recorded; the sign-off was not confirmed. Please retry.")
+    except HTTPException:
+        _restore_ephemeral(case_id, ephemeral_snapshot)
+        raise
     if not adj and case_id not in _EPHEMERAL_PACKETS and not log:
         raise HTTPException(status_code=404, detail=f"Case adjudication record '{case_id}' not found.")
 
@@ -1485,6 +1557,7 @@ def override_clinical_determination(
         raise HTTPException(status_code=404, detail=f"Case adjudication record '{case_id}' not found.")
     verify_case_record_access(case_id, log or _EPHEMERAL_PACKETS.get(case_id), current_user, for_modification=True, db=db)
 
+    ephemeral_snapshot = _snapshot_ephemeral(case_id)
     adj = _EPHEMERAL_ADJUDICATIONS.get(case_id)
     if not adj and log and log.full_adjudication_json:
         try:
@@ -1571,31 +1644,41 @@ def override_clinical_determination(
                 latest_run.full_adjudication_json = overridden_adj.model_dump_json()
         except Exception:
             pass
-        db.commit()
+
+    # One transaction: override state (log + latest run) and its audit
+    # event commit together or roll back together.
+    notify_user_id = log.user_id if log else None
+    notify_policy_id = log.policy_id if log else None
+    try:
+        _commit_with_ledger(
+            db, "CLINICIAN_OVERRIDE", case_id=case_id,
+            patient_id_masked=getattr(log, "patient_id_masked", None) or adj.patient_id_masked,
+            actor=current_user,
+            details=f"Override to {dec_upper}: {request.override_reason[:200]}",
+            audit_hash=overridden_adj.audit_hash,
+            failure_detail="Override audit event could not be recorded; the override was not confirmed. Please retry.")
+    except HTTPException:
+        _restore_ephemeral(case_id, ephemeral_snapshot)
+        raise
 
     # Notify originating clinician if override performed by another user
-    if log and log.user_id:
+    # (best-effort, after the override itself is durably recorded).
+    if notify_user_id:
         try:
             from app.db.models import InAppNotification
             notif = InAppNotification(
-                user_id=log.user_id,
+                user_id=notify_user_id,
                 case_id=case_id,
-                policy_id=log.policy_id,
+                policy_id=notify_policy_id,
                 decision=dec_upper,
-                title=f"Override Applied: {dec_upper} ({log.policy_id})",
+                title=f"Override Applied: {dec_upper} ({notify_policy_id})",
                 message=f"Case {case_id} was overridden to '{dec_upper}' by {signed_name}. Rationale: {request.override_reason[:100]}",
                 is_read=False
             )
             db.add(notif)
             db.commit()
         except Exception:
-            pass
-
-    _ledger(db, "CLINICIAN_OVERRIDE", case_id=case_id,
-            patient_id_masked=getattr(log, "patient_id_masked", None) or adj.patient_id_masked,
-            actor=current_user,
-            details=f"Override to {dec_upper}: {request.override_reason[:200]}",
-            audit_hash=overridden_adj.audit_hash)
+            db.rollback()
     return OverrideResponse(
         case_id=case_id,
         original_decision=adj.adjudication_decision.value,
@@ -1723,6 +1806,7 @@ def submit_coverage_to_insurance(
         else:
             signer_name = auth_signer
 
+        ephemeral_snapshot = _snapshot_ephemeral(request.case_id)
         log = db.query(AdjudicationLog).filter(AdjudicationLog.case_id == request.case_id).first()
         # Single source of truth: reconcile through persisted packet & stage
         packet = get_coverage_packet(request.case_id, current_user=current_user, db=db)
@@ -1731,6 +1815,8 @@ def submit_coverage_to_insurance(
         require_releasable_determination(packet or log, log=log)
 
         audit_hash = "AUDIT_HASH_RECORDED"
+        ledger_audit_hash = None
+        patient_id_masked = None
         if log:
             log.submission_status = "RECORDED_NOT_SENT_TO_PAYER"
             log.signed_by = signer_name
@@ -1741,16 +1827,28 @@ def submit_coverage_to_insurance(
                 log.user_id = current_user.id
             if request.clinician_notes:
                 log.required_clinician_action_notes = ((log.required_clinician_action_notes or "") + f"\n[Clinician Attestation Note]: {request.clinician_notes}").strip()
-            db.commit()
             audit_hash = log.audit_hash or audit_hash
-            try:
-                from app.core.audit_ledger import record_audit_event
-                record_audit_event(db, "SUBMISSION_RECORDED_NOT_SENT", case_id=request.case_id,
-                                   patient_id_masked=log.patient_id_masked, actor=current_user,
-                                   details="Simulated submission recorded locally; not sent to payer.",
-                                   audit_hash=audit_hash)
-            except Exception:
-                db.rollback()
+            ledger_audit_hash = audit_hash
+            patient_id_masked = log.patient_id_masked
+        elif packet:
+            # Ephemeral-only case: no DB state to update, but the
+            # critical submission event is still recorded (and a ledger
+            # failure still fails the submission).
+            ledger_audit_hash = packet.audit_hash or audit_hash
+            patient_id_masked = packet.patient_id_masked
+
+        # One transaction: submission state and its audit event commit
+        # together or roll back together.
+        try:
+            _commit_with_ledger(
+                db, "SUBMISSION_RECORDED_NOT_SENT", case_id=request.case_id,
+                patient_id_masked=patient_id_masked, actor=current_user,
+                details="Simulated submission recorded locally; not sent to payer.",
+                audit_hash=ledger_audit_hash,
+                failure_detail="Submission audit event could not be recorded; the submission was not confirmed. Please retry.")
+        except HTTPException:
+            _restore_ephemeral(request.case_id, ephemeral_snapshot)
+            raise
 
         if packet:
             packet.submission_status = "RECORDED_NOT_SENT_TO_PAYER"
@@ -1955,6 +2053,7 @@ async def append_clinical_addendum(
     updated_adj.policy_version_provenance = policy_version_provenance(updated_adj.policy_version, updated_adj.policy_version)
 
     # 4. Update Ephemeral Stores under the original case_id (PHI minimized: sanitized text only)
+    ephemeral_snapshot = _snapshot_ephemeral(case_id)
     _EPHEMERAL_EHR_TEXTS[case_id] = updated_adj.sanitized_ehr_text
     _EPHEMERAL_ADJUDICATIONS[case_id] = updated_adj
     new_packet = CoveragePacketGenerator.generate_packet(updated_adj, physician_name=caller_name)
@@ -2043,12 +2142,19 @@ async def append_clinical_addendum(
             (log.required_clinician_action_notes or "") +
             f"\n[ADDENDUM {addendum_id} by NPI {caller_npi}]: {request.addendum_text}"
         )
-        db.commit()
 
-    _ledger(db, "CLINICAL_ADDENDUM_APPLIED", case_id=case_id,
+    # One transaction: addendum state (log + new evaluation run) and its
+    # audit event commit together or roll back together.
+    try:
+        _commit_with_ledger(
+            db, "CLINICAL_ADDENDUM_APPLIED", case_id=case_id,
             patient_id_masked=patient_id, actor=current_user,
             details=f"Addendum {addendum_id} applied; re-evaluated {prior_decision} -> {updated_adj.adjudication_decision.value}",
-            audit_hash=updated_adj.audit_hash or None)
+            audit_hash=updated_adj.audit_hash or None,
+            failure_detail="Addendum audit event could not be recorded; the addendum was not confirmed. Please retry.")
+    except HTTPException:
+        _restore_ephemeral(case_id, ephemeral_snapshot)
+        raise
     return ClinicalAddendumResponse(
         case_id=case_id,
         status="ADDENDUM_APPLIED",
@@ -2136,11 +2242,6 @@ def delete_determination_record(
         db=db,
     )
 
-    # Clear in-memory caches
-    _EPHEMERAL_PACKETS.pop(case_id, None)
-    _EPHEMERAL_EHR_TEXTS.pop(case_id, None)
-    _EPHEMERAL_ADJUDICATIONS.pop(case_id, None)
-
     # Delete historical runs and human assessments (retaining tombstone on AdjudicationLog only)
     db.query(HumanAssessmentRecord).filter(HumanAssessmentRecord.case_id == case_id).delete(synchronize_session=False)
     db.query(EvaluationRun).filter(EvaluationRun.case_id == case_id).delete(synchronize_session=False)
@@ -2154,10 +2255,16 @@ def delete_determination_record(
         log.full_adjudication_json = None
         log.full_packet_json = None
         log.submission_status = "ERASED_TOMBSTONE"
-    db.commit()
-    _ledger(db, "RECORD_ERASED_TOMBSTONE", case_id=case_id,
-            patient_id_masked=getattr(log, "patient_id_masked", None),
-            actor=current_user, details="Clinical narrative erased; tombstone retained")
+    _commit_with_ledger(
+        db, "RECORD_ERASED_TOMBSTONE", case_id=case_id,
+        patient_id_masked=getattr(log, "patient_id_masked", None),
+        actor=current_user, details="Clinical narrative erased; tombstone retained",
+        failure_detail="Erasure audit event could not be recorded; the record was not erased. Please retry.")
+
+    # Clear in-memory caches only after the erasure is durably recorded
+    _EPHEMERAL_PACKETS.pop(case_id, None)
+    _EPHEMERAL_EHR_TEXTS.pop(case_id, None)
+    _EPHEMERAL_ADJUDICATIONS.pop(case_id, None)
 
     return {
         "status": "success",
@@ -2389,7 +2496,7 @@ def get_case_evaluation_run(
     if not run_rec:
         raise HTTPException(status_code=404, detail=f"Evaluation run '{run_id}' not found for case '{case_id}'.")
 
-    return build_evaluation_run_detail(run_rec)
+    return build_evaluation_run_detail(run_rec, current_user=current_user)
 
 
 @api_router.post("/adjudication/{case_id}/runs/{run_id}/assessment", response_model=HumanAssessmentOut, summary="Record Clinician Human Assessment on Run")
@@ -2456,9 +2563,10 @@ def create_human_assessment(
             updated_at=now
         )
         db.add(assessment)
-    db.commit()
 
-    # Also update packet in run_rec and _EPHEMERAL_PACKETS with human assessment summary
+    # Also stage the packet summary on run_rec (ephemeral copy updated
+    # only after the transaction commits).
+    ha_dict = None
     try:
         from app.schemas.contracts import CMSCoveragePacket
         ha_dict = {
@@ -2473,16 +2581,19 @@ def create_human_assessment(
             p = CMSCoveragePacket.model_validate_json(run_rec.full_packet_json)
             p.human_assessment = ha_dict
             run_rec.full_packet_json = p.model_dump_json()
-            db.commit()
-        if case_id in _EPHEMERAL_PACKETS:
-            _EPHEMERAL_PACKETS[case_id].human_assessment = ha_dict
     except (ValueError, KeyError, TypeError, json.JSONDecodeError):
-        pass
+        ha_dict = None
 
-    _ledger(db, "HUMAN_ASSESSMENT_RECORDED", case_id=case_id,
-            patient_id_masked=getattr(log, "patient_id_masked", None),
-            actor=current_user,
-            details=f"Human assessment on run {run_id}: agreement {request.overall_agreement}")
+    # One transaction: assessment (+ run packet summary) and its audit
+    # event commit together or roll back together.
+    _commit_with_ledger(
+        db, "HUMAN_ASSESSMENT_RECORDED", case_id=case_id,
+        patient_id_masked=getattr(log, "patient_id_masked", None),
+        actor=current_user,
+        details=f"Human assessment on run {run_id}: agreement {request.overall_agreement}",
+        failure_detail="Assessment audit event could not be recorded; the assessment was not confirmed. Please retry.")
+    if ha_dict is not None and case_id in _EPHEMERAL_PACKETS:
+        _EPHEMERAL_PACKETS[case_id].human_assessment = ha_dict
     return build_human_assessment_out(assessment)
 
 

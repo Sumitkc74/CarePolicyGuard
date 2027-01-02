@@ -50,7 +50,7 @@ def test_migration_chain_single_head_drops_default():
         if down and down.group(1):
             downs.add(down.group(1))
     heads = set(revisions) - downs
-    assert heads == {"d9e2f4a61c37"}
+    assert heads == {"e5f7a9b31c04"}
     migration = revisions["b7c9d2e41a08"].read_text(encoding="utf-8")
     assert "down_revision" in migration and "a1b2c3d4e5f6" in migration
     assert "server_default=None" in migration

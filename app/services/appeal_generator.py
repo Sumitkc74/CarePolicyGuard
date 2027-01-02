@@ -23,7 +23,7 @@ class PeerToPeerAppealService:
         ],
         "LCD-L33829": [
             "American Academy of Sleep Medicine (AASM) Clinical Practice Guideline for the Treatment of Adult Obstructive Sleep Apnea",
-            "CMS Local Coverage Determination L33829: Positive Airway Pressure (PAP) Devices for Sleep Apnea",
+            "CMS Local Coverage Determination L33718: Positive Airway Pressure (PAP) Devices for Obstructive Sleep Apnea",
             "42 CFR § 405.904: Medicare Part B Coverage Reconsideration Standard of Evidence"
         ],
         "NCD-20.29": [
@@ -38,7 +38,7 @@ class PeerToPeerAppealService:
         ],
         "NCD-20.33": [
             "2020 ACC/AHA Guideline for the Management of Patients With Valvular Heart Disease",
-            "CMS National Coverage Determination 20.33: Transcatheter Edge-to-Edge Repair (TEER) for Mitral Valve Regurgitation",
+            "CMS National Coverage Determination 20.32: Transcatheter Aortic Valve Replacement (TAVR)",
             "Society of Thoracic Surgeons / American College of Cardiology Transcatheter Valve Therapy (TVT) Registry Protocols"
         ]
     }
@@ -75,11 +75,29 @@ class PeerToPeerAppealService:
                     f"This draft does not claim medical necessity for this criterion; the deficiency above must be "
                     f"resolved with additional documentation and clinician review."
                 )
+        elif not packet.criteria_sections:
+            denial_reasons.append("No criteria were recorded in the evaluation packet; completeness cannot be established.")
+            talking_points.append("Unresolved deficiency - criteria list is empty, so this draft cannot claim compliance or medical necessity.")
+            rebuttal_paragraphs.append(
+                "The evaluation packet contains no recorded criteria, so completeness and "
+                "compliance cannot be established from this record. Additional documentation "
+                "and clinician review are needed; this draft does not claim medical necessity."
+            )
+        elif packet.abstention_status or packet.adjudication_decision not in ("APPROVED",):
+            denial_reasons.append("All listed criteria are MET, but the evaluation abstained or did not approve; completeness is not established.")
+            talking_points.append("All listed criteria MET, but evaluation abstained/did not approve - clinician must confirm the criteria list is complete before any reconsideration request.")
+            rebuttal_paragraphs.append(
+                f"All criteria listed in this packet for {packet.policy_title} ({packet.policy_id}) are recorded MET, "
+                "but the evaluation abstained or did not approve, so this draft does not claim full "
+                "compliance or medical necessity. A clinician must confirm the criteria list is complete."
+            )
         else:
             denial_reasons.append("Autonomous verification deferred or initial documentation marked non-qualifying.")
-            talking_points.append(f"Evaluation record shows all listed criteria MET for {packet.policy_id}; clinician to confirm before requesting peer-to-peer reconsideration.")
+            talking_points.append(f"Evaluation record shows all listed criteria MET for {packet.policy_id}; clinician to confirm the criteria list is complete before requesting peer-to-peer reconsideration.")
             rebuttal_paragraphs.append(
-                f"The clinical documentation demonstrates full compliance with all primary provisions of {packet.policy_title} ({packet.policy_id})."
+                f"All criteria listed in this packet for {packet.policy_title} ({packet.policy_id}) are recorded MET. "
+                "This draft does not by itself establish that the criteria list is complete or that "
+                "medical necessity is met; the treating clinician must confirm both before use."
             )
 
         if reconsideration_notes:
